@@ -2,30 +2,33 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\PriceListController as AppsPriceListController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PriceList\StorePriceListRequest;
+use App\Http\Requests\PriceList\UpdatePriceListItemRequest;
+use App\Http\Requests\PriceList\UpdatePriceListRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\PriceList;
 use App\Models\Product;
+use App\Queries\PriceLists\PriceListQuery;
+use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
-class PriceListController extends AppsPriceListController
+class PriceListController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly OutletAccessService $outletAccess,
+        private readonly PriceListQuery $priceListQuery,
+    ) {}
 
     /**
      * GET /api/v1/settings/price-lists
      */
     public function listPriceLists(Request $request): JsonResponse
     {
-        $outlet = $this->outletAccess->activeOutlet($request);
-
-        $priceLists = PriceList::withCount('items')
-            ->whereNull('outlet_id')
-            ->when($outlet, fn ($query) => $query->orWhere('outlet_id', $outlet->id))
-            ->orderBy('priority')
-            ->get();
+        $priceLists = $this->priceListQuery->forOutlet($this->outletAccess->activeOutlet($request));
 
         return $this->ok($priceLists);
     }
@@ -35,7 +38,7 @@ class PriceListController extends AppsPriceListController
      */
     public function showPriceList(Request $request, PriceList $priceList): JsonResponse
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
 
         $priceList->load('items.product:id,title,sku,sell_price');
 
@@ -50,16 +53,9 @@ class PriceListController extends AppsPriceListController
     /**
      * POST /api/v1/settings/price-lists
      */
-    public function storePriceList(Request $request): JsonResponse
+    public function storePriceList(StorePriceListRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', 'unique:price_lists,slug'],
-            'customer_scope' => ['required', Rule::in(['all', 'walk_in', 'registered', 'member', 'segment'])],
-            'customer_segment_id' => ['nullable', 'exists:customer_segments,id'],
-            'priority' => ['integer', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         $priceList = PriceList::create([
             ...$validated,
@@ -73,19 +69,11 @@ class PriceListController extends AppsPriceListController
     /**
      * PUT /api/v1/settings/price-lists/{priceList}
      */
-    public function updatePriceList(Request $request, PriceList $priceList): JsonResponse
+    public function updatePriceList(UpdatePriceListRequest $request, PriceList $priceList): JsonResponse
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', Rule::unique('price_lists', 'slug')->ignore($priceList->id)],
-            'customer_scope' => ['required', Rule::in(['all', 'walk_in', 'registered', 'member', 'segment'])],
-            'customer_segment_id' => ['nullable', 'exists:customer_segments,id'],
-            'priority' => ['integer', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $priceList->update($validated);
 
@@ -97,7 +85,7 @@ class PriceListController extends AppsPriceListController
      */
     public function destroyPriceList(PriceList $priceList): JsonResponse
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
 
         $priceList->delete();
 
@@ -107,14 +95,11 @@ class PriceListController extends AppsPriceListController
     /**
      * PUT /api/v1/settings/price-lists/{priceList}/items
      */
-    public function updatePriceListItem(Request $request, PriceList $priceList): JsonResponse
+    public function updatePriceListItem(UpdatePriceListItemRequest $request, PriceList $priceList): JsonResponse
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
 
-        $validated = $request->validate([
-            'product_id' => ['required', 'exists:products,id'],
-            'price' => ['required', 'numeric', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         $priceList->items()->updateOrCreate(
             ['product_id' => $validated['product_id']],
@@ -129,7 +114,7 @@ class PriceListController extends AppsPriceListController
      */
     public function destroyItem(PriceList $priceList, $productId): JsonResponse
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
 
         $priceList->items()->where('product_id', $productId)->delete();
 

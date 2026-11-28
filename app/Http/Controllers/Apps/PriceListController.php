@@ -3,23 +3,25 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PriceList\StorePriceListRequest;
+use App\Http\Requests\PriceList\UpdatePriceListItemRequest;
+use App\Http\Requests\PriceList\UpdatePriceListRequest;
 use App\Models\PriceList;
 use App\Models\Product;
+use App\Queries\PriceLists\PriceListQuery;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PriceListController extends Controller
 {
-    public function __construct(protected readonly OutletAccessService $outletAccess) {}
+    public function __construct(
+        protected readonly OutletAccessService $outletAccess,
+        protected readonly PriceListQuery $priceListQuery
+    ) {}
 
     public function index()
     {
-        $outlet = $this->outletAccess->activeOutlet(request());
-        $priceLists = PriceList::withCount('items')
-            ->whereNull('outlet_id')->when($outlet, fn ($query) => $query->orWhere('outlet_id', $outlet->id))
-            ->orderBy('priority')->get();
+        $priceLists = $this->priceListQuery->forOutlet($this->outletAccess->activeOutlet(request()));
 
         return Inertia::render('Dashboard/Settings/PriceLists', [
             'priceLists' => $priceLists,
@@ -28,7 +30,7 @@ class PriceListController extends Controller
 
     public function show(PriceList $priceList)
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
         $priceList->load('items.product:id,title,sku,sell_price');
 
         $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'sell_price']);
@@ -39,16 +41,9 @@ class PriceListController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePriceListRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', 'unique:price_lists,slug'],
-            'customer_scope' => ['required', Rule::in(['all', 'walk_in', 'registered', 'member', 'segment'])],
-            'customer_segment_id' => ['nullable', 'exists:customer_segments,id'],
-            'priority' => ['integer', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         $validated['is_active'] = true;
         $validated['outlet_id'] = $this->outletAccess->activeOutlet($request)?->id;
@@ -58,18 +53,10 @@ class PriceListController extends Controller
         return back()->with('success', 'Price list berhasil dibuat.');
     }
 
-    public function update(Request $request, PriceList $priceList)
+    public function update(UpdatePriceListRequest $request, PriceList $priceList)
     {
-        abort_unless($this->canUseList($priceList), 404);
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:100', Rule::unique('price_lists', 'slug')->ignore($priceList->id)],
-            'customer_scope' => ['required', Rule::in(['all', 'walk_in', 'registered', 'member', 'segment'])],
-            'customer_segment_id' => ['nullable', 'exists:customer_segments,id'],
-            'is_active' => ['boolean'],
-            'priority' => ['integer', 'min:0'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
+        $validated = $request->validated();
 
         $priceList->update($validated);
 
@@ -78,23 +65,20 @@ class PriceListController extends Controller
 
     public function destroy(PriceList $priceList)
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
         $priceList->delete();
 
         return back()->with('success', 'Price list dihapus.');
     }
 
-    public function updateItem(Request $request, PriceList $priceList)
+    public function updateItem(UpdatePriceListItemRequest $request, PriceList $priceList)
     {
-        abort_unless($this->canUseList($priceList), 404);
-        $request->validate([
-            'product_id' => ['required', 'exists:products,id'],
-            'price' => ['required', 'numeric', 'min:0'],
-        ]);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
+        $validated = $request->validated();
 
         $priceList->items()->updateOrCreate(
-            ['product_id' => $request->product_id],
-            ['price' => $request->price]
+            ['product_id' => $validated['product_id']],
+            ['price' => $validated['price']]
         );
 
         return back()->with('success', 'Harga produk diperbarui.');
@@ -102,16 +86,9 @@ class PriceListController extends Controller
 
     public function destroyItem(PriceList $priceList, $productId)
     {
-        abort_unless($this->canUseList($priceList), 404);
+        abort_unless($this->priceListQuery->canUse(request()->user(), $priceList), 404);
         $priceList->items()->where('product_id', $productId)->delete();
 
         return back()->with('success', 'Item dihapus dari price list.');
-    }
-
-    protected function canUseList(PriceList $priceList): bool
-    {
-        $outlet = $this->outletAccess->activeOutlet(request());
-
-        return $priceList->outlet_id === null || ($outlet && (int) $priceList->outlet_id === (int) $outlet->id);
     }
 }
