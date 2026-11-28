@@ -38,7 +38,7 @@ class CrmReminderController extends Controller
                 });
             })
             ->when($filters['type'], fn ($query, $type) => $query->where('type', $type))
-            ->when($filters['status'], fn ($query, $status) => $query->where('status', $status))
+            ->withStatus($filters['status'])
             ->paginate($this->perPage())->withQueryString()
             ->withQueryString();
 

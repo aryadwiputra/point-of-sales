@@ -2,39 +2,36 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\CrmCampaignController as AppsCrmCampaignController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CrmCampaign\SaveCrmCampaignRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\CustomerCampaign;
 use App\Models\CustomerCampaignLog;
 use App\Models\Receivable;
 use App\Models\Transaction;
+use App\Queries\Crm\CrmCampaignQuery;
+use App\Services\CrmAutomationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CrmCampaignController extends AppsCrmCampaignController
+class CrmCampaignController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly CrmAutomationService $crmAutomationService,
+        private readonly CrmCampaignQuery $crmCampaignQuery,
+    ) {}
 
     /**
      * GET /api/v1/crm-campaigns
      */
     public function listCampaigns(Request $request): JsonResponse
     {
-        $outlet = $this->outletAccessService->activeOutlet($request);
-        $campaigns = CustomerCampaign::query()
-            ->where(function ($query) use ($outlet) {
-                $query->whereNull('outlet_id');
-                if ($outlet) {
-                    $query->orWhere('outlet_id', $outlet->id);
-                }
-            })
-            ->with(['creator:id,name'])
-            ->withCount('logs')
-            ->when($request->input('type'), fn ($query, $type) => $query->where('type', $type))
-            ->when($request->input('status'), fn ($query, $status) => $query->where('status', $status))
-            ->orderByDesc('created_at')
-            ->paginate($this->perPage())
-            ->withQueryString();
+        $campaigns = $this->crmCampaignQuery->paginate($request, [
+            'type' => $request->input('type'),
+            'status' => $request->input('status'),
+        ], $this->perPage());
 
         return $this->paginated($campaigns);
     }
@@ -52,10 +49,10 @@ class CrmCampaignController extends AppsCrmCampaignController
     /**
      * POST /api/v1/crm-campaigns
      */
-    public function storeCampaign(Request $request): JsonResponse
+    public function storeCampaign(SaveCrmCampaignRequest $request): JsonResponse
     {
-        $validated = $this->validateCampaign($request);
-        $validated['outlet_id'] = $this->outletAccessService->activeOutlet($request)?->id;
+        $validated = $request->validated();
+        $validated['outlet_id'] = $this->crmCampaignQuery->activeOutlet($request)?->id;
         $campaign = $this->crmAutomationService->createCampaign($validated, $request->user()->id);
 
         if (! $request->boolean('save_as_draft')) {
@@ -70,26 +67,17 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function showCampaign(CustomerCampaign $crmCampaign): JsonResponse
     {
-        abort_unless($this->canUseCampaign($crmCampaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $crmCampaign), 404);
 
-        $crmCampaign->load([
-            'creator:id,name',
-            'logs.customer:id,name,no_telp',
-            'logs.transaction:id,invoice',
-            'logs.receivable:id,invoice,due_date',
-        ]);
-
-        return $this->ok($crmCampaign);
+        return $this->ok($this->crmCampaignQuery->loadForShow($crmCampaign));
     }
 
     /**
      * PUT /api/v1/crm-campaigns/{crmCampaign}
      */
-    public function updateCampaign(Request $request, CustomerCampaign $crmCampaign): JsonResponse
+    public function updateCampaign(SaveCrmCampaignRequest $request, CustomerCampaign $crmCampaign): JsonResponse
     {
-        abort_unless($this->canUseCampaign($crmCampaign), 404);
-
-        $validated = $this->validateCampaign($request);
+        $validated = $request->validated();
         $crmCampaign = $this->crmAutomationService->updateCampaign($crmCampaign, $validated);
 
         return $this->ok($crmCampaign);
@@ -100,7 +88,7 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function destroyCampaign(CustomerCampaign $crmCampaign): JsonResponse
     {
-        abort_unless($this->canUseCampaign($crmCampaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $crmCampaign), 404);
 
         $crmCampaign->delete();
 
@@ -112,7 +100,7 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function processCampaign(CustomerCampaign $crmCampaign): JsonResponse
     {
-        abort_unless($this->canUseCampaign($crmCampaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $crmCampaign), 404);
 
         return $this->ok($this->crmAutomationService->processCampaign($crmCampaign));
     }
@@ -122,7 +110,7 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function cancelCampaign(CustomerCampaign $crmCampaign): JsonResponse
     {
-        abort_unless($this->canUseCampaign($crmCampaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $crmCampaign), 404);
 
         return $this->ok($this->crmAutomationService->cancelCampaign($crmCampaign));
     }
@@ -132,7 +120,7 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function markLogSent(CustomerCampaignLog $log): JsonResponse
     {
-        abort_unless($this->canUseCampaign($log->campaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $log->campaign), 404);
 
         $this->crmAutomationService->markLog($log, CustomerCampaignLog::STATUS_SENT);
 
@@ -144,7 +132,7 @@ class CrmCampaignController extends AppsCrmCampaignController
      */
     public function markLogSkipped(CustomerCampaignLog $log): JsonResponse
     {
-        abort_unless($this->canUseCampaign($log->campaign), 404);
+        abort_unless($this->crmCampaignQuery->canUse(request()->user(), $log->campaign), 404);
 
         $this->crmAutomationService->markLog($log, CustomerCampaignLog::STATUS_SKIPPED);
 
@@ -157,7 +145,7 @@ class CrmCampaignController extends AppsCrmCampaignController
     public function shareTransaction(Transaction $transaction, Request $request): JsonResponse
     {
         abort_unless(
-            $this->outletAccessService->canUseWarehouse($request->user(), $transaction->warehouse),
+            $this->crmCampaignQuery->canUseWarehouse($request->user(), $transaction->warehouse),
             404
         );
 
@@ -172,7 +160,7 @@ class CrmCampaignController extends AppsCrmCampaignController
     public function shareReceivable(Receivable $receivable, Request $request): JsonResponse
     {
         abort_unless(
-            $this->outletAccessService->canUseWarehouse($request->user(), $receivable->transaction?->warehouse),
+            $this->crmCampaignQuery->canUseWarehouse($request->user(), $receivable->transaction?->warehouse),
             404
         );
 
