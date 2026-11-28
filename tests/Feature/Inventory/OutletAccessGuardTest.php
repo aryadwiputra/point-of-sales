@@ -221,7 +221,7 @@ class OutletAccessGuardTest extends TestCase
             ->post(route('dine-orders.reject', $order), ['reason' => 'stok habis'])
             ->assertNotFound();
 
-        $this->assertSame(DineOrder::STATUS_SUBMITTED, $order->fresh()->status);
+        $this->assertSame(DineOrder::STATUS_SUBMITTED, $order->fresh()->status->value);
     }
 
     public function test_crm_campaign_log_mark_sent_rejects_other_outlet_campaign(): void

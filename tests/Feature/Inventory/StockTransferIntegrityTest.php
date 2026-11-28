@@ -121,7 +121,7 @@ class StockTransferIntegrityTest extends TestCase
         $this->post(route('stock-transfers.send', $transfer))
             ->assertSessionHas('success');
 
-        $this->assertEquals('in_transit', $transfer->fresh()->status);
+        $this->assertEquals('in_transit', $transfer->fresh()->status->value);
         $this->assertEquals(40, $product->fresh()->stock);
         $this->assertEquals(40, $this->pivotStock($product->id, $this->source->id));
 
@@ -157,7 +157,7 @@ class StockTransferIntegrityTest extends TestCase
             ->post(route('stock-transfers.send', $transfer))
             ->assertSessionHasErrors('transfer');
 
-        $this->assertEquals('draft', $transfer->fresh()->status);
+        $this->assertEquals('draft', $transfer->fresh()->status->value);
         $this->assertEquals(5, $product->fresh()->stock);
         $this->assertEquals(5, $this->pivotStock($product->id, $this->source->id));
         $this->assertEquals(0, $this->pivotStock($product->id, $this->destination->id));
@@ -172,7 +172,7 @@ class StockTransferIntegrityTest extends TestCase
         $this->post(route('stock-transfers.receive', $transfer->fresh()))
             ->assertSessionHas('success');
 
-        $this->assertEquals('completed', $transfer->fresh()->status);
+        $this->assertEquals('completed', $transfer->fresh()->status->value);
         $this->assertNotNull($transfer->fresh()->completed_at);
         $this->assertEquals(50, $product->fresh()->stock);
         $this->assertEquals(40, $this->pivotStock($product->id, $this->source->id));
@@ -200,7 +200,7 @@ class StockTransferIntegrityTest extends TestCase
             ->post(route('stock-transfers.receive', $transfer->fresh()))
             ->assertSessionHasErrors('transfer');
 
-        $this->assertEquals('completed', $transfer->fresh()->status);
+        $this->assertEquals('completed', $transfer->fresh()->status->value);
         $this->assertEquals(50, $product->fresh()->stock);
         $this->assertEquals(40, $this->pivotStock($product->id, $this->source->id));
         $this->assertEquals(10, $this->pivotStock($product->id, $this->destination->id));
@@ -216,7 +216,7 @@ class StockTransferIntegrityTest extends TestCase
         $this->post(route('stock-transfers.cancel', $transfer->fresh()))
             ->assertSessionHas('success');
 
-        $this->assertEquals('cancelled', $transfer->fresh()->status);
+        $this->assertEquals('cancelled', $transfer->fresh()->status->value);
         $this->assertEquals(50, $product->fresh()->stock);
         $this->assertEquals(50, $this->pivotStock($product->id, $this->source->id));
         $this->assertEquals(0, $this->pivotStock($product->id, $this->destination->id));
@@ -230,7 +230,7 @@ class StockTransferIntegrityTest extends TestCase
         $this->post(route('stock-transfers.cancel', $transfer))
             ->assertSessionHas('success');
 
-        $this->assertEquals('cancelled', $transfer->fresh()->status);
+        $this->assertEquals('cancelled', $transfer->fresh()->status->value);
         $this->assertEquals(50, $product->fresh()->stock);
         $this->assertEquals(50, $this->pivotStock($product->id, $this->source->id));
     }
@@ -247,7 +247,7 @@ class StockTransferIntegrityTest extends TestCase
             ->post(route('stock-transfers.cancel', $transfer->fresh()))
             ->assertSessionHasErrors('transfer');
 
-        $this->assertEquals('completed', $transfer->fresh()->status);
+        $this->assertEquals('completed', $transfer->fresh()->status->value);
         $this->assertEquals(50, $product->fresh()->stock);
         $this->assertEquals(40, $this->pivotStock($product->id, $this->source->id));
         $this->assertEquals(10, $this->pivotStock($product->id, $this->destination->id));
