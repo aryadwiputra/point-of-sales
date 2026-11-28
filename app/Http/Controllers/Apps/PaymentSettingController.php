@@ -3,23 +3,22 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PaymentSetting\UpdatePaymentSettingRequest;
 use App\Models\PaymentSetting;
+use App\Queries\Settings\PaymentSettingQuery;
 use App\Services\AuditLogService;
-use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PaymentSettingController extends Controller
 {
     public function __construct(
         protected readonly AuditLogService $auditLogService,
-        protected readonly OutletAccessService $outletAccessService
+        protected readonly PaymentSettingQuery $paymentSettingQuery
     ) {}
 
     public function edit()
     {
-        $setting = $this->setting();
+        $setting = $this->paymentSettingQuery->forActiveOutlet();
 
         $midtransWebhookUrl = route('webhooks.midtrans');
         $xenditWebhookUrl = route('webhooks.xendit');
@@ -28,7 +27,7 @@ class PaymentSettingController extends Controller
 
         if (blank($appUrl)) {
             $webhookWarnings[] = 'APP_URL belum diatur. Webhook URL yang dihasilkan bisa tidak valid untuk Midtrans/Xendit.';
-        } elseif ($this->isLocalAppUrl($appUrl)) {
+        } elseif ($this->paymentSettingQuery->isLocalAppUrl($appUrl)) {
             $webhookWarnings[] = 'APP_URL masih mengarah ke localhost atau 127.0.0.1. Payment gateway membutuhkan URL publik yang bisa diakses dari internet.';
         }
 
@@ -79,27 +78,12 @@ class PaymentSettingController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(UpdatePaymentSettingRequest $request)
     {
-        $setting = $this->setting();
+        $setting = $this->paymentSettingQuery->forActiveOutlet();
         $beforeState = $setting->replicate();
 
-        $data = $request->validate([
-            'default_gateway' => [
-                'required',
-                Rule::in(['cash', PaymentSetting::GATEWAY_BANK_TRANSFER, PaymentSetting::GATEWAY_MIDTRANS, PaymentSetting::GATEWAY_XENDIT]),
-            ],
-            'bank_transfer_enabled' => ['boolean'],
-            'midtrans_enabled' => ['boolean'],
-            'midtrans_server_key' => ['nullable', 'string'],
-            'midtrans_client_key' => ['nullable', 'string'],
-            'midtrans_production' => ['boolean'],
-            'xendit_enabled' => ['boolean'],
-            'xendit_secret_key' => ['nullable', 'string'],
-            'xendit_public_key' => ['nullable', 'string'],
-            'xendit_callback_token' => ['nullable', 'string', 'max:255'],
-            'xendit_production' => ['boolean'],
-        ]);
+        $data = $request->validated();
 
         $midtransEnabled = (bool) ($data['midtrans_enabled'] ?? false);
         $xenditEnabled = (bool) ($data['xendit_enabled'] ?? false);
@@ -214,20 +198,5 @@ class PaymentSettingController extends Controller
         return redirect()
             ->route('settings.payments.edit')
             ->with('success', 'Konfigurasi payment gateway berhasil disimpan.');
-    }
-
-    protected function isLocalAppUrl(string $appUrl): bool
-    {
-        $host = parse_url($appUrl, PHP_URL_HOST);
-
-        return in_array($host, ['localhost', '127.0.0.1'], true)
-            || str_ends_with((string) $host, '.test');
-    }
-
-    protected function setting(): PaymentSetting
-    {
-        $outlet = $this->outletAccessService->activeOutlet(request());
-
-        return PaymentSetting::forOutletOrCreate($outlet);
     }
 }

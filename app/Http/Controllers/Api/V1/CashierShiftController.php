@@ -2,20 +2,32 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\CashierShiftController as AppsCashierShiftController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CashierShift\StoreCashMovementRequest;
 use App\Http\Requests\CloseCashierShiftRequest;
 use App\Http\Requests\StoreCashierShiftRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\CashierShift;
 use App\Models\Warehouse;
+use App\Queries\CashierShifts\CashierShiftQuery;
+use App\Services\AuditLogService;
+use App\Services\CashierShiftService;
+use App\Services\OutletAccessService;
 use App\Services\ThermalPrintService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-class CashierShiftController extends AppsCashierShiftController
+class CashierShiftController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly CashierShiftService $cashierShiftService,
+        private readonly AuditLogService $auditLogService,
+        private readonly OutletAccessService $outletAccessService,
+        private readonly CashierShiftQuery $cashierShiftQuery,
+    ) {}
 
     /**
      * GET /api/v1/cashier-shifts
@@ -30,18 +42,7 @@ class CashierShiftController extends AppsCashierShiftController
             'opened_to' => $request->input('opened_to'),
         ];
 
-        $query = CashierShift::query()
-            ->with(['user:id,name', 'openedBy:id,name', 'closedBy:id,name', 'warehouse:id,code,name'])
-            ->when($filters['cashier_id'], fn ($builder, $cashierId) => $builder->where('user_id', $cashierId))
-            ->when($filters['status'], fn ($builder, $status) => $builder->where('status', $status))
-            ->when($filters['opened_from'], fn ($builder, $date) => $builder->whereDate('opened_at', '>=', $date))
-            ->when($filters['opened_to'], fn ($builder, $date) => $builder->whereDate('opened_at', '<=', $date))
-            ->latest('opened_at');
-
-        $query = $this->cashierShiftService->visibleToUser($query, $request->user());
-
-        $shifts = $query->paginate($this->perPage())->withQueryString();
-        $shifts->through(fn (CashierShift $shift) => $this->transformShift($shift));
+        $shifts = $this->cashierShiftQuery->paginate($request->user(), $filters, $this->perPage());
 
         return $this->paginated($shifts);
     }
@@ -73,14 +74,14 @@ class CashierShiftController extends AppsCashierShiftController
             module: 'cashier_shifts',
             auditable: $shift,
             description: 'Shift kasir dibuka.',
-            after: $this->shiftAuditPayload($shift),
+            after: $this->cashierShiftQuery->auditPayload($shift),
             meta: [
                 'cashier_id' => $shift->user_id,
                 'opened_by' => $shift->opened_by,
             ],
         );
 
-        return $this->created($this->transformShift($shift->load('warehouse')), 'Shift kasir berhasil dibuka.');
+        return $this->created($this->cashierShiftQuery->transform($shift->load('warehouse')), 'Shift kasir berhasil dibuka.');
     }
 
     /**
@@ -89,9 +90,9 @@ class CashierShiftController extends AppsCashierShiftController
      */
     public function showShift(Request $request, CashierShift $cashierShift): JsonResponse
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
-        return $this->ok($this->transformShift($cashierShift));
+        return $this->ok($this->cashierShiftQuery->transform($cashierShift));
     }
 
     /**
@@ -100,14 +101,14 @@ class CashierShiftController extends AppsCashierShiftController
      */
     public function closeShift(CloseCashierShiftRequest $request, CashierShift $cashierShift): JsonResponse
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
         $forceClose = $cashierShift->user_id !== $request->user()->id;
 
         if ($forceClose && ! ($request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'))) {
             return $this->forbidden();
         }
 
-        $before = $this->shiftAuditPayload($cashierShift);
+        $before = $this->cashierShiftQuery->auditPayload($cashierShift);
 
         $closedShift = $this->cashierShiftService->closeShift(
             shift: $cashierShift,
@@ -123,34 +124,30 @@ class CashierShiftController extends AppsCashierShiftController
             auditable: $closedShift,
             description: $forceClose ? 'Shift kasir ditutup paksa.' : 'Shift kasir ditutup.',
             before: $before,
-            after: $this->shiftAuditPayload($closedShift),
+            after: $this->cashierShiftQuery->auditPayload($closedShift),
             meta: [
                 'cashier_id' => $closedShift->user_id,
                 'closed_by' => $closedShift->closed_by,
             ],
         );
 
-        return $this->ok($this->transformShift($closedShift), 'Shift kasir berhasil ditutup.');
+        return $this->ok($this->cashierShiftQuery->transform($closedShift), 'Shift kasir berhasil ditutup.');
     }
 
     /**
      * POST /api/v1/cashier-shifts/{cashierShift}/cash-movements
      * Record a cash in/out movement.
      */
-    public function addCashMovement(Request $request, CashierShift $cashierShift): JsonResponse
+    public function addCashMovement(StoreCashMovementRequest $request, CashierShift $cashierShift): JsonResponse
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
         if ($cashierShift->user_id !== $request->user()->id
             && ! ($request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'))) {
             return $this->forbidden();
         }
 
-        $validated = $request->validate([
-            'type' => ['required', 'in:in,out'],
-            'amount' => ['required', 'integer', 'min:1'],
-            'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $this->cashierShiftService->recordCashMovement(
             shift: $cashierShift,
@@ -171,7 +168,7 @@ class CashierShiftController extends AppsCashierShiftController
     {
         abort_unless(in_array(strtoupper($type), ['X', 'Z'], true), 404);
 
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
         $html = app(ThermalPrintService::class)->generateShiftReportHtml($cashierShift, strtoupper($type));
 

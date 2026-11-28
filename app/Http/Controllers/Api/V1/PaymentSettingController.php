@@ -2,31 +2,37 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\PaymentSettingController as AppsPaymentSettingController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PaymentSetting\UpdatePaymentSettingRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\PaymentSetting;
+use App\Queries\Settings\PaymentSettingQuery;
+use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-class PaymentSettingController extends AppsPaymentSettingController
+class PaymentSettingController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+        private readonly PaymentSettingQuery $paymentSettingQuery,
+    ) {}
 
     /**
      * GET /api/v1/settings/payments
      */
     public function editPaymentSettings(): JsonResponse
     {
-        $setting = $this->setting();
+        $setting = $this->paymentSettingQuery->forActiveOutlet();
 
         $appUrl = (string) config('app.url');
         $webhookWarnings = [];
 
         if (blank($appUrl)) {
             $webhookWarnings[] = 'APP_URL belum diatur. Webhook URL yang dihasilkan bisa tidak valid untuk Midtrans/Xendit.';
-        } elseif ($this->isLocalAppUrl($appUrl)) {
+        } elseif ($this->paymentSettingQuery->isLocalAppUrl($appUrl)) {
             $webhookWarnings[] = 'APP_URL masih mengarah ke localhost atau 127.0.0.1. Payment gateway membutuhkan URL publik yang bisa diakses dari internet.';
         }
 
@@ -63,27 +69,12 @@ class PaymentSettingController extends AppsPaymentSettingController
     /**
      * PUT /api/v1/settings/payments
      */
-    public function updatePaymentSettings(Request $request): JsonResponse
+    public function updatePaymentSettings(UpdatePaymentSettingRequest $request): JsonResponse
     {
-        $setting = $this->setting();
+        $setting = $this->paymentSettingQuery->forActiveOutlet();
         $beforeState = $setting->replicate();
 
-        $data = $request->validate([
-            'default_gateway' => [
-                'required',
-                Rule::in(['cash', PaymentSetting::GATEWAY_BANK_TRANSFER, PaymentSetting::GATEWAY_MIDTRANS, PaymentSetting::GATEWAY_XENDIT]),
-            ],
-            'bank_transfer_enabled' => ['boolean'],
-            'midtrans_enabled' => ['boolean'],
-            'midtrans_server_key' => ['nullable', 'string'],
-            'midtrans_client_key' => ['nullable', 'string'],
-            'midtrans_production' => ['boolean'],
-            'xendit_enabled' => ['boolean'],
-            'xendit_secret_key' => ['nullable', 'string'],
-            'xendit_public_key' => ['nullable', 'string'],
-            'xendit_callback_token' => ['nullable', 'string', 'max:255'],
-            'xendit_production' => ['boolean'],
-        ]);
+        $data = $request->validated();
 
         $midtransEnabled = (bool) ($data['midtrans_enabled'] ?? false);
         $xenditEnabled = (bool) ($data['xendit_enabled'] ?? false);

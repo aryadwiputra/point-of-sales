@@ -3,21 +3,20 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CashierShift\StoreCashMovementRequest;
 use App\Http\Requests\CloseCashierShiftRequest;
 use App\Http\Requests\ConfirmPasswordForForceCloseRequest;
 use App\Http\Requests\StoreCashierShiftRequest;
 use App\Models\CashierShift;
-use App\Models\Outlet;
-use App\Models\ShiftCashMovement;
-use App\Models\User;
 use App\Models\Warehouse;
+use App\Queries\CashierShifts\CashierShiftQuery;
 use App\Services\AuditLogService;
 use App\Services\CashierShiftService;
 use App\Services\OutletAccessService;
 use App\Services\ThermalPrintService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,7 +25,8 @@ class CashierShiftController extends Controller
     public function __construct(
         protected readonly CashierShiftService $cashierShiftService,
         protected readonly AuditLogService $auditLogService,
-        protected readonly OutletAccessService $outletAccessService
+        protected readonly OutletAccessService $outletAccessService,
+        protected readonly CashierShiftQuery $cashierShiftQuery
     ) {}
 
     public function index(Request $request): Response
@@ -38,21 +38,10 @@ class CashierShiftController extends Controller
             'opened_to' => $request->input('opened_to'),
         ];
 
-        $query = CashierShift::query()
-            ->with(['user:id,name', 'openedBy:id,name', 'closedBy:id,name', 'warehouse:id,code,name'])
-            ->when($filters['cashier_id'], fn (Builder $builder, $cashierId) => $builder->where('user_id', $cashierId))
-            ->when($filters['status'], fn (Builder $builder, $status) => $builder->where('status', $status))
-            ->when($filters['opened_from'], fn (Builder $builder, $date) => $builder->whereDate('opened_at', '>=', $date))
-            ->when($filters['opened_to'], fn (Builder $builder, $date) => $builder->whereDate('opened_at', '<=', $date))
-            ->latest('opened_at');
-
-        $query = $this->cashierShiftService->visibleToUser($query, $request->user());
-
-        $shifts = $query->paginate($this->perPage())->withQueryString();
-        $shifts->through(fn (CashierShift $shift) => $this->transformShift($shift));
+        $shifts = $this->cashierShiftQuery->paginate($request->user(), $filters, $this->perPage());
 
         $activeShift = $this->cashierShiftService->getActiveShiftForUser($request->user()->id);
-        $cashiers = $this->visibleCashiers($request);
+        $cashiers = $this->cashierShiftQuery->visibleCashiers($request->user());
 
         $warehouses = $this->outletAccessService->salesWarehousesFor($request->user());
 
@@ -60,7 +49,7 @@ class CashierShiftController extends Controller
             'shifts' => $shifts,
             'filters' => $filters,
             'cashiers' => $cashiers,
-            'activeShift' => $activeShift ? $this->transformShift($activeShift) : null,
+            'activeShift' => $activeShift ? $this->cashierShiftQuery->transform($activeShift) : null,
             'warehouses' => $warehouses,
             'canForceClose' => $request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'),
         ]);
@@ -68,10 +57,10 @@ class CashierShiftController extends Controller
 
     public function show(Request $request, CashierShift $cashierShift): Response
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
         return Inertia::render('Dashboard/CashierShifts/Show', [
-            'cashierShift' => $this->transformShift($cashierShift),
+            'cashierShift' => $this->cashierShiftQuery->transform($cashierShift),
             'canForceClose' => $request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'),
         ]);
     }
@@ -97,7 +86,7 @@ class CashierShiftController extends Controller
             module: 'cashier_shifts',
             auditable: $shift,
             description: 'Shift kasir dibuka.',
-            after: $this->shiftAuditPayload($shift),
+            after: $this->cashierShiftQuery->auditPayload($shift),
             meta: [
                 'cashier_id' => $shift->user_id,
                 'opened_by' => $shift->opened_by,
@@ -113,13 +102,11 @@ class CashierShiftController extends Controller
 
     public function close(CloseCashierShiftRequest $request, CashierShift $cashierShift, ConfirmPasswordForForceCloseRequest $confirmPasswordRequest): RedirectResponse
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
-        $before = $this->shiftAuditPayload($cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
+        $before = $this->cashierShiftQuery->auditPayload($cashierShift);
         $forceClose = $cashierShift->user_id !== $request->user()->id;
 
-        if ($forceClose && ! ($request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'))) {
-            abort(403);
-        }
+        abort_unless(Gate::forUser($request->user())->allows('close', $cashierShift), 403);
 
         if ($forceClose && ! $confirmPasswordRequest->recentlyConfirmed()) {
             $request->session()->put('url.intended', $request->headers->get('referer') ?: route('cashier-shifts.show', $cashierShift));
@@ -158,7 +145,7 @@ class CashierShiftController extends Controller
             auditable: $closedShift,
             description: $forceClose ? 'Shift kasir ditutup paksa.' : 'Shift kasir ditutup.',
             before: $before,
-            after: $this->shiftAuditPayload($closedShift),
+            after: $this->cashierShiftQuery->auditPayload($closedShift),
             meta: [
                 'cashier_id' => $closedShift->user_id,
                 'closed_by' => $closedShift->closed_by,
@@ -168,19 +155,13 @@ class CashierShiftController extends Controller
         return to_route('cashier-shifts.show', $closedShift)->with('success', 'Shift kasir berhasil ditutup.');
     }
 
-    public function storeCashMovement(Request $request, CashierShift $cashierShift): RedirectResponse
+    public function storeCashMovement(StoreCashMovementRequest $request, CashierShift $cashierShift): RedirectResponse
     {
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
-        if ($cashierShift->user_id !== $request->user()->id && ! ($request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'))) {
-            abort(403);
-        }
+        abort_unless(Gate::forUser($request->user())->allows('cashMovement', $cashierShift), 403);
 
-        $validated = $request->validate([
-            'type' => ['required', 'in:in,out'],
-            'amount' => ['required', 'integer', 'min:1'],
-            'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $this->cashierShiftService->recordCashMovement(
             shift: $cashierShift,
@@ -197,123 +178,11 @@ class CashierShiftController extends Controller
     {
         abort_unless(in_array(strtoupper($type), ['X', 'Z'], true), 404);
 
-        $cashierShift = $this->resolveVisibleShift($request, $cashierShift);
+        $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
         $service = app(ThermalPrintService::class);
         $html = $service->generateShiftReportHtml($cashierShift, strtoupper($type));
 
         return response($html)->header('Content-Type', 'text/html; charset=utf-8');
-    }
-
-    protected function resolveVisibleShift(Request $request, CashierShift $cashierShift): CashierShift
-    {
-        $query = CashierShift::query()
-            ->with(['user:id,name', 'openedBy:id,name', 'closedBy:id,name', 'warehouse:id,code,name'])
-            ->whereKey($cashierShift->id);
-
-        $query = $this->cashierShiftService->visibleToUser($query, $request->user());
-
-        return $query->firstOrFail();
-    }
-
-    protected function visibleCashiers(Request $request)
-    {
-        $user = $request->user();
-
-        if ($user->isSuperAdmin()) {
-            return User::query()->orderBy('name')->get(['id', 'name']);
-        }
-
-        if (! $user->can('cashier-shifts-force-close')) {
-            return collect([$user->only(['id', 'name'])]);
-        }
-
-        if (Outlet::active()->count() <= 1) {
-            return User::query()->orderBy('name')->get(['id', 'name']);
-        }
-
-        $outletIds = $this->outletAccessService->accessibleOutlets($user)->pluck('id')->all();
-
-        return User::query()
-            ->where(function (Builder $query) use ($user, $outletIds) {
-                $query->whereKey($user->id);
-                if ($outletIds !== []) {
-                    $query->orWhereHas('outlets', fn (Builder $outlets) => $outlets->whereIn('outlets.id', $outletIds));
-                }
-            })
-            ->orderBy('name')
-            ->get(['id', 'name']);
-    }
-
-    protected function transformShift(CashierShift $shift): array
-    {
-        $summary = $this->cashierShiftService->calculateSummary($shift);
-
-        return [
-            'id' => $shift->id,
-            'status' => $shift->status,
-            'opened_at' => optional($shift->opened_at)?->toISOString(),
-            'closed_at' => optional($shift->closed_at)?->toISOString(),
-            'opening_cash' => (int) $shift->opening_cash,
-            'expected_cash' => $shift->isOpen() ? $summary['expected_cash'] : (int) $shift->expected_cash,
-            'actual_cash' => $shift->actual_cash !== null ? (int) $shift->actual_cash : null,
-            'cash_difference' => $shift->isOpen()
-                ? null
-                : ($shift->cash_difference !== null ? (int) $shift->cash_difference : null),
-            'cash_sales_total' => $shift->isOpen() ? $summary['cash_sales_total'] : (int) $shift->cash_sales_total,
-            'non_cash_sales_total' => $shift->isOpen() ? $summary['non_cash_sales_total'] : (int) $shift->non_cash_sales_total,
-            'cash_refund_total' => $shift->isOpen() ? $summary['cash_refund_total'] : (int) $shift->cash_refund_total,
-            'non_cash_refund_total' => $shift->isOpen() ? $summary['non_cash_refund_total'] : (int) $shift->non_cash_refund_total,
-            'cash_in_total' => $shift->isOpen() ? $summary['cash_in_total'] : ($summary['cash_in_total'] ?: 0),
-            'cash_out_total' => $shift->isOpen() ? $summary['cash_out_total'] : ($summary['cash_out_total'] ?: 0),
-            'cash_movements' => $shift->cashMovements()
-                ->with('user:id,name')
-                ->latest()
-                ->get()
-                ->map(fn (ShiftCashMovement $movement) => [
-                    'id' => $movement->id,
-                    'type' => $movement->type,
-                    'amount' => (int) $movement->amount,
-                    'note' => $movement->note,
-                    'user' => $movement->user?->name,
-                    'created_at' => optional($movement->created_at)?->toISOString(),
-                ])
-                ->values()
-                ->all(),
-            'transactions_count' => $shift->isOpen() ? $summary['transactions_count'] : (int) $shift->transactions_count,
-            'sales_returns_count' => $shift->isOpen() ? $summary['sales_returns_count'] : (int) $shift->sales_returns_count,
-            'notes' => $shift->notes,
-            'close_notes' => $shift->close_notes,
-            'warehouse' => $shift->warehouse ? [
-                'id' => $shift->warehouse->id,
-                'code' => $shift->warehouse->code,
-                'name' => $shift->warehouse->name,
-            ] : null,
-            'user' => $shift->user ? [
-                'id' => $shift->user->id,
-                'name' => $shift->user->name,
-            ] : null,
-            'opened_by' => $shift->openedBy ? [
-                'id' => $shift->openedBy->id,
-                'name' => $shift->openedBy->name,
-            ] : null,
-            'closed_by' => $shift->closedBy ? [
-                'id' => $shift->closedBy->id,
-                'name' => $shift->closedBy->name,
-            ] : null,
-        ];
-    }
-
-    protected function shiftAuditPayload(CashierShift $shift): array
-    {
-        return [
-            'status' => $shift->status,
-            'opening_cash' => (int) $shift->opening_cash,
-            'expected_cash' => (int) ($shift->expected_cash ?? $shift->opening_cash),
-            'actual_cash' => $shift->actual_cash !== null ? (int) $shift->actual_cash : null,
-            'cash_difference' => $shift->cash_difference !== null ? (int) $shift->cash_difference : null,
-            'transactions_count' => (int) ($shift->transactions_count ?? 0),
-            'sales_returns_count' => (int) ($shift->sales_returns_count ?? 0),
-        ];
     }
 }

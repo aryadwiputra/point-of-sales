@@ -2,26 +2,36 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\BankAccountController as AppsBankAccountController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\BankAccount\StoreBankAccountRequest;
+use App\Http\Requests\BankAccount\UpdateBankAccountOrderRequest;
+use App\Http\Requests\BankAccount\UpdateBankAccountRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\BankAccount;
+use App\Queries\BankAccounts\BankAccountQuery;
+use App\Services\AuditLogService;
+use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-class BankAccountController extends AppsBankAccountController
+class BankAccountController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+        private readonly OutletAccessService $outletAccessService,
+        private readonly BankAccountQuery $bankAccountQuery,
+    ) {}
 
     /**
      * GET /api/v1/settings/bank-accounts
      */
     public function listBankAccounts(Request $request): JsonResponse
     {
-        $bankAccounts = BankAccount::forOutlet($this->outletAccessService->activeOutlet($request))
-            ->ordered()
-            ->get();
+        $bankAccounts = $this->bankAccountQuery->forOutlet($this->outletAccessService->activeOutlet($request));
 
         return $this->ok($bankAccounts);
     }
@@ -29,19 +39,9 @@ class BankAccountController extends AppsBankAccountController
     /**
      * POST /api/v1/settings/bank-accounts
      */
-    public function storeBankAccount(Request $request): JsonResponse
+    public function storeBankAccount(StoreBankAccountRequest $request): JsonResponse
     {
-        if (! $request->hasFile('logo')) {
-            $request->request->remove('logo');
-        }
-
-        $validated = $request->validate([
-            'bank_name' => ['required', 'string', 'max:100'],
-            'account_number' => ['required', 'string', 'max:50'],
-            'account_name' => ['required', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg', 'max:1024'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $logoPath = null;
         if ($request->hasFile('logo')) {
@@ -65,7 +65,7 @@ class BankAccountController extends AppsBankAccountController
             module: 'bank_accounts',
             auditable: $bankAccount,
             description: 'Rekening bank ditambahkan.',
-            after: $this->bankAccountPayload($bankAccount)
+            after: $this->bankAccountQuery->payload($bankAccount)
         );
 
         return $this->created($bankAccount->fresh());
@@ -74,23 +74,13 @@ class BankAccountController extends AppsBankAccountController
     /**
      * PUT /api/v1/settings/bank-accounts/{bankAccount}
      */
-    public function updateBankAccount(Request $request, BankAccount $bankAccount): JsonResponse
+    public function updateBankAccount(UpdateBankAccountRequest $request, BankAccount $bankAccount): JsonResponse
     {
-        $this->ensureVisible($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
 
-        $before = $this->bankAccountPayload($bankAccount);
+        $before = $this->bankAccountQuery->payload($bankAccount);
 
-        if (! $request->hasFile('logo')) {
-            $request->request->remove('logo');
-        }
-
-        $validated = $request->validate([
-            'bank_name' => ['required', 'string', 'max:100'],
-            'account_number' => ['required', 'string', 'max:50'],
-            'account_name' => ['required', 'string', 'max:100'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,svg', 'max:1024'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $logoPath = $bankAccount->logo;
         if ($request->hasFile('logo')) {
@@ -114,7 +104,7 @@ class BankAccountController extends AppsBankAccountController
             auditable: $bankAccount,
             description: 'Rekening bank diperbarui.',
             before: $before,
-            after: $this->bankAccountPayload($bankAccount->fresh())
+            after: $this->bankAccountQuery->payload($bankAccount->fresh())
         );
 
         return $this->ok($bankAccount->fresh());
@@ -125,7 +115,7 @@ class BankAccountController extends AppsBankAccountController
      */
     public function destroyBankAccount(BankAccount $bankAccount): JsonResponse
     {
-        $this->ensureVisible($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
 
         if ($bankAccount->transactions()->exists()) {
             throw ValidationException::withMessages([
@@ -133,7 +123,7 @@ class BankAccountController extends AppsBankAccountController
             ]);
         }
 
-        $before = $this->bankAccountPayload($bankAccount);
+        $before = $this->bankAccountQuery->payload($bankAccount);
 
         if ($bankAccount->logo) {
             Storage::disk('public')->delete($bankAccount->logo);
@@ -156,7 +146,7 @@ class BankAccountController extends AppsBankAccountController
      */
     public function toggleActiveApi(BankAccount $bankAccount): JsonResponse
     {
-        $this->ensureVisible($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
 
         $bankAccount->update(['is_active' => ! $bankAccount->is_active]);
 
@@ -166,8 +156,8 @@ class BankAccountController extends AppsBankAccountController
             module: 'bank_accounts',
             auditable: $bankAccount,
             description: "Status rekening bank {$status}.",
-            before: $this->bankAccountPayload($bankAccount),
-            after: $this->bankAccountPayload($bankAccount->fresh())
+            before: $this->bankAccountQuery->payload($bankAccount),
+            after: $this->bankAccountQuery->payload($bankAccount->fresh())
         );
 
         return $this->ok($bankAccount->fresh());
@@ -176,14 +166,11 @@ class BankAccountController extends AppsBankAccountController
     /**
      * POST /api/v1/settings/bank-accounts/order
      */
-    public function updateOrder(Request $request): JsonResponse
+    public function updateOrder(UpdateBankAccountOrderRequest $request): JsonResponse
     {
         $outlet = $this->outletAccessService->activeOutlet($request);
 
-        $validated = $request->validate([
-            'order' => ['required', 'array'],
-            'order.*' => ['integer', 'exists:bank_accounts,id'],
-        ]);
+        $validated = $request->validated();
 
         $beforeOrder = BankAccount::forOutlet($outlet)
             ->ordered()

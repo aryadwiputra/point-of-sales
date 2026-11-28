@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BankAccount\StoreBankAccountRequest;
+use App\Http\Requests\BankAccount\UpdateBankAccountOrderRequest;
+use App\Http\Requests\BankAccount\UpdateBankAccountRequest;
 use App\Models\BankAccount;
+use App\Queries\BankAccounts\BankAccountQuery;
 use App\Services\AuditLogService;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -14,7 +17,8 @@ class BankAccountController extends Controller
 {
     public function __construct(
         protected readonly AuditLogService $auditLogService,
-        protected readonly OutletAccessService $outletAccessService
+        protected readonly OutletAccessService $outletAccessService,
+        protected readonly BankAccountQuery $bankAccountQuery
     ) {}
 
     /**
@@ -46,7 +50,7 @@ class BankAccountController extends Controller
      */
     public function edit(BankAccount $bankAccount)
     {
-        $this->ensureVisible($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
 
         return Inertia::render('Dashboard/Settings/BankAccountForm', [
             'bankAccount' => $bankAccount,
@@ -56,19 +60,9 @@ class BankAccountController extends Controller
     /**
      * Store a new bank account
      */
-    public function store(Request $request)
+    public function store(StoreBankAccountRequest $request)
     {
-        if (! $request->hasFile('logo')) {
-            $request->request->remove('logo');
-        }
-
-        $validated = $request->validate([
-            'bank_name' => 'required|string|max:100',
-            'account_number' => 'required|string|max:50',
-            'account_name' => 'required|string|max:100',
-            'logo' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:1024',
-            'is_active' => 'nullable|boolean',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('logo')) {
             $validated['logo'] = $request->file('logo')->store('bank-logos', 'public');
@@ -86,7 +80,7 @@ class BankAccountController extends Controller
             module: 'bank_accounts',
             auditable: $bankAccount,
             description: 'Rekening bank ditambahkan.',
-            after: $this->bankAccountPayload($bankAccount)
+            after: $this->bankAccountQuery->payload($bankAccount)
         );
 
         return redirect()
@@ -97,22 +91,12 @@ class BankAccountController extends Controller
     /**
      * Update bank account
      */
-    public function update(Request $request, BankAccount $bankAccount)
+    public function update(UpdateBankAccountRequest $request, BankAccount $bankAccount)
     {
-        $this->ensureVisible($bankAccount);
-        $before = $this->bankAccountPayload($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
+        $before = $this->bankAccountQuery->payload($bankAccount);
 
-        if (! $request->hasFile('logo')) {
-            $request->request->remove('logo');
-        }
-
-        $validated = $request->validate([
-            'bank_name' => 'required|string|max:100',
-            'account_number' => 'required|string|max:50',
-            'account_name' => 'required|string|max:100',
-            'logo' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:1024',
-            'is_active' => 'nullable|boolean',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('logo')) {
             if ($bankAccount->logo) {
@@ -131,7 +115,7 @@ class BankAccountController extends Controller
             auditable: $bankAccount,
             description: 'Rekening bank diperbarui.',
             before: $before,
-            after: $this->bankAccountPayload($bankAccount->fresh())
+            after: $this->bankAccountQuery->payload($bankAccount->fresh())
         );
 
         return redirect()
@@ -144,8 +128,8 @@ class BankAccountController extends Controller
      */
     public function destroy(BankAccount $bankAccount)
     {
-        $this->ensureVisible($bankAccount);
-        $before = $this->bankAccountPayload($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
+        $before = $this->bankAccountQuery->payload($bankAccount);
 
         // Check if used in transactions
         if ($bankAccount->transactions()->exists()) {
@@ -179,8 +163,8 @@ class BankAccountController extends Controller
      */
     public function toggleActive(BankAccount $bankAccount)
     {
-        $this->ensureVisible($bankAccount);
-        $before = $this->bankAccountPayload($bankAccount);
+        $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
+        $before = $this->bankAccountQuery->payload($bankAccount);
 
         $bankAccount->update([
             'is_active' => ! $bankAccount->is_active,
@@ -194,7 +178,7 @@ class BankAccountController extends Controller
             auditable: $bankAccount,
             description: "Status rekening bank {$status}.",
             before: $before,
-            after: $this->bankAccountPayload($bankAccount->fresh())
+            after: $this->bankAccountQuery->payload($bankAccount->fresh())
         );
 
         return redirect()
@@ -205,13 +189,10 @@ class BankAccountController extends Controller
     /**
      * Update sort order
      */
-    public function updateOrder(Request $request)
+    public function updateOrder(UpdateBankAccountOrderRequest $request)
     {
         $outlet = $this->outletAccessService->activeOutlet($request);
-        $validated = $request->validate([
-            'order' => 'required|array',
-            'order.*' => 'integer|exists:bank_accounts,id',
-        ]);
+        $validated = $request->validated();
 
         $beforeOrder = BankAccount::forOutlet($outlet)->ordered()
             ->get(['id', 'bank_name', 'sort_order'])
@@ -245,26 +226,5 @@ class BankAccountController extends Controller
         );
 
         return response()->json(['success' => true]);
-    }
-
-    protected function bankAccountPayload(BankAccount $bankAccount): array
-    {
-        return [
-            'bank_name' => $bankAccount->bank_name,
-            'account_number_masked' => $this->auditLogService->maskAccountNumber($bankAccount->account_number),
-            'account_name' => $bankAccount->account_name,
-            'is_active' => (bool) $bankAccount->is_active,
-            'sort_order' => (int) $bankAccount->sort_order,
-        ];
-    }
-
-    protected function ensureVisible(BankAccount $bankAccount): void
-    {
-        abort_unless(
-            BankAccount::forOutlet($this->outletAccessService->activeOutlet(request()))
-                ->whereKey($bankAccount->id)
-                ->exists(),
-            404
-        );
     }
 }
