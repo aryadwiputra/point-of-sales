@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayableStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,6 +25,7 @@ class Payable extends Model
         'total' => 'float',
         'paid' => 'float',
         'due_date' => 'date',
+        'status' => PayableStatus::class,
     ];
 
     protected $appends = [
@@ -53,7 +55,7 @@ class Payable extends Model
 
     public function getAgingBucketAttribute(): string
     {
-        if ($this->status === 'paid') {
+        if ($this->status === PayableStatus::Paid) {
             return 'paid';
         }
 

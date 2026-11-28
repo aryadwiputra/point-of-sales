@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\SalesReturnStatus;
+use App\Enums\SalesReturnType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,6 +32,8 @@ class SalesReturn extends Model
         'customer_id' => 'integer',
         'cashier_id' => 'integer',
         'cashier_shift_id' => 'integer',
+        'status' => SalesReturnStatus::class,
+        'return_type' => SalesReturnType::class,
         'refund_amount' => 'integer',
         'credited_amount' => 'integer',
         'total_return_amount' => 'integer',
@@ -73,6 +77,6 @@ class SalesReturn extends Model
 
     public function isDraft(): bool
     {
-        return $this->status === 'draft';
+        return $this->status === SalesReturnStatus::Draft;
     }
 }

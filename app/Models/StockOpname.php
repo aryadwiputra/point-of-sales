@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\StockOpnameStatus;
+use App\Models\Concerns\HasDateRangeScope;
+use App\Models\Concerns\HasStatusFilterScope;
+use App\Models\Concerns\HasWarehouseScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class StockOpname extends Model
 {
+    use HasDateRangeScope;
     use HasFactory;
+    use HasStatusFilterScope;
+    use HasWarehouseScope;
 
     protected $fillable = [
         'code',
@@ -24,6 +31,7 @@ class StockOpname extends Model
         'created_by' => 'integer',
         'finalized_by' => 'integer',
         'finalized_at' => 'datetime',
+        'status' => StockOpnameStatus::class,
     ];
 
     public function items()
@@ -48,6 +56,6 @@ class StockOpname extends Model
 
     public function isDraft(): bool
     {
-        return $this->status === 'draft';
+        return $this->status === StockOpnameStatus::Draft;
     }
 }

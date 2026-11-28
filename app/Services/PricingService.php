@@ -58,9 +58,13 @@ class PricingService
     public function previewCart(iterable $carts, ?Customer $customer = null, ?CarbonInterface $at = null, ?Outlet $outlet = null): array
     {
         $cartCollection = collect($carts)
-            ->filter(fn ($cart) => $cart instanceof Cart && $cart->product)
+            ->filter(fn ($cart) => $cart instanceof Cart && $cart->product_id)
             ->values();
-        $outlet ??= collect($carts)->first()?->warehouse?->outlet;
+        $cartCollection->each(fn (Cart $cart) => $cart->loadMissing(['product', 'modifiers', 'warehouse.outlet']));
+        $cartCollection = $cartCollection
+            ->filter(fn ($cart) => $cart->product)
+            ->values();
+        $outlet ??= $cartCollection->first()?->warehouse?->outlet;
         $rules = $this->getActiveRules($at, $outlet);
 
         return $this->buildPreview($cartCollection, $customer, $rules, $outlet);
@@ -69,7 +73,11 @@ class PricingService
     public function previewCartWithRules(iterable $carts, ?Customer $customer, Collection $rules, ?Outlet $outlet = null): array
     {
         $cartCollection = collect($carts)
-            ->filter(fn ($cart) => $cart instanceof Cart && $cart->product)
+            ->filter(fn ($cart) => $cart instanceof Cart && $cart->product_id)
+            ->values();
+        $cartCollection->each(fn (Cart $cart) => $cart->loadMissing(['product', 'modifiers', 'warehouse.outlet']));
+        $cartCollection = $cartCollection
+            ->filter(fn ($cart) => $cart->product)
             ->values();
 
         return $this->buildPreview($cartCollection, $customer, $rules->values(), $outlet);

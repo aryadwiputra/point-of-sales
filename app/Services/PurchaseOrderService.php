@@ -90,7 +90,7 @@ class PurchaseOrderService
                 module: 'purchase',
                 auditable: $order,
                 description: 'Purchase order '.$order->document_number.' dipesan ke supplier.',
-                before: ['status' => $before->status],
+                before: ['status' => $before->status?->value],
                 after: ['status' => 'ordered'],
                 meta: ['purchase_order_id' => $order->id],
             );
@@ -111,7 +111,7 @@ class PurchaseOrderService
                 module: 'purchase',
                 auditable: $order,
                 description: 'Purchase order '.$order->document_number.' dibatalkan.',
-                before: ['status' => $before->status],
+                before: ['status' => $before->status?->value],
                 after: ['status' => 'cancelled'],
                 meta: ['purchase_order_id' => $order->id],
             );

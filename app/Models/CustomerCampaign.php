@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasStatusFilterScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CustomerCampaign extends Model
 {
     use HasFactory;
+    use HasStatusFilterScope;
 
     public const TYPE_PROMO_BROADCAST = 'promo_broadcast';
 

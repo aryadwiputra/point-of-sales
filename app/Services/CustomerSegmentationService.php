@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\CustomerSegment;
 use App\Models\CustomerSegmentMembership;
@@ -238,14 +239,14 @@ class CustomerSegmentationService
     private function matchesCreditCustomer(Customer $customer): bool
     {
         return $customer->receivables
-            ->filter(fn ($receivable) => $receivable->status !== 'paid' && $receivable->remaining > 0)
+            ->filter(fn ($receivable) => $receivable->status !== PaymentStatus::Paid && $receivable->remaining > 0)
             ->isNotEmpty();
     }
 
     private function matchesOverdueCustomer(Customer $customer): bool
     {
         return $customer->receivables
-            ->filter(fn ($receivable) => $receivable->status !== 'paid' && $receivable->due_date && now()->gt($receivable->due_date))
+            ->filter(fn ($receivable) => $receivable->status !== PaymentStatus::Paid && $receivable->due_date && now()->gt($receivable->due_date))
             ->isNotEmpty();
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentStatus;
+use App\Models\Concerns\HasStatusFilterScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrder extends Model
 {
     use HasFactory;
+    use HasStatusFilterScope;
 
     protected $fillable = [
         'supplier_id',
@@ -21,6 +24,7 @@ class PurchaseOrder extends Model
     ];
 
     protected $casts = [
+        'status' => DocumentStatus::class,
         'ordered_at' => 'datetime',
         'completed_at' => 'datetime',
     ];

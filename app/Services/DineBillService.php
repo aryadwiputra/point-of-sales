@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DineBillStatus;
 use App\Models\DineBill;
 use App\Models\DineOrder;
 use App\Models\DineOrderItem;
@@ -199,8 +200,8 @@ class DineBillService
                 }
 
                 return in_array($item->bill->status, [
-                    DineBill::STATUS_OPEN,
-                    DineBill::STATUS_PENDING_APPROVAL,
+                    DineBillStatus::Open,
+                    DineBillStatus::PendingApproval,
                 ], true);
             });
 
@@ -219,9 +220,9 @@ class DineBillService
 
     public function assertBillModifiable(DineBill $bill): void
     {
-        if ($bill->status !== DineBill::STATUS_OPEN) {
+        if ($bill->status !== DineBillStatus::Open) {
             throw ValidationException::withMessages([
-                'bill' => 'Bill tidak dapat diubah pada status '.$bill->status.'.',
+                'bill' => 'Bill tidak dapat diubah pada status '.$bill->status->value.'.',
             ]);
         }
     }

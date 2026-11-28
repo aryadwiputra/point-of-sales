@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DineBillStatus;
 use App\Models\DineBill;
 use App\Models\DineOrder;
 use App\Models\DineOrderItem;
@@ -273,11 +274,11 @@ class DineSessionService
                         'guest_count' => $session->guest_count,
                         'opened_at' => $session->opened_at?->toISOString(),
                         'open_bill_count' => $session->bills->whereIn('status', [
-                            DineBill::STATUS_OPEN,
-                            DineBill::STATUS_PENDING_APPROVAL,
+                            DineBillStatus::Open,
+                            DineBillStatus::PendingApproval,
                         ])->count(),
                         'running_total' => (int) $session->bills
-                            ->whereNotIn('status', [DineBill::STATUS_VOID])
+                            ->whereNotIn('status', [DineBillStatus::Void])
                             ->sum('grand_total'),
                     ],
                 ];
@@ -307,6 +308,9 @@ class DineSessionService
 
     private function assertSameOutlet(DineSession $source, DineSession $target): void
     {
+        $source->loadMissing('table.area');
+        $target->loadMissing('table.area');
+
         $sourceOutlet = $source->table?->area?->outlet_id;
         $targetOutlet = $target->table?->area?->outlet_id;
 

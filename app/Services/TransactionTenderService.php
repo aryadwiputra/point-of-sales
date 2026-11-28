@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentStatus;
 use App\Models\BankAccount;
 use App\Models\Outlet;
 use App\Models\PaymentSetting;
@@ -176,20 +177,24 @@ class TransactionTenderService
         $statuses = [];
 
         foreach ($tenders as $tender) {
-            $statuses[] = is_array($tender)
+            $status = is_array($tender)
                 ? ($tender['payment_status'] ?? null)
                 : $tender->payment_status;
+
+            $statuses[] = $status instanceof PaymentStatus
+                ? $status
+                : PaymentStatus::tryFrom((string) $status);
         }
 
-        if (in_array(TransactionTender::STATUS_FAILED, $statuses, true)) {
-            return 'failed';
+        if (in_array(PaymentStatus::Failed, $statuses, true)) {
+            return PaymentStatus::Failed->value;
         }
 
-        if (in_array(TransactionTender::STATUS_PENDING, $statuses, true)) {
-            return 'pending';
+        if (in_array(PaymentStatus::Pending, $statuses, true)) {
+            return PaymentStatus::Pending->value;
         }
 
-        return 'paid';
+        return PaymentStatus::Paid->value;
     }
 
     public function resolveQrisGateway(?Outlet $outlet = null): ?string

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\DineOrderStatus;
+use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,9 +53,11 @@ class DineOrder extends Model
     protected function casts(): array
     {
         return [
+            'status' => DineOrderStatus::class,
             'subtotal' => 'integer',
             'item_count' => 'integer',
             'submitted_at' => 'datetime',
+            'payment_status' => PaymentStatus::class,
         ];
     }
 
@@ -108,6 +112,6 @@ class DineOrder extends Model
 
     public function isPending(): bool
     {
-        return $this->status === self::STATUS_SUBMITTED;
+        return $this->status === DineOrderStatus::Submitted;
     }
 }

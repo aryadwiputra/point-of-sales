@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DineBillStatus;
 use App\Models\Cart;
 use App\Models\CashierShift;
 use App\Models\DineBill;
@@ -40,9 +41,9 @@ class DineStaffOrderService
         return DB::transaction(function () use ($userId, $bill, $shift) {
             $bill = DineBill::query()->lockForUpdate()->findOrFail($bill->id);
 
-            if ($bill->status !== DineBill::STATUS_OPEN) {
+            if ($bill->status !== DineBillStatus::Open) {
                 throw ValidationException::withMessages([
-                    'bill' => 'Bill tidak dapat menerima pesanan pada status '.$bill->status.'.',
+                    'bill' => 'Bill tidak dapat menerima pesanan pada status '.$bill->status->value.'.',
                 ]);
             }
 

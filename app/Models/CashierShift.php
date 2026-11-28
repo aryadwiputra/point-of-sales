@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CashierShiftStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -54,6 +55,7 @@ class CashierShift extends Model
         'transactions_count' => 'integer',
         'sales_returns_count' => 'integer',
         'cash_difference' => 'integer',
+        'status' => CashierShiftStatus::class,
     ];
 
     public function user()
@@ -98,6 +100,6 @@ class CashierShift extends Model
 
     public function isOpen(): bool
     {
-        return $this->status === self::STATUS_OPEN;
+        return $this->status === CashierShiftStatus::Open;
     }
 }

@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\KitchenItemStatus;
+use App\Enums\KitchenTicketStatus;
+use App\Enums\OrderType;
 use App\Models\DineOrder;
 use App\Models\DineOrderItem;
 use App\Models\KitchenStation;
@@ -143,7 +146,7 @@ class KitchenTicketService
             return;
         }
 
-        if (! in_array($transaction->order_type, ['takeaway', 'delivery'], true)) {
+        if (! in_array($transaction->order_type, [OrderType::Takeaway, OrderType::Delivery], true)) {
             return;
         }
 
@@ -192,7 +195,7 @@ class KitchenTicketService
                     'dine_order_id' => null,
                     'outlet_id' => $outletId,
                     'status' => KitchenTicket::STATUS_OPEN,
-                    'order_type' => $transaction->order_type,
+                    'order_type' => $transaction->order_type?->value,
                     'placed_at' => now(),
                 ],
             );
@@ -340,7 +343,7 @@ class KitchenTicketService
             $locked = KitchenTicket::query()->with('station')->whereKey($ticket->id)->lockForUpdate()->firstOrFail();
             abort_unless($this->userCanAccessStation($user, $locked->station), 403);
 
-            if ($locked->status !== KitchenTicket::STATUS_READY) {
+            if ($locked->status !== KitchenTicketStatus::Ready) {
                 throw ValidationException::withMessages(['ticket' => 'Tiket hanya bisa dibersihkan setelah semua item siap.']);
             }
 
@@ -370,11 +373,11 @@ class KitchenTicketService
                 ->lockForUpdate()
                 ->first();
 
-            if (! $ticketItem || $ticketItem->status === KitchenTicketItem::STATUS_CANCELLED) {
+            if (! $ticketItem || $ticketItem->status === KitchenItemStatus::Cancelled) {
                 return;
             }
 
-            $wasClosed = $ticketItem->ticket->status === KitchenTicket::STATUS_CLOSED;
+            $wasClosed = $ticketItem->ticket->status === KitchenTicketStatus::Closed;
 
             $ticketItem->update([
                 'status' => KitchenTicketItem::STATUS_CANCELLED,
@@ -406,30 +409,32 @@ class KitchenTicketService
 
     private function applyItemStatus(KitchenTicketItem $item, string $status): void
     {
+        $status = KitchenItemStatus::from($status);
+
         $allowed = [
-            KitchenTicketItem::STATUS_QUEUED => [KitchenTicketItem::STATUS_COOKING],
-            KitchenTicketItem::STATUS_COOKING => [KitchenTicketItem::STATUS_READY, KitchenTicketItem::STATUS_QUEUED],
-            KitchenTicketItem::STATUS_READY => [KitchenTicketItem::STATUS_COOKING],
-            KitchenTicketItem::STATUS_CANCELLED => [],
+            KitchenItemStatus::Queued->value => [KitchenItemStatus::Cooking],
+            KitchenItemStatus::Cooking->value => [KitchenItemStatus::Ready, KitchenItemStatus::Queued],
+            KitchenItemStatus::Ready->value => [KitchenItemStatus::Cooking],
+            KitchenItemStatus::Cancelled->value => [],
         ];
 
-        if (! in_array($status, $allowed[$item->status] ?? [], true)) {
+        if (! in_array($status, $allowed[$item->status->value] ?? [], true)) {
             throw ValidationException::withMessages(['status' => 'Perubahan status item tidak valid.']);
         }
 
         $attributes = ['status' => $status];
 
-        if ($status === KitchenTicketItem::STATUS_COOKING) {
+        if ($status === KitchenItemStatus::Cooking) {
             $attributes['started_at'] = $item->started_at ?? now();
             $attributes['ready_at'] = null;
         }
 
-        if ($status === KitchenTicketItem::STATUS_READY) {
+        if ($status === KitchenItemStatus::Ready) {
             $attributes['ready_at'] = now();
             $attributes['started_at'] = $item->started_at ?? now();
         }
 
-        if ($status === KitchenTicketItem::STATUS_QUEUED) {
+        if ($status === KitchenItemStatus::Queued) {
             $attributes['started_at'] = null;
             $attributes['ready_at'] = null;
         }
@@ -440,7 +445,7 @@ class KitchenTicketService
     private function recomputeTicket(KitchenTicket $ticket): void
     {
         $items = $ticket->items()->get();
-        $active = $items->where('status', '!=', KitchenTicketItem::STATUS_CANCELLED);
+        $active = $items->where('status', '!=', KitchenItemStatus::Cancelled);
 
         if ($active->isEmpty()) {
             $ticket->update([
@@ -452,7 +457,7 @@ class KitchenTicketService
             return;
         }
 
-        if ($active->every(fn (KitchenTicketItem $item) => $item->status === KitchenTicketItem::STATUS_READY)) {
+        if ($active->every(fn (KitchenTicketItem $item) => $item->status === KitchenItemStatus::Ready)) {
             $ticket->update([
                 'status' => KitchenTicket::STATUS_READY,
                 'ready_at' => $ticket->ready_at ?? now(),
@@ -471,7 +476,7 @@ class KitchenTicketService
 
     private function assertTicketEditable(KitchenTicket $ticket): void
     {
-        if (in_array($ticket->status, [KitchenTicket::STATUS_CLOSED, KitchenTicket::STATUS_CANCELLED], true)) {
+        if (in_array($ticket->status, [KitchenTicketStatus::Closed, KitchenTicketStatus::Cancelled], true)) {
             throw ValidationException::withMessages(['ticket' => 'Tiket sudah ditutup.']);
         }
     }

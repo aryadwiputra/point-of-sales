@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DocumentStatus;
 use App\Models\ProductWarehouse;
 use App\Models\StockTransfer;
 use App\Models\StockTransferItem;
@@ -144,7 +145,7 @@ class StockTransferService
                 module: 'stock',
                 auditable: $transfer,
                 description: 'Transfer stok '.$transfer->document_number.' dikirim.',
-                before: ['status' => $before->status],
+                before: ['status' => $before->status?->value],
                 after: ['status' => 'in_transit'],
                 meta: ['stock_transfer_id' => $transfer->id],
             );
@@ -204,7 +205,7 @@ class StockTransferService
                 module: 'stock',
                 auditable: $transfer,
                 description: 'Transfer stok '.$transfer->document_number.' diterima.',
-                before: ['status' => $before->status],
+                before: ['status' => $before->status?->value],
                 after: ['status' => 'completed'],
                 meta: ['stock_transfer_id' => $transfer->id],
             );
@@ -218,7 +219,7 @@ class StockTransferService
             $transfer = StockTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
             $this->ensureWarehouseAccess($userId, $transfer->source_warehouse_id);
 
-            if (! in_array($transfer->status, ['draft', 'in_transit'])) {
+            if (! in_array($transfer->status, [DocumentStatus::Draft, DocumentStatus::InTransit], true)) {
                 throw ValidationException::withMessages([
                     'transfer' => 'Hanya transfer draft atau in_transit yang bisa dibatalkan.',
                 ]);
@@ -251,7 +252,7 @@ class StockTransferService
                 module: 'stock',
                 auditable: $transfer,
                 description: 'Transfer stok '.$transfer->document_number.' dibatalkan.'.($returnStock ? ' Stok dikembalikan ke gudang asal.' : ''),
-                before: ['status' => $before->status],
+                before: ['status' => $before->status?->value],
                 after: ['status' => 'cancelled'],
                 meta: ['stock_transfer_id' => $transfer->id],
             );

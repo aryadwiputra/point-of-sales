@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -45,6 +46,7 @@ class TransactionTender extends Model
             'change' => 'integer',
             'bank_account_id' => 'integer',
             'paid_at' => 'datetime',
+            'payment_status' => PaymentStatus::class,
         ];
     }
 

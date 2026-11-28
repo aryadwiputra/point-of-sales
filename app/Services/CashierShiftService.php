@@ -226,7 +226,7 @@ class CashierShiftService
 
         return [
             'id' => $shift->id,
-            'status' => $shift->status,
+            'status' => $shift->status?->value,
             'opening_cash' => (int) $shift->opening_cash,
             'opened_at' => optional($shift->opened_at)?->toISOString(),
             'notes' => $shift->notes,

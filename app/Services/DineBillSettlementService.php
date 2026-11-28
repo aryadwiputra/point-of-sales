@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DineBillStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DineBill;
 use App\Models\DineOrderItem;
@@ -59,9 +60,9 @@ class DineBillSettlementService
                 ->lockForUpdate()
                 ->findOrFail($bill->id);
 
-            if ($bill->status !== DineBill::STATUS_OPEN) {
+            if ($bill->status !== DineBillStatus::Open) {
                 throw ValidationException::withMessages([
-                    'bill' => 'Bill tidak dapat dibayar pada status '.$bill->status.'.',
+                    'bill' => 'Bill tidak dapat dibayar pada status '.$bill->status->value.'.',
                 ]);
             }
 

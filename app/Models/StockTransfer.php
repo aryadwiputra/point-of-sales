@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ class StockTransfer extends Model
     protected function casts(): array
     {
         return [
+            'status' => DocumentStatus::class,
             'completed_at' => 'datetime',
         ];
     }
@@ -65,16 +67,16 @@ class StockTransfer extends Model
 
     public function isDraft(): bool
     {
-        return $this->status === 'draft';
+        return $this->status === DocumentStatus::Draft;
     }
 
     public function isInTransit(): bool
     {
-        return $this->status === 'in_transit';
+        return $this->status === DocumentStatus::InTransit;
     }
 
     public function isCompleted(): bool
     {
-        return $this->status === 'completed';
+        return $this->status === DocumentStatus::Completed;
     }
 }

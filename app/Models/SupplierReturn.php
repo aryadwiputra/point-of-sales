@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasStatusFilterScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SupplierReturn extends Model
 {
     use HasFactory;
+    use HasStatusFilterScope;
 
     protected $fillable = [
         'supplier_id',

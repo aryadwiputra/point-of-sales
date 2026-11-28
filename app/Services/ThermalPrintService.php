@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\OrderType;
 use App\Models\CashierShift;
 use App\Models\Setting;
 use App\Models\ShiftCashMovement;
@@ -31,9 +32,8 @@ class ThermalPrintService
         $lines[] = $this->left('Tgl: '.($transaction->created_at?->format('d/m/Y H:i') ?? ''), $maxWidth);
         $lines[] = $this->left('Kasir: '.($transaction->cashier?->name ?? '-'), $maxWidth);
         $lines[] = $this->left('Pelanggan: '.($transaction->customer?->name ?? 'Umum'), $maxWidth);
-        if ($transaction->order_type) {
-            $labels = ['in_store' => 'Di Tempat', 'takeaway' => 'Bawa Pulang', 'delivery' => 'Diantar'];
-            $lines[] = $this->left('Tipe: '.($labels[$transaction->order_type] ?? $transaction->order_type), $maxWidth);
+        if ($transaction->order_type instanceof OrderType) {
+            $lines[] = $this->left('Tipe: '.$transaction->order_type->label(), $maxWidth);
         }
         $lines[] = $this->line($maxWidth);
 

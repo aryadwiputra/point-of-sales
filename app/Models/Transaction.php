@@ -2,13 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\OrderType;
+use App\Enums\PaymentStatus;
+use App\Models\Concerns\HasDateRangeScope;
+use App\Models\Concerns\HasWarehouseScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Transaction extends Model
 {
+    use HasDateRangeScope;
     use HasFactory;
+    use HasWarehouseScope;
 
     protected static function booted(): void
     {
@@ -73,6 +79,8 @@ class Transaction extends Model
         'tax_rate' => 'decimal:2',
         'tax_total' => 'integer',
         'discount_approved_at' => 'datetime',
+        'payment_status' => PaymentStatus::class,
+        'order_type' => OrderType::class,
     ];
 
     public function details()
@@ -163,6 +171,24 @@ class Transaction extends Model
     public function discountApprovalLogs()
     {
         return $this->hasMany(DiscountApprovalLog::class);
+    }
+
+    public function scopeForOutlet($query, ?int $outletId)
+    {
+        if ($outletId === null) {
+            return $query;
+        }
+
+        return $query->whereHas('warehouse', fn ($warehouse) => $warehouse->where('outlet_id', $outletId));
+    }
+
+    public function scopeForCashier($query, ?int $cashierId)
+    {
+        if ($cashierId === null) {
+            return $query;
+        }
+
+        return $query->where('cashier_id', $cashierId);
     }
 
     public function needsDiscountApproval(): bool

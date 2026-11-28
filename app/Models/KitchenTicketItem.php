@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\KitchenItemStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +43,7 @@ class KitchenTicketItem extends Model
         'dine_order_item_id' => 'integer',
         'transaction_detail_id' => 'integer',
         'qty' => 'integer',
+        'status' => KitchenItemStatus::class,
         'started_at' => 'datetime',
         'ready_at' => 'datetime',
         'cancelled_at' => 'datetime',
@@ -64,6 +66,6 @@ class KitchenTicketItem extends Model
 
     public function isActive(): bool
     {
-        return $this->status !== self::STATUS_CANCELLED;
+        return $this->status !== KitchenItemStatus::Cancelled;
     }
 }

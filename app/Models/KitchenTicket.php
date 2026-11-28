@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\KitchenTicketStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,7 @@ class KitchenTicket extends Model
         'outlet_id' => 'integer',
         'dine_order_id' => 'integer',
         'transaction_id' => 'integer',
+        'status' => KitchenTicketStatus::class,
         'placed_at' => 'datetime',
         'ready_at' => 'datetime',
         'closed_at' => 'datetime',

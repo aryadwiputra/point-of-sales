@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DineSessionStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,7 @@ class DineSession extends Model
     protected function casts(): array
     {
         return [
+            'status' => DineSessionStatus::class,
             'guest_count' => 'integer',
             'opened_at' => 'datetime',
             'closed_at' => 'datetime',
@@ -66,7 +68,7 @@ class DineSession extends Model
 
     public function isOpen(): bool
     {
-        return $this->status === self::STATUS_OPEN;
+        return $this->status === DineSessionStatus::Open;
     }
 
     public function scopeOpen($query)
