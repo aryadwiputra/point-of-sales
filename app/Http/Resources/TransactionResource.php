@@ -36,7 +36,7 @@ class TransactionResource extends JsonResource
             'cash' => (float) $this->cash,
             'change' => (float) $this->change,
             'payment_method' => $this->payment_method,
-            'payment_status' => $this->payment_status,
+            'payment_status' => $this->payment_status?->value,
             'payment_reference' => $this->payment_reference,
             'payment_url' => $this->payment_url,
             'qr_string' => $this->qr_string,

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\PaymentStatus;
 use App\Models\Transaction;
 use App\Services\StockMutationService;
 use Illuminate\Console\Command;
@@ -54,7 +55,7 @@ class ExpirePendingTransactionsCommand extends Command
                         ->findOrFail($transaction->id);
 
                     // Lost the race with a webhook: status changed meanwhile.
-                    if ($locked->payment_status !== 'pending') {
+                    if ($locked->payment_status !== PaymentStatus::Pending) {
                         return;
                     }
 

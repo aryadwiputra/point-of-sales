@@ -78,7 +78,7 @@ class TransactionsExport implements FromCollection, ShouldAutoSize, WithHeadings
             $transaction->payment_method === 'split'
                 ? 'Split: '.$transaction->tenders->map(fn ($tender) => $tender->method.' '.$tender->amount)->join(', ')
                 : ($transaction->payment_method ?? ''),
-            $transaction->payment_status ?? '',
+            $transaction->payment_status?->value ?? '',
             (int) ($transaction->grand_total - $transaction->discount + ($transaction->shipping_cost ?? 0) - ($transaction->tax_total ?? 0)),
             (int) ($transaction->discount ?? 0),
             (int) ($transaction->shipping_cost ?? 0),

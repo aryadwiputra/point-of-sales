@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentSetting;
 use App\Models\Transaction;
@@ -63,11 +64,11 @@ class PaymentWebhookController extends Controller
             }
 
             // Idempotency guard: ignore late/duplicate webhooks for terminal transactions
-            if (in_array($transaction->payment_status, ['paid', 'failed'])) {
+            if (in_array($transaction->payment_status, [PaymentStatus::Paid, PaymentStatus::Failed], true)) {
                 Log::info('Midtrans Webhook: Transaction already terminal, ignoring', [
                     'provider' => 'midtrans',
                     'order_id' => $orderId,
-                    'payment_status' => $transaction->payment_status,
+                    'payment_status' => $transaction->payment_status?->value,
                 ]);
 
                 return response()->json(['status' => 'success']);
@@ -92,7 +93,7 @@ class PaymentWebhookController extends Controller
                     'paid_at' => $newStatus === 'paid' ? now() : $tender->paid_at,
                 ]);
                 $transaction->update(['payment_status' => app(TransactionTenderService::class)->aggregateStatus(
-                    $transaction->tenders()->get()->map(fn (TransactionTender $t) => ['method' => $t->method, 'payment_status' => $t->payment_status])->all()
+                    $transaction->tenders()->get()->map(fn (TransactionTender $t) => ['method' => $t->method, 'payment_status' => $t->payment_status?->value])->all()
                 )]);
             } else {
                 $transaction->update([
@@ -187,11 +188,11 @@ class PaymentWebhookController extends Controller
             }
 
             // Idempotency guard: ignore late/duplicate webhooks for terminal transactions
-            if (in_array($transaction->payment_status, ['paid', 'failed'])) {
+            if (in_array($transaction->payment_status, [PaymentStatus::Paid, PaymentStatus::Failed], true)) {
                 Log::info('Xendit Webhook: Transaction already terminal, ignoring', [
                     'provider' => 'xendit',
                     'external_id' => $externalId,
-                    'payment_status' => $transaction->payment_status,
+                    'payment_status' => $transaction->payment_status?->value,
                 ]);
 
                 return response()->json(['status' => 'success']);
@@ -213,7 +214,7 @@ class PaymentWebhookController extends Controller
                     'paid_at' => $newStatus === 'paid' ? now() : $tender->paid_at,
                 ]);
                 $transaction->update(['payment_status' => app(TransactionTenderService::class)->aggregateStatus(
-                    $transaction->tenders()->get()->map(fn (TransactionTender $t) => ['method' => $t->method, 'payment_status' => $t->payment_status])->all()
+                    $transaction->tenders()->get()->map(fn (TransactionTender $t) => ['method' => $t->method, 'payment_status' => $t->payment_status?->value])->all()
                 )]);
             } else {
                 $transaction->update([

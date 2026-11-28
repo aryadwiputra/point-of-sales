@@ -16,7 +16,7 @@ class TransactionTenderResource extends JsonResource
             'cash_received' => $this->cash_received !== null ? (float) $this->cash_received : null,
             'change' => (float) $this->change,
             'bank_account_id' => $this->bank_account_id,
-            'payment_status' => $this->payment_status,
+            'payment_status' => $this->payment_status?->value,
             'payment_reference' => $this->payment_reference,
             'payment_url' => $this->payment_url,
             'qr_string' => $this->qr_string,
