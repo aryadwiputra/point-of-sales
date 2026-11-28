@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\Api\StoreCustomerRequest;
+use App\Http\Requests\Customer\Api\UpdateCustomerRequest;
 use App\Http\Resources\CustomerResource;
 use App\Http\Traits\ApiResponder;
 use App\Models\Customer;
 use App\Services\LoyaltyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -42,19 +43,9 @@ class CustomerController extends Controller
     /**
      * POST /api/v1/customers
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreCustomerRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'no_telp' => ['required', 'string', 'max:30', Rule::unique('customers', 'no_telp')],
-            'address' => ['nullable', 'string'],
-            'is_loyalty_member' => ['nullable', 'boolean'],
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-            'province_name' => ['nullable', 'string', 'max:255'],
-            'regency_name' => ['nullable', 'string', 'max:255'],
-            'district_name' => ['nullable', 'string', 'max:255'],
-            'village_name' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $customer = Customer::create([
             'name' => $validated['name'],
@@ -86,19 +77,9 @@ class CustomerController extends Controller
     /**
      * PUT/PATCH /api/v1/customers/{customer}
      */
-    public function update(Request $request, Customer $customer): JsonResponse
+    public function update(UpdateCustomerRequest $request, Customer $customer): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'no_telp' => ['sometimes', 'string', 'max:30', Rule::unique('customers', 'no_telp')->ignore($customer->id)],
-            'address' => ['nullable', 'string'],
-            'is_loyalty_member' => ['nullable', 'boolean'],
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-            'province_name' => ['nullable', 'string', 'max:255'],
-            'regency_name' => ['nullable', 'string', 'max:255'],
-            'district_name' => ['nullable', 'string', 'max:255'],
-            'village_name' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $customer->update($validated);
 

@@ -2,32 +2,32 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\CustomerSegmentController as AppsCustomerSegmentController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CustomerSegment\SaveCustomerSegmentRequest;
+use App\Http\Requests\CustomerSegment\StoreCustomerSegmentMemberRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Customer;
 use App\Models\CustomerSegment;
+use App\Queries\CustomerSegments\CustomerSegmentQuery;
+use App\Services\CustomerSegmentationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CustomerSegmentController extends AppsCustomerSegmentController
+class CustomerSegmentController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly CustomerSegmentationService $segmentationService,
+        private readonly CustomerSegmentQuery $customerSegmentQuery,
+    ) {}
 
     /**
      * GET /api/v1/customer-segments
      */
     public function listSegments(Request $request): JsonResponse
     {
-        $this->segmentationService->ensureDefaultAutoSegments();
-
-        $segments = CustomerSegment::query()
-            ->withCount('memberships')
-            ->when($request->input('search'), fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
-            ->when($request->input('type'), fn ($query, $type) => $query->where('type', $type))
-            ->orderBy('type')
-            ->orderBy('name')
-            ->paginate($this->perPage())
-            ->withQueryString();
+        $segments = $this->customerSegmentQuery->paginate($request, $this->perPage());
 
         return $this->paginated($segments, [
             'rule_types' => [
@@ -41,9 +41,9 @@ class CustomerSegmentController extends AppsCustomerSegmentController
     /**
      * POST /api/v1/customer-segments
      */
-    public function storeSegment(Request $request): JsonResponse
+    public function storeSegment(SaveCustomerSegmentRequest $request): JsonResponse
     {
-        $validated = $this->validateSegment($request);
+        $validated = $request->validated();
         $segment = CustomerSegment::query()->create($validated);
 
         if ($segment->type === CustomerSegment::TYPE_AUTO) {
@@ -58,44 +58,15 @@ class CustomerSegmentController extends AppsCustomerSegmentController
      */
     public function showSegment(CustomerSegment $customerSegment): JsonResponse
     {
-        $customerSegment->load([
-            'memberships.customer' => fn ($query) => $query->select('id', 'name', 'no_telp', 'is_loyalty_member', 'loyalty_tier', 'last_purchase_at'),
-        ]);
-
-        return $this->ok([
-            'segment' => [
-                ...$customerSegment->toArray(),
-                'stats' => $this->segmentationService->segmentStats($customerSegment),
-                'memberships' => $customerSegment->memberships
-                    ->sortByDesc('matched_at')
-                    ->values()
-                    ->map(fn ($membership) => [
-                        'id' => $membership->id,
-                        'source' => $membership->source,
-                        'matched_at' => optional($membership->matched_at)?->toIso8601String(),
-                        'customer' => $membership->customer ? [
-                            'id' => $membership->customer->id,
-                            'name' => $membership->customer->name,
-                            'no_telp' => $membership->customer->no_telp,
-                            'is_loyalty_member' => (bool) $membership->customer->is_loyalty_member,
-                            'loyalty_tier' => $membership->customer->loyalty_tier,
-                            'last_purchase_at' => optional($membership->customer->last_purchase_at)?->toIso8601String(),
-                        ] : null,
-                    ])
-                    ->all(),
-            ],
-            'customers' => Customer::query()
-                ->orderBy('name')
-                ->get(['id', 'name', 'no_telp', 'is_loyalty_member', 'loyalty_tier']),
-        ]);
+        return $this->ok($this->customerSegmentQuery->showData($customerSegment));
     }
 
     /**
      * PUT /api/v1/customer-segments/{customerSegment}
      */
-    public function updateSegment(Request $request, CustomerSegment $customerSegment): JsonResponse
+    public function updateSegment(SaveCustomerSegmentRequest $request, CustomerSegment $customerSegment): JsonResponse
     {
-        $validated = $this->validateSegment($request, $customerSegment);
+        $validated = $request->validated();
         $customerSegment->update($validated);
 
         if ($customerSegment->type === CustomerSegment::TYPE_AUTO) {
@@ -118,13 +89,9 @@ class CustomerSegmentController extends AppsCustomerSegmentController
     /**
      * POST /api/v1/customer-segments/{customerSegment}/members
      */
-    public function addMember(Request $request, CustomerSegment $customerSegment): JsonResponse
+    public function addMember(StoreCustomerSegmentMemberRequest $request, CustomerSegment $customerSegment): JsonResponse
     {
-        abort_if($customerSegment->type !== CustomerSegment::TYPE_MANUAL, 422, 'Segment otomatis tidak dapat diubah manual.');
-
-        $validated = $request->validate([
-            'customer_id' => ['required', 'exists:customers,id'],
-        ]);
+        $validated = $request->validated();
 
         $customer = Customer::findOrFail($validated['customer_id']);
         $manualIds = $customer->segmentMemberships()

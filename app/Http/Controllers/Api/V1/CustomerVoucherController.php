@@ -2,16 +2,26 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\CustomerVoucherController as AppsCustomerVoucherController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CustomerVoucher\SaveCustomerVoucherRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Customer;
 use App\Models\CustomerVoucher;
+use App\Queries\CustomerVouchers\CustomerVoucherQuery;
+use App\Services\AuditLogService;
+use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class CustomerVoucherController extends AppsCustomerVoucherController
+class CustomerVoucherController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+        private readonly OutletAccessService $outletAccessService,
+        private readonly CustomerVoucherQuery $customerVoucherQuery,
+    ) {}
 
     /**
      * GET /api/v1/customer-vouchers
@@ -23,36 +33,11 @@ class CustomerVoucherController extends AppsCustomerVoucherController
             'status' => $request->input('status'),
         ];
 
-        $outlet = $this->outletAccessService->activeOutlet($request);
-        $vouchers = CustomerVoucher::query()
-            ->where(function ($query) use ($outlet) {
-                $query->whereNull('outlet_id');
-                if ($outlet) {
-                    $query->orWhere('outlet_id', $outlet->id);
-                }
-            })
-            ->with(['customer:id,name,no_telp', 'creator:id,name'])
-            ->when($filters['search'], function ($query, $search) {
-                $query->where(function ($builder) use ($search) {
-                    $builder
-                        ->where('code', 'like', '%'.$search.'%')
-                        ->orWhere('name', 'like', '%'.$search.'%')
-                        ->orWhereHas('customer', fn ($customerQuery) => $customerQuery->where('name', 'like', '%'.$search.'%'));
-                });
-            })
-            ->when($filters['status'], function ($query, $status) {
-                match ($status) {
-                    'active' => $query->where('is_active', true)->where('is_used', false),
-                    'scheduled' => $query->where('is_active', true)->where('is_used', false)->whereNotNull('starts_at')->where('starts_at', '>', now()),
-                    'expired' => $query->whereNotNull('expires_at')->where('expires_at', '<', now()),
-                    'used' => $query->where('is_used', true),
-                    'inactive' => $query->where('is_active', false),
-                    default => null,
-                };
-            })
-            ->latest()
-            ->paginate($this->perPage())
-            ->withQueryString();
+        $vouchers = $this->customerVoucherQuery->paginate(
+            $this->outletAccessService->activeOutlet($request),
+            $filters,
+            $this->perPage(),
+        );
 
         return $this->paginated($vouchers);
     }
@@ -76,15 +61,15 @@ class CustomerVoucherController extends AppsCustomerVoucherController
     /**
      * POST /api/v1/customer-vouchers
      */
-    public function storeVoucher(Request $request): JsonResponse
+    public function storeVoucher(SaveCustomerVoucherRequest $request): JsonResponse
     {
-        $validated = $this->validateVoucher($request);
+        $validated = $request->validated();
 
         $voucher = CustomerVoucher::create([
             ...$validated,
             'outlet_id' => $this->outletAccessService->activeOutlet($request)?->id,
             'created_by' => $request->user()?->id,
-            'code' => empty($validated['code']) ? $this->generateVoucherCode() : $validated['code'],
+            'code' => empty($validated['code']) ? $this->customerVoucherQuery->generateCode() : $validated['code'],
         ]);
 
         $this->auditLogService->log(
@@ -92,7 +77,7 @@ class CustomerVoucherController extends AppsCustomerVoucherController
             module: 'customer_vouchers',
             auditable: $voucher,
             description: 'Voucher customer dibuat.',
-            after: $this->auditPayload($voucher->fresh('customer'))
+            after: $this->customerVoucherQuery->auditPayload($voucher->fresh('customer'))
         );
 
         return $this->created($voucher->fresh('customer'));
@@ -103,7 +88,7 @@ class CustomerVoucherController extends AppsCustomerVoucherController
      */
     public function showVoucher(CustomerVoucher $customerVoucher): JsonResponse
     {
-        abort_unless($this->canUseVoucher($customerVoucher), 404);
+        abort_unless($this->customerVoucherQuery->canUse(request()->user(), $customerVoucher), 404);
 
         return $this->ok($customerVoucher->load('customer:id,name,no_telp', 'creator:id,name'));
     }
@@ -111,12 +96,10 @@ class CustomerVoucherController extends AppsCustomerVoucherController
     /**
      * PUT /api/v1/customer-vouchers/{customerVoucher}
      */
-    public function updateVoucher(Request $request, CustomerVoucher $customerVoucher): JsonResponse
+    public function updateVoucher(SaveCustomerVoucherRequest $request, CustomerVoucher $customerVoucher): JsonResponse
     {
-        abort_unless($this->canUseVoucher($customerVoucher), 404);
-
-        $before = $this->auditPayload($customerVoucher);
-        $validated = $this->validateVoucher($request, $customerVoucher);
+        $before = $this->customerVoucherQuery->auditPayload($customerVoucher);
+        $validated = $request->validated();
 
         $customerVoucher->update([
             ...$validated,
@@ -129,7 +112,7 @@ class CustomerVoucherController extends AppsCustomerVoucherController
             auditable: $customerVoucher,
             description: 'Voucher customer diperbarui.',
             before: $before,
-            after: $this->auditPayload($customerVoucher->fresh('customer'))
+            after: $this->customerVoucherQuery->auditPayload($customerVoucher->fresh('customer'))
         );
 
         return $this->ok($customerVoucher->fresh('customer'));
@@ -140,9 +123,9 @@ class CustomerVoucherController extends AppsCustomerVoucherController
      */
     public function destroyVoucher(CustomerVoucher $customerVoucher): JsonResponse
     {
-        abort_unless($this->canUseVoucher($customerVoucher), 404);
+        abort_unless($this->customerVoucherQuery->canUse(request()->user(), $customerVoucher), 404);
 
-        $before = $this->auditPayload($customerVoucher);
+        $before = $this->customerVoucherQuery->auditPayload($customerVoucher);
         $customerVoucher->delete();
 
         $this->auditLogService->log(

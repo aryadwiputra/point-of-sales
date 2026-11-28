@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\StoreCustomerAjaxRequest;
+use App\Http\Requests\Customer\StoreCustomerRequest;
+use App\Http\Requests\Customer\SyncCustomerSegmentsRequest;
+use App\Http\Requests\Customer\UpdateCustomerRequest;
+use App\Http\Requests\Customer\UpgradeCustomerToMemberRequest;
 use App\Models\Customer;
 use App\Models\CustomerSegment;
 use App\Models\CustomerVoucher;
@@ -13,7 +18,6 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Laravolt\Indonesia\Models\City;
 use Laravolt\Indonesia\Models\District;
@@ -70,23 +74,8 @@ class CustomerController extends Controller
      *
      * @return Response
      */
-    public function store(Request $request)
+    public function store(StoreCustomerRequest $request)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'name' => 'required',
-            'no_telp' => 'required|unique:customers',
-            'address' => 'required',
-            'is_loyalty_member' => 'nullable|boolean',
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-            'province_id' => 'required|string',
-            'regency_id' => 'required|string',
-            'district_id' => 'required|string',
-            'village_id' => 'required|string',
-        ]);
-
         $province = Province::where('code', $request->province_id)->first();
         $regency = City::where('code', $request->regency_id)->first();
         $district = District::where('code', $request->district_id)->first();
@@ -117,19 +106,9 @@ class CustomerController extends Controller
      *
      * @return JsonResponse
      */
-    public function storeAjax(Request $request)
+    public function storeAjax(StoreCustomerAjaxRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'no_telp' => 'required|string|unique:customers,no_telp',
-            'address' => 'required|string',
-            'is_loyalty_member' => 'nullable|boolean',
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-            'province_id' => 'nullable|string',
-            'regency_id' => 'nullable|string',
-            'district_id' => 'nullable|string',
-            'village_id' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         try {
             $provinceCode = $validated['province_id'] ?? null;
@@ -215,23 +194,8 @@ class CustomerController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function update(Request $request, Customer $customer)
+    public function update(UpdateCustomerRequest $request, Customer $customer)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'name' => 'required',
-            'no_telp' => 'required|unique:customers,no_telp,'.$customer->id,
-            'address' => 'required',
-            'is_loyalty_member' => 'nullable|boolean',
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-            'province_id' => 'required|string',
-            'regency_id' => 'required|string',
-            'district_id' => 'required|string',
-            'village_id' => 'required|string',
-        ]);
-
         $province = Province::where('code', $request->province_id)->first();
         $regency = City::where('code', $request->regency_id)->first();
         $district = District::where('code', $request->district_id)->first();
@@ -303,12 +267,9 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function syncSegments(Request $request, Customer $customer)
+    public function syncSegments(SyncCustomerSegmentsRequest $request, Customer $customer)
     {
-        $validated = $request->validate([
-            'segment_ids' => ['nullable', 'array'],
-            'segment_ids.*' => ['integer', 'exists:customer_segments,id'],
-        ]);
+        $validated = $request->validated();
 
         $this->segmentationService->syncManualSegments($customer, $validated['segment_ids'] ?? []);
 
@@ -391,11 +352,9 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function upgradeToMember(Request $request, Customer $customer)
+    public function upgradeToMember(UpgradeCustomerToMemberRequest $request, Customer $customer)
     {
-        $validated = $request->validate([
-            'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys($this->loyaltyService->tiers()))],
-        ]);
+        $validated = $request->validated();
 
         $customer->update([
             'is_loyalty_member' => true,
