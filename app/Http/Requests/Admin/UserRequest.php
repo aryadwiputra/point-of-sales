@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Admin;
 
 use App\Models\Outlet;
 use Illuminate\Contracts\Validation\ValidationRule;

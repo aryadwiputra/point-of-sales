@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreOutletRequest;
-use App\Http\Requests\UpdateOutletRequest;
+use App\Http\Requests\Outlet\StoreOutletRequest;
+use App\Http\Requests\Outlet\UpdateOutletRequest;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Queries\Outlets\OutletQuery;

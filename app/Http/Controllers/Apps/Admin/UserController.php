@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Apps\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\UserRequest;
+use App\Http\Requests\Admin\UserRequest;
 use App\Models\Outlet;
 use App\Models\User;
 use App\Queries\Users\UserQuery;

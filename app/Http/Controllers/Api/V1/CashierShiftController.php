@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CashierShift\CloseCashierShiftRequest;
+use App\Http\Requests\CashierShift\StoreCashierShiftRequest;
 use App\Http\Requests\CashierShift\StoreCashMovementRequest;
-use App\Http\Requests\CloseCashierShiftRequest;
-use App\Http\Requests\StoreCashierShiftRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\CashierShift;
 use App\Models\Warehouse;

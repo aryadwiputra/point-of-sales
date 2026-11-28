@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\StockOpname;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateStockOpnameRequest extends FormRequest
+class StoreStockOpnameItemRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -14,7 +14,7 @@ class UpdateStockOpnameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'product_id' => ['required', 'exists:products,id'],
         ];
     }
 }
