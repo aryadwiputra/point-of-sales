@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Payable;
 use App\Models\PayablePayment;
@@ -102,7 +103,7 @@ class PaymentIntegrityTest extends TestCase
 
         $this->assertEquals(0, ReceivablePayment::count());
         $this->assertEquals(0, $receivable->fresh()->paid);
-        $this->assertEquals('unpaid', $receivable->fresh()->status);
+        $this->assertEquals(PaymentStatus::Unpaid, $receivable->fresh()->status);
     }
 
     public function test_receivable_exact_pay_marks_paid(): void
@@ -115,7 +116,7 @@ class PaymentIntegrityTest extends TestCase
 
         $receivable = $receivable->fresh();
         $this->assertEquals(100000, $receivable->paid);
-        $this->assertEquals('paid', $receivable->status);
+        $this->assertEquals(PaymentStatus::Paid, $receivable->status);
         $this->assertDatabaseHas('receivable_payments', [
             'receivable_id' => $receivable->id,
             'amount' => 100000,
@@ -131,7 +132,7 @@ class PaymentIntegrityTest extends TestCase
 
         $receivable = $receivable->fresh();
         $this->assertEquals(40000, $receivable->paid);
-        $this->assertEquals('partial', $receivable->status);
+        $this->assertEquals(PaymentStatus::Partial, $receivable->status);
     }
 
     public function test_receivable_second_pay_cannot_exceed_remaining(): void
@@ -147,7 +148,7 @@ class PaymentIntegrityTest extends TestCase
 
         $receivable = $receivable->fresh();
         $this->assertEquals(70000, $receivable->paid);
-        $this->assertEquals('partial', $receivable->status);
+        $this->assertEquals(PaymentStatus::Partial, $receivable->status);
         $this->assertEquals(1, ReceivablePayment::count());
     }
 
@@ -161,7 +162,7 @@ class PaymentIntegrityTest extends TestCase
 
         $this->assertEquals(0, PayablePayment::count());
         $this->assertEquals(0, $payable->fresh()->paid);
-        $this->assertEquals('unpaid', $payable->fresh()->status);
+        $this->assertEquals('unpaid', $payable->fresh()->status->value);
     }
 
     public function test_payable_exact_pay_marks_paid(): void
@@ -174,7 +175,7 @@ class PaymentIntegrityTest extends TestCase
 
         $payable = $payable->fresh();
         $this->assertEquals(100000, $payable->paid);
-        $this->assertEquals('paid', $payable->status);
+        $this->assertEquals('paid', $payable->status->value);
         $this->assertDatabaseHas('payable_payments', [
             'payable_id' => $payable->id,
             'amount' => 100000,
@@ -190,7 +191,7 @@ class PaymentIntegrityTest extends TestCase
 
         $payable = $payable->fresh();
         $this->assertEquals(25000, $payable->paid);
-        $this->assertEquals('partial', $payable->status);
+        $this->assertEquals('partial', $payable->status->value);
     }
 
     public function test_payable_second_pay_cannot_exceed_remaining(): void
@@ -206,7 +207,7 @@ class PaymentIntegrityTest extends TestCase
 
         $payable = $payable->fresh();
         $this->assertEquals(80000, $payable->paid);
-        $this->assertEquals('partial', $payable->status);
+        $this->assertEquals('partial', $payable->status->value);
         $this->assertEquals(1, PayablePayment::count());
     }
 }

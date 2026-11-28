@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\CashierShifts;
 
+use App\Enums\CashierShiftStatus;
 use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Customer;
@@ -61,7 +62,7 @@ class CashierShiftTest extends TestCase
         $this->assertNotNull($shift);
         $this->assertSame($cashier->id, $shift->user_id);
         $this->assertSame(150000, (int) $shift->opening_cash);
-        $this->assertSame(CashierShift::STATUS_OPEN, $shift->status);
+        $this->assertSame(CashierShiftStatus::Open, $shift->status);
     }
 
     public function test_cashier_cannot_open_second_shift_while_first_is_active(): void
