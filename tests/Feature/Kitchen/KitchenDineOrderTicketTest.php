@@ -123,7 +123,7 @@ class KitchenDineOrderTicketTest extends TestCase
         $bill = DineBill::where('dine_session_id', $order->dine_session_id)->firstOrFail();
         app(DineBillService::class)->voidItem($bill, $order->items->first(), 'Salah input', $this->cashier->id, $this->warehouse->id);
 
-        $this->assertSame(KitchenTicketItem::STATUS_CANCELLED, $ticketItem->fresh()->status);
-        $this->assertSame(KitchenTicket::STATUS_CANCELLED, $ticket->fresh()->status);
+        $this->assertSame(KitchenTicketItem::STATUS_CANCELLED, $ticketItem->fresh()->status->value);
+        $this->assertSame(KitchenTicket::STATUS_CANCELLED, $ticket->fresh()->status->value);
     }
 }

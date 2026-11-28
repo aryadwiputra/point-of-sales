@@ -77,7 +77,7 @@ class KitchenSchemaTest extends TestCase
         $this->assertSame($station->id, $ticket->station->id);
         $this->assertSame($ticket->id, $item->ticket->id);
         $this->assertTrue($item->isActive());
-        $this->assertSame('queued', $item->status);
+        $this->assertSame('queued', $item->status->value);
         $this->assertSame(2, $item->qty);
     }
 }

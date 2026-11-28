@@ -68,18 +68,18 @@ class KitchenStatusTest extends TestCase
         $service = app(KitchenTicketService::class);
 
         $item = $service->updateItemStatus($this->item, KitchenTicketItem::STATUS_COOKING, $this->cook);
-        $this->assertSame('cooking', $item->status);
+        $this->assertSame('cooking', $item->status->value);
         $this->assertNotNull($item->started_at);
-        $this->assertSame(KitchenTicket::STATUS_OPEN, $this->ticket->fresh()->status);
+        $this->assertSame(KitchenTicket::STATUS_OPEN, $this->ticket->fresh()->status->value);
 
         $item = $service->updateItemStatus($item, KitchenTicketItem::STATUS_READY, $this->cook);
-        $this->assertSame('ready', $item->status);
-        $this->assertSame(KitchenTicket::STATUS_READY, $this->ticket->fresh()->status);
+        $this->assertSame('ready', $item->status->value);
+        $this->assertSame(KitchenTicket::STATUS_READY, $this->ticket->fresh()->status->value);
         $this->assertNotNull($this->ticket->fresh()->ready_at);
 
         $item = $service->updateItemStatus($item, KitchenTicketItem::STATUS_COOKING, $this->cook);
         $this->assertNull($item->ready_at);
-        $this->assertSame(KitchenTicket::STATUS_OPEN, $this->ticket->fresh()->status);
+        $this->assertSame(KitchenTicket::STATUS_OPEN, $this->ticket->fresh()->status->value);
         $this->assertNull($this->ticket->fresh()->ready_at);
     }
 
@@ -104,11 +104,11 @@ class KitchenStatusTest extends TestCase
         $service = app(KitchenTicketService::class);
 
         $ticket = $service->markTicketReady($this->ticket, $this->cook);
-        $this->assertSame(KitchenTicket::STATUS_READY, $ticket->status);
-        $this->assertSame(KitchenTicketItem::STATUS_READY, $ticket->items()->first()->status);
+        $this->assertSame(KitchenTicket::STATUS_READY, $ticket->status->value);
+        $this->assertSame(KitchenTicketItem::STATUS_READY, $ticket->items()->first()->status->value);
 
         $ticket = $service->clearTicket($ticket, $this->cook);
-        $this->assertSame(KitchenTicket::STATUS_CLOSED, $ticket->status);
+        $this->assertSame(KitchenTicket::STATUS_CLOSED, $ticket->status->value);
         $this->assertNotNull($ticket->closed_at);
     }
 
@@ -164,9 +164,9 @@ class KitchenStatusTest extends TestCase
         $ticket = $service->clearTicket($ticket, $this->cook);
 
         $service->cancelForDineOrderItem($firstSource, 'Salah input', $this->cook->id);
-        $this->assertSame(KitchenTicket::STATUS_CLOSED, $ticket->fresh()->status);
+        $this->assertSame(KitchenTicket::STATUS_CLOSED, $ticket->fresh()->status->value);
 
         $service->cancelForDineOrderItem($secondSource, 'Salah input', $this->cook->id);
-        $this->assertSame(KitchenTicket::STATUS_CANCELLED, $ticket->fresh()->status);
+        $this->assertSame(KitchenTicket::STATUS_CANCELLED, $ticket->fresh()->status->value);
     }
 }

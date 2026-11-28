@@ -101,14 +101,14 @@ class KitchenTicketCreationTest extends TestCase
         $ticket = KitchenTicket::where('dine_order_id', $order->id)->firstOrFail();
         $this->assertSame($this->station->id, $ticket->kitchen_station_id);
         $this->assertSame('dine_in', $ticket->order_type);
-        $this->assertSame(KitchenTicket::STATUS_OPEN, $ticket->status);
+        $this->assertSame(KitchenTicket::STATUS_OPEN, $ticket->status->value);
 
         $item = KitchenTicketItem::where('dine_order_item_id', $order->items->first()->id)->firstOrFail();
         $this->assertSame('Nasi Goreng', $item->product_name);
         $this->assertSame(2, $item->qty);
         $this->assertSame('Extra Pedas', $item->modifiers_text);
         $this->assertSame('Tanpa bawang', $item->note);
-        $this->assertSame(KitchenTicketItem::STATUS_QUEUED, $item->status);
+        $this->assertSame(KitchenTicketItem::STATUS_QUEUED, $item->status->value);
     }
 
     public function test_creation_is_idempotent_and_skips_unmapped_products(): void
