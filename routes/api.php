@@ -1,17 +1,14 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CategoryController;
-use App\Http\Controllers\Api\CustomerController;
-use App\Http\Controllers\Api\PaymentWebhookController;
-use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\V1\AdvancedSalesInsightsController as V1AdvancedSalesInsightsController;
 use App\Http\Controllers\Api\V1\AuditLogController as V1AuditLogController;
+use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BankAccountController as V1BankAccountController;
 use App\Http\Controllers\Api\V1\CashierShiftController as V1CashierShiftController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CrmCampaignController as V1CrmCampaignController;
 use App\Http\Controllers\Api\V1\CrmReminderController as V1CrmReminderController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\CustomerSegmentController as V1CustomerSegmentController;
 use App\Http\Controllers\Api\V1\CustomerVoucherController as V1CustomerVoucherController;
 use App\Http\Controllers\Api\V1\DineAreaController as V1DineAreaController;
@@ -32,6 +29,7 @@ use App\Http\Controllers\Api\V1\Pos\SyncController as PosSyncController;
 use App\Http\Controllers\Api\V1\Pos\TransactionController as PosTransactionController;
 use App\Http\Controllers\Api\V1\PriceListController as V1PriceListController;
 use App\Http\Controllers\Api\V1\PricingRuleController as V1PricingRuleController;
+use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfitReportController as V1ProfitReportController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController as V1PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReceivableController as V1ReceivableController;
@@ -42,11 +40,13 @@ use App\Http\Controllers\Api\V1\SettingController as V1SettingController;
 use App\Http\Controllers\Api\V1\StockMutationController as V1StockMutationController;
 use App\Http\Controllers\Api\V1\StockOpnameController as V1StockOpnameController;
 use App\Http\Controllers\Api\V1\StockTransferController as V1StockTransferController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\SupplierReturnController as V1SupplierReturnController;
 use App\Http\Controllers\Api\V1\TransactionController as V1TransactionController;
 use App\Http\Controllers\Api\V1\UnitController as V1UnitController;
 use App\Http\Controllers\Api\V1\UserController as V1UserController;
-use App\Http\Controllers\Api\WarehouseController;
+use App\Http\Controllers\Api\V1\WarehouseController;
+use App\Http\Controllers\Api\V1\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
