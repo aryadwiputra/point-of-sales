@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\PermissionController as RootPermissionController;
+use App\Http\Controllers\Controller;
 use App\Http\Traits\ApiResponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
 
-class PermissionController extends RootPermissionController
+class PermissionController extends Controller
 {
     use ApiResponder;
 

@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\RoleController as RootRoleController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreRoleRequest;
+use App\Http\Requests\Admin\UpdateRoleRequest;
 use App\Http\Traits\ApiResponder;
+use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 
-class RoleController extends RootRoleController
+class RoleController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        protected readonly AuditLogService $auditLogService
+    ) {}
 
     /**
      * GET /api/v1/roles
@@ -31,13 +38,9 @@ class RoleController extends RootRoleController
     /**
      * POST /api/v1/roles
      */
-    public function storeRole(Request $request): JsonResponse
+    public function storeRole(StoreRoleRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', 'unique:roles,name'],
-            'selectedPermission' => ['required', 'array'],
-            'selectedPermission.*' => ['string', 'exists:permissions,name'],
-        ]);
+        $validated = $request->validated();
 
         $role = Role::create(['name' => $validated['name'], 'guard_name' => 'web']);
         $role->givePermissionTo($validated['selectedPermission']);
@@ -59,15 +62,11 @@ class RoleController extends RootRoleController
     /**
      * PUT /api/v1/roles/{role}
      */
-    public function updateRole(Request $request, Role $role): JsonResponse
+    public function updateRole(UpdateRoleRequest $request, Role $role): JsonResponse
     {
         abort_if($role->name === 'super-admin', 403, 'Role super-admin tidak dapat diubah.');
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100', 'unique:roles,name,'.$role->id],
-            'selectedPermission' => ['required', 'array'],
-            'selectedPermission.*' => ['string', 'exists:permissions,name'],
-        ]);
+        $validated = $request->validated();
 
         $beforePermissions = $role->permissions()->pluck('name')->all();
         $before = ['name' => $role->name, 'permissions' => array_values($beforePermissions)];

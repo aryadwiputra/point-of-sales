@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UserRequest;
 use App\Models\Outlet;
 use App\Models\User;
+use App\Queries\Users\UserQuery;
 use App\Services\AuditLogService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -15,7 +15,8 @@ use Spatie\Permission\Models\Role;
 class UserController extends Controller
 {
     public function __construct(
-        protected readonly AuditLogService $auditLogService
+        protected readonly AuditLogService $auditLogService,
+        protected readonly UserQuery $userQuery,
     ) {}
 
     /**
@@ -77,14 +78,14 @@ class UserController extends Controller
 
         // assign role to user
         $user->assignRole($request->selectedRoles);
-        $user->outlets()->sync($this->outletAssignments($request));
+        $user->outlets()->sync($this->userQuery->outletAssignments($request));
 
         $this->auditLogService->log(
             event: 'user.created',
             module: 'users',
             auditable: $user,
             description: 'Pengguna baru dibuat.',
-            after: $this->userPayload(
+            after: $this->userQuery->userPayload(
                 $user,
                 $this->auditLogService->roleNames($request->selectedRoles),
                 $avatarPath !== null
@@ -123,7 +124,7 @@ class UserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         $beforeRoles = $user->roles()->pluck('name')->all();
-        $before = $this->userPayload($user, $beforeRoles, false);
+        $before = $this->userQuery->userPayload($user, $beforeRoles, false);
         $avatarPath = $user->getRawOriginal('avatar');
         $avatarChanged = false;
 
@@ -153,10 +154,10 @@ class UserController extends Controller
 
         // assign role to user
         $user->syncRoles($request->selectedRoles);
-        $user->outlets()->sync($this->outletAssignments($request));
+        $user->outlets()->sync($this->userQuery->outletAssignments($request));
 
         $afterRoles = $this->auditLogService->roleNames($request->selectedRoles);
-        $after = $this->userPayload($user->fresh(), $afterRoles, $avatarChanged);
+        $after = $this->userQuery->userPayload($user->fresh(), $afterRoles, $avatarChanged);
 
         $this->auditLogService->log(
             event: 'user.updated',
@@ -243,7 +244,7 @@ class UserController extends Controller
                     module: 'users',
                     auditable: $user,
                     description: 'Pengguna dihapus.',
-                    before: $this->userPayload($user, $user->roles->pluck('name')->all(), false),
+                    before: $this->userQuery->userPayload($user, $user->roles->pluck('name')->all(), false),
                 );
             }
 
@@ -252,23 +253,5 @@ class UserController extends Controller
 
         // render view
         return back();
-    }
-
-    protected function userPayload(User $user, array $roles, bool $avatarChanged): array
-    {
-        return [
-            'name' => $user->name,
-            'email' => $user->email,
-            'avatar_changed' => $avatarChanged,
-            'roles' => array_values($roles),
-        ];
-    }
-
-    protected function outletAssignments(UserRequest $request): array
-    {
-        $ids = collect($request->input('outlet_ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->values();
-        $default = (int) $request->input('default_outlet_id');
-
-        return $ids->mapWithKeys(fn ($id) => [$id => ['is_default' => $id === $default]])->all();
     }
 }

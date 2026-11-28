@@ -2,19 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\UserController as RootUserController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Outlet;
 use App\Models\User;
+use App\Queries\Users\UserQuery;
+use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
-class UserController extends RootUserController
+class UserController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        protected readonly AuditLogService $auditLogService,
+        protected readonly UserQuery $userQuery,
+    ) {}
 
     /**
      * GET /api/v1/users
@@ -46,19 +55,9 @@ class UserController extends RootUserController
     /**
      * POST /api/v1/users
      */
-    public function storeUser(Request $request): JsonResponse
+    public function storeUser(StoreUserRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-            'selectedRoles' => ['required', 'array'],
-            'selectedRoles.*' => ['string', 'exists:roles,name'],
-            'outlet_ids' => ['nullable', 'array'],
-            'outlet_ids.*' => ['integer', 'exists:outlets,id'],
-            'default_outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
-        ]);
+        $validated = $request->validated();
 
         $avatarPath = ($validated['avatar'] ?? null) ? $request->file('avatar')->store('avatars', 'public') : null;
 
@@ -69,14 +68,14 @@ class UserController extends RootUserController
             'avatar' => $avatarPath,
         ]);
         $user->assignRole($validated['selectedRoles']);
-        $user->outlets()->sync($this->outletAssignments($request));
+        $user->outlets()->sync($this->userQuery->outletAssignments($request));
 
         $this->auditLogService->log(
             event: 'user.created',
             module: 'users',
             auditable: $user,
             description: 'Pengguna baru dibuat.',
-            after: $this->userPayload($user, $this->auditLogService->roleNames($validated['selectedRoles']), $avatarPath !== null),
+            after: $this->userQuery->userPayload($user, $this->auditLogService->roleNames($validated['selectedRoles']), $avatarPath !== null),
         );
 
         return $this->created($user->load('roles:id,name'));
@@ -103,22 +102,12 @@ class UserController extends RootUserController
     /**
      * PUT /api/v1/users/{user}
      */
-    public function updateUser(Request $request, User $user): JsonResponse
+    public function updateUser(UpdateUserRequest $request, User $user): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'password' => ['nullable', 'string', 'min:8'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-            'selectedRoles' => ['required', 'array'],
-            'selectedRoles.*' => ['string', 'exists:roles,name'],
-            'outlet_ids' => ['nullable', 'array'],
-            'outlet_ids.*' => ['integer', 'exists:outlets,id'],
-            'default_outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
-        ]);
+        $validated = $request->validated();
 
         $beforeRoles = $user->roles()->pluck('name')->all();
-        $before = $this->userPayload($user, $beforeRoles, false);
+        $before = $this->userQuery->userPayload($user, $beforeRoles, false);
         $avatarPath = $user->getRawOriginal('avatar');
         $avatarChanged = false;
 
@@ -142,10 +131,10 @@ class UserController extends RootUserController
         ]);
 
         $user->syncRoles($validated['selectedRoles']);
-        $user->outlets()->sync($this->outletAssignments($request));
+        $user->outlets()->sync($this->userQuery->outletAssignments($request));
 
         $afterRoles = $this->auditLogService->roleNames($validated['selectedRoles']);
-        $after = $this->userPayload($user->fresh(), $afterRoles, $avatarChanged);
+        $after = $this->userQuery->userPayload($user->fresh(), $afterRoles, $avatarChanged);
 
         $this->auditLogService->log(
             event: 'user.updated',
@@ -230,7 +219,7 @@ class UserController extends RootUserController
                     module: 'users',
                     auditable: $user,
                     description: 'Pengguna dihapus.',
-                    before: $this->userPayload($user, $user->roles->pluck('name')->all(), false),
+                    before: $this->userQuery->userPayload($user, $user->roles->pluck('name')->all(), false),
                 );
             }
 
@@ -238,16 +227,5 @@ class UserController extends RootUserController
         });
 
         return $this->noContent();
-    }
-
-    /**
-     * Build outlet pivot payload from a generic API request.
-     */
-    protected function outletAssignments(Request $request): array
-    {
-        $ids = collect($request->input('outlet_ids', []))->map(fn ($id) => (int) $id)->filter()->unique()->values();
-        $default = (int) $request->input('default_outlet_id');
-
-        return $ids->mapWithKeys(fn ($id) => [$id => ['is_default' => $id === $default]])->all();
     }
 }
