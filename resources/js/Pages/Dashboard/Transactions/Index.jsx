@@ -6,7 +6,10 @@ import React, {
     useRef,
 } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
-import axios from "axios";
+import {
+    pricingPreview,
+    syncOfflineTransactions,
+} from "@/Services/transactions";
 import toast from "react-hot-toast";
 import POSLayout from "@/Layouts/POSLayout";
 import ProductGrid from "@/Components/POS/ProductGrid";
@@ -41,16 +44,13 @@ import {
     IconAlertTriangle,
     IconWallet,
 } from "@tabler/icons-react";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
-
-const roundUpToNearest = (value, step) =>
-    Math.ceil(value / step) * step;
+import {
+    formatPrice,
+    summarizePricing,
+    quickCashAmounts as buildQuickCashAmounts,
+    countCartItems,
+    pricingSignature,
+} from "./posMath";
 
 export default function Index({
     carts = [],
@@ -189,58 +189,31 @@ export default function Index({
         () => Math.max(0, Number(shippingInput) || 0),
         [shippingInput]
     );
-    const baseSubtotal = useMemo(
-        () => Number(pricingPreview?.summary?.base_subtotal ?? carts_total ?? 0),
+    const {
+        baseSubtotal,
+        promoDiscount,
+        voucherDiscount,
+        loyaltyDiscount,
+        taxTotal,
+        subtotal,
+        payable,
+    } = useMemo(
+        () => summarizePricing(pricingPreview, carts_total),
         [pricingPreview, carts_total]
     );
-    const promoDiscount = useMemo(
-        () => Number(pricingPreview?.summary?.promo_discount_total ?? 0),
-        [pricingPreview]
+    const quickCashAmounts = useMemo(
+        () => buildQuickCashAmounts(payable),
+        [payable]
     );
-    const voucherDiscount = useMemo(
-        () => Number(pricingPreview?.summary?.voucher_discount_total ?? 0),
-        [pricingPreview]
-    );
-    const loyaltyDiscount = useMemo(
-        () => Number(pricingPreview?.summary?.loyalty_discount_total ?? 0),
-        [pricingPreview]
-    );
-    const taxTotal = useMemo(
-        () => Number(pricingPreview?.summary?.tax_total ?? 0),
-        [pricingPreview]
-    );
-    const subtotal = useMemo(
-        () => Number(pricingPreview?.summary?.subtotal_after_promo ?? 0),
-        [pricingPreview]
-    );
-    const payable = useMemo(
-        () => Number(pricingPreview?.summary?.grand_total ?? 0),
-        [pricingPreview]
-    );
-    const quickCashAmounts = useMemo(() => {
-        if (payable <= 0) return [];
-
-        return [...new Set([
-            payable,
-            roundUpToNearest(payable, 10000),
-            roundUpToNearest(payable, 50000),
-            roundUpToNearest(payable, 100000),
-        ])]
-            .filter((amount) => amount >= payable)
-            .slice(0, 4);
-    }, [payable]);
     const isCashPayment = !payLater && !splitMode && paymentMethod === "cash";
     const isDelivery = orderType === "delivery";
     const cash = useMemo(
         () => (isCashPayment ? Math.max(0, Number(cashInput) || 0) : payable),
         [cashInput, isCashPayment, payable]
     );
-    const cartCount = useMemo(
-        () => carts.reduce((total, item) => total + Number(item.qty), 0),
-        [carts]
-    );
+    const cartCount = useMemo(() => countCartItems(carts), [carts]);
     const pricingDependency = useMemo(
-        () => carts.map((item) => `${item.id}:${item.qty}`).join("|"),
+        () => pricingSignature(carts),
         [carts]
     );
 
@@ -267,14 +240,13 @@ export default function Index({
         let cancelled = false;
         setIsLoadingPricing(true);
 
-        axios
-            .post(route("transactions.pricing-preview"), {
-                customer_id: selectedCustomer?.id ?? null,
-                discount,
-                shipping_cost: shipping,
-                redeem_points: Number(redeemPointsInput || 0),
-                customer_voucher_id: selectedVoucherId || null,
-            })
+        pricingPreview({
+            customer_id: selectedCustomer?.id ?? null,
+            discount,
+            shipping_cost: shipping,
+            redeem_points: Number(redeemPointsInput || 0),
+            customer_voucher_id: selectedVoucherId || null,
+        })
             .then((response) => {
                 if (!cancelled) {
                     setPricingPreview(response.data?.data ?? initialPricingPreview);
@@ -561,15 +533,11 @@ export default function Index({
 
             let data;
             try {
-                ({ data } = await axios.post(
-                    "/api/v1/pos/transactions/sync",
-                    {
-                        transactions: sendable.map((row) => ({
-                            ...row.data,
-                            queue_id: row.id,
-                        })),
-                    },
-                    { headers: { Accept: "application/json" } }
+                ({ data } = await syncOfflineTransactions(
+                    sendable.map((row) => ({
+                        ...row.data,
+                        queue_id: row.id,
+                    })),
                 ));
             } catch (error) {
                 const reason =
@@ -833,7 +801,6 @@ export default function Index({
             };
             queueTransaction(payload, offlineScopeKey).then(() => {
                 refreshPendingCount();
-                setCarts([]);
                 setPricingPreview(initialPricingPreview);
                 toast.success("Transaksi disimpan offline. Akan dikirim saat online.");
             });
