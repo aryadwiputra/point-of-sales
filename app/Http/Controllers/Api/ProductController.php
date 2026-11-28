@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\Api\StoreProductRequest;
+use App\Http\Requests\Product\Api\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Http\Traits\ApiResponder;
 use App\Models\Product;
@@ -10,7 +12,6 @@ use App\Models\Warehouse;
 use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -51,25 +52,9 @@ class ProductController extends Controller
     /**
      * POST /api/v1/products
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'barcode' => ['required', 'string', 'max:255', Rule::unique('products', 'barcode')],
-            'sku' => ['nullable', 'string', 'max:255', Rule::unique('products', 'sku')],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'buy_price' => ['required', 'numeric', 'min:0'],
-            'sell_price' => ['required', 'numeric', 'min:0'],
-            'stock' => ['nullable', 'integer', 'min:0'],
-            'min_stock' => ['nullable', 'integer', 'min:0'],
-            'max_stock' => ['nullable', 'integer', 'min:0'],
-            'tax_type' => ['nullable', 'in:exclusive,inclusive'],
-            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'image' => ['nullable', 'string', 'max:255'],
-            'is_composite' => ['nullable', 'boolean'],
-            'warehouse_id' => ['nullable', 'integer', 'exists:warehouses,id'],
-        ]);
+        $validated = $request->validated();
 
         $product = Product::create([
             ...$validated,
@@ -123,24 +108,9 @@ class ProductController extends Controller
     /**
      * PUT/PATCH /api/v1/products/{product}
      */
-    public function update(Request $request, Product $product): JsonResponse
+    public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => ['sometimes', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'barcode' => ['sometimes', 'string', 'max:255', Rule::unique('products', 'barcode')->ignore($product->id)],
-            'sku' => ['nullable', 'string', 'max:255', Rule::unique('products', 'sku')->ignore($product->id)],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'buy_price' => ['sometimes', 'numeric', 'min:0'],
-            'sell_price' => ['sometimes', 'numeric', 'min:0'],
-            'stock' => ['nullable', 'integer', 'min:0'],
-            'min_stock' => ['nullable', 'integer', 'min:0'],
-            'max_stock' => ['nullable', 'integer', 'min:0'],
-            'tax_type' => ['nullable', 'in:exclusive,inclusive'],
-            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'image' => ['nullable', 'string', 'max:255'],
-            'is_composite' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $product->update($validated);
 

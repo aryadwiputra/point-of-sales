@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Category\StoreCategoryRequest;
+use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Models\Category;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -44,17 +45,8 @@ class CategoryController extends Controller
      *
      * @return Response
      */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
-            'name' => 'required',
-            'description' => 'nullable|string',
-        ]);
-
         // upload image
         $image = $request->file('image');
         $image?->storeAs('public/category', $image->hashName());
@@ -89,16 +81,8 @@ class CategoryController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'name' => 'required',
-            'description' => 'nullable|string',
-        ]);
-
         // check image update
         if ($request->file('image')) {
 

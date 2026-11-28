@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Unit\StoreUnitRequest;
+use App\Http\Requests\Unit\UpdateUnitRequest;
 use App\Models\Unit;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class UnitController extends Controller
@@ -19,26 +19,18 @@ class UnitController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreUnitRequest $request)
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', 'unique:units,code'],
-            'name' => ['required', 'string', 'max:50'],
-            'symbol' => ['required', 'string', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         Unit::create($validated);
 
         return back()->with('success', 'Satuan berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Unit $unit)
+    public function update(UpdateUnitRequest $request, Unit $unit)
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', Rule::unique('units', 'code')->ignore($unit->id)],
-            'name' => ['required', 'string', 'max:50'],
-            'symbol' => ['required', 'string', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         $unit->update($validated);
 

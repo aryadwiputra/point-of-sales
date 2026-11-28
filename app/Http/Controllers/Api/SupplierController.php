@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Supplier\Api\StoreSupplierRequest;
+use App\Http\Requests\Supplier\Api\UpdateSupplierRequest;
 use App\Http\Resources\SupplierResource;
 use App\Http\Traits\ApiResponder;
 use App\Models\Supplier;
@@ -34,14 +36,9 @@ class SupplierController extends Controller
     /**
      * POST /api/v1/suppliers
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreSupplierRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $supplier = Supplier::create([
             ...$validated,
@@ -64,14 +61,9 @@ class SupplierController extends Controller
     /**
      * PUT/PATCH /api/v1/suppliers/{supplier}
      */
-    public function update(Request $request, Supplier $supplier): JsonResponse
+    public function update(UpdateSupplierRequest $request, Supplier $supplier): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $supplier->update($validated);
 

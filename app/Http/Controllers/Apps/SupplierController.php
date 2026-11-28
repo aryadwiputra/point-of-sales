@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Supplier\SupplierRequest;
 use App\Models\Supplier;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SupplierController extends Controller
@@ -18,28 +18,18 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(SupplierRequest $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $data = $request->validated();
 
         Supplier::create($data);
 
         return back()->with('success', 'Supplier berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Supplier $supplier)
+    public function update(SupplierRequest $request, Supplier $supplier)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-        ]);
+        $data = $request->validated();
 
         $supplier->update($data);
 

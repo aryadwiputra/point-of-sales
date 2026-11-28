@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\UnitController as AppsUnitController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Unit\StoreUnitRequest;
+use App\Http\Requests\Unit\UpdateUnitRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Unit;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-class UnitController extends AppsUnitController
+class UnitController extends Controller
 {
     use ApiResponder;
 
@@ -25,13 +25,9 @@ class UnitController extends AppsUnitController
     /**
      * POST /api/v1/units
      */
-    public function storeUnit(Request $request): JsonResponse
+    public function storeUnit(StoreUnitRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', 'unique:units,code'],
-            'name' => ['required', 'string', 'max:50'],
-            'symbol' => ['required', 'string', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         return $this->created(Unit::create($validated));
     }
@@ -39,13 +35,9 @@ class UnitController extends AppsUnitController
     /**
      * PUT /api/v1/units/{unit}
      */
-    public function updateUnit(Request $request, Unit $unit): JsonResponse
+    public function updateUnit(UpdateUnitRequest $request, Unit $unit): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', Rule::unique('units', 'code')->ignore($unit->id)],
-            'name' => ['required', 'string', 'max:50'],
-            'symbol' => ['required', 'string', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         $unit->update($validated);
 

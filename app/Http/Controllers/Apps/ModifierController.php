@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Modifier\ModifierGroupRequest;
+use App\Http\Requests\Modifier\ModifierOptionRequest;
 use App\Models\Modifier;
 use App\Models\ModifierGroup;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ModifierController extends Controller
@@ -23,14 +24,14 @@ class ModifierController extends Controller
         ]);
     }
 
-    public function storeGroup(Request $request)
+    public function storeGroup(ModifierGroupRequest $request)
     {
         ModifierGroup::create($this->groupPayload($request));
 
         return back()->with('success', 'Grup modifier berhasil ditambahkan.');
     }
 
-    public function updateGroup(Request $request, ModifierGroup $modifierGroup)
+    public function updateGroup(ModifierGroupRequest $request, ModifierGroup $modifierGroup)
     {
         $modifierGroup->update($this->groupPayload($request));
 
@@ -44,14 +45,14 @@ class ModifierController extends Controller
         return back()->with('success', 'Grup modifier berhasil dihapus.');
     }
 
-    public function storeOption(Request $request)
+    public function storeOption(ModifierOptionRequest $request)
     {
         Modifier::create($this->optionPayload($request));
 
         return back()->with('success', 'Opsi modifier berhasil ditambahkan.');
     }
 
-    public function updateOption(Request $request, Modifier $modifier)
+    public function updateOption(ModifierOptionRequest $request, Modifier $modifier)
     {
         $modifier->update($this->optionPayload($request));
 
@@ -65,16 +66,9 @@ class ModifierController extends Controller
         return back()->with('success', 'Opsi modifier berhasil dihapus.');
     }
 
-    private function groupPayload(Request $request): array
+    private function groupPayload(ModifierGroupRequest $request): array
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'selection_type' => ['required', 'in:single,multiple'],
-            'min_select' => ['nullable', 'integer', 'min:0'],
-            'max_select' => ['nullable', 'integer', 'min:1'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         return [
             'name' => $validated['name'],
@@ -88,16 +82,9 @@ class ModifierController extends Controller
         ];
     }
 
-    private function optionPayload(Request $request): array
+    private function optionPayload(ModifierOptionRequest $request): array
     {
-        $validated = $request->validate([
-            'modifier_group_id' => ['required', 'exists:modifier_groups,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'price_delta' => ['required', 'integer', 'min:-1000000', 'max:1000000'],
-            'is_default' => ['nullable', 'boolean'],
-            'is_active' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         return [
             'modifier_group_id' => (int) $validated['modifier_group_id'],

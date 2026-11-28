@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Warehouse\Api\StoreWarehouseRequest;
+use App\Http\Requests\Warehouse\Api\UpdateWarehouseRequest;
 use App\Http\Resources\WarehouseResource;
 use App\Http\Traits\ApiResponder;
 use App\Models\Warehouse;
 use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class WarehouseController extends Controller
 {
@@ -38,17 +39,9 @@ class WarehouseController extends Controller
     /**
      * POST /api/v1/warehouses
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreWarehouseRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:50', Rule::unique('warehouses', 'code')],
-            'name' => ['required', 'string', 'max:255'],
-            'type' => ['nullable', Rule::in(['main', 'branch', 'warehouse'])],
-            'address' => ['nullable', 'string'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'is_active' => ['nullable', 'boolean'],
-            'outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
-        ]);
+        $validated = $request->validated();
 
         $outlet = $validated['outlet_id'] ?? $request->user()->outlets()->first()?->id;
         abort_unless($request->user()->isSuperAdmin() || $outlet === null || $request->user()->outlets()->whereKey($outlet)->exists(), 403);
@@ -76,18 +69,11 @@ class WarehouseController extends Controller
     /**
      * PUT/PATCH /api/v1/warehouses/{warehouse}
      */
-    public function update(Request $request, Warehouse $warehouse): JsonResponse
+    public function update(UpdateWarehouseRequest $request, Warehouse $warehouse): JsonResponse
     {
         abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 404);
 
-        $validated = $request->validate([
-            'code' => ['sometimes', 'string', 'max:50', Rule::unique('warehouses', 'code')->ignore($warehouse->id)],
-            'name' => ['sometimes', 'string', 'max:255'],
-            'type' => ['nullable', Rule::in(['main', 'branch', 'warehouse'])],
-            'address' => ['nullable', 'string'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         if (array_key_exists('is_active', $validated)
             && ! $validated['is_active']

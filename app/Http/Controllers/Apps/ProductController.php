@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Product\StoreProductRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\ModifierGroup;
 use App\Models\Product;
@@ -75,34 +77,8 @@ class ProductController extends Controller
      *
      * @return Response
      */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
-            'barcode' => 'nullable|string|max:255|unique:products,barcode',
-            'sku' => 'required|unique:products,sku',
-            'title' => 'required',
-            'description' => 'nullable|string',
-            'category_id' => 'required',
-            'buy_price' => 'required',
-            'sell_price' => 'required',
-            'stock' => 'required|integer|min:0',
-            'warehouse_id' => 'nullable|exists:warehouses,id',
-            'min_stock' => 'nullable|integer|min:0',
-            'max_stock' => 'nullable|integer|min:0',
-            'tax_type' => 'nullable|in:exclusive,inclusive',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'track_stock' => 'nullable|boolean',
-            'modifier_groups' => 'nullable|array',
-            'modifier_groups.*' => 'integer|exists:modifier_groups,id',
-            'modifier_overrides' => 'nullable|array',
-            'modifier_overrides.*' => 'nullable|integer',
-            ...$this->compositeRules(),
-            ...$this->unitRules(),
-        ]);
         // upload image
         $image = $request->file('image');
         $image?->storeAs('public/products', $image->hashName());
@@ -197,33 +173,9 @@ class ProductController extends Controller
      * @param  int  $id
      * @return Response
      */
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
         $before = $this->productAuditPayload($product);
-
-        /**
-         * validate
-         */
-        $request->validate([
-            'barcode' => 'nullable|string|max:255|unique:products,barcode,'.$product->id,
-            'sku' => 'required|unique:products,sku,'.$product->id,
-            'title' => 'required',
-            'description' => 'nullable|string',
-            'category_id' => 'required',
-            'buy_price' => 'required',
-            'sell_price' => 'required',
-            'min_stock' => 'nullable|integer|min:0',
-            'max_stock' => 'nullable|integer|min:0',
-            'tax_type' => 'nullable|in:exclusive,inclusive',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'track_stock' => 'nullable|boolean',
-            'modifier_groups' => 'nullable|array',
-            'modifier_groups.*' => 'integer|exists:modifier_groups,id',
-            'modifier_overrides' => 'nullable|array',
-            'modifier_overrides.*' => 'nullable|integer',
-            ...$this->compositeRules(),
-            ...$this->unitRules(),
-        ]);
 
         if ($request->boolean('is_composite')) {
             $this->validateComponentProducts($request, $product);
@@ -335,16 +287,6 @@ class ProductController extends Controller
         return back();
     }
 
-    private function compositeRules(): array
-    {
-        return [
-            'is_composite' => 'nullable|boolean',
-            'components' => 'exclude_unless:is_composite,1,true|required|array|min:1',
-            'components.*.component_product_id' => 'required|integer|distinct|exists:products,id',
-            'components.*.qty' => 'required|integer|min:1',
-        ];
-    }
-
     private function validateComponentProducts(Request $request, ?Product $product = null): void
     {
         $componentIds = collect($request->input('components'))
@@ -369,19 +311,6 @@ class ProductController extends Controller
                 $c['component_product_id'] => ['qty' => (int) $c['qty']],
             ])
         );
-    }
-
-    private function unitRules(): array
-    {
-        return [
-            'units' => 'nullable|array',
-            'units.*.unit_id' => 'required|integer|distinct|exists:units,id',
-            'units.*.is_base' => 'required|boolean',
-            'units.*.conversion_factor' => 'required|numeric|min:0.0001',
-            'units.*.buy_price' => 'nullable|integer|min:0',
-            'units.*.sell_price' => 'nullable|integer|min:0',
-            'units.*.barcode' => 'nullable|string|max:255',
-        ];
     }
 
     private function syncUnits(Product $product, ?array $units): void

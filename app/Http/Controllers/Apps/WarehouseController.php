@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Warehouse\StoreWarehouseRequest;
+use App\Http\Requests\Warehouse\UpdateWarehouseRequest;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\Warehouse;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class WarehouseController extends Controller
@@ -24,17 +24,9 @@ class WarehouseController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreWarehouseRequest $request)
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:20', 'unique:warehouses,code'],
-            'name' => ['required', 'string', 'max:100'],
-            'type' => ['required', Rule::in(['main', 'branch', 'warehouse'])],
-            'address' => ['nullable', 'string', 'max:500'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'is_active' => ['boolean'],
-            'sort_order' => ['integer', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         $outlet = $request->user()->isSuperAdmin()
             ? Outlet::find($request->input('outlet_id'))
@@ -56,18 +48,10 @@ class WarehouseController extends Controller
         return back()->with('success', 'Gudang berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Warehouse $warehouse)
+    public function update(UpdateWarehouseRequest $request, Warehouse $warehouse)
     {
         abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 404);
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:20', Rule::unique('warehouses', 'code')->ignore($warehouse->id)],
-            'name' => ['required', 'string', 'max:100'],
-            'type' => ['required', Rule::in(['main', 'branch', 'warehouse'])],
-            'address' => ['nullable', 'string', 'max:500'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'is_active' => ['boolean'],
-            'sort_order' => ['integer', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         if (array_key_exists('is_active', $validated)
             && ! $validated['is_active']
