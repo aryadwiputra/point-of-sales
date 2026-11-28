@@ -2,21 +2,31 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\PayableController as AppsPayableController;
+use App\Enums\PayableStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Payable\PayPayableRequest;
+use App\Http\Requests\Payable\StorePayableRequest;
+use App\Http\Requests\Payable\SupplierStatementRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\BankAccount;
 use App\Models\Payable;
 use App\Models\PayablePayment;
-use App\Models\Supplier;
+use App\Queries\Payables\PayableQuery;
+use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-class PayableController extends AppsPayableController
+class PayableController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly OutletAccessService $outletAccessService,
+        private readonly PayableQuery $payableQuery,
+    ) {}
 
     /**
      * GET /api/v1/payables
@@ -32,31 +42,7 @@ class PayableController extends AppsPayableController
             'due_to' => $request->input('due_to'),
         ];
 
-        $warehouseIds = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-        $query = $this->scopeQuery(Payable::with('supplier:id,name'), $warehouseIds)
-            ->withSum('payments as total_paid', 'amount')
-            ->orderByDesc('created_at');
-
-        $query->when($filters['status'], function ($q, $status) {
-            $q->where('status', $status);
-        })->when($filters['supplier'], function ($q, $supplier) {
-            $q->where('supplier_id', $supplier);
-        })->when($filters['invoice'], function ($q, $invoice) {
-            $q->where('document_number', 'like', '%'.$invoice.'%');
-        })->when($filters['due_from'], function ($q, $date) {
-            $q->whereDate('due_date', '>=', $date);
-        })->when($filters['due_to'], function ($q, $date) {
-            $q->whereDate('due_date', '<=', $date);
-        });
-
-        $payables = $query->paginate($this->perPage())->withQueryString();
-        $payables->getCollection()->transform(function ($item) {
-            if ($item->status !== 'paid' && $item->due_date && now()->gt($item->due_date)) {
-                $item->status = 'overdue';
-            }
-
-            return $item;
-        });
+        $payables = $this->payableQuery->paginate($request->user(), $filters, $this->perPage());
 
         return $this->paginated($payables);
     }
@@ -64,15 +50,9 @@ class PayableController extends AppsPayableController
     /**
      * POST /api/v1/payables
      */
-    public function storePayable(Request $request): JsonResponse
+    public function storePayable(StorePayableRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'document_number' => ['nullable', 'string', 'max:100'],
-            'total' => ['required', 'numeric', 'min:1'],
-            'due_date' => ['nullable', 'date'],
-            'note' => ['nullable', 'string'],
-        ]);
+        $data = $request->validated();
 
         if (empty($data['document_number'])) {
             $data['document_number'] = 'INV-'.Str::upper(Str::random(8));
@@ -88,64 +68,16 @@ class PayableController extends AppsPayableController
     /**
      * GET /api/v1/payables/supplier-statement
      */
-    public function supplierStatement(Request $request): JsonResponse
+    public function supplierStatement(SupplierStatementRequest $request): JsonResponse
     {
-        $request->validate([
-            'supplier_id' => ['required', 'exists:suppliers,id'],
-        ]);
-
-        $supplier = Supplier::findOrFail($request->input('supplier_id'));
-        $warehouseIds = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-
-        $payables = $this->scopeQuery(Payable::where('supplier_id', $supplier->id), $warehouseIds)
-            ->withSum('payments as total_paid', 'amount')
-            ->orderBy('due_date')
-            ->get();
-
-        $payables->transform(function ($item) {
-            if ($item->status !== 'paid' && $item->due_date && now()->gt($item->due_date)) {
-                $item->status = 'overdue';
-            }
-            $daysOverdue = $item->status === 'overdue' && $item->due_date
-                ? now()->diffInDays($item->due_date, true)
-                : 0;
-
-            $item->aging_bucket = match (true) {
-                $item->status === 'paid' => 'paid',
-                $daysOverdue <= 0 => 'current',
-                $daysOverdue <= 30 => '0-30',
-                $daysOverdue <= 60 => '31-60',
-                $daysOverdue <= 90 => '61-90',
-                default => '90+',
-            };
-
-            return $item;
-        });
-
-        $agingSummary = $payables->groupBy('aging_bucket')->map(function ($group, $bucket) {
-            return [
-                'bucket' => $bucket,
-                'count' => $group->count(),
-                'total' => $group->sum('total'),
-                'paid' => $group->sum('total_paid'),
-                'remaining' => $group->sum(fn ($p) => max(0, $p->total - $p->total_paid)),
-            ];
-        })->values();
-
-        return $this->ok([
-            'supplier' => $supplier,
-            'payables' => $payables,
-            'aging_summary' => $agingSummary,
-            'total_outstanding' => $payables->where('status', '!=', 'paid')->sum(fn ($p) => max(0, $p->total - $p->total_paid)),
-        ]);
+        return $this->ok(
+            $this->payableQuery->statement($request->user(), (int) $request->input('supplier_id'))
+        );
     }
 
-    /**
-     * GET /api/v1/payables/{payable}
-     */
     public function showPayable(Request $request, Payable $payable): JsonResponse
     {
-        $this->ensureAccess($payable);
+        $this->payableQuery->ensureAccess($request->user(), $payable);
         $payable->load([
             'supplier:id,name,phone,email,address',
             'purchaseOrder:id,warehouse_id,document_number,status',
@@ -167,16 +99,10 @@ class PayableController extends AppsPayableController
     /**
      * POST /api/v1/payables/{payable}/pay
      */
-    public function payPayable(Request $request, Payable $payable): JsonResponse
+    public function payPayable(PayPayableRequest $request, Payable $payable): JsonResponse
     {
-        $this->ensureAccess($payable);
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
-            'paid_at' => ['required', 'date'],
-            'method' => ['required', 'string', 'max:30'],
-            'bank_account_id' => ['nullable', 'exists:bank_accounts,id'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $this->payableQuery->ensureAccess($request->user(), $payable);
+        $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $payable, $request) {
             // ponytail: lock the payable row so concurrent payments cannot double-apply past the remaining balance
@@ -211,7 +137,7 @@ class PayableController extends AppsPayableController
             $payable->paid = ($payable->paid ?? 0) + $validated['amount'];
             $remaining = max(0, ($payable->total ?? 0) - ($payable->paid ?? 0));
             $payable->status = $remaining <= 0 ? 'paid' : 'partial';
-            if ($payable->status !== 'paid' && $payable->due_date && now()->gt($payable->due_date)) {
+            if ($payable->status !== PayableStatus::Paid && $payable->due_date && now()->gt($payable->due_date)) {
                 $payable->status = 'overdue';
             }
             $payable->save();
