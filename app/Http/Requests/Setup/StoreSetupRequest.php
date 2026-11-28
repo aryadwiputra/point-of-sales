@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Setup;
 
-use App\Http\Controllers\SetupController;
+use App\Http\Controllers\Setup\SetupController;
 use App\Models\Warehouse;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\DB;
