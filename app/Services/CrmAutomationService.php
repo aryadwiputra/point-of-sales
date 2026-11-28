@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\PaymentStatus;
+use App\Jobs\SendWhatsAppMessage;
 use App\Models\Customer;
 use App\Models\CustomerCampaign;
 use App\Models\CustomerCampaignLog;
@@ -79,14 +81,14 @@ class CrmAutomationService
 
             $receivableStatus = $filters['receivable_status'] ?? 'all';
             $hasOutstanding = $customer->receivables
-                ->filter(fn ($receivable) => $receivable->status !== 'paid' && $receivable->remaining > 0)
+                ->filter(fn ($receivable) => $receivable->status !== PaymentStatus::Paid && $receivable->remaining > 0)
                 ->isNotEmpty();
             $hasOverdue = $customer->receivables
-                ->filter(fn ($receivable) => $receivable->status !== 'paid' && $receivable->due_date && $at->gt($receivable->due_date))
+                ->filter(fn ($receivable) => $receivable->status !== PaymentStatus::Paid && $receivable->due_date && $at->gt($receivable->due_date))
                 ->isNotEmpty();
             $hasDueSoon = $customer->receivables
                 ->filter(function ($receivable) use ($at) {
-                    if ($receivable->status === 'paid' || ! $receivable->due_date) {
+                    if ($receivable->status === PaymentStatus::Paid || ! $receivable->due_date) {
                         return false;
                     }
 
@@ -159,10 +161,12 @@ class CrmAutomationService
             ]);
 
             if ($waAvailable && $customer->no_telp) {
-                $sent = $this->whatsAppService->send($customer->no_telp, $payload['message'], $outlet);
-                if ($sent) {
-                    $this->markLog($log, CustomerCampaignLog::STATUS_SENT);
-                }
+                SendWhatsAppMessage::dispatch(
+                    $customer->no_telp,
+                    $payload['message'],
+                    $outlet?->id,
+                    $log->id,
+                );
             }
         }
 

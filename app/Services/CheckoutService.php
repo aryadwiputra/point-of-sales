@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\TransactionCompleted;
 use App\Models\Cart;
 use App\Models\Product;
 use App\Models\ProductBatch;
@@ -31,7 +32,7 @@ class CheckoutService
 
     public function execute(CheckoutContext $ctx): CheckoutResult
     {
-        return DB::transaction(function () use ($ctx) {
+        $result = DB::transaction(function () use ($ctx) {
             $activeShift = $this->cashierShiftService->requireActiveShiftForUser(
                 $ctx->userId,
                 lockForUpdate: true,
@@ -161,6 +162,10 @@ class CheckoutService
                 tenderBankAccountId: $tenderBankAccountId,
             );
         });
+
+        TransactionCompleted::dispatch($result->transaction, $ctx->userId);
+
+        return $result;
     }
 
     private function processCartItems(
