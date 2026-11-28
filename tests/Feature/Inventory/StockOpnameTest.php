@@ -4,10 +4,14 @@ namespace Tests\Feature\Inventory;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductWarehouse;
 use App\Models\StockOpname;
 use App\Models\StockOpnameItem;
 use App\Models\User;
 use App\Models\Warehouse;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -19,9 +23,16 @@ class StockOpnameTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected User $admin;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed([PermissionSeeder::class, RoleSeeder::class, UserSeeder::class]);
+
+        $this->admin = User::where('email', 'arya@gmail.com')->first();
+        $this->admin->markEmailAsVerified();
 
         foreach ([
             'stock-opnames-access',
@@ -55,7 +66,7 @@ class StockOpnameTest extends TestCase
 
         $response->assertRedirect(route('stock-opnames.show', $stockOpname));
         $this->assertNotNull($stockOpname);
-        $this->assertSame('draft', $stockOpname->status);
+        $this->assertSame('draft', $stockOpname->status->value);
         $this->assertSame('Opname bulanan gudang depan', $stockOpname->notes);
         $this->assertSame($user->id, $stockOpname->created_by);
         $this->assertStringStartsWith('SO-', $stockOpname->code);
@@ -214,6 +225,59 @@ class StockOpnameTest extends TestCase
         ]);
     }
 
+    public function test_finalizing_stock_opname_twice_does_not_adjust_twice(): void
+    {
+        $user = $this->createUserWithPermissions([
+            'stock-opnames-access',
+            'stock-opnames-create',
+            'stock-opnames-finalize',
+        ]);
+        $warehouse = Warehouse::create([
+            'code' => 'OPN',
+            'name' => 'Gudang Opname',
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+        $product = $this->createProduct(12, $warehouse);
+        $stockOpname = StockOpname::create([
+            'code' => 'SO-TEST-DOUBLE',
+            'warehouse_id' => $warehouse->id,
+            'status' => 'draft',
+            'created_by' => $user->id,
+        ]);
+
+        StockOpnameItem::create([
+            'stock_opname_id' => $stockOpname->id,
+            'product_id' => $product->id,
+            'system_stock' => 12,
+            'physical_stock' => 8,
+            'difference' => -4,
+            'adjustment_reason' => 'Selisih hitung fisik',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('stock-opnames.finalize', $stockOpname))
+            ->assertSessionDoesntHaveErrors();
+
+        $second = $this
+            ->from(route('stock-opnames.show', $stockOpname))
+            ->actingAs($user)
+            ->post(route('stock-opnames.finalize', $stockOpname));
+
+        $second->assertSessionHasErrors();
+        $this->assertSame(8, $product->fresh()->stock);
+        $this->assertSame(8, ProductWarehouse::where([
+            'product_id' => $product->id,
+            'warehouse_id' => $warehouse->id,
+        ])->value('stock'));
+        $this->assertDatabaseCount('stock_mutations', 1);
+        $this->assertDatabaseHas('stock_opnames', [
+            'id' => $stockOpname->id,
+            'status' => 'finalized',
+        ]);
+    }
+
     public function test_finalized_session_cannot_be_updated(): void
     {
         $user = $this->createUserWithPermissions([
@@ -311,6 +375,173 @@ class StockOpnameTest extends TestCase
         ]);
     }
 
+    public function test_store_item_snapshots_system_stock_from_warehouse_pivot(): void
+    {
+        $warehouse = $this->createWarehouse('OPN-SNAPSHOT');
+        $product = $this->createProduct(30, $warehouse);
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.store'), [
+            'warehouse_id' => $warehouse->id,
+            'notes' => 'Opname snapshot',
+        ])->assertRedirect();
+
+        $stockOpname = StockOpname::latest('id')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.items.store', $stockOpname), [
+            'product_id' => $product->id,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('stock_opname_items', [
+            'stock_opname_id' => $stockOpname->id,
+            'product_id' => $product->id,
+            'system_stock' => 30,
+            'physical_stock' => null,
+        ]);
+    }
+
+    public function test_update_item_requires_reason_when_difference_present(): void
+    {
+        $warehouse = $this->createWarehouse('OPN-REASON');
+        $product = $this->createProduct(12, $warehouse);
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.store'), [
+            'warehouse_id' => $warehouse->id,
+        ])->assertRedirect();
+
+        $stockOpname = StockOpname::latest('id')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.items.store', $stockOpname), [
+            'product_id' => $product->id,
+        ])->assertRedirect();
+
+        $item = $stockOpname->items()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->patch(route('stock-opnames.items.update', [$stockOpname, $item]), [
+                'physical_stock' => 8,
+            ])
+            ->assertInvalid(['adjustment_reason']);
+
+        $this->actingAs($this->admin)
+            ->patch(route('stock-opnames.items.update', [$stockOpname, $item]), [
+                'physical_stock' => 8,
+                'adjustment_reason' => 'Barang rusak',
+            ])
+            ->assertSessionDoesntHaveErrors();
+
+        $item->refresh();
+
+        $this->assertSame(8, $item->physical_stock);
+        $this->assertSame(-4, $item->difference);
+        $this->assertSame('Barang rusak', $item->adjustment_reason);
+    }
+
+    public function test_finalize_adjusts_pivot_and_aggregate_and_records_mutation(): void
+    {
+        $warehouse = $this->createWarehouse('OPN-PIVOT');
+        $product = $this->createProduct(12, $warehouse);
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.store'), [
+            'warehouse_id' => $warehouse->id,
+            'notes' => 'Opname pivot',
+        ])->assertRedirect();
+
+        $stockOpname = StockOpname::latest('id')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.items.store', $stockOpname), [
+            'product_id' => $product->id,
+        ])->assertRedirect();
+
+        $item = $stockOpname->items()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->patch(route('stock-opnames.items.update', [$stockOpname, $item]), [
+                'physical_stock' => 8,
+                'adjustment_reason' => 'Selisih hitung fisik',
+            ])
+            ->assertSessionDoesntHaveErrors();
+
+        $this->from(route('stock-opnames.show', $stockOpname))
+            ->actingAs($this->admin)
+            ->post(route('stock-opnames.finalize', $stockOpname))
+            ->assertRedirect(route('stock-opnames.show', $stockOpname));
+
+        $this->assertSame(8, (int) ProductWarehouse::where([
+            'product_id' => $product->id,
+            'warehouse_id' => $warehouse->id,
+        ])->value('stock'));
+        $this->assertSame(8, (int) $product->fresh()->stock);
+        $this->assertDatabaseHas('stock_opnames', [
+            'id' => $stockOpname->id,
+            'status' => 'finalized',
+            'finalized_by' => $this->admin->id,
+        ]);
+        $this->assertDatabaseHas('stock_mutations', [
+            'product_id' => $product->id,
+            'warehouse_id' => $warehouse->id,
+            'reference_type' => 'stock_opname',
+            'reference_id' => $stockOpname->id,
+            'mutation_type' => 'adjustment',
+            'qty' => 4,
+            'stock_before' => 12,
+            'stock_after' => 8,
+            'notes' => 'Selisih hitung fisik',
+            'created_by' => $this->admin->id,
+        ]);
+    }
+
+    public function test_finalize_without_warehouse_updates_aggregate_only(): void
+    {
+        $product = $this->createProduct(10);
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.store'), [
+            'notes' => 'Opname tanpa gudang',
+        ])->assertRedirect();
+
+        $stockOpname = StockOpname::latest('id')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('stock-opnames.items.store', $stockOpname), [
+            'product_id' => $product->id,
+        ])->assertRedirect();
+
+        $item = $stockOpname->items()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->patch(route('stock-opnames.items.update', [$stockOpname, $item]), [
+                'physical_stock' => 6,
+                'adjustment_reason' => 'Koreksi stok',
+            ])
+            ->assertSessionDoesntHaveErrors();
+
+        $this->from(route('stock-opnames.show', $stockOpname))
+            ->actingAs($this->admin)
+            ->post(route('stock-opnames.finalize', $stockOpname))
+            ->assertRedirect(route('stock-opnames.show', $stockOpname));
+
+        $this->assertSame(6, (int) $product->fresh()->stock);
+        $this->assertDatabaseHas('stock_mutations', [
+            'product_id' => $product->id,
+            'warehouse_id' => null,
+            'reference_type' => 'stock_opname',
+            'reference_id' => $stockOpname->id,
+            'mutation_type' => 'adjustment',
+            'qty' => 4,
+            'stock_before' => 10,
+            'stock_after' => 6,
+        ]);
+    }
+
+    private function createWarehouse(string $code): Warehouse
+    {
+        return Warehouse::create([
+            'code' => $code,
+            'name' => 'Gudang '.$code,
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+    }
+
     private function createUserWithPermissions(array $permissions): User
     {
         $user = User::factory()->create();
@@ -319,7 +550,7 @@ class StockOpnameTest extends TestCase
         return $user;
     }
 
-    private function createProduct(int $stock = 10): Product
+    private function createProduct(int $stock = 10, ?Warehouse $warehouse = null): Product
     {
         $category = Category::create([
             'name' => 'Kategori '.Str::upper(Str::random(5)),
@@ -327,7 +558,7 @@ class StockOpnameTest extends TestCase
             'image' => 'category.png',
         ]);
 
-        return Product::create([
+        $product = Product::create([
             'category_id' => $category->id,
             'image' => 'product.png',
             'barcode' => 'BRCD-'.Str::upper(Str::random(10)),
@@ -339,5 +570,11 @@ class StockOpnameTest extends TestCase
             'stock' => $stock,
             'tax_rate' => 0,
         ]);
+
+        if ($warehouse) {
+            $product->warehouses()->attach($warehouse->id, ['stock' => $stock]);
+        }
+
+        return $product;
     }
 }
