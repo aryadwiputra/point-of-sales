@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DocumentStatus;
 use App\Models\GoodsReceiving;
 use App\Models\GoodsReceivingItem;
 use App\Models\Payable;
@@ -41,12 +42,12 @@ class GoodsReceivingService
         return retry(3, function () use ($order, $items, $notes, $userId) {
             return DB::transaction(function () use ($order, $items, $notes, $userId) {
                 // ponytail: lock the order + its items so concurrent receipts cannot double-consume the same PO item
-                $order = PurchaseOrder::with('items')->whereKey($order->id)->lockForUpdate()->firstOrFail();
+                $order = PurchaseOrder::with('items.product')->whereKey($order->id)->lockForUpdate()->firstOrFail();
                 $user = User::findOrFail($userId);
                 $warehouse = $order->warehouse_id ? Warehouse::findOrFail($order->warehouse_id) : null;
                 abort_unless($this->outletAccessService->canUseWarehouse($user, $warehouse), 403);
 
-                if (! in_array($order->status, ['ordered', 'partial_received'])) {
+                if (! in_array($order->status, [DocumentStatus::Ordered, DocumentStatus::PartialReceived], true)) {
                     throw ValidationException::withMessages([
                         'purchase_order_id' => 'Hanya PO berstatus ordered/partial yang dapat diterima.',
                     ]);

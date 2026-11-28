@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Apps;
 
+use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PurchaseOrder\StorePurchaseOrderRequest;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
+use App\Queries\PurchaseOrders\PurchaseOrderQuery;
 use App\Services\OutletAccessService;
 use App\Services\PurchaseOrderService;
 use Illuminate\Http\Request;
@@ -15,7 +18,8 @@ class PurchaseOrderController extends Controller
 {
     public function __construct(
         protected readonly PurchaseOrderService $purchaseOrderService,
-        protected readonly OutletAccessService $outletAccessService
+        protected readonly OutletAccessService $outletAccessService,
+        protected readonly PurchaseOrderQuery $purchaseOrderQuery
     ) {}
 
     public function index(Request $request)
@@ -36,7 +40,7 @@ class PurchaseOrderController extends Controller
         })->withCount('items as items_count')
             ->orderByDesc('created_at');
 
-        $query->when($filters['status'], fn ($q, $s) => $q->where('status', $s))
+        $query->withStatus($filters['status'])
             ->when($filters['supplier'], fn ($q, $s) => $q->where('supplier_id', $s))
             ->when($filters['search'], fn ($q, $s) => $q->where('document_number', 'like', "%{$s}%"));
 
@@ -63,18 +67,9 @@ class PurchaseOrderController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePurchaseOrderRequest $request)
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'warehouse_id' => ['nullable', 'exists:warehouses,id'],
-            'document_number' => ['nullable', 'string', 'max:100'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty_ordered' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-        ]);
+        $data = $request->validated();
 
         $order = $this->purchaseOrderService->createOrder($data, $data['items'], $request->user()->id);
 
@@ -85,7 +80,7 @@ class PurchaseOrderController extends Controller
 
     public function show(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $this->ensureOrderAccess($request, $purchaseOrder);
+        $this->purchaseOrderQuery->ensureOrderAccess($request->user(), $purchaseOrder);
         $purchaseOrder->load([
             'supplier:id,name,phone,email,address',
             'warehouse:id,code,name',
@@ -104,8 +99,8 @@ class PurchaseOrderController extends Controller
 
     public function placeOrder(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $this->ensureOrderAccess($request, $purchaseOrder);
-        if ($purchaseOrder->status !== 'draft') {
+        $this->purchaseOrderQuery->ensureOrderAccess($request->user(), $purchaseOrder);
+        if ($purchaseOrder->status !== DocumentStatus::Draft) {
             return back()->with('error', 'Hanya PO dengan status draft yang bisa dipesan.');
         }
 
@@ -118,8 +113,8 @@ class PurchaseOrderController extends Controller
 
     public function cancel(Request $request, PurchaseOrder $purchaseOrder)
     {
-        $this->ensureOrderAccess($request, $purchaseOrder);
-        if (! in_array($purchaseOrder->status, ['draft', 'ordered', 'partial_received'])) {
+        $this->purchaseOrderQuery->ensureOrderAccess($request->user(), $purchaseOrder);
+        if (! in_array($purchaseOrder->status, [DocumentStatus::Draft, DocumentStatus::Ordered, DocumentStatus::PartialReceived], true)) {
             return back()->with('error', 'PO tidak dapat dibatalkan.');
         }
 
@@ -128,11 +123,5 @@ class PurchaseOrderController extends Controller
         return redirect()
             ->route('purchase-orders.index')
             ->with('success', 'Purchase order dibatalkan.');
-    }
-
-    protected function ensureOrderAccess(Request $request, PurchaseOrder $order): void
-    {
-        $warehouse = $order->warehouse_id ? $order->warehouse : null;
-        abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 404);
     }
 }

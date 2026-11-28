@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Apps;
 
+use App\Enums\DocumentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\GoodsReceiving\StoreGoodsReceivingRequest;
 use App\Models\GoodsReceiving;
 use App\Models\PurchaseOrder;
 use App\Models\Warehouse;
@@ -67,18 +69,9 @@ class GoodsReceivingController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreGoodsReceivingRequest $request)
     {
-        $data = $request->validate([
-            'purchase_order_id' => ['required', 'exists:purchase_orders,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.purchase_order_item_id' => ['required', 'exists:purchase_order_items,id'],
-            'items.*.qty_received' => ['required', 'integer', 'min:1'],
-            'items.*.notes' => ['nullable', 'string', 'max:500'],
-            'items.*.batch_number' => ['nullable', 'string', 'max:255'],
-            'items.*.expired_at' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         $order = PurchaseOrder::with('items')->findOrFail($data['purchase_order_id']);
 
@@ -87,7 +80,7 @@ class GoodsReceivingController extends Controller
             abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 403);
         }
 
-        if (! in_array($order->status, ['ordered', 'partial_received'])) {
+        if (! in_array($order->status, [DocumentStatus::Ordered, DocumentStatus::PartialReceived], true)) {
             return back()->with('error', 'Hanya PO berstatus ordered/partial yang dapat diterima.');
         }
 

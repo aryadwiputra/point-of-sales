@@ -2,17 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\GoodsReceivingController as AppsGoodsReceivingController;
+use App\Enums\DocumentStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\GoodsReceiving\StoreGoodsReceivingRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\GoodsReceiving;
 use App\Models\PurchaseOrder;
 use App\Models\Warehouse;
+use App\Queries\GoodsReceivings\GoodsReceivingQuery;
+use App\Services\GoodsReceivingService;
+use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class GoodsReceivingController extends AppsGoodsReceivingController
+class GoodsReceivingController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly GoodsReceivingService $goodsReceivingService,
+        private readonly OutletAccessService $outletAccessService,
+        private readonly GoodsReceivingQuery $goodsReceivingQuery,
+    ) {}
 
     /**
      * GET /api/v1/goods-receivings
@@ -25,17 +36,8 @@ class GoodsReceivingController extends AppsGoodsReceivingController
             'purchase_order_id' => $request->input('purchase_order_id'),
         ];
 
-        $warehouseIds = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-        $query = GoodsReceiving::with([
-            'purchaseOrder:id,document_number,status',
-            'supplier:id,name',
-            'receiver:id,name',
-        ])->whereIn('warehouse_id', $warehouseIds)->orderByDesc('received_at');
-
-        $query->when($filters['search'], fn ($q, $s) => $q->where('document_number', 'like', "%{$s}%"))
-            ->when($filters['purchase_order_id'], fn ($q, $id) => $q->where('purchase_order_id', $id));
-
-        $receivings = $query->paginate($this->perPage())->withQueryString();
+        $receivings = $this->goodsReceivingQuery
+            ->paginate($request->user(), $filters, $this->perPage());
 
         return $this->paginated($receivings);
     }
@@ -48,40 +50,16 @@ class GoodsReceivingController extends AppsGoodsReceivingController
     {
         $purchaseOrderId = $request->input('purchase_order_id');
 
-        $orders = PurchaseOrder::with([
-            'supplier:id,name',
-            'items.product:id,title,sku',
-        ])->whereIn('status', ['ordered', 'partial_received'])
-            ->where(function ($query) use ($request) {
-                $ids = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-                $query->whereIn('warehouse_id', $ids)->orWhereNull('warehouse_id');
-            })
-            ->orderByDesc('created_at')
-            ->get();
-
-        if ($purchaseOrderId) {
-            $orders = $orders->where('id', $purchaseOrderId);
-        }
-
-        return $this->ok(['orders' => $orders]);
+        return $this->ok($this->goodsReceivingQuery->createData($request->user(), $purchaseOrderId ? (int) $purchaseOrderId : null));
     }
 
     /**
      * POST /api/v1/goods-receivings
      * Record goods receiving for a purchase order.
      */
-    public function storeReceiving(Request $request): JsonResponse
+    public function storeReceiving(StoreGoodsReceivingRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'purchase_order_id' => ['required', 'exists:purchase_orders,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.purchase_order_item_id' => ['required', 'exists:purchase_order_items,id'],
-            'items.*.qty_received' => ['required', 'integer', 'min:1'],
-            'items.*.notes' => ['nullable', 'string', 'max:500'],
-            'items.*.batch_number' => ['nullable', 'string', 'max:255'],
-            'items.*.expired_at' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         $order = PurchaseOrder::with('items')->findOrFail($data['purchase_order_id']);
 
@@ -90,7 +68,7 @@ class GoodsReceivingController extends AppsGoodsReceivingController
             abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 403);
         }
 
-        if (! in_array($order->status, ['ordered', 'partial_received'])) {
+        if (! in_array($order->status, [DocumentStatus::Ordered, DocumentStatus::PartialReceived], true)) {
             return $this->error('Hanya PO berstatus ordered/partial yang dapat diterima.', 422);
         }
 
@@ -118,7 +96,7 @@ class GoodsReceivingController extends AppsGoodsReceivingController
             userId: $request->user()->id,
         );
 
-        return $this->created($this->receivingDetail($receiving), 'Penerimaan barang berhasil dicatat.');
+        return $this->created($this->goodsReceivingQuery->receivingDetail($receiving), 'Penerimaan barang berhasil dicatat.');
     }
 
     /**
@@ -127,22 +105,8 @@ class GoodsReceivingController extends AppsGoodsReceivingController
      */
     public function showReceiving(GoodsReceiving $goodsReceiving): JsonResponse
     {
-        $warehouse = $goodsReceiving->warehouse_id ? $goodsReceiving->warehouse : null;
-        abort_unless($this->outletAccessService->canUseWarehouse(request()->user(), $warehouse), 404);
+        $this->goodsReceivingQuery->ensureCanView(request()->user(), $goodsReceiving);
 
-        return $this->ok($this->receivingDetail($goodsReceiving));
-    }
-
-    protected function receivingDetail(GoodsReceiving $goodsReceiving): array
-    {
-        $goodsReceiving->load([
-            'purchaseOrder:id,document_number,status',
-            'supplier:id,name',
-            'items.product:id,title,sku',
-            'items.purchaseOrderItem:id,unit_price',
-            'receiver:id,name',
-        ]);
-
-        return $goodsReceiving->toArray();
+        return $this->ok($this->goodsReceivingQuery->receivingDetail($goodsReceiving));
     }
 }

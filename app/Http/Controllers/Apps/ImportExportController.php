@@ -6,6 +6,7 @@ use App\Exports\CustomersExport;
 use App\Exports\ProductsExport;
 use App\Exports\TransactionsExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ImportExport\ImportFileRequest;
 use App\Imports\CustomersImport;
 use App\Imports\ProductsImport;
 use App\Models\Outlet;
@@ -39,12 +40,8 @@ class ImportExportController extends Controller
         return Excel::download(new TransactionsExport($request, $warehouseIds, $includeLegacy), 'transaksi.xlsx');
     }
 
-    public function importProducts(Request $request)
+    public function importProducts(ImportFileRequest $request)
     {
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
-        ]);
-
         $import = new ProductsImport;
         Excel::import($import, $request->file('file'));
 
@@ -53,12 +50,8 @@ class ImportExportController extends Controller
         return back()->with('success', "Import selesai. {$successCount} produk diimport.");
     }
 
-    public function importCustomers(Request $request)
+    public function importCustomers(ImportFileRequest $request)
     {
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
-        ]);
-
         $import = new CustomersImport;
         Excel::import($import, $request->file('file'));
 

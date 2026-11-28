@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\StockTransferController as AppsStockTransferController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StockTransfer\StoreStockTransferRequest;
 use App\Http\Traits\ApiResponder;
-use App\Models\Product;
 use App\Models\StockTransfer;
+use App\Queries\StockTransfers\StockTransferQuery;
+use App\Services\StockTransferService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class StockTransferController extends AppsStockTransferController
+class StockTransferController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly StockTransferService $stockTransferService,
+        private readonly StockTransferQuery $stockTransferQuery,
+    ) {}
 
     /**
      * GET /api/v1/stock-transfers
@@ -19,20 +26,8 @@ class StockTransferController extends AppsStockTransferController
      */
     public function listTransfers(Request $request): JsonResponse
     {
-        $warehouses = $this->outletAccessService->warehousesFor($request->user());
-        $warehouseIds = $warehouses->pluck('id');
-
-        $transfers = StockTransfer::with([
-            'sourceWarehouse:id,code,name',
-            'destinationWarehouse:id,code,name',
-            'creator:id,name',
-        ])->where(function ($query) use ($warehouseIds) {
-            $query->whereIn('source_warehouse_id', $warehouseIds)
-                ->orWhereIn('destination_warehouse_id', $warehouseIds);
-        })->withCount('items')
-            ->latest()
-            ->paginate($this->perPage())
-            ->withQueryString();
+        $transfers = $this->stockTransferQuery
+            ->paginate($request->user(), $this->perPage());
 
         return $this->paginated($transfers);
     }
@@ -43,34 +38,20 @@ class StockTransferController extends AppsStockTransferController
      */
     public function createData(Request $request): JsonResponse
     {
-        $warehouses = $this->outletAccessService->warehousesFor($request->user());
-        $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'stock']);
-
-        return $this->ok([
-            'warehouses' => $warehouses,
-            'products' => $products,
-        ]);
+        return $this->ok($this->stockTransferQuery->createData($request->user()));
     }
 
     /**
      * POST /api/v1/stock-transfers
      * Create a draft stock transfer.
      */
-    public function storeTransfer(Request $request): JsonResponse
+    public function storeTransfer(StoreStockTransferRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'source_warehouse_id' => ['required', 'exists:warehouses,id'],
-            'destination_warehouse_id' => ['required', 'exists:warehouses,id', 'different:source_warehouse_id'],
-            'document_number' => ['nullable', 'string', 'max:30'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
-        ]);
+        $data = $request->validated();
 
         $transfer = $this->stockTransferService->createDraft($data, $data['items'], $request->user()->id);
 
-        return $this->created($this->transferDetail($transfer), 'Transfer stok berhasil dibuat.');
+        return $this->created($this->stockTransferQuery->transferDetail($transfer), 'Transfer stok berhasil dibuat.');
     }
 
     /**
@@ -79,13 +60,9 @@ class StockTransferController extends AppsStockTransferController
      */
     public function showTransfer(Request $request, StockTransfer $stockTransfer): JsonResponse
     {
-        abort_unless(
-            $this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->sourceWarehouse)
-            && $this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->destinationWarehouse),
-            404
-        );
+        $this->stockTransferQuery->ensureCanView($request->user(), $stockTransfer);
 
-        return $this->ok($this->transferDetail($stockTransfer));
+        return $this->ok($this->stockTransferQuery->transferDetail($stockTransfer));
     }
 
     /**
@@ -94,11 +71,11 @@ class StockTransferController extends AppsStockTransferController
      */
     public function sendTransfer(Request $request, StockTransfer $stockTransfer): JsonResponse
     {
-        abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->sourceWarehouse), 404);
+        $this->stockTransferQuery->ensureCanSend($request->user(), $stockTransfer);
 
         $this->stockTransferService->send($stockTransfer, $request->user()->id);
 
-        return $this->ok($this->transferDetail($stockTransfer->fresh()), 'Transfer stok berhasil dikirim.');
+        return $this->ok($this->stockTransferQuery->transferDetail($stockTransfer->fresh()), 'Transfer stok berhasil dikirim.');
     }
 
     /**
@@ -107,11 +84,11 @@ class StockTransferController extends AppsStockTransferController
      */
     public function receiveTransfer(Request $request, StockTransfer $stockTransfer): JsonResponse
     {
-        abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->destinationWarehouse), 404);
+        $this->stockTransferQuery->ensureCanReceive($request->user(), $stockTransfer);
 
         $this->stockTransferService->receive($stockTransfer, $request->user()->id);
 
-        return $this->ok($this->transferDetail($stockTransfer->fresh()), 'Transfer stok berhasil diterima.');
+        return $this->ok($this->stockTransferQuery->transferDetail($stockTransfer->fresh()), 'Transfer stok berhasil diterima.');
     }
 
     /**
@@ -120,26 +97,10 @@ class StockTransferController extends AppsStockTransferController
      */
     public function cancelTransfer(Request $request, StockTransfer $stockTransfer): JsonResponse
     {
-        abort_unless(
-            $this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->sourceWarehouse)
-            && $this->outletAccessService->canUseWarehouse($request->user(), $stockTransfer->destinationWarehouse),
-            404
-        );
+        $this->stockTransferQuery->ensureCanCancel($request->user(), $stockTransfer);
 
         $this->stockTransferService->cancel($stockTransfer, $request->user()->id);
 
-        return $this->ok($this->transferDetail($stockTransfer->fresh()), 'Transfer stok dibatalkan.');
-    }
-
-    protected function transferDetail(StockTransfer $stockTransfer): array
-    {
-        $stockTransfer->load([
-            'sourceWarehouse:id,code,name',
-            'destinationWarehouse:id,code,name',
-            'items.product:id,title,sku',
-            'creator:id,name',
-        ]);
-
-        return $stockTransfer->toArray();
+        return $this->ok($this->stockTransferQuery->transferDetail($stockTransfer->fresh()), 'Transfer stok dibatalkan.');
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SupplierReturn\StoreSupplierReturnRequest;
 use App\Models\GoodsReceiving;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\SupplierReturn;
+use App\Queries\SupplierReturns\SupplierReturnQuery;
 use App\Services\OutletAccessService;
 use App\Services\SupplierReturnService;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ class SupplierReturnController extends Controller
     public function __construct(
         protected readonly SupplierReturnService $supplierReturnService,
         protected readonly OutletAccessService $outletAccessService,
+        protected readonly SupplierReturnQuery $supplierReturnQuery,
     ) {}
 
     public function index(Request $request)
@@ -35,7 +38,7 @@ class SupplierReturnController extends Controller
             ->whereIn('warehouse_id', $warehouseIds)
             ->orderByDesc('created_at');
 
-        $query->when($filters['status'], fn ($q, $s) => $q->where('status', $s))
+        $query->withStatus($filters['status'])
             ->when($filters['supplier'], fn ($q, $s) => $q->where('supplier_id', $s))
             ->when($filters['search'], fn ($q, $s) => $q->where('document_number', 'like', "%{$s}%"));
 
@@ -75,20 +78,9 @@ class SupplierReturnController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreSupplierReturnRequest $request)
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'goods_receiving_id' => ['nullable', 'exists:goods_receivings,id'],
-            'payable_id' => ['nullable', 'exists:payables,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty_returned' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
-            'items.*.reason' => ['nullable', 'string', 'max:100'],
-            'items.*.notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $return = $this->supplierReturnService->createReturn(
             $data,
@@ -103,7 +95,7 @@ class SupplierReturnController extends Controller
 
     public function show(SupplierReturn $supplierReturn)
     {
-        $this->ensureAccess(request(), $supplierReturn);
+        $this->supplierReturnQuery->ensureAccess(request()->user(), $supplierReturn);
 
         $supplierReturn->load([
             'supplier:id,name,phone,email,address',
@@ -121,7 +113,7 @@ class SupplierReturnController extends Controller
 
     public function complete(Request $request, SupplierReturn $supplierReturn)
     {
-        $this->ensureAccess($request, $supplierReturn);
+        $this->supplierReturnQuery->ensureAccess($request->user(), $supplierReturn);
 
         if ($supplierReturn->status !== 'draft') {
             return back()->with('error', 'Hanya retur dengan status draft yang bisa diselesaikan.');
@@ -136,7 +128,7 @@ class SupplierReturnController extends Controller
 
     public function cancel(Request $request, SupplierReturn $supplierReturn)
     {
-        $this->ensureAccess($request, $supplierReturn);
+        $this->supplierReturnQuery->ensureAccess($request->user(), $supplierReturn);
 
         if (! in_array($supplierReturn->status, ['draft'])) {
             return back()->with('error', 'Retur tidak dapat dibatalkan.');
@@ -147,14 +139,5 @@ class SupplierReturnController extends Controller
         return redirect()
             ->route('supplier-returns.index')
             ->with('success', 'Retur supplier dibatalkan.');
-    }
-
-    protected function ensureAccess(Request $request, SupplierReturn $supplierReturn): void
-    {
-        $warehouse = $supplierReturn->warehouse_id
-            ? $supplierReturn->warehouse()->first()
-            : null;
-
-        abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 404);
     }
 }
