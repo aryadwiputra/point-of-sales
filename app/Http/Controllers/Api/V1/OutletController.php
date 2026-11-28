@@ -2,28 +2,32 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\OutletController as AppsOutletController;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOutletRequest;
 use App\Http\Requests\UpdateOutletRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Outlet;
 use App\Models\Product;
+use App\Queries\Outlets\OutletQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class OutletController extends AppsOutletController
+class OutletController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        protected readonly OutletQuery $outletQuery
+    ) {}
 
     /**
      * GET /api/v1/outlets
      */
     public function listOutlets(Request $request): JsonResponse
     {
-        $outlets = $this->outletAccessService->accessibleOutlets($request->user())
-            ->load(['warehouses' => fn ($query) => $query->orderBy('sort_order')->orderBy('code')]);
+        $outlets = $this->outletQuery->accessibleOutlets($request->user());
 
         return $this->ok($outlets);
     }
@@ -75,7 +79,7 @@ class OutletController extends AppsOutletController
      */
     public function updateOutlet(UpdateOutletRequest $request, Outlet $outlet): JsonResponse
     {
-        $this->ensureAccess($request->user(), $outlet);
+        $this->outletQuery->ensureAccess($request->user(), $outlet);
         $data = $request->validated();
 
         $isActive = (bool) ($data['is_active'] ?? $outlet->is_active);
@@ -83,7 +87,7 @@ class OutletController extends AppsOutletController
             ? false
             : (bool) ($data['is_sales_enabled'] ?? $outlet->is_sales_enabled);
 
-        if ((! $isActive || ! $isSalesEnabled) && $this->hasOpenShift($outlet)) {
+        if ((! $isActive || ! $isSalesEnabled) && $this->outletQuery->hasOpenShift($outlet)) {
             throw ValidationException::withMessages([
                 'outlet' => 'Tutup semua shift aktif sebelum menonaktifkan outlet atau penjualan.',
             ]);
@@ -107,9 +111,9 @@ class OutletController extends AppsOutletController
      */
     public function destroyOutlet(Request $request, Outlet $outlet): JsonResponse
     {
-        $this->ensureAccess($request->user(), $outlet);
+        $this->outletQuery->ensureAccess($request->user(), $outlet);
 
-        if ($outlet->code === 'PUSAT' || $this->hasOperationalHistory($outlet)) {
+        if ($outlet->code === 'PUSAT' || $this->outletQuery->hasOperationalHistory($outlet)) {
             throw ValidationException::withMessages([
                 'outlet' => 'Outlet yang sudah digunakan tidak dapat dihapus. Nonaktifkan outlet sebagai gantinya.',
             ]);

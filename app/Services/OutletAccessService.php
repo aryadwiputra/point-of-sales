@@ -93,9 +93,9 @@ class OutletAccessService
             ->get();
     }
 
-    public function activeOutlet(Request $request): ?Outlet
+    public function activeOutlet(Request $request, ?User $user = null): ?Outlet
     {
-        $user = $request->user();
+        $user ??= $request->user();
         if (! $user) {
             return null;
         }
