@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\KitchenStation\SaveKitchenStationRequest;
 use App\Models\Category;
 use App\Models\KitchenStation;
 use App\Models\KitchenStationCategory;
@@ -78,9 +79,9 @@ class KitchenStationController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(SaveKitchenStationRequest $request)
     {
-        $data = $this->validated($request, null);
+        $data = $this->validated($request->validated(), $request, null);
         $station = $this->syncStation($data, null);
 
         $this->auditLogService->log('kitchen.station.created', 'kitchen', $station, 'Station dapur dibuat.', null, $station->toArray());
@@ -88,10 +89,10 @@ class KitchenStationController extends Controller
         return back()->with('success', 'Station dapur dibuat.');
     }
 
-    public function update(Request $request, KitchenStation $kitchenStation)
+    public function update(SaveKitchenStationRequest $request, KitchenStation $kitchenStation)
     {
         $before = $kitchenStation->toArray();
-        $data = $this->validated($request, $kitchenStation);
+        $data = $this->validated($request->validated(), $request, $kitchenStation);
         $station = $this->syncStation($data, $kitchenStation);
 
         $this->auditLogService->log('kitchen.station.updated', 'kitchen', $station, 'Station dapur diperbarui.', $before, $station->toArray());
@@ -111,21 +112,8 @@ class KitchenStationController extends Controller
         return back()->with('success', 'Station dapur dihapus.');
     }
 
-    private function validated(Request $request, ?KitchenStation $station): array
+    private function validated(array $data, Request $request, ?KitchenStation $station): array
     {
-        $data = $request->validate([
-            'outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
-            'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-            'category_ids' => ['array'],
-            'category_ids.*' => ['integer', 'exists:categories,id'],
-            'user_ids' => ['array'],
-            'user_ids.*' => ['integer', 'exists:users,id'],
-            'product_ids' => ['array'],
-            'product_ids.*' => ['integer', 'exists:products,id'],
-        ]);
-
         $outletId = $data['outlet_id'] ?? null;
 
         if ($outletId && ! $this->outletAccessService->accessibleOutlets($request->user())->contains('id', $outletId)) {
