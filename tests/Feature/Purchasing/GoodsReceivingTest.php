@@ -131,7 +131,7 @@ class GoodsReceivingTest extends TestCase
 
         $poItem = $order->items()->first();
         $this->assertEquals(4, $poItem->qty_received);
-        $this->assertEquals('partial_received', $order->fresh()->status);
+        $this->assertEquals('partial_received', $order->fresh()->status->value);
 
         $mutation = StockMutation::where('reference_type', 'goods_receiving')
             ->where('product_id', $product->id)
@@ -158,7 +158,7 @@ class GoodsReceivingTest extends TestCase
         $response->assertSessionHas('error');
         $this->assertEquals(0, GoodsReceiving::count());
         $this->assertEquals(100, $product->fresh()->stock);
-        $this->assertEquals('draft', $order->fresh()->status);
+        $this->assertEquals('draft', $order->fresh()->status->value);
     }
 
     public function test_receiving_rejects_qty_exceeding_outstanding(): void
@@ -182,7 +182,7 @@ class GoodsReceivingTest extends TestCase
 
         $response->assertSessionHas('success');
         $this->assertEquals(104, $product->fresh()->stock);
-        $this->assertEquals('partial_received', $order->fresh()->status);
+        $this->assertEquals('partial_received', $order->fresh()->status->value);
     }
 
     public function test_receiving_with_batch_number_creates_batch_record(): void
@@ -212,7 +212,7 @@ class GoodsReceivingTest extends TestCase
 
         $this->post(route('goods-receivings.store'), $this->receivingPayload($order, 10));
 
-        $this->assertEquals('completed', $order->fresh()->status);
+        $this->assertEquals('completed', $order->fresh()->status->value);
         $this->assertNotNull($order->fresh()->completed_at);
     }
 
@@ -255,6 +255,6 @@ class GoodsReceivingTest extends TestCase
         $this->assertEquals(0, GoodsReceiving::count());
         $this->assertEquals(100, $product->fresh()->stock);
         $this->assertEquals(0, $order->items->first()->fresh()->qty_received);
-        $this->assertEquals('ordered', $order->fresh()->status);
+        $this->assertEquals('ordered', $order->fresh()->status->value);
     }
 }

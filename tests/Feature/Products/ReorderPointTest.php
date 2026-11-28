@@ -73,7 +73,7 @@ class ReorderPointTest extends TestCase
 
         $order = PurchaseOrder::latest('id')->first();
         $this->assertNotNull($order);
-        $this->assertEquals('draft', $order->status);
+        $this->assertEquals('draft', $order->status->value);
         $item = $order->items->first();
         $this->assertEquals(160, $item->qty_ordered); // max 200 - stock 40
         $this->assertEquals(10000, $item->unit_price);

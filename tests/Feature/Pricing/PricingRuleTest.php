@@ -6,12 +6,17 @@ use App\Models\Cart;
 use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Outlet;
 use App\Models\PricingRule;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -78,6 +83,99 @@ class PricingRuleTest extends TestCase
             'customer_scope' => 'all',
             'created_by' => $user->id,
         ]);
+    }
+
+    public function test_index_filters_rules_by_status_and_active_outlet(): void
+    {
+        $this->seed([PermissionSeeder::class, RoleSeeder::class, UserSeeder::class]);
+
+        $admin = User::where('email', 'arya@gmail.com')->firstOrFail();
+        $outletA = Outlet::create(['code' => 'OUT-A', 'name' => 'Outlet A', 'is_active' => true, 'is_sales_enabled' => true]);
+        $outletB = Outlet::create(['code' => 'OUT-B', 'name' => 'Outlet B', 'is_active' => true, 'is_sales_enabled' => true]);
+        $admin->outlets()->sync([$outletA->id => ['is_default' => true]]);
+
+        $base = [
+            'kind' => PricingRule::KIND_STANDARD_DISCOUNT,
+            'priority' => 10,
+            'target_type' => PricingRule::TARGET_ALL,
+            'customer_scope' => PricingRule::SCOPE_ALL,
+            'discount_type' => PricingRule::TYPE_PERCENTAGE,
+            'discount_value' => 10,
+            'is_active' => true,
+        ];
+
+        PricingRule::create([...$base, 'name' => 'Promo Global']);
+        PricingRule::create([...$base, 'name' => 'Promo Outlet A', 'outlet_id' => $outletA->id]);
+        PricingRule::create([...$base, 'name' => 'Promo Outlet B', 'outlet_id' => $outletB->id]);
+        PricingRule::create([...$base, 'name' => 'Promo Nonaktif', 'outlet_id' => $outletA->id, 'is_active' => false]);
+
+        $response = $this
+            ->actingAs($admin)
+            ->withSession(['active_outlet_id' => $outletA->id])
+            ->get(route('pricing-rules.index', [
+                'search' => 'Promo',
+                'status' => 'active',
+                'target_type' => PricingRule::TARGET_ALL,
+                'kind' => PricingRule::KIND_STANDARD_DISCOUNT,
+            ]));
+
+        $response->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard/PricingRules/Index')
+            ->where('filters.search', 'Promo')
+            ->where('filters.status', 'active')
+            ->where('filters.target_type', PricingRule::TARGET_ALL)
+            ->where('filters.kind', PricingRule::KIND_STANDARD_DISCOUNT)
+            ->has('rules.data', 2)
+            ->where('summary.active', 2)
+            ->where('summary.inactive', 1)
+            ->has('recentAudits'));
+    }
+
+    public function test_update_pricing_rule_syncs_relations(): void
+    {
+        $this->seed([PermissionSeeder::class, RoleSeeder::class, UserSeeder::class]);
+
+        $admin = User::where('email', 'arya@gmail.com')->firstOrFail();
+        $rule = PricingRule::create([
+            'name' => 'Grosir Lama',
+            'kind' => PricingRule::KIND_QTY_BREAK,
+            'is_active' => true,
+            'priority' => 10,
+            'target_type' => PricingRule::TARGET_ALL,
+            'customer_scope' => PricingRule::SCOPE_ALL,
+            'discount_type' => PricingRule::TYPE_FIXED_PRICE,
+            'discount_value' => 0,
+        ]);
+        $rule->qtyBreaks()->create([
+            'min_qty' => 2,
+            'discount_type' => PricingRule::TYPE_FIXED_PRICE,
+            'discount_value' => 45000,
+            'sort_order' => 0,
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('pricing-rules.update', $rule), [
+            'name' => 'Grosir Baru',
+            'kind' => PricingRule::KIND_QTY_BREAK,
+            'is_active' => true,
+            'priority' => 20,
+            'target_type' => PricingRule::TARGET_ALL,
+            'customer_scope' => PricingRule::SCOPE_ALL,
+            'discount_type' => PricingRule::TYPE_FIXED_PRICE,
+            'discount_value' => 45000,
+            'qty_breaks' => [
+                ['min_qty' => 3, 'discount_type' => PricingRule::TYPE_FIXED_PRICE, 'discount_value' => 40000],
+                ['min_qty' => 6, 'discount_type' => PricingRule::TYPE_FIXED_PRICE, 'discount_value' => 35000],
+            ],
+        ]);
+
+        $response->assertRedirect(route('pricing-rules.index'));
+        $rule->refresh();
+
+        $this->assertSame('Grosir Baru', $rule->name);
+        $this->assertSame(20, $rule->priority);
+        $this->assertSame(2, $rule->qtyBreaks()->count());
+        $this->assertDatabaseMissing('pricing_rule_qty_breaks', ['min_qty' => 2]);
+        $this->assertDatabaseHas('pricing_rule_qty_breaks', ['min_qty' => 6, 'discount_value' => 35000]);
     }
 
     public function test_pricing_preview_respects_customer_scope(): void
