@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DineSession\MergeDineSessionRequest;
+use App\Http\Requests\DineSession\MoveDineSessionRequest;
+use App\Http\Requests\DineSession\OpenDineSessionRequest;
 use App\Models\DineBill;
 use App\Models\DineSession;
 use App\Models\DiningTable;
@@ -10,6 +13,7 @@ use App\Services\DineBillService;
 use App\Services\DineSessionService;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class DineSessionController extends Controller
 {
@@ -19,13 +23,9 @@ class DineSessionController extends Controller
         protected readonly OutletAccessService $outletAccess,
     ) {}
 
-    public function open(Request $request, DiningTable $dineTable)
+    public function open(OpenDineSessionRequest $request, DiningTable $dineTable)
     {
-        $this->ensureTableOutlet($request, $dineTable);
-        $validated = $request->validate([
-            'guest_count' => ['nullable', 'integer', 'min:1', 'max:65535'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         $session = $this->sessions->open(
             $dineTable,
@@ -51,12 +51,9 @@ class DineSessionController extends Controller
         return back()->with('success', 'Sesi meja ditutup.');
     }
 
-    public function move(Request $request, DineSession $dineSession)
+    public function move(MoveDineSessionRequest $request, DineSession $dineSession)
     {
-        $this->ensureSessionOutlet($request, $dineSession);
-        $validated = $request->validate([
-            'dine_table_id' => ['required', 'integer', 'exists:dine_tables,id'],
-        ]);
+        $validated = $request->validated();
         $target = DiningTable::findOrFail($validated['dine_table_id']);
         $this->ensureTableOutlet($request, $target);
         $this->sessions->move($dineSession, $target);
@@ -64,12 +61,9 @@ class DineSessionController extends Controller
         return back()->with('success', 'Sesi dipindahkan ke meja tujuan.');
     }
 
-    public function merge(Request $request, DineSession $dineSession)
+    public function merge(MergeDineSessionRequest $request, DineSession $dineSession)
     {
-        $this->ensureSessionOutlet($request, $dineSession);
-        $validated = $request->validate([
-            'target_session_id' => ['required', 'integer', 'exists:dine_sessions,id'],
-        ]);
+        $validated = $request->validated();
         $target = DineSession::findOrFail($validated['target_session_id']);
         $this->ensureSessionOutlet($request, $target);
         $this->sessions->merge($dineSession, $target, $request->user()->id);
@@ -79,15 +73,11 @@ class DineSessionController extends Controller
 
     protected function ensureTableOutlet(Request $request, DiningTable $table): void
     {
-        $outlet = $this->outletAccess->activeOutlet($request);
-        $outletId = $table->area?->outlet_id;
-
-        abort_if($outletId !== null && $outlet && (int) $outletId !== (int) $outlet->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $table), 404);
     }
 
     protected function ensureSessionOutlet(Request $request, DineSession $session): void
     {
-        $session->loadMissing('table.area');
-        $this->ensureTableOutlet($request, $session->table);
+        abort_unless(Gate::forUser($request->user())->allows('view', $session), 404);
     }
 }

@@ -3,54 +3,35 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DineArea\SaveDineAreaRequest;
 use App\Models\DineArea;
-use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
+use App\Queries\Dine\DineAreaQuery;
 use Inertia\Inertia;
 
 class DineAreaController extends Controller
 {
-    public function __construct(protected readonly OutletAccessService $outletAccess) {}
+    public function __construct(protected readonly DineAreaQuery $dineAreaQuery) {}
 
     public function index()
     {
-        $outlet = $this->outletAccess->activeOutlet(request());
-        $areas = DineArea::with('tables')
-            ->where(function ($query) use ($outlet) {
-                $query->whereNull('outlet_id');
-                if ($outlet) {
-                    $query->orWhere('outlet_id', $outlet->id);
-                }
-            })
-            ->orderBy('sort_order')->get();
-
         return Inertia::render('Dashboard/DineIn/Areas/Index', [
-            'areas' => $areas,
+            'areas' => $this->dineAreaQuery->listForRequest(request()),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(SaveDineAreaRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
-        $validated['outlet_id'] = $this->outletAccess->activeOutlet($request)?->id;
+        $validated['outlet_id'] = $this->dineAreaQuery->activeOutlet($request)?->id;
         DineArea::create($validated);
 
         return back()->with('success', 'Area berhasil ditambahkan.');
     }
 
-    public function update(Request $request, DineArea $dineArea)
+    public function update(SaveDineAreaRequest $request, DineArea $dineArea)
     {
-        abort_unless($this->ownsArea($dineArea, $request), 404);
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $dineArea->update($validated);
 
@@ -59,7 +40,7 @@ class DineAreaController extends Controller
 
     public function destroy(DineArea $dineArea)
     {
-        abort_unless($this->ownsArea($dineArea, request()), 404);
+        abort_unless($this->dineAreaQuery->owns(request()->user(), $dineArea), 404);
         if ($dineArea->tables()->exists()) {
             return back()->with('error', 'Area memiliki meja. Hapus atau pindahkan meja terlebih dahulu.');
         }
@@ -67,12 +48,5 @@ class DineAreaController extends Controller
         $dineArea->delete();
 
         return back()->with('success', 'Area berhasil dihapus.');
-    }
-
-    protected function ownsArea(DineArea $area, Request $request): bool
-    {
-        $outlet = $this->outletAccess->activeOutlet($request);
-
-        return $area->outlet_id === null || ($outlet && (int) $area->outlet_id === (int) $outlet->id);
     }
 }

@@ -2,34 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\DineAreaController as AppsDineAreaController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DineArea\SaveDineAreaRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\DineArea;
+use App\Queries\Dine\DineAreaQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class DineAreaController extends AppsDineAreaController
+class DineAreaController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly DineAreaQuery $dineAreaQuery,
+    ) {}
 
     /**
      * GET /api/v1/dine-areas
      */
     public function listAreas(Request $request): JsonResponse
     {
-        $outlet = $this->outletAccess->activeOutlet($request);
-
-        $areas = DineArea::with('tables')
-            ->where(function ($query) use ($outlet) {
-                $query->whereNull('outlet_id');
-                if ($outlet) {
-                    $query->orWhere('outlet_id', $outlet->id);
-                }
-            })
-            ->orderBy('sort_order')
-            ->get();
-
-        return $this->ok(['areas' => $areas]);
+        return $this->ok(['areas' => $this->dineAreaQuery->listForRequest($request)]);
     }
 
     /**
@@ -37,7 +31,7 @@ class DineAreaController extends AppsDineAreaController
      */
     public function showArea(Request $request, DineArea $dineArea): JsonResponse
     {
-        abort_unless($this->ownsArea($dineArea, $request), 404);
+        abort_unless($this->dineAreaQuery->owns($request->user(), $dineArea), 404);
 
         return $this->ok($dineArea->load('tables'));
     }
@@ -45,15 +39,11 @@ class DineAreaController extends AppsDineAreaController
     /**
      * POST /api/v1/dine-areas
      */
-    public function storeArea(Request $request): JsonResponse
+    public function storeArea(SaveDineAreaRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
-        $validated['outlet_id'] = $this->outletAccess->activeOutlet($request)?->id;
+        $validated['outlet_id'] = $this->dineAreaQuery->activeOutlet($request)?->id;
         $area = DineArea::create($validated);
 
         return $this->created($area);
@@ -62,15 +52,9 @@ class DineAreaController extends AppsDineAreaController
     /**
      * PATCH /api/v1/dine-areas/{dineArea}
      */
-    public function updateArea(Request $request, DineArea $dineArea): JsonResponse
+    public function updateArea(SaveDineAreaRequest $request, DineArea $dineArea): JsonResponse
     {
-        abort_unless($this->ownsArea($dineArea, $request), 404);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $dineArea->update($validated);
 
@@ -82,7 +66,7 @@ class DineAreaController extends AppsDineAreaController
      */
     public function destroyArea(Request $request, DineArea $dineArea): JsonResponse
     {
-        abort_unless($this->ownsArea($dineArea, $request), 404);
+        abort_unless($this->dineAreaQuery->owns($request->user(), $dineArea), 404);
 
         if ($dineArea->tables()->exists()) {
             return $this->error('Area memiliki meja. Hapus atau pindahkan meja terlebih dahulu.', 422);

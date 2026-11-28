@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DineBill\SettleDineBillRequest;
+use App\Http\Requests\DineBill\SplitDineBillRequest;
+use App\Http\Requests\DineBill\VoidDineBillItemRequest;
 use App\Models\Customer;
 use App\Models\CustomerVoucher;
 use App\Models\DineBill;
@@ -13,6 +16,7 @@ use App\Services\DineStaffOrderService;
 use App\Services\OutletAccessService;
 use App\Support\Dine\DineSettlementContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class DineBillController extends Controller
 {
@@ -33,12 +37,9 @@ class DineBillController extends Controller
             ->with('success', 'Pesanan dikirim ke meja.');
     }
 
-    public function voidItem(Request $request, DineBill $dineBill, DineOrderItem $dineOrderItem)
+    public function voidItem(VoidDineBillItemRequest $request, DineBill $dineBill, DineOrderItem $dineOrderItem)
     {
-        $this->ensureBillOutlet($request, $dineBill);
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $shift = $request->user()->cashierShifts()->open()->latest('opened_at')->first();
 
@@ -57,35 +58,18 @@ class DineBillController extends Controller
         return back()->with('success', 'Item berhasil di-void.');
     }
 
-    public function split(Request $request, DineBill $dineBill)
+    public function split(SplitDineBillRequest $request, DineBill $dineBill)
     {
-        $this->ensureBillOutlet($request, $dineBill);
-        $validated = $request->validate([
-            'item_ids' => ['required', 'array', 'min:1'],
-            'item_ids.*' => ['integer'],
-        ]);
+        $validated = $request->validated();
 
         $this->bills->split($dineBill, $validated['item_ids'], $request->user()->id);
 
         return back()->with('success', 'Bill berhasil dipisah.');
     }
 
-    public function settle(Request $request, DineBill $dineBill)
+    public function settle(SettleDineBillRequest $request, DineBill $dineBill)
     {
-        $this->ensureBillOutlet($request, $dineBill);
-        $validated = $request->validate([
-            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
-            'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
-            'discount' => ['nullable', 'integer', 'min:0'],
-            'redeem_points' => ['nullable', 'integer', 'min:0'],
-            'pay_later' => ['boolean'],
-            'due_date' => ['nullable', 'date'],
-            'cash' => ['nullable', 'integer', 'min:0'],
-            'payment_gateway' => ['nullable', 'string', 'max:30'],
-            'bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
-            'tenders' => ['nullable', 'array', 'max:2'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $validated = $request->validated();
 
         $isPayLater = $request->boolean('pay_later');
 
@@ -134,10 +118,6 @@ class DineBillController extends Controller
 
     protected function ensureBillOutlet(Request $request, DineBill $bill): void
     {
-        $bill->loadMissing('session.table.area');
-        $outlet = $this->outletAccess->activeOutlet($request);
-        $outletId = $bill->session?->table?->area?->outlet_id;
-
-        abort_if($outletId !== null && $outlet && (int) $outletId !== (int) $outlet->id, 404);
+        abort_unless(Gate::forUser($request->user())->allows('view', $bill), 404);
     }
 }

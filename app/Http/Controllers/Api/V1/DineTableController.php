@@ -2,77 +2,41 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\DineTableController as AppsDineTableController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DineTable\SaveDineTableRequest;
 use App\Http\Traits\ApiResponder;
-use App\Models\DineArea;
 use App\Models\DiningTable;
+use App\Queries\Dine\DineTableQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
-class DineTableController extends AppsDineTableController
+class DineTableController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        private readonly DineTableQuery $dineTableQuery,
+    ) {}
 
     /**
      * GET /api/v1/dine-tables
      */
     public function listTables(Request $request): JsonResponse
     {
-        $outlet = $this->outletAccess->activeOutlet($request);
-        $query = DiningTable::with('area')->whereHas('area', function ($query) use ($outlet) {
-            $query->whereNull('outlet_id');
-            if ($outlet) {
-                $query->orWhere('outlet_id', $outlet->id);
-            }
-        });
-
-        if ($request->filled('area_id')) {
-            $query->where('dine_area_id', $request->area_id);
-        }
-
-        if ($request->input('is_active') === 'active') {
-            $query->where('is_active', true);
-        } elseif ($request->input('is_active') === 'inactive') {
-            $query->where('is_active', false);
-        }
-
-        $tables = $query->orderBy('dine_area_id')->orderBy('sort_order')->get();
-        $areas = DineArea::whereNull('outlet_id')
-            ->when($outlet, fn ($query) => $query->orWhere('outlet_id', $outlet->id))
-            ->orderBy('sort_order')
-            ->get();
-
-        return $this->ok([
-            'tables' => $tables,
-            'areas' => $areas,
-            'filters' => [
-                'area_id' => $request->area_id,
-                'is_active' => $request->input('is_active', 'all'),
-            ],
-        ]);
+        return $this->ok($this->dineTableQuery->listForRequest($request));
     }
 
     /**
      * POST /api/v1/dine-tables
      */
-    public function storeTable(Request $request): JsonResponse
+    public function storeTable(SaveDineTableRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'dine_area_id' => ['nullable', 'exists:dine_areas,id'],
-            'name' => ['required', 'string', 'max:100'],
-            'capacity' => ['integer', 'min:0'],
-            'pos_x' => ['integer', 'min:0', 'max:24'],
-            'pos_y' => ['integer', 'min:0', 'max:14'],
-            'shape' => [Rule::in(['circle', 'square'])],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $validated['token'] = (string) Str::uuid();
-        $this->validateAreaAccess($validated['dine_area_id'] ?? null, $request);
+        $this->dineTableQuery->validateAreaAccess($validated['dine_area_id'] ?? null, $request);
 
         $table = DiningTable::create($validated);
 
@@ -82,20 +46,10 @@ class DineTableController extends AppsDineTableController
     /**
      * PATCH /api/v1/dine-tables/{dineTable}
      */
-    public function updateTable(Request $request, DiningTable $dineTable): JsonResponse
+    public function updateTable(SaveDineTableRequest $request, DiningTable $dineTable): JsonResponse
     {
-        abort_unless($this->ownsTable($dineTable, $request), 404);
-        $validated = $request->validate([
-            'dine_area_id' => ['nullable', 'exists:dine_areas,id'],
-            'name' => ['required', 'string', 'max:100'],
-            'capacity' => ['integer', 'min:0'],
-            'pos_x' => ['integer', 'min:0', 'max:24'],
-            'pos_y' => ['integer', 'min:0', 'max:14'],
-            'shape' => [Rule::in(['circle', 'square'])],
-            'sort_order' => ['integer', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
-        $this->validateAreaAccess($validated['dine_area_id'] ?? null, $request);
+        $validated = $request->validated();
+        $this->dineTableQuery->validateAreaAccess($validated['dine_area_id'] ?? null, $request);
 
         $dineTable->update($validated);
 
@@ -107,7 +61,7 @@ class DineTableController extends AppsDineTableController
      */
     public function destroyTable(Request $request, DiningTable $dineTable): JsonResponse
     {
-        abort_unless($this->ownsTable($dineTable, $request), 404);
+        abort_unless($this->dineTableQuery->ownsTable($request->user(), $dineTable), 404);
 
         if ($dineTable->sessions()->exists()) {
             return response()->json(['message' => 'Meja memiliki riwayat sesi dan tidak dapat dihapus.'], 422);
@@ -123,7 +77,7 @@ class DineTableController extends AppsDineTableController
      */
     public function qrImage(Request $request, DiningTable $dineTable)
     {
-        abort_unless($this->ownsTable($dineTable, $request), 404);
+        abort_unless($this->dineTableQuery->ownsTable($request->user(), $dineTable), 404);
         $url = config('app.url').'/dine/'.$dineTable->token;
 
         $png = QrCode::format('png')
