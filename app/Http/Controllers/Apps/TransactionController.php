@@ -2,23 +2,23 @@
 
 namespace App\Http\Controllers\Apps;
 
+use App\Enums\OrderType;
+use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
-use App\Models\BankAccount;
+use App\Http\Requests\Transaction\AddToCartRequest;
+use App\Http\Requests\Transaction\HoldCartRequest;
+use App\Http\Requests\Transaction\PreviewPricingRequest;
+use App\Http\Requests\Transaction\UpdateCartRequest;
 use App\Models\Cart;
-use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerVoucher;
-use App\Models\DineSession;
-use App\Models\DiningTable;
 use App\Models\DiscountApprovalLog;
-use App\Models\Outlet;
 use App\Models\PaymentSetting;
 use App\Models\Product;
-use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionTender;
-use App\Models\Warehouse;
+use App\Queries\Transactions\TransactionIndexQuery;
 use App\Services\AuditLogService;
 use App\Services\BatchService;
 use App\Services\CashierShiftService;
@@ -33,10 +33,9 @@ use App\Services\TransactionTenderService;
 use App\Services\UnitConversionService;
 use App\Support\CartLineSignature;
 use App\Support\Checkout\CheckoutContext;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -53,6 +52,7 @@ class TransactionController extends Controller
         protected readonly OutletAccessService $outletAccessService,
         protected readonly CheckoutService $checkoutService,
         protected readonly ModifierService $modifierService,
+        protected readonly TransactionIndexQuery $transactionIndexQuery,
     ) {}
 
     /**
@@ -62,148 +62,10 @@ class TransactionController extends Controller
      */
     public function index()
     {
-        $userId = auth()->user()->id;
-        $activeShift = $this->cashierShiftService->getActiveShiftForUser($userId);
-        $activeShift?->load('warehouse.outlet');
-        $warehouseId = $activeShift?->warehouse_id;
-        $outlet = $activeShift?->warehouse?->outlet;
-
-        // Get active cart items (not held)
-        $carts = Cart::with(['product', 'modifiers'])
-            ->where('cashier_id', $userId)
-            ->active()
-            ->latest()
-            ->get();
-
-        $initialPricingPreview = $this->loyaltyService->previewCheckout(
-            $this->pricingService->previewCart($carts, null, null, $outlet)
+        return Inertia::render(
+            'Dashboard/Transactions/Index',
+            $this->transactionIndexQuery->posScreenData(auth()->user())
         );
-
-        // Get held carts grouped by hold_id
-        $heldCarts = Cart::with('product:id,title,sell_price,image')
-            ->where('cashier_id', $userId)
-            ->held()
-            ->get()
-            ->groupBy('hold_id')
-            ->map(function ($items, $holdId) {
-                $first = $items->first();
-
-                return [
-                    'hold_id' => $holdId,
-                    'label' => $first->hold_label,
-                    'held_at' => $first->held_at?->toISOString(),
-                    'items_count' => $items->sum('qty'),
-                    'total' => $items->sum('price'),
-                ];
-            })
-            ->values();
-
-        // get all customers
-        $customers = Customer::latest()->get();
-
-        // get products with stock > 0 in active warehouse
-        $products = Product::with(['category:id,name', 'units', 'modifierGroups.modifiers', 'modifierOverrides'])
-            ->select('id', 'barcode', 'title', 'description', 'image', 'buy_price', 'sell_price', 'stock', 'category_id', 'is_composite', 'track_stock')
-            ->when($warehouseId, function ($q) use ($warehouseId) {
-                $q->where(function ($sub) use ($warehouseId) {
-                    $sub->where('track_stock', false)
-                        ->orWhereHas('warehouses', fn ($w) => $w->where('product_warehouse.warehouse_id', $warehouseId)
-                            ->where('product_warehouse.stock', '>', 0));
-                });
-            }, function ($q) {
-                $q->where(fn ($sub) => $sub->where('track_stock', false)->orWhere('stock', '>', 0));
-            })
-            ->orderBy('title')
-            ->get();
-        $pricingBadges = $this->pricingService->previewProducts($products, null, null, $outlet);
-        $products = $products->map(function (Product $product) use ($pricingBadges) {
-            $pricing = $pricingBadges->get($product->id);
-
-            return [
-                ...$product->toArray(),
-                'units' => $product->units->map(fn ($u) => [
-                    'unit_id' => $u->id,
-                    'code' => $u->code,
-                    'is_base' => (bool) $u->pivot->is_base,
-                    'conversion_factor' => (float) $u->pivot->conversion_factor,
-                    'sell_price' => (int) $u->pivot->sell_price,
-                    'barcode' => $u->pivot->barcode,
-                ]),
-                'pricing_badge' => $pricing && ! empty($pricing['pricing_rule']) ? [
-                    'label' => $pricing['pricing_rule']['label'],
-                    'promo_price' => $pricing['pricing_rule']['price_context']
-                        ? $pricing['effective_unit_price']
-                        : null,
-                    'base_price' => $pricing['base_unit_price'],
-                    'kind' => $pricing['pricing_rule']['kind'],
-                ] : null,
-                'has_modifiers' => $this->modifierService->attachableGroups($product)->isNotEmpty(),
-                'modifier_groups' => $this->modifierService->attachableGroups($product)->map(fn ($group) => [
-                    'id' => $group->id,
-                    'name' => $group->name,
-                    'selection_type' => $group->selection_type,
-                    'min_select' => (int) $group->min_select,
-                    'max_select' => $group->max_select !== null ? (int) $group->max_select : null,
-                    'options' => $group->modifiers->map(fn ($modifier) => [
-                        'id' => $modifier->id,
-                        'name' => $modifier->name,
-                        'price_delta' => (int) $modifier->effective_price_delta,
-                        'is_default' => (bool) $modifier->is_default,
-                    ])->values(),
-                ])->values(),
-            ];
-        });
-
-        // get all categories
-        $categories = Category::select('id', 'name', 'image')
-            ->orderBy('name')
-            ->get();
-
-        $paymentSetting = PaymentSetting::forOutlet($outlet);
-
-        $carts_total = 0;
-        foreach ($carts as $cart) {
-            $carts_total += $cart->price;
-        }
-
-        $defaultGateway = $paymentSetting?->default_gateway ?? 'cash';
-        if (
-            $defaultGateway !== 'cash'
-            && (! $paymentSetting || ! $paymentSetting->isGatewayReady($defaultGateway))
-        ) {
-            $defaultGateway = 'cash';
-        }
-
-        // Get active bank accounts for bank transfer
-        $bankAccounts = BankAccount::active()->forOutlet($outlet)->ordered()->get();
-
-        $dineEnabled = Setting::getBool('dine_in_enabled', true);
-        $dineTables = $dineEnabled
-            ? DiningTable::with('area')->active()->orderBy('name')->get()
-            : collect();
-        $dineSessions = $dineEnabled
-            ? DineSession::with(['bills:id,dine_session_id,sequence,status,grand_total'])
-                ->where('status', DineSession::STATUS_OPEN)
-                ->get()
-            : collect();
-
-        return Inertia::render('Dashboard/Transactions/Index', [
-            'carts' => $carts,
-            'carts_total' => $carts_total,
-            'heldCarts' => $heldCarts,
-            'customers' => $customers,
-            'products' => $products,
-            'categories' => $categories,
-            'initialPricingPreview' => $initialPricingPreview,
-            'paymentGateways' => $paymentSetting?->enabledGateways($outlet) ?? [],
-            'defaultPaymentGateway' => $defaultGateway,
-            'bankAccounts' => $bankAccounts,
-            'warehouses' => $this->outletAccessService->salesWarehousesFor(auth()->user())->values(),
-            'shiftSummary' => $this->cashierShiftService->summarizeForDisplay($activeShift),
-            'loyaltyTierOptions' => $this->loyaltyService->tierOptions(),
-            'dineTables' => $dineTables,
-            'dineSessions' => $dineSessions,
-        ]);
     }
 
     /**
@@ -239,15 +101,9 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function previewPricing(Request $request): JsonResponse
+    public function previewPricing(PreviewPricingRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'customer_id' => ['nullable', 'exists:customers,id'],
-            'discount' => ['nullable', 'integer', 'min:0'],
-            'shipping_cost' => ['nullable', 'integer', 'min:0'],
-            'redeem_points' => ['nullable', 'integer', 'min:0'],
-            'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
-        ]);
+        $validated = $request->validated();
 
         $customer = isset($validated['customer_id'])
             ? Customer::find($validated['customer_id'])
@@ -283,16 +139,9 @@ class TransactionController extends Controller
      * @param  mixed  $request
      * @return void
      */
-    public function addToCart(Request $request)
+    public function addToCart(AddToCartRequest $request)
     {
-        $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'qty' => ['required', 'numeric', 'min:0.01'],
-            'unit_id' => ['nullable', 'integer'],
-            'modifier_ids' => ['nullable', 'array'],
-            'modifier_ids.*' => ['integer'],
-            'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $activeShift = $this->cashierShiftService->getActiveShiftForUser(auth()->user()->id);
         $warehouseId = $activeShift?->warehouse_id;
@@ -420,12 +269,8 @@ class TransactionController extends Controller
      * @param  int  $cart_id
      * @return void
      */
-    public function updateCart(Request $request, $cart_id)
+    public function updateCart(UpdateCartRequest $request, $cart_id)
     {
-        $request->validate([
-            'qty' => 'required|integer|min:1',
-        ]);
-
         $activeShift = $this->cashierShiftService->getActiveShiftForUser(auth()->user()->id);
         $warehouseId = $activeShift?->warehouse_id;
 
@@ -491,12 +336,8 @@ class TransactionController extends Controller
      *
      * @return JsonResponse
      */
-    public function holdCart(Request $request)
+    public function holdCart(HoldCartRequest $request)
     {
-        $request->validate([
-            'label' => 'nullable|string|max:50',
-        ]);
-
         $userId = auth()->user()->id;
 
         // Get active cart items
@@ -661,7 +502,7 @@ class TransactionController extends Controller
         $activeShift = $this->cashierShiftService->getActiveShiftForUser($request->user()->id);
         $activeShift?->load('warehouse.outlet');
         $outlet = $activeShift?->warehouse?->outlet;
-        $orderType = in_array($request->input('order_type'), ['in_store', 'takeaway', 'delivery'])
+        $orderType = in_array($request->input('order_type'), OrderType::values(), true)
             ? $request->input('order_type')
             : null;
         $note = trim((string) $request->input('note', '')) ?: null;
@@ -794,11 +635,17 @@ class TransactionController extends Controller
 
     public function print(Request $request, $invoice)
     {
-        // get transaction
-        $transaction = Transaction::with('details.product', 'details.pricingRule', 'cashier', 'customer', 'receivable', 'bankAccount', 'tenders')
-            ->where('invoice', $invoice)
-            ->firstOrFail();
-        $this->ensureTransactionAccess($request, $transaction);
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice, [
+            'details.product',
+            'details.pricingRule',
+            'cashier',
+            'customer',
+            'receivable',
+            'bankAccount',
+            'tenders',
+        ]);
+        abort_unless($transaction, 404);
+        $this->ensureTransactionAccess($request, $transaction, 'print');
 
         return Inertia::render('Dashboard/Transactions/Print', [
             'transaction' => $transaction,
@@ -807,19 +654,19 @@ class TransactionController extends Controller
 
     public function status(Request $request, $invoice)
     {
-        $transaction = Transaction::where('invoice', $invoice)
-            ->firstOrFail();
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice);
+        abort_unless($transaction, 404);
         $this->ensureTransactionAccess($request, $transaction);
 
         return response()->json([
-            'payment_status' => $transaction->payment_status,
+            'payment_status' => $transaction->payment_status?->value,
         ]);
     }
 
     public function qrisImage(Request $request, $invoice)
     {
-        $transaction = Transaction::where('invoice', $invoice)
-            ->firstOrFail();
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice);
+        abort_unless($transaction, 404);
         $this->ensureTransactionAccess($request, $transaction);
 
         abort_unless(filled($transaction->qr_string), 404);
@@ -834,92 +681,16 @@ class TransactionController extends Controller
      */
     public function history(Request $request)
     {
-        $salesReturnTablesReady = Schema::hasTable('sales_returns') && Schema::hasTable('sales_return_items');
-
-        $filters = [
-            'invoice' => $request->input('invoice'),
-            'start_date' => $request->input('start_date'),
-            'end_date' => $request->input('end_date'),
-            'warehouse_id' => $request->input('warehouse_id'),
-        ];
-
-        $query = Transaction::query()
-            ->with([
-                'cashier:id,name',
-                'warehouse:id,code,name',
-                'cashierShift:id,opened_at,status',
-                'customer:id,name',
-                'receivable',
-            ])
-            ->withSum('details as total_items', 'qty')
-            ->withSum('profits as total_profit', 'total')
-            ->orderByDesc('created_at');
-
-        $warehouseIds = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-        $query->where(function (Builder $builder) use ($warehouseIds) {
-            $builder->whereIn('warehouse_id', $warehouseIds);
-
-            if (Outlet::active()->count() <= 1) {
-                $builder->orWhereNull('warehouse_id');
-            }
-        });
-
-        if ($salesReturnTablesReady) {
-            $query->with('details.salesReturnItems.salesReturn:id,status');
-        }
-
-        if (! $request->user()->isSuperAdmin()) {
-            $query->where('cashier_id', $request->user()->id);
-        }
-
-        $query
-            ->when($filters['invoice'], function (Builder $builder, $invoice) {
-                $builder->where('invoice', 'like', '%'.$invoice.'%');
-            })
-            ->when($filters['start_date'], function (Builder $builder, $date) {
-                $builder->whereDate('created_at', '>=', $date);
-            })
-            ->when($filters['end_date'], function (Builder $builder, $date) {
-                $builder->whereDate('created_at', '<=', $date);
-            })
-            ->when($filters['warehouse_id'], function (Builder $builder, $warehouseId) {
-                $builder->where('warehouse_id', $warehouseId);
-            });
-
-        $transactions = $query->paginate($this->perPage())->withQueryString();
-        $warehouses = $this->outletAccessService->warehousesFor($request->user());
-        $transactions->through(function (Transaction $transaction) use ($salesReturnTablesReady) {
-            $canCreateSalesReturn = false;
-
-            if ($salesReturnTablesReady) {
-                $allReturned = true;
-
-                foreach ($transaction->details as $detail) {
-                    $returnedQty = (int) $detail->salesReturnItems
-                        ->filter(fn ($item) => $item->salesReturn?->status === 'completed')
-                        ->sum('qty_return');
-
-                    if ($returnedQty < (int) $detail->qty) {
-                        $allReturned = false;
-                        break;
-                    }
-                }
-
-                $canCreateSalesReturn = $transaction->details->isNotEmpty() && ! $allReturned;
-            }
-
-            return [
-                ...$transaction->toArray(),
-                'can_create_sales_return' => $canCreateSalesReturn,
-            ];
-        });
-
-        return Inertia::render('Dashboard/Transactions/History', [
-            'transactions' => $transactions,
-            'filters' => $filters,
-            'salesReturnFeatureReady' => $salesReturnTablesReady,
-            'warehouses' => $warehouses,
-        ]);
+        return Inertia::render('Dashboard/Transactions/History', $this->transactionIndexQuery->history(
+            $request->user(),
+            [
+                'invoice' => $request->input('invoice'),
+                'start_date' => $request->input('start_date'),
+                'end_date' => $request->input('end_date'),
+                'warehouse_id' => $request->input('warehouse_id'),
+            ],
+            $this->perPage(),
+        ));
     }
 
     /**
@@ -928,7 +699,7 @@ class TransactionController extends Controller
     public function confirmPayment(Request $request, Transaction $transaction)
     {
         $this->ensureTransactionAccess($request, $transaction);
-        if ($transaction->payment_status === 'paid') {
+        if ($transaction->payment_status === PaymentStatus::Paid) {
             return redirect()
                 ->back()
                 ->with('error', 'Transaksi sudah dibayar.');
@@ -946,15 +717,15 @@ class TransactionController extends Controller
                 ->with('error', 'Transaksi transfer bank belum memiliki rekening tujuan.');
         }
 
-        if (! in_array($transaction->payment_status, ['pending', 'pending_approval'], true)) {
+        if (! in_array($transaction->payment_status, [PaymentStatus::Pending, PaymentStatus::PendingApproval], true)) {
             return redirect()
                 ->back()
                 ->with('error', 'Status transaksi tidak dapat dikonfirmasi saat ini.');
         }
 
-        $beforeStatus = $transaction->payment_status;
+        $beforeStatus = $transaction->payment_status?->value;
         $transaction->update([
-            'payment_status' => 'paid',
+            'payment_status' => PaymentStatus::Paid->value,
         ]);
 
         $this->auditLogService->log(
@@ -985,9 +756,8 @@ class TransactionController extends Controller
             ->with('success', "Pembayaran untuk invoice {$transaction->invoice} berhasil dikonfirmasi.");
     }
 
-    protected function ensureTransactionAccess(Request $request, Transaction $transaction): void
+    protected function ensureTransactionAccess(Request $request, Transaction $transaction, string $ability = 'view'): void
     {
-        $warehouse = $transaction->warehouse_id ? $transaction->warehouse : null;
-        abort_unless($this->outletAccessService->canUseWarehouse($request->user(), $warehouse), 404);
+        abort_unless(Gate::forUser($request->user())->allows($ability, $transaction), 404);
     }
 }

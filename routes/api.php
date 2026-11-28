@@ -4,7 +4,6 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\PaymentWebhookController;
-use App\Http\Controllers\Api\PosApiController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\V1\AdvancedSalesInsightsController as V1AdvancedSalesInsightsController;
@@ -25,6 +24,12 @@ use App\Http\Controllers\Api\V1\OutletController as V1OutletController;
 use App\Http\Controllers\Api\V1\PayableController as V1PayableController;
 use App\Http\Controllers\Api\V1\PaymentSettingController as V1PaymentSettingController;
 use App\Http\Controllers\Api\V1\PermissionController as V1PermissionController;
+use App\Http\Controllers\Api\V1\Pos\CartController as PosCartController;
+use App\Http\Controllers\Api\V1\Pos\CatalogController as PosCatalogController;
+use App\Http\Controllers\Api\V1\Pos\CheckoutController as PosCheckoutController;
+use App\Http\Controllers\Api\V1\Pos\ShiftController as PosShiftController;
+use App\Http\Controllers\Api\V1\Pos\SyncController as PosSyncController;
+use App\Http\Controllers\Api\V1\Pos\TransactionController as PosTransactionController;
 use App\Http\Controllers\Api\V1\PriceListController as V1PriceListController;
 use App\Http\Controllers\Api\V1\PricingRuleController as V1PricingRuleController;
 use App\Http\Controllers\Api\V1\ProfitReportController as V1ProfitReportController;
@@ -144,32 +149,32 @@ Route::prefix('v1')->group(function () {
         // POS (mobile kasir) — requires the pos-access ability
         Route::prefix('pos')->middleware('abilities:pos-access')->group(function () {
             // Shift
-            Route::get('/shift', [PosApiController::class, 'currentShift'])->name('api.pos.shift');
-            Route::post('/shift/open', [PosApiController::class, 'openShift'])->name('api.pos.shift.open');
-            Route::post('/shift/close', [PosApiController::class, 'closeShift'])->name('api.pos.shift.close');
+            Route::get('/shift', [PosShiftController::class, 'currentShift'])->name('api.pos.shift');
+            Route::post('/shift/open', [PosShiftController::class, 'openShift'])->name('api.pos.shift.open');
+            Route::post('/shift/close', [PosShiftController::class, 'closeShift'])->name('api.pos.shift.close');
 
             // Products & scan
-            Route::get('/products', [PosApiController::class, 'products'])->name('api.pos.products');
-            Route::post('/products/scan', [PosApiController::class, 'scan'])->name('api.pos.products.scan');
+            Route::get('/products', [PosCatalogController::class, 'products'])->name('api.pos.products');
+            Route::post('/products/scan', [PosCatalogController::class, 'scan'])->name('api.pos.products.scan');
 
             // Cart
-            Route::get('/cart', [PosApiController::class, 'cart'])->name('api.pos.cart');
-            Route::post('/cart', [PosApiController::class, 'addToCart'])->name('api.pos.cart.add');
-            Route::put('/cart/{cart}', [PosApiController::class, 'updateCart'])->name('api.pos.cart.update');
-            Route::delete('/cart/{cart}', [PosApiController::class, 'removeFromCart'])->name('api.pos.cart.remove');
-            Route::delete('/cart', [PosApiController::class, 'clearCart'])->name('api.pos.cart.clear');
+            Route::get('/cart', [PosCartController::class, 'cart'])->name('api.pos.cart');
+            Route::post('/cart', [PosCartController::class, 'addToCart'])->name('api.pos.cart.add');
+            Route::put('/cart/{cart}', [PosCartController::class, 'updateCart'])->name('api.pos.cart.update');
+            Route::delete('/cart/{cart}', [PosCartController::class, 'removeFromCart'])->name('api.pos.cart.remove');
+            Route::delete('/cart', [PosCartController::class, 'clearCart'])->name('api.pos.cart.clear');
 
             // Hold / resume
-            Route::post('/hold', [PosApiController::class, 'holdCart'])->name('api.pos.hold');
-            Route::get('/holds', [PosApiController::class, 'heldCarts'])->name('api.pos.holds');
-            Route::post('/holds/{holdId}/resume', [PosApiController::class, 'resumeHold'])->name('api.pos.holds.resume');
-            Route::delete('/holds/{holdId}', [PosApiController::class, 'deleteHold'])->name('api.pos.holds.delete');
+            Route::post('/hold', [PosCartController::class, 'holdCart'])->name('api.pos.hold');
+            Route::get('/holds', [PosCartController::class, 'heldCarts'])->name('api.pos.holds');
+            Route::post('/holds/{holdId}/resume', [PosCartController::class, 'resumeHold'])->name('api.pos.holds.resume');
+            Route::delete('/holds/{holdId}', [PosCartController::class, 'deleteHold'])->name('api.pos.holds.delete');
 
             // Checkout & transactions
-            Route::post('/checkout', [PosApiController::class, 'checkout'])->name('api.pos.checkout');
-            Route::post('/transactions/sync', [PosApiController::class, 'syncTransactions'])->name('api.pos.transactions.sync');
-            Route::get('/transactions', [PosApiController::class, 'transactions'])->name('api.pos.transactions');
-            Route::get('/transactions/{transaction}', [PosApiController::class, 'transactionDetail'])->name('api.pos.transactions.show');
+            Route::post('/checkout', [PosCheckoutController::class, 'checkout'])->name('api.pos.checkout');
+            Route::post('/transactions/sync', [PosSyncController::class, 'syncTransactions'])->name('api.pos.transactions.sync');
+            Route::get('/transactions', [PosTransactionController::class, 'transactions'])->name('api.pos.transactions');
+            Route::get('/transactions/{transaction}', [PosTransactionController::class, 'transactionDetail'])->name('api.pos.transactions.show');
         });
 
         Route::middleware('abilities:transactions-access')->group(function () {

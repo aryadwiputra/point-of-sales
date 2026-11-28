@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DineOrder\StoreDineOrderRequest;
 use App\Models\DineOrder;
 use App\Models\DineSession;
 use App\Models\DiningTable;
@@ -10,6 +11,7 @@ use App\Models\Setting;
 use App\Services\ModifierService;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -25,18 +27,12 @@ class DineOrderController extends Controller
         $table = DiningTable::where('token', $token)->where('is_active', true)->firstOrFail();
         $outlet = $table->area?->outlet;
 
-        $validated = $request->validate([
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
-            'items.*.unit_id' => ['nullable', 'exists:units,id'],
-            'items.*.note' => ['nullable', 'string', 'max:255'],
-            'items.*.modifier_ids' => ['nullable', 'array'],
-            'items.*.modifier_ids.*' => ['integer'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            // ponytail: online payment (gateway + webhook) is not wired yet — enforce counter payment only
-            'payment_option' => ['required', 'in:pay_at_counter'],
-        ]);
+        $validated = Validator::make(
+            $request->all(),
+            (new StoreDineOrderRequest)->rules(),
+            (new StoreDineOrderRequest)->messages(),
+            (new StoreDineOrderRequest)->attributes(),
+        )->validate();
 
         $items = collect($validated['items']);
         $productIds = $items->pluck('product_id')->toArray();

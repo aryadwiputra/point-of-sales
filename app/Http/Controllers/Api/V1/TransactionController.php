@@ -2,21 +2,35 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\TransactionController as AppsTransactionController;
+use App\Enums\PaymentStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Transaction\PreviewPricingRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Cart;
 use App\Models\Customer;
 use App\Models\CustomerVoucher;
-use App\Models\Outlet;
 use App\Models\Transaction;
-use Illuminate\Database\Eloquent\Builder;
+use App\Queries\Transactions\TransactionIndexQuery;
+use App\Services\AuditLogService;
+use App\Services\CashierShiftService;
+use App\Services\LoyaltyService;
+use App\Services\PricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
-class TransactionController extends AppsTransactionController
+class TransactionController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        protected readonly TransactionIndexQuery $transactionIndexQuery,
+        protected readonly CashierShiftService $cashierShiftService,
+        protected readonly PricingService $pricingService,
+        protected readonly LoyaltyService $loyaltyService,
+        protected readonly AuditLogService $auditLogService,
+    ) {}
 
     /**
      * GET /api/v1/transactions
@@ -31,38 +45,11 @@ class TransactionController extends AppsTransactionController
             'warehouse_id' => $request->input('warehouse_id'),
         ];
 
-        $query = Transaction::query()
-            ->with([
-                'cashier:id,name',
-                'warehouse:id,code,name',
-                'cashierShift:id,opened_at,status',
-                'customer:id,name',
-                'receivable',
-            ])
-            ->withSum('details as total_items', 'qty')
-            ->withSum('profits as total_profit', 'total')
-            ->orderByDesc('created_at');
-
-        $warehouseIds = $this->outletAccessService->warehousesFor($request->user())->pluck('id');
-        $query->where(function (Builder $builder) use ($warehouseIds) {
-            $builder->whereIn('warehouse_id', $warehouseIds);
-
-            if (Outlet::active()->count() <= 1) {
-                $builder->orWhereNull('warehouse_id');
-            }
-        });
-
-        if (! $request->user()->isSuperAdmin()) {
-            $query->where('cashier_id', $request->user()->id);
-        }
-
-        $query
-            ->when($filters['invoice'], fn (Builder $builder, $invoice) => $builder->where('invoice', 'like', '%'.$invoice.'%'))
-            ->when($filters['start_date'], fn (Builder $builder, $date) => $builder->whereDate('created_at', '>=', $date))
-            ->when($filters['end_date'], fn (Builder $builder, $date) => $builder->whereDate('created_at', '<=', $date))
-            ->when($filters['warehouse_id'], fn (Builder $builder, $warehouseId) => $builder->where('warehouse_id', $warehouseId));
-
-        $transactions = $query->paginate($this->perPage())->withQueryString();
+        $transactions = $this->transactionIndexQuery->paginate(
+            $request->user(),
+            $filters,
+            $this->perPage(),
+        );
 
         return $this->paginated($transactions);
     }
@@ -73,7 +60,7 @@ class TransactionController extends AppsTransactionController
      */
     public function show(Request $request, string $invoice): JsonResponse
     {
-        $transaction = Transaction::with(
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice, [
             'details.product',
             'details.pricingRule',
             'cashier',
@@ -82,7 +69,7 @@ class TransactionController extends AppsTransactionController
             'receivable',
             'bankAccount',
             'tenders',
-        )->where('invoice', $invoice)->first();
+        ]);
 
         if (! $transaction) {
             return $this->notFound('Transaksi tidak ditemukan.');
@@ -99,7 +86,7 @@ class TransactionController extends AppsTransactionController
      */
     public function status(Request $request, $invoice): JsonResponse
     {
-        $transaction = Transaction::where('invoice', $invoice)->first();
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice);
 
         if (! $transaction) {
             return $this->notFound('Transaksi tidak ditemukan.');
@@ -108,7 +95,7 @@ class TransactionController extends AppsTransactionController
         $this->ensureTransactionAccess($request, $transaction);
 
         return $this->ok([
-            'payment_status' => $transaction->payment_status,
+            'payment_status' => $transaction->payment_status?->value,
             'payment_method' => $transaction->payment_method,
         ]);
     }
@@ -119,7 +106,7 @@ class TransactionController extends AppsTransactionController
      */
     public function qrImage(Request $request, string $invoice): JsonResponse
     {
-        $transaction = Transaction::where('invoice', $invoice)->first();
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice);
 
         if (! $transaction) {
             return $this->notFound('Transaksi tidak ditemukan.');
@@ -143,15 +130,9 @@ class TransactionController extends AppsTransactionController
      * POST /api/v1/transactions/pricing-preview
      * Preview pricing/loyalty totals for the active cart.
      */
-    public function previewPricing(Request $request): JsonResponse
+    public function previewPricing(PreviewPricingRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'customer_id' => ['nullable', 'exists:customers,id'],
-            'discount' => ['nullable', 'integer', 'min:0'],
-            'shipping_cost' => ['nullable', 'integer', 'min:0'],
-            'redeem_points' => ['nullable', 'integer', 'min:0'],
-            'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
-        ]);
+        $validated = $request->validated();
 
         $customer = isset($validated['customer_id'])
             ? Customer::find($validated['customer_id'])
@@ -191,7 +172,7 @@ class TransactionController extends AppsTransactionController
     {
         $this->ensureTransactionAccess($request, $transaction);
 
-        if ($transaction->payment_status === 'paid') {
+        if ($transaction->payment_status === PaymentStatus::Paid) {
             return $this->error('Transaksi sudah dibayar.', 422);
         }
 
@@ -203,13 +184,13 @@ class TransactionController extends AppsTransactionController
             return $this->error('Transaksi transfer bank belum memiliki rekening tujuan.', 422);
         }
 
-        if (! in_array($transaction->payment_status, ['pending', 'pending_approval'], true)) {
+        if (! in_array($transaction->payment_status, [PaymentStatus::Pending, PaymentStatus::PendingApproval], true)) {
             return $this->error('Status transaksi tidak dapat dikonfirmasi saat ini.', 422);
         }
 
-        $beforeStatus = $transaction->payment_status;
+        $beforeStatus = $transaction->payment_status?->value;
         $transaction->update([
-            'payment_status' => 'paid',
+            'payment_status' => PaymentStatus::Paid->value,
         ]);
 
         $this->auditLogService->log(
@@ -236,5 +217,10 @@ class TransactionController extends AppsTransactionController
         );
 
         return $this->ok($transaction->fresh(), "Pembayaran untuk invoice {$transaction->invoice} berhasil dikonfirmasi.");
+    }
+
+    protected function ensureTransactionAccess(Request $request, Transaction $transaction, string $ability = 'view'): void
+    {
+        abort_unless(Gate::forUser($request->user())->allows($ability, $transaction), 404);
     }
 }

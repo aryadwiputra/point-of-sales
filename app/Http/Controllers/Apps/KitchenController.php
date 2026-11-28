@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Kitchen\UpdateKitchenItemStatusRequest;
+use App\Http\Requests\Kitchen\UpdateKitchenSettingsRequest;
 use App\Models\KitchenStation;
 use App\Models\KitchenTicket;
 use App\Models\KitchenTicketItem;
@@ -50,11 +52,9 @@ class KitchenController extends Controller
         ]);
     }
 
-    public function updateItemStatus(Request $request, KitchenTicketItem $kitchenTicketItem): JsonResponse
+    public function updateItemStatus(UpdateKitchenItemStatusRequest $request, KitchenTicketItem $kitchenTicketItem): JsonResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:queued,cooking,ready'],
-        ]);
+        $validated = $request->validated();
 
         $item = $this->kitchenTicketService->updateItemStatus($kitchenTicketItem, $validated['status'], $request->user());
         $ticket = $item->ticket->load(['station', 'items', 'dineOrder.session.table']);
@@ -86,9 +86,9 @@ class KitchenController extends Controller
         return response()->json(['ticket' => $this->ticketPayload($ticket)]);
     }
 
-    public function updateSettings(Request $request)
+    public function updateSettings(UpdateKitchenSettingsRequest $request)
     {
-        $validated = $request->validate(['enabled' => ['required', 'boolean']]);
+        $validated = $request->validated();
         $before = Setting::getBool('kitchen_enabled', true);
 
         Setting::set('kitchen_enabled', $validated['enabled'] ? '1' : '0', 'Kitchen display enabled');
@@ -109,7 +109,7 @@ class KitchenController extends Controller
     {
         return [
             'id' => $ticket->id,
-            'status' => $ticket->status,
+            'status' => $ticket->status?->value,
             'order_type' => $ticket->order_type,
             'table_label' => $ticket->dine_order_id ? $ticket->dineOrder?->session?->table?->name : null,
             'station' => [
@@ -124,7 +124,7 @@ class KitchenController extends Controller
                 'qty' => $item->qty,
                 'modifiers_text' => $item->modifiers_text,
                 'note' => $item->note,
-                'status' => $item->status,
+                'status' => $item->status?->value,
                 'started_at' => $item->started_at?->toIso8601String(),
                 'ready_at' => $item->ready_at?->toIso8601String(),
             ])->values(),
