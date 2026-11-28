@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureApiStepUp;
+use App\Http\Requests\Auth\ApiConfirmPasswordRequest;
+use App\Http\Requests\Auth\ApiLoginRequest;
+use App\Http\Requests\Auth\ApiRegisterRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Setting;
 use App\Models\User;
@@ -27,14 +30,8 @@ class AuthController extends Controller
      * POST /api/v1/auth/login
      * Token-based login. Returns a Sanctum token with role-based abilities.
      */
-    public function login(Request $request): JsonResponse
+    public function login(ApiLoginRequest $request): JsonResponse
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-            'device_name' => ['sometimes', 'string', 'max:255'],
-        ]);
-
         $key = 'api-login:'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -91,12 +88,8 @@ class AuthController extends Controller
      * Re-authenticate with the account password to open a step-up window
      * for privileged API actions (guarded by the api_step_up middleware).
      */
-    public function confirmPassword(Request $request): JsonResponse
+    public function confirmPassword(ApiConfirmPasswordRequest $request): JsonResponse
     {
-        $request->validate([
-            'password' => ['required', 'string'],
-        ]);
-
         $user = $request->user();
 
         if (! Hash::check($request->string('password')->toString(), $user->password)) {
@@ -179,17 +172,11 @@ class AuthController extends Controller
      * POST /api/v1/auth/register
      * Public registration (respects AUTH_PUBLIC_REGISTRATION config).
      */
-    public function register(Request $request): JsonResponse
+    public function register(ApiRegisterRequest $request): JsonResponse
     {
         if (! config('security.auth.public_registration', false)) {
             return $this->forbidden('Pendaftaran publik sedang ditutup.');
         }
-
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
 
         $user = User::create([
             'name' => $request->string('name')->toString(),
