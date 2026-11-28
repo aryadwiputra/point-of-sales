@@ -297,6 +297,16 @@ export function ThermalReceipt58mm({
         });
     };
 
+    const paymentLabels = {
+        cash: "TUNAI",
+        bank_transfer: "TRANSFER",
+        midtrans: "MIDTRANS",
+        xendit: "XENDIT",
+        qris: "QRIS",
+        split: "SPLIT",
+        pay_later: "TEMPO",
+    };
+
     const items = transaction?.details ?? [];
     const promoDiscount = items.reduce(
         (sum, item) => sum + Number(item.discount_total || 0),
