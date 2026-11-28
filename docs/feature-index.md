@@ -1,5 +1,15 @@
 # Feature Index
 
+## Arsitektur & Kontribusi
+
+| Topik | Dokumen |
+|-------|---------|
+| Overview arsitektur & lapisan aplikasi | [architecture-overview.md](architecture-overview.md) |
+| Service + Action + Query layering | [ADR 0001](adr/0001-service-action-layering.md) |
+| API V1 tidak mewarisi controller dashboard | [ADR 0002](adr/0002-api-v1-decoupling.md) |
+| Konfigurasi environment | [configuration.md](configuration.md) |
+| Manual QA checklist | [testing-manual.md](testing-manual.md) |
+
 ## POS & Transaksi
 
 | Modul | File | Status |

@@ -15,14 +15,23 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 
 - `routes/web.php` — ~190+ route dashboard, public share, portal
 - `routes/api.php` — webhook Midtrans & Xendit (tanpa auth), REST `/api/v1/*` master-data + POS
-- `app/Http/Controllers/Apps/` — controller per modul dashboard (~36 file)
+- `app/Http/Controllers/Apps/` — controller per modul dashboard
+- `app/Http/Controllers/Api/V1/` — controller JSON; semua extend base `Controller`, tidak mewarisi controller Apps
+- `app/Http/Requests/` — FormRequest per domain (validasi + `authorize()` untuk objek)
+- `app/Actions/` — satu Action per write use case, pemilik `DB::transaction`
+- `app/Data/` — DTO readonly yang diterima Action
+- `app/Queries/` — read query per domain (filter, pagination, transform presentasi)
+- `app/Enums/` — enum backed untuk status/tipe yang tersimpan
+- `app/Policies/` — otorisasi objek
+- `app/Events/`, `app/Listeners/`, `app/Jobs/` — event domain dan job antrian
+- `app/Support/Inertia/SharedProps.php` — perakit shared props Inertia
 - `app/Http/Controllers/Reports/` — controller laporan (sales, profit, insights)
 - `app/Http/Controllers/DocumentController.php` — PDF documents
 - `app/Http/Controllers/PublicPortalController.php` — customer self-service
-- `app/Http/Middleware/` — 9 custom middleware
-- `app/Http/Middleware/HandleInertiaRequests.php` — shared props global (auth, permissions, notifications, shift, store profile, active outlet, security, printer settings)
-- `app/Models/` — 59 model
-- `app/Services/` — business logic layer (26 service: PaymentGatewayManager, TransactionTenderService, PricingService, OutletAccessService, CashierShiftService, dll)
+- `app/Http/Middleware/` — custom middleware
+- `app/Http/Middleware/HandleInertiaRequests.php` — entry tipis; shared props dirakit `SharedProps`
+- `app/Models/` — model Eloquent
+- `app/Services/` — business logic yang dipakai lebih dari satu Action
 - `app/Services/Payments/` — MidtransGateway, XenditGateway
 - `resources/js/Pages/Dashboard/` — Inertia page components (~115 file di 39 direktori)
 - `resources/js/Pages/Public/` — public Inertia pages (customer portal)
@@ -66,10 +75,56 @@ dan diorkestrasi oleh `DemoSeeder` (dijalankan lewat `php artisan seed:demo` ata
 | `EnforceAbsoluteSessionLifetime` | (web group) | Paksa logout setelah session lifetime habis (`SECURITY_SESSION_ABSOLUTE_LIFETIME_SECONDS`, default 12 jam) |
 | `HandleInertiaRequests` | (web group) | Inject shared props ke semua Inertia page |
 
+## Lapisan Aplikasi
+
+Alur standar untuk setiap modul:
+
+```
+Route → FormRequest → Controller → Action → Service
+                          │            │
+                          └→ Query ────┘
+```
+
+Aturan yang berlaku:
+
+- Controller tidak memanggil `DB::` dan tidak memanggil `$request->validate()`.
+- FormRequest menangani validasi dan otorisasi objek. Objek yang tidak boleh
+  diakses tetap menghasilkan `404` agar keberadaannya tidak bocor.
+- Action menangani satu write use case, membuka `DB::transaction`, dan mengunci
+  baris inventori dengan `lockForUpdate()` sebelum mengubah stok.
+- `product_warehouse.stock` adalah stok operasional; `products.stock` adalah
+  agregat dan wajib diperbarui pada transaksi yang sama.
+- Query hanya membaca: filter, pagination, dan array presentasi.
+- Service dipakai bila logika dipakai lebih dari satu Action; tidak boleh
+  mengetahui HTTP atau Inertia.
+- Audit log tetap sinkron. Pengiriman WhatsApp/CRM berjalan sebagai job antrian.
+- API V1 dan dashboard berbagi Query/Action/Service/FormRequest, bukan
+  inheritance controller.
+
+Detail keputusan ada di `docs/adr/0001-service-action-layering.md` dan
+`docs/adr/0002-api-v1-decoupling.md`.
+
+## Authorization
+
+- Permission route-level tetap memakai middleware Spatie (`permission:...`).
+- Otorisasi objek memakai Policy (`app/Policies/`). Helper controller yang lama
+  mendelegasikan ke `Gate::forUser(...)->allows(...)`.
+- FormRequest untuk route berobjek memanggil policy di `authorize()` agar
+  urutan `404` sebelum `422` tetap sama.
+- Super-admin melewati pemeriksaan permission umum, tetapi tetap dievaluasi
+  oleh Policy objek.
+
+## Status & Tipe
+
+Nilai status/tipe yang tersimpan memakai backed enum di `app/Enums/`. Cast
+Eloquent ditambahkan pada model terkait. Nilai JSON/API tetap berupa string
+karena enum di-serialize ke backing value, dan array output memakai `->value`.
+
 ## Service Layer
 
 | Service | Fungsi |
 |---------|--------|
+| `CheckoutService` | Checkout POS: pricing, stok, profit, receivable, kitchen ticket |
 | `AuditLogService` | Catat perubahan penting dengan before/after snapshot |
 | `CashierShiftService` | Lifecycle shift: open, close, force-close, summary |
 | `StockMutationService` | Catat semua perubahan stok dengan audit trail |
@@ -81,6 +136,11 @@ dan diorkestrasi oleh `DemoSeeder` (dijalankan lewat `php artisan seed:demo` ata
 | `ReorderService` | Produk perlu restock, buat draft PO |
 | `PriceListService` | Harga khusus per kelompok pelanggan |
 | `StockTransferService` | Lifecycle transfer stok antar gudang |
+| `SalesReturnService` | Draft payload, settlement, sisa qty retur |
+| `StockOpnameService` | Snapshot stok sistem, alasan adjustment, penerapan selisih |
+| `DineSessionService` | Buka, pindah, gabung, tutup sesi dine-in |
+| `DineBillSettlementService` | Settlement bill: diskon, tax, tender, transaksi |
+| `KitchenTicketService` | Routing item ke station, transisi status tiket |
 | `ThermalPrintService` | Generate teks receipt ESC/POS |
 | `CrmAutomationService` | Campaign, reminder, automation |
 | `CustomerSegmentationService` | Auto/manual segmentasi pelanggan |

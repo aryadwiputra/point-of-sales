@@ -18,5 +18,5 @@ Offline mode membantu kasir menyelesaikan checkout yang sudah disiapkan ketika k
 ## File Terkait
 
 - `resources/js/Utils/offlineDb.js`
-- `app/Http/Controllers/Api/PosApiController.php`
+- `app/Http/Controllers/Api/V1/Pos/SyncController.php`
 - `docs/testing-manual.md`
