@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { post } from "@/Services/http";
 import {
     IconCrown,
     IconUserPlus,
@@ -55,7 +55,7 @@ export default function AddCustomerModal({
         setIsSubmitting(true);
 
         try {
-            const response = await axios.post(
+            const response = await post(
                 route("customers.storeAjax"),
                 form
             );

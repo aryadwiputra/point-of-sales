@@ -1,6 +1,6 @@
 import { usePage } from "@inertiajs/react";
 import { useEffect, useRef, useState, useCallback } from "react";
-import axios from "axios";
+import { post } from "@/Services/http";
 import { dashboardTour, posTour, productsTour, cashierShiftsTour, reportsTour } from "@/Utils/tours";
 
 const TOURS = {
@@ -19,7 +19,7 @@ export function useTour(tourName) {
 
   const markCompleted = useCallback(() => {
     // ponytail: plain axios — Inertia router rejects the JSON-only response
-    axios.post(route("tours.complete", { tour: tourName }), {}, {
+    post(route("tours.complete", { tour: tourName }), {}, {
       headers: { Accept: "application/json" },
     }).catch(() => {});
   }, [tourName]);

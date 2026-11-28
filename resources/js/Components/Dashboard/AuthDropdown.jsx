@@ -3,7 +3,7 @@ import { Menu, Transition } from "@headlessui/react";
 import { usePage, router } from "@inertiajs/react";
 import { IconLogout, IconRotate } from "@tabler/icons-react";
 import { useForm } from "@inertiajs/react";
-import axios from "axios";
+import { post as postRequest } from "@/Services/http";
 import MenuLink from "@/Utils/Menu";
 import LinkItem from "./LinkItem";
 import LinkItemDropdown from "./LinkItemDropdown";
@@ -56,8 +56,7 @@ export default function AuthDropdown({ auth, isMobile }) {
         e.preventDefault();
 
         // ponytail: plain axios — Inertia router rejects the JSON-only response
-        axios
-            .post(route("tours.reset"), {}, { headers: { Accept: "application/json" } })
+        postRequest(route("tours.reset"), {}, { headers: { Accept: "application/json" } })
             .then(() => router.reload({ only: ["auth"] }));
     };
 

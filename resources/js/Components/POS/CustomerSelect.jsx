@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
-import axios from "axios";
+import { post } from "@/Services/http";
 import {
     IconCrown,
     IconUser,
@@ -84,7 +84,7 @@ export default function CustomerSelect({
         }
 
         try {
-            const response = await axios.post(
+            const response = await post(
                 route("customers.upgrade-member", selected.id),
                 {
                     loyalty_tier: tierOptions[0]?.value || "regular",

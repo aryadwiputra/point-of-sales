@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Head, Link } from "@inertiajs/react";
-import axios from "axios";
+import { get, patch, post } from "@/Services/http";
 import toast from "react-hot-toast";
 import { IconRefresh, IconSettings, IconToolsKitchen2 } from "@tabler/icons-react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
@@ -46,7 +46,7 @@ export default function Index({
 
     const fetchBoard = useCallback(async () => {
         try {
-            const { data } = await axios.get(route("kitchen.board"), {
+            const { data } = await get(route("kitchen.board"), {
                 params: stationId ? { station: stationId } : {},
             });
 
@@ -128,16 +128,16 @@ export default function Index({
     };
 
     const updateItemStatus = (itemId, status) =>
-        runAction(`item-${itemId}`, () => axios.patch(route("kitchen.items.status", itemId), { status }));
+        runAction(`item-${itemId}`, () => patch(route("kitchen.items.status", itemId), { status }));
 
     const startTicket = (ticketId) =>
-        runAction(`ticket-${ticketId}`, () => axios.post(route("kitchen.tickets.cooking", ticketId)));
+        runAction(`ticket-${ticketId}`, () => post(route("kitchen.tickets.cooking", ticketId)));
 
     const readyTicket = (ticketId) =>
-        runAction(`ticket-${ticketId}`, () => axios.post(route("kitchen.tickets.ready", ticketId)));
+        runAction(`ticket-${ticketId}`, () => post(route("kitchen.tickets.ready", ticketId)));
 
     const clearTicket = (ticketId) =>
-        runAction(`ticket-${ticketId}`, () => axios.post(route("kitchen.tickets.clear", ticketId)));
+        runAction(`ticket-${ticketId}`, () => post(route("kitchen.tickets.clear", ticketId)));
 
     const grouped = { queued: [], cooking: [], ready: [] };
     tickets.forEach((ticket) => grouped[columnFor(ticket)].push(ticket));

@@ -1,0 +1,13 @@
+import { http } from './http';
+
+export function pricingPreview(payload) {
+    return http.post(route('transactions.pricing-preview'), payload);
+}
+
+export function syncOfflineTransactions(transactions) {
+    return http.post(
+        '/api/v1/pos/transactions/sync',
+        { transactions },
+        { headers: { Accept: 'application/json' } },
+    );
+}

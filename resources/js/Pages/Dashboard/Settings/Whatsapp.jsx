@@ -2,7 +2,7 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import axios from "axios";
+import { get, post } from "@/Services/http";
 import { IconBrandWhatsapp, IconPlugConnected, IconPlugConnectedX } from "@tabler/icons-react";
 
 export default function Whatsapp({ settings, waStatus }) {
@@ -29,7 +29,7 @@ export default function Whatsapp({ settings, waStatus }) {
 
     const fetchStatus = async () => {
         try {
-            const res = await axios.get(route("settings.whatsapp.status"));
+            const res = await get(route("settings.whatsapp.status"));
             setStatus(res.data);
             if (res.data.connected) setPolling(false);
         } catch (e) {}
@@ -37,7 +37,7 @@ export default function Whatsapp({ settings, waStatus }) {
 
     const handleConnect = async () => {
         try {
-            await axios.post(route("settings.whatsapp.start"));
+            await post(route("settings.whatsapp.start"));
             setPolling(true);
             setStatus((s) => ({ ...s, starting: true }));
         } catch (e) {
@@ -47,7 +47,7 @@ export default function Whatsapp({ settings, waStatus }) {
 
     const handleDisconnect = async () => {
         try {
-            await axios.post(route("settings.whatsapp.disconnect"));
+            await post(route("settings.whatsapp.disconnect"));
             setStatus({ connected: false, phone: null, qr: null, starting: false });
             toast.success("Koneksi diputuskan");
         } catch (e) {
@@ -67,7 +67,7 @@ export default function Whatsapp({ settings, waStatus }) {
     const handleTest = async () => {
         if (!testNumber) return toast.error("Masukkan nomor tujuan");
         try {
-            await axios.post(route("settings.whatsapp.test"), { target: testNumber });
+            await post(route("settings.whatsapp.test"), { target: testNumber });
             toast.success("Pesan test terkirim!");
         } catch (e) {
             toast.error("Gagal mengirim");

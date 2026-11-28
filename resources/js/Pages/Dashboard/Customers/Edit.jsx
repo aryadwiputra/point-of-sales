@@ -5,7 +5,7 @@ import Input from "@/Components/Dashboard/Input";
 import Textarea from "@/Components/Dashboard/TextArea";
 import toast from "react-hot-toast";
 import { IconUsers, IconDeviceFloppy, IconArrowLeft } from "@tabler/icons-react";
-import axios from "axios";
+import { get } from "@/Services/http";
 
 export default function Edit({ customer }) {
     const {
@@ -37,7 +37,7 @@ export default function Edit({ customer }) {
 
     const fetchRegencies = async (provinceId) => {
         if (!provinceId) return setRegencyList([]);
-        const res = await axios.get(route("regions.regencies"), {
+        const res = await get(route("regions.regencies"), {
             params: { province_id: provinceId },
         });
         setRegencyList(res.data);
@@ -45,7 +45,7 @@ export default function Edit({ customer }) {
 
     const fetchDistricts = async (regencyId) => {
         if (!regencyId) return setDistrictList([]);
-        const res = await axios.get(route("regions.districts"), {
+        const res = await get(route("regions.districts"), {
             params: { regency_id: regencyId },
         });
         setDistrictList(res.data);
@@ -53,7 +53,7 @@ export default function Edit({ customer }) {
 
     const fetchVillages = async (districtId) => {
         if (!districtId) return setVillageList([]);
-        const res = await axios.get(route("regions.villages"), {
+        const res = await get(route("regions.villages"), {
             params: { district_id: districtId },
         });
         setVillageList(res.data);

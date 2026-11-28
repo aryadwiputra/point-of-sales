@@ -8,7 +8,7 @@ import {
     IconDeviceFloppy,
     IconInfoCircle,
 } from "@tabler/icons-react";
-import axios from "axios";
+import { get } from "@/Services/http";
 import toast from "react-hot-toast";
 
 export default function Form({ mode = "create", member = null }) {
@@ -48,7 +48,7 @@ export default function Form({ mode = "create", member = null }) {
             return;
         }
 
-        const response = await axios.get(route("regions.regencies"), {
+        const response = await get(route("regions.regencies"), {
             params: { province_id: provinceId },
         });
         setRegencyList(response.data);
@@ -60,7 +60,7 @@ export default function Form({ mode = "create", member = null }) {
             return;
         }
 
-        const response = await axios.get(route("regions.districts"), {
+        const response = await get(route("regions.districts"), {
             params: { regency_id: regencyId },
         });
         setDistrictList(response.data);
@@ -72,7 +72,7 @@ export default function Form({ mode = "create", member = null }) {
             return;
         }
 
-        const response = await axios.get(route("regions.villages"), {
+        const response = await get(route("regions.villages"), {
             params: { district_id: districtId },
         });
         setVillageList(response.data);

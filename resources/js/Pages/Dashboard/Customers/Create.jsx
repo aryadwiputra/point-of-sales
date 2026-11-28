@@ -9,7 +9,7 @@ import {
     IconDeviceFloppy,
     IconArrowLeft,
 } from "@tabler/icons-react";
-import axios from "axios";
+import { get } from "@/Services/http";
 
 export default function Create() {
     const { errors, provinces = [], tierOptions = [] } = usePage().props;
@@ -35,7 +35,7 @@ export default function Create() {
             setRegencies([]);
             return;
         }
-        const res = await axios.get(route("regions.regencies"), {
+        const res = await get(route("regions.regencies"), {
             params: { province_id: provinceId },
         });
         setRegencies(res.data);
@@ -46,7 +46,7 @@ export default function Create() {
             setDistricts([]);
             return;
         }
-        const res = await axios.get(route("regions.districts"), {
+        const res = await get(route("regions.districts"), {
             params: { regency_id: regencyId },
         });
         setDistricts(res.data);
@@ -57,7 +57,7 @@ export default function Create() {
             setVillages([]);
             return;
         }
-        const res = await axios.get(route("regions.villages"), {
+        const res = await get(route("regions.villages"), {
             params: { district_id: districtId },
         });
         setVillages(res.data);

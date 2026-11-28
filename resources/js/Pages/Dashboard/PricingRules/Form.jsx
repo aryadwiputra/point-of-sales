@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, useForm } from "@inertiajs/react";
-import axios from "axios";
+import { post } from "@/Services/http";
 import Button from "@/Components/Dashboard/Button";
 import {
     IconArrowLeft,
@@ -151,7 +151,7 @@ export default function Form({
         setPreviewState({ loading: true, data: null });
 
         try {
-            const response = await axios.post(route("pricing-rules.preview"), data);
+            const response = await post(route("pricing-rules.preview"), data);
             setPreviewState({ loading: false, data: response.data?.data ?? null });
         } catch {
             setPreviewState({ loading: false, data: null });
