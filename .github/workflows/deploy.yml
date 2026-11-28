@@ -32,8 +32,17 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Lint PHP
+        run: vendor/bin/pint --test
+
       - name: Install JS dependencies
         run: PUPPETEER_SKIP_DOWNLOAD=true npm install --no-audit --no-fund
+
+      - name: Lint JS
+        run: npm run lint
+
+      - name: Test JS
+        run: npm run test
 
       - name: Build frontend
         run: npm run build
