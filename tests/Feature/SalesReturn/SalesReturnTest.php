@@ -69,7 +69,7 @@ class SalesReturnTest extends TestCase
 
         $response->assertRedirect(route('sales-returns.show', $salesReturn));
         $this->assertNotNull($salesReturn);
-        $this->assertSame('draft', $salesReturn->status);
+        $this->assertSame('draft', $salesReturn->status->value);
         $this->assertSame(1, $salesReturn->items()->count());
         $this->assertSame(60000, $salesReturn->total_return_amount);
         $this->assertSame(60000, $salesReturn->refund_amount);
@@ -203,6 +203,70 @@ class SalesReturnTest extends TestCase
         ]);
     }
 
+    public function test_completing_sales_return_twice_does_not_restock_twice(): void
+    {
+        $user = $this->createUserWithPermissions([
+            'transactions-access',
+            'sales-returns-access',
+            'sales-returns-create',
+            'sales-returns-complete',
+        ]);
+
+        [$transaction, $detail, $product] = $this->createTransaction($user, qty: 1, stock: 4);
+        $this->openShiftFor($user);
+        $warehouse = Warehouse::create([
+            'code' => 'RET',
+            'name' => 'Gudang Retur',
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+        $transaction->update(['warehouse_id' => $warehouse->id]);
+
+        $salesReturn = SalesReturn::create([
+            'code' => 'SR-TEST-DOUBLE',
+            'transaction_id' => $transaction->id,
+            'warehouse_id' => $warehouse->id,
+            'customer_id' => $transaction->customer_id,
+            'cashier_id' => $user->id,
+            'status' => 'draft',
+            'return_type' => 'refund_cash',
+            'refund_amount' => 60000,
+            'credited_amount' => 0,
+            'total_return_amount' => 60000,
+        ]);
+
+        $salesReturn->items()->create([
+            'transaction_detail_id' => $detail->id,
+            'product_id' => $product->id,
+            'qty_sold' => 1,
+            'qty_returned_before' => 0,
+            'qty_return' => 1,
+            'unit_price' => 60000,
+            'subtotal' => 60000,
+            'return_reason' => 'Barang dikembalikan',
+            'restock_to_inventory' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('sales-returns.complete', $salesReturn))
+            ->assertSessionDoesntHaveErrors();
+
+        $second = $this
+            ->from(route('sales-returns.show', $salesReturn))
+            ->actingAs($user)
+            ->post(route('sales-returns.complete', $salesReturn));
+
+        $second->assertSessionHasErrors();
+        $this->assertSame(5, $product->fresh()->stock);
+        $this->assertDatabaseCount('stock_mutations', 1);
+        $this->assertDatabaseCount('profits', 2);
+        $this->assertDatabaseHas('sales_returns', [
+            'id' => $salesReturn->id,
+            'status' => 'completed',
+        ]);
+    }
+
     public function test_complete_sales_return_updates_receivable_total_and_creates_credit_on_overpayment(): void
     {
         $user = $this->createUserWithPermissions([
@@ -289,7 +353,7 @@ class SalesReturnTest extends TestCase
 
         $salesReturn = SalesReturn::first();
 
-        $this->assertSame('refund_cash', $salesReturn->return_type);
+        $this->assertSame('refund_cash', $salesReturn->return_type->value);
     }
 
     public function test_completed_sales_return_cannot_be_updated(): void
