@@ -13,6 +13,25 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
+    private const POLICY_ABILITIES = [
+        'view',
+        'viewAny',
+        'create',
+        'update',
+        'delete',
+        'print',
+        'refund',
+        'receive',
+        'pay',
+        'complete',
+        'finalize',
+        'close',
+        'cashMovement',
+        'settle',
+        'process',
+        'cancel',
+    ];
+
     use HasApiTokens, HasFactory, HasRoles, Notifiable {
         hasPermissionTo as protected spatieHasPermissionTo;
         checkPermissionTo as protected spatieCheckPermissionTo;
@@ -113,7 +132,7 @@ class User extends Authenticatable
     public function checkPermissionTo($permission, $guardName = null): bool
     {
         if ($this->isSuperAdmin()) {
-            return true;
+            return ! (is_string($permission) && in_array($permission, self::POLICY_ABILITIES, true));
         }
 
         return $this->spatieCheckPermissionTo($permission, $guardName);
