@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apps\System;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Localization\SwitchLanguageRequest;
 use Illuminate\Http\RedirectResponse;
 

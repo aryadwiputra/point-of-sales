@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apps\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Region\DistrictsRequest;
 use App\Http\Requests\Region\RegenciesRequest;
 use App\Http\Requests\Region\VillagesRequest;

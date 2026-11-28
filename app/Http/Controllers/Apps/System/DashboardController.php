@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apps\System;
 
+use App\Http\Controllers\Controller;
 use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Customer;

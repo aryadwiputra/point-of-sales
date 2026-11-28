@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apps\System;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Outlet\SwitchOutletRequest;
 use App\Services\OutletAccessService;
 use Illuminate\Http\RedirectResponse;

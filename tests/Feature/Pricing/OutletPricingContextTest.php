@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Pricing;
 
-use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\Apps\Documents\DocumentController;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Outlet;

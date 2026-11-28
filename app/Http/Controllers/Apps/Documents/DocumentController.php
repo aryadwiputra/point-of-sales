@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Apps\Documents;
 
+use App\Http\Controllers\Controller;
 use App\Models\Outlet;
 use App\Models\Payable;
 use App\Models\Receivable;

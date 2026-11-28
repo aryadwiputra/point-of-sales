@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Setup;
 
-use App\Http\Controllers\TourController;
+use App\Http\Controllers\Apps\System\TourController;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
