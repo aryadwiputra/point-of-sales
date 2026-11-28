@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\PaymentStatus;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\PaymentSetting;
@@ -112,7 +113,7 @@ class CashPaymentValidationTest extends TestCase
         $transaction = Transaction::latest('id')->first();
         $this->assertNotNull($transaction);
         $this->assertEquals('cash', $transaction->payment_method);
-        $this->assertEquals('paid', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertEquals(10000, (int) $transaction->cash);
         $this->assertEquals(0, (int) $transaction->change);
         $this->assertEquals(99, $this->stock());
@@ -154,7 +155,7 @@ class CashPaymentValidationTest extends TestCase
         $transaction = Transaction::latest('id')->first();
         $this->assertNotNull($transaction);
         $this->assertEquals('xendit', $transaction->payment_method);
-        $this->assertEquals('pending', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertEquals('https://checkout.xendit.co/web/123', $transaction->payment_url);
         $this->assertEquals(99, $this->stock());
     }

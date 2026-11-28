@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\OrderType;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
@@ -47,7 +48,7 @@ class OrderTypeNoteTest extends TestCase
         $transaction = Transaction::latest('id')->first();
 
         $response->assertRedirect(route('transactions.print', $transaction->invoice));
-        $this->assertSame('takeaway', $transaction->order_type);
+        $this->assertSame(OrderType::Takeaway, $transaction->order_type);
         $this->assertSame('Pedas, tanpa bawang', $transaction->note);
     }
 
@@ -104,7 +105,7 @@ class OrderTypeNoteTest extends TestCase
 
         $transaction = Transaction::latest('id')->first();
 
-        $this->assertSame('delivery', $transaction->order_type);
+        $this->assertSame(OrderType::Delivery, $transaction->order_type);
         $this->assertSame('Antar jam 5 sore', $transaction->note);
     }
 

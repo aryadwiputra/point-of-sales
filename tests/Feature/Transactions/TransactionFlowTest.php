@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\PaymentStatus;
 use App\Models\Cart;
 use App\Models\CashierShift;
 use App\Models\Category;
@@ -91,7 +92,7 @@ class TransactionFlowTest extends TestCase
         $this->assertSame($cashPaid, (int) $transaction->cash);
         $this->assertSame($cashPaid - $grandTotal, (int) $transaction->change);
         $this->assertSame('cash', $transaction->payment_method);
-        $this->assertSame('paid', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertNull($transaction->payment_url);
 
         $this->assertSame(1, $transaction->details->count());
@@ -238,7 +239,7 @@ class TransactionFlowTest extends TestCase
         $response->assertRedirect(route('transactions.print', $transaction->invoice));
         $this->assertSame($shift->id, $transaction->cashier_shift_id);
         $this->assertSame('midtrans', $transaction->payment_method);
-        $this->assertSame('pending', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertSame('https://pay.midtrans.test/invoice', $transaction->payment_url);
         $this->assertSame('TRX-MIDTRANS', $transaction->payment_reference);
 

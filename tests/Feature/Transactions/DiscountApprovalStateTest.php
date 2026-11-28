@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\PaymentStatus;
 use App\Models\BankAccount;
 use App\Models\Transaction;
 use App\Models\User;
@@ -85,7 +86,7 @@ class DiscountApprovalStateTest extends TestCase
 
         $transaction = $transaction->fresh();
         $this->assertEquals('approved', $transaction->discount_approval_status);
-        $this->assertEquals('paid', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertEquals(20000, $transaction->discount);
         $this->assertEquals(100000, $transaction->grand_total);
     }
@@ -104,7 +105,7 @@ class DiscountApprovalStateTest extends TestCase
 
         $transaction = $transaction->fresh();
         $this->assertEquals('approved', $transaction->discount_approval_status);
-        $this->assertEquals('pending', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertEquals(20000, $transaction->discount);
     }
 
@@ -118,7 +119,7 @@ class DiscountApprovalStateTest extends TestCase
 
         $transaction = $transaction->fresh();
         $this->assertEquals('denied', $transaction->discount_approval_status);
-        $this->assertEquals('unpaid', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Unpaid, $transaction->payment_status);
         $this->assertEquals(0, $transaction->discount);
         $this->assertEquals(120000, $transaction->grand_total);
     }
@@ -146,7 +147,7 @@ class DiscountApprovalStateTest extends TestCase
             ->patch(route('transactions.confirm-payment', $transaction))
             ->assertSessionHas('success');
 
-        $this->assertEquals('paid', $transaction->fresh()->payment_status);
+        $this->assertEquals(PaymentStatus::Paid, $transaction->fresh()->payment_status);
     }
 
     public function test_confirm_payment_rejects_cash_transaction(): void
@@ -163,7 +164,7 @@ class DiscountApprovalStateTest extends TestCase
             ->patch(route('transactions.confirm-payment', $transaction))
             ->assertSessionHas('error');
 
-        $this->assertEquals('pending', $transaction->fresh()->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->fresh()->payment_status);
     }
 
     public function test_confirm_payment_rejects_bank_transfer_without_bank_account(): void
@@ -181,7 +182,7 @@ class DiscountApprovalStateTest extends TestCase
             ->patch(route('transactions.confirm-payment', $transaction))
             ->assertSessionHas('error');
 
-        $this->assertEquals('pending', $transaction->fresh()->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->fresh()->payment_status);
     }
 
     public function test_confirm_payment_rejects_paid_transaction(): void
@@ -199,6 +200,6 @@ class DiscountApprovalStateTest extends TestCase
             ->patch(route('transactions.confirm-payment', $transaction))
             ->assertSessionHas('error');
 
-        $this->assertEquals('paid', $transaction->fresh()->payment_status);
+        $this->assertEquals(PaymentStatus::Paid, $transaction->fresh()->payment_status);
     }
 }

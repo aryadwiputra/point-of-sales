@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\PaymentStatus;
 use App\Models\BankAccount;
 use App\Models\Cart;
 use App\Models\Category;
@@ -35,7 +36,7 @@ class SplitPaymentTest extends TestCase
         $transaction = Transaction::latest('id')->first();
 
         $this->assertSame('split', $transaction->payment_method);
-        $this->assertSame('paid', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertSame(6000, $transaction->cash);
         $this->assertSame(1000, $transaction->change);
         $this->assertCount(2, $transaction->tenders);

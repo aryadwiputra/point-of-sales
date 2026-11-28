@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Transactions;
 
+use App\Enums\PaymentStatus;
 use App\Models\Cart;
 use App\Models\CashierShift;
 use App\Models\Category;
@@ -78,7 +79,7 @@ class QrisCheckoutTest extends TestCase
 
         $response->assertRedirect(route('transactions.print', $transaction->invoice));
         $this->assertSame('qris', $transaction->payment_method);
-        $this->assertSame('pending', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertSame('00020101021226610014ID.CO.QRIS.WWW', $transaction->qr_string);
         $this->assertSame('TRX-QRIS', $transaction->payment_reference);
 
