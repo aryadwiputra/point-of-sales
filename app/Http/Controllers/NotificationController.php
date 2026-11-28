@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Notification\MarkLowStockReadRequest;
 use App\Models\Product;
 use App\Models\ProductNotificationRead;
 use Illuminate\Http\Request;
@@ -11,16 +12,14 @@ class NotificationController extends Controller
     /**
      * Mark a single low-stock notification as read for the current user.
      */
-    public function markLowStockRead(Request $request)
+    public function markLowStockRead(MarkLowStockReadRequest $request)
     {
-        $request->validate([
-            'product_id' => ['required', 'exists:products,id'],
-        ]);
+        $validated = $request->validated();
 
         ProductNotificationRead::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
-                'product_id' => $request->product_id,
+                'product_id' => $validated['product_id'],
             ],
             []
         );

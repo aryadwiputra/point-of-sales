@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Outlet\SwitchOutletRequest;
 use App\Services\OutletAccessService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class OutletContextController extends Controller
 {
     public function __construct(private readonly OutletAccessService $outletAccess) {}
 
-    public function switch(Request $request): RedirectResponse
+    public function switch(SwitchOutletRequest $request): RedirectResponse
     {
-        $outletId = $request->validate(['outlet_id' => ['required', 'integer']])['outlet_id'];
+        $outletId = $request->validated('outlet_id');
         $outlet = $this->outletAccess->accessibleOutlets($request->user())->firstWhere('id', (int) $outletId);
 
         abort_unless($outlet, 404);

@@ -3,6 +3,12 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\SendWhatsappTestRequest;
+use App\Http\Requests\Settings\UpdateLoyaltySettingsRequest;
+use App\Http\Requests\Settings\UpdatePrinterSettingsRequest;
+use App\Http\Requests\Settings\UpdateSalesTargetRequest;
+use App\Http\Requests\Settings\UpdateStoreProfileRequest;
+use App\Http\Requests\Settings\UpdateWhatsappSettingsRequest;
 use App\Models\Setting;
 use App\Services\AuditLogService;
 use App\Services\LoyaltyService;
@@ -39,15 +45,13 @@ class SettingController extends Controller
     /**
      * Update target settings
      */
-    public function updateTarget(Request $request)
+    public function updateTarget(UpdateSalesTargetRequest $request)
     {
-        $request->validate([
-            'monthly_sales_target' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         Setting::setForOutlet(
             'monthly_sales_target',
-            $request->monthly_sales_target,
+            $validated['monthly_sales_target'],
             $this->outletAccessService->activeOutlet($request),
             'Target penjualan bulanan'
         );
@@ -82,21 +86,10 @@ class SettingController extends Controller
     /**
      * Update store profile settings
      */
-    public function updateStoreProfile(Request $request)
+    public function updateStoreProfile(UpdateStoreProfileRequest $request)
     {
         $outlet = $this->outletAccessService->activeOutlet($request);
-        $request->validate([
-            'store_name' => 'required|string|max:255',
-            'store_address' => 'required|string|max:500',
-            'store_phone' => 'nullable|string|max:50',
-            'store_email' => 'nullable|email|max:255',
-            'store_website' => 'nullable|string|max:255',
-            'store_city' => 'nullable|string|max:255',
-            'store_logo' => 'nullable|image|max:2048',
-            'store_npwp' => 'nullable|string|max:20',
-            'store_nib' => 'nullable|string|max:30',
-            'tax_default_rate' => 'nullable|numeric|min:0|max:100',
-        ]);
+        $validated = $request->validated();
 
         $before = [
             'store_name' => Setting::getForOutlet('store_name', $outlet, ''),
@@ -119,16 +112,16 @@ class SettingController extends Controller
             $logoChanged = true;
         }
 
-        Setting::setForOutlet('store_name', $request->store_name, $outlet, 'Nama toko');
-        Setting::setForOutlet('store_address', $request->store_address, $outlet, 'Alamat toko');
-        Setting::setForOutlet('store_phone', $request->store_phone, $outlet, 'Telepon toko');
-        Setting::setForOutlet('store_email', $request->store_email, $outlet, 'Email toko');
-        Setting::setForOutlet('store_website', $request->store_website, $outlet, 'Website toko');
-        Setting::setForOutlet('store_city', $request->store_city, $outlet, 'Kota/Kabupaten toko');
+        Setting::setForOutlet('store_name', $validated['store_name'], $outlet, 'Nama toko');
+        Setting::setForOutlet('store_address', $validated['store_address'], $outlet, 'Alamat toko');
+        Setting::setForOutlet('store_phone', $validated['store_phone'] ?? null, $outlet, 'Telepon toko');
+        Setting::setForOutlet('store_email', $validated['store_email'] ?? null, $outlet, 'Email toko');
+        Setting::setForOutlet('store_website', $validated['store_website'] ?? null, $outlet, 'Website toko');
+        Setting::setForOutlet('store_city', $validated['store_city'] ?? null, $outlet, 'Kota/Kabupaten toko');
         Setting::setForOutlet('store_logo', $logoPath, $outlet, 'Logo toko');
-        Setting::set('store_npwp', $request->store_npwp, 'NPWP Toko');
-        Setting::set('store_nib', $request->store_nib, 'NIB Toko');
-        Setting::set('tax_default_rate', $request->tax_default_rate, 'Default tarif PPN (%)');
+        Setting::set('store_npwp', $validated['store_npwp'] ?? null, 'NPWP Toko');
+        Setting::set('store_nib', $validated['store_nib'] ?? null, 'NIB Toko');
+        Setting::set('tax_default_rate', $validated['tax_default_rate'] ?? null, 'Default tarif PPN (%)');
 
         $this->auditLogService->log(
             event: 'store.setting.updated',
@@ -137,15 +130,15 @@ class SettingController extends Controller
             description: 'Profil toko diperbarui.',
             before: $before,
             after: [
-                'store_name' => $request->store_name,
-                'store_address' => $request->store_address,
-                'store_phone' => $request->store_phone,
-                'store_email' => $request->store_email,
-                'store_website' => $request->store_website,
-                'store_city' => $request->store_city,
+                'store_name' => $validated['store_name'],
+                'store_address' => $validated['store_address'],
+                'store_phone' => $validated['store_phone'] ?? null,
+                'store_email' => $validated['store_email'] ?? null,
+                'store_website' => $validated['store_website'] ?? null,
+                'store_city' => $validated['store_city'] ?? null,
                 'store_logo_changed' => $logoChanged,
-                'store_npwp' => $request->store_npwp ? '***' : null,
-                'tax_default_rate' => $request->tax_default_rate,
+                'store_npwp' => ($validated['store_npwp'] ?? null) ? '***' : null,
+                'tax_default_rate' => $validated['tax_default_rate'] ?? null,
             ],
         );
 
@@ -164,13 +157,10 @@ class SettingController extends Controller
         ]);
     }
 
-    public function updatePrinter(Request $request)
+    public function updatePrinter(UpdatePrinterSettingsRequest $request)
     {
         $outlet = $this->outletAccessService->activeOutlet($request);
-        $validated = $request->validate([
-            'printer_auto_print' => ['boolean'],
-            'printer_paper_size' => ['required', 'in:80mm,58mm'],
-        ]);
+        $validated = $request->validated();
 
         Setting::setForOutlet('printer_auto_print', $validated['printer_auto_print'] ? '1' : '0', $outlet, 'Auto-print receipt setelah transaksi');
         Setting::setForOutlet('printer_paper_size', $validated['printer_paper_size'], $outlet, 'Ukuran kertas printer thermal');
@@ -185,19 +175,9 @@ class SettingController extends Controller
         ]);
     }
 
-    public function updateLoyalty(Request $request)
+    public function updateLoyalty(UpdateLoyaltySettingsRequest $request)
     {
-        $validated = $request->validate([
-            'enable_earn' => ['required', 'boolean'],
-            'enable_redeem' => ['required', 'boolean'],
-            'earn_rate_amount' => ['required', 'integer', 'min:1'],
-            'redeem_point_value' => ['required', 'integer', 'min:1'],
-            'tiers' => ['required', 'array'],
-            'tiers.regular' => ['required', 'integer', 'min:0'],
-            'tiers.silver' => ['required', 'integer', 'min:0'],
-            'tiers.gold' => ['required', 'integer', 'min:0'],
-            'tiers.platinum' => ['required', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         $orderedThresholds = [
             'regular' => (int) $validated['tiers']['regular'],
@@ -205,18 +185,6 @@ class SettingController extends Controller
             'gold' => (int) $validated['tiers']['gold'],
             'platinum' => (int) $validated['tiers']['platinum'],
         ];
-
-        if (
-            $orderedThresholds['silver'] < $orderedThresholds['regular']
-            || $orderedThresholds['gold'] < $orderedThresholds['silver']
-            || $orderedThresholds['platinum'] < $orderedThresholds['gold']
-        ) {
-            return back()
-                ->withErrors([
-                    'tiers' => 'Threshold tier harus berurutan dari Regular ke Platinum.',
-                ])
-                ->withInput();
-        }
 
         $before = $this->loyaltyService->settingsPayload();
         $this->loyaltyService->updateSettings([
@@ -260,15 +228,10 @@ class SettingController extends Controller
         ]);
     }
 
-    public function updateWhatsapp(Request $request)
+    public function updateWhatsapp(UpdateWhatsappSettingsRequest $request)
     {
         $outlet = $this->outletAccessService->activeOutlet($request);
-        $validated = $request->validate([
-            'wa_service_url' => ['nullable', 'string', 'max:255'],
-            'wa_enabled' => ['boolean'],
-            'wa_auto_reminder' => ['boolean'],
-            'wa_auto_invoice' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         Setting::setForOutlet('wa_service_url', $validated['wa_service_url'] ?? '', $outlet, 'URL service WhatsApp');
         Setting::setForOutlet('wa_enabled', ($validated['wa_enabled'] ?? false) ? '1' : '0', $outlet, 'WhatsApp gateway aktif');
@@ -278,13 +241,12 @@ class SettingController extends Controller
         return back()->with('success', 'Pengaturan WhatsApp disimpan.');
     }
 
-    public function testWhatsapp(Request $request)
+    public function testWhatsapp(SendWhatsappTestRequest $request)
     {
-        $request->validate(['target' => 'required|string']);
         $outlet = $this->outletAccessService->activeOutlet($request);
 
         $sent = $this->whatsAppService->send(
-            $request->target,
+            $request->validated('target'),
             'Test pesan dari Point of Sales — '.config('app.url'),
             $outlet
         );

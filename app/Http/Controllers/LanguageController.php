@@ -2,18 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Localization\SwitchLanguageRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class LanguageController extends Controller
 {
-    public function switch(Request $request): RedirectResponse
+    public function switch(SwitchLanguageRequest $request): RedirectResponse
     {
-        $request->validate([
-            'locale' => ['required', 'string', 'in:id,en'],
-        ]);
-
-        $locale = $request->input('locale', 'id');
+        $locale = $request->validated('locale');
 
         $request->session()->put('locale', $locale);
 
