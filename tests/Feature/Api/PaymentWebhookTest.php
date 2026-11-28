@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Enums\PaymentStatus;
 use App\Models\PaymentSetting;
 use App\Models\Transaction;
 use App\Models\TransactionTender;
@@ -42,7 +43,7 @@ class PaymentWebhookTest extends TestCase
         $response->assertOk()->assertJson(['status' => 'success']);
         $transaction->refresh();
 
-        $this->assertSame('paid', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertSame('midtrans-tx-001', $transaction->payment_reference);
     }
 
@@ -69,7 +70,7 @@ class PaymentWebhookTest extends TestCase
         ]);
 
         $response->assertForbidden();
-        $this->assertSame('pending', $transaction->fresh()->payment_status);
+        $this->assertSame(PaymentStatus::Pending, $transaction->fresh()->payment_status);
         Log::shouldNotHaveReceived('info', function ($message) {
             return $message === 'Midtrans Webhook Received';
         });
@@ -103,7 +104,7 @@ class PaymentWebhookTest extends TestCase
         $response->assertOk()->assertJson(['status' => 'success']);
         $transaction->refresh();
 
-        $this->assertSame('paid', $transaction->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertSame('xendit-invoice-001', $transaction->payment_reference);
     }
 
@@ -129,7 +130,7 @@ class PaymentWebhookTest extends TestCase
             ]);
 
         $response->assertForbidden();
-        $this->assertSame('pending', $transaction->fresh()->payment_status);
+        $this->assertSame(PaymentStatus::Pending, $transaction->fresh()->payment_status);
         Log::shouldNotHaveReceived('info', function ($message) {
             return $message === 'Xendit Webhook Received';
         });
@@ -166,8 +167,8 @@ class PaymentWebhookTest extends TestCase
 
         $this->postJson(route('webhooks.midtrans'), $payload)->assertOk();
 
-        $this->assertSame('paid', $transaction->fresh()->payment_status);
-        $this->assertSame('paid', $transaction->tenders()->where('method', 'qris')->value('payment_status'));
+        $this->assertSame(PaymentStatus::Paid, $transaction->fresh()->payment_status);
+        $this->assertSame(PaymentStatus::Paid, $transaction->tenders()->where('method', 'qris')->value('payment_status'));
         $this->assertSame('split-midtrans-001', $transaction->tenders()->where('method', 'qris')->value('payment_reference'));
     }
 

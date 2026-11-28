@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Console;
 
+use App\Enums\PaymentStatus;
 use App\Models\Category;
 use App\Models\PaymentSetting;
 use App\Models\Product;
@@ -119,7 +120,7 @@ class ExpirePendingTransactionsTest extends TestCase
         \Artisan::call('transactions:expire');
         $transaction->refresh();
 
-        $this->assertEquals('failed', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Failed, $transaction->payment_status);
 
         // pivot + global + batch restocked
         $this->assertDatabaseHas('product_warehouse', [
@@ -145,7 +146,7 @@ class ExpirePendingTransactionsTest extends TestCase
         \Artisan::call('transactions:expire');
         $transaction->refresh();
 
-        $this->assertEquals('failed', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Failed, $transaction->payment_status);
 
         // qty 2 x factor 12 = 24 base units restored to pivot, global, and batch
         $this->assertDatabaseHas('product_warehouse', [
@@ -172,7 +173,7 @@ class ExpirePendingTransactionsTest extends TestCase
 
         $transaction->refresh();
 
-        $this->assertEquals('pending', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertDatabaseHas('product_warehouse', [
             'product_id' => $this->product->id,
             'warehouse_id' => $this->warehouse->id,
@@ -189,7 +190,7 @@ class ExpirePendingTransactionsTest extends TestCase
 
         $transaction->refresh();
 
-        $this->assertEquals('pending_approval', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::PendingApproval, $transaction->payment_status);
     }
 
     public function test_dry_run_does_not_mutate(): void
@@ -200,7 +201,7 @@ class ExpirePendingTransactionsTest extends TestCase
 
         $transaction->refresh();
 
-        $this->assertEquals('pending', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Pending, $transaction->payment_status);
         $this->assertDatabaseHas('product_warehouse', [
             'product_id' => $this->product->id,
             'warehouse_id' => $this->warehouse->id,
@@ -237,7 +238,7 @@ class ExpirePendingTransactionsTest extends TestCase
 
         // paid_at must not have been set / status untouched by the late webhook
         $transaction->refresh();
-        $this->assertEquals('paid', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Paid, $transaction->payment_status);
         $this->assertNull($transaction->payment_reference);
     }
 
@@ -269,6 +270,6 @@ class ExpirePendingTransactionsTest extends TestCase
         $response->assertOk();
 
         $transaction->refresh();
-        $this->assertEquals('failed', $transaction->payment_status);
+        $this->assertEquals(PaymentStatus::Failed, $transaction->payment_status);
     }
 }

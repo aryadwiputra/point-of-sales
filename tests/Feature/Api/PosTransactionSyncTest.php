@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Enums\OrderType;
 use App\Models\BankAccount;
 use App\Models\Cart;
 use App\Models\Category;
@@ -327,7 +328,7 @@ class PosTransactionSyncTest extends TestCase
         $this->assertEquals(15000, $transaction->grand_total);
         $this->assertEquals(5000, $transaction->customer_voucher_discount);
         $this->assertEquals('VCR-SYNC', $transaction->customer_voucher_code);
-        $this->assertEquals('delivery', $transaction->order_type);
+        $this->assertEquals(OrderType::Delivery, $transaction->order_type);
         $this->assertEquals('Titip kopi bubuk', $transaction->note);
         $this->assertTrue((bool) $voucher->fresh()->is_used);
         $this->assertEquals($transaction->id, $voucher->fresh()->used_transaction_id);
