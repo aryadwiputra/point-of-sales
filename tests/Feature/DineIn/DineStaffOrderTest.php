@@ -116,7 +116,7 @@ class DineStaffOrderTest extends TestCase
 
         $order = app(DineStaffOrderService::class)->submit($this->cashier->id, $this->bill);
 
-        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->status);
+        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->status->value);
         $this->assertSame(DineOrder::SOURCE_STAFF, $order->source);
         $this->assertSame($this->session->id, $order->dine_session_id);
         $this->assertSame($this->bill->id, $order->items()->first()->dine_bill_id);

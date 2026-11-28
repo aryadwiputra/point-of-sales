@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\DineIn;
 
+use App\Enums\PaymentStatus;
 use App\Models\BankAccount;
 use App\Models\Category;
 use App\Models\Customer;
@@ -167,7 +168,7 @@ class DineSettlementPaymentTest extends TestCase
         ));
 
         $this->assertSame('pay_later', $result->transaction->payment_method);
-        $this->assertSame('unpaid', $result->transaction->payment_status);
+        $this->assertSame(PaymentStatus::Unpaid, $result->transaction->payment_status);
         $this->assertSame(1, Receivable::count());
         $this->assertSame($customer->id, Receivable::first()->customer_id);
     }
@@ -185,8 +186,8 @@ class DineSettlementPaymentTest extends TestCase
         ));
 
         $this->assertTrue($result->needsDiscountApproval);
-        $this->assertSame(DineBill::STATUS_PENDING_APPROVAL, $result->bill->status);
-        $this->assertSame('pending_approval', $result->transaction->payment_status);
+        $this->assertSame(DineBill::STATUS_PENDING_APPROVAL, $result->bill->status->value);
+        $this->assertSame(PaymentStatus::PendingApproval, $result->transaction->payment_status);
         $this->assertDatabaseHas('discount_approval_logs', [
             'transaction_id' => $result->transaction->id,
             'status' => 'pending',

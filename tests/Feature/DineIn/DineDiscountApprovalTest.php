@@ -140,10 +140,10 @@ class DineDiscountApprovalTest extends TestCase
             ->post(route('discount-approvals.approve', $result->transaction))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(DineBill::STATUS_SETTLED, $bill->fresh()->status);
+        $this->assertSame(DineBill::STATUS_SETTLED, $bill->fresh()->status->value);
         $this->assertNotNull($bill->fresh()->settled_at);
-        $this->assertSame(DineOrder::STATUS_COMPLETED, $order->fresh()->status);
-        $this->assertSame(DineSession::STATUS_CLOSED, $bill->session->fresh()->status);
+        $this->assertSame(DineOrder::STATUS_COMPLETED, $order->fresh()->status->value);
+        $this->assertSame(DineSession::STATUS_CLOSED, $bill->session->fresh()->status->value);
     }
 
     public function test_deny_reopens_bill_and_clears_transaction_link(): void
@@ -155,13 +155,13 @@ class DineDiscountApprovalTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $bill = $bill->fresh();
-        $this->assertSame(DineBill::STATUS_OPEN, $bill->status);
+        $this->assertSame(DineBill::STATUS_OPEN, $bill->status->value);
         $this->assertNull($bill->transaction_id);
         $this->assertNull($bill->settled_at);
         $this->assertSame(0, (int) $bill->discount_total);
         $this->assertSame(20000, (int) $bill->subtotal);
         $this->assertSame(20000, (int) $bill->grand_total);
-        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->fresh()->status);
+        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->fresh()->status->value);
     }
 
     public function test_split_and_void_reject_pending_approval_bill(): void

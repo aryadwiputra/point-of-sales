@@ -124,7 +124,7 @@ class DineOrderAcceptTest extends TestCase
         app(DineOrderService::class)->accept($order);
 
         $order = $order->fresh();
-        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->status);
+        $this->assertSame(DineOrder::STATUS_ACCEPTED, $order->status->value);
         $this->assertNotNull($order->dine_session_id);
         $this->assertNull($order->transaction_id);
         $this->assertSame(0, Transaction::count());
@@ -182,7 +182,7 @@ class DineOrderAcceptTest extends TestCase
             $this->assertArrayHasKey('stock', $exception->errors());
         }
 
-        $this->assertSame(DineOrder::STATUS_SUBMITTED, $order->fresh()->status);
+        $this->assertSame(DineOrder::STATUS_SUBMITTED, $order->fresh()->status->value);
         $this->assertNull($order->fresh()->dine_session_id);
         $this->assertSame(0, DineSession::count());
         $this->assertSame(0, DineBill::count());

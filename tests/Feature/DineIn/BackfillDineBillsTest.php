@@ -95,8 +95,8 @@ class BackfillDineBillsTest extends TestCase
 
         $this->assertSame(1, DineSession::count());
         $this->assertSame(1, DineBill::count());
-        $this->assertSame(DineSession::STATUS_CLOSED, DineSession::first()->status);
-        $this->assertSame(DineBill::STATUS_SETTLED, DineBill::first()->status);
+        $this->assertSame(DineSession::STATUS_CLOSED, DineSession::first()->status->value);
+        $this->assertSame(DineBill::STATUS_SETTLED, DineBill::first()->status->value);
         $this->assertSame($transaction->id, DineBill::first()->transaction_id);
         $this->assertNotNull($order->fresh()->dine_session_id);
         $this->assertNotNull($order->fresh()->items()->first()->dine_bill_id);

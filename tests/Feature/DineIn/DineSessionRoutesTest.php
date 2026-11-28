@@ -57,7 +57,7 @@ class DineSessionRoutesTest extends TestCase
             ->post(route('dine-sessions.close', $session))
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status);
+        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status->value);
     }
 
     public function test_move_and_merge_routes(): void
@@ -86,7 +86,7 @@ class DineSessionRoutesTest extends TestCase
             ->post(route('dine-sessions.merge', $session), ['target_session_id' => $targetSession->id])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status);
+        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status->value);
     }
 
     public function test_user_without_permission_gets_403(): void

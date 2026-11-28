@@ -120,7 +120,7 @@ class DineSessionServiceTest extends TestCase
 
         $merged = $service->merge($source, $target, $this->admin->id);
 
-        $this->assertSame(DineSession::STATUS_CLOSED, $source->fresh()->status);
+        $this->assertSame(DineSession::STATUS_CLOSED, $source->fresh()->status->value);
         $this->assertSame($target->id, $source->fresh()->merged_into_session_id);
         $this->assertSame($merged->id, $sourceBill->fresh()->dine_session_id);
         $this->assertSame(3, $sourceBill->fresh()->sequence);
@@ -147,7 +147,7 @@ class DineSessionServiceTest extends TestCase
         $session->bills()->update(['status' => DineBill::STATUS_VOID]);
         $service->close($session->fresh());
 
-        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status);
+        $this->assertSame(DineSession::STATUS_CLOSED, $session->fresh()->status->value);
         $this->assertNotNull($session->fresh()->closed_at);
         $this->assertSame($this->table->id, $this->table->id);
     }

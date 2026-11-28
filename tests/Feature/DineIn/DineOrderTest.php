@@ -113,7 +113,7 @@ class DineOrderTest extends TestCase
         ]))->assertSessionHasNoErrors();
 
         $order = DineOrder::firstOrFail();
-        $this->assertEquals('submitted', $order->status);
+        $this->assertEquals('submitted', $order->status->value);
         $this->assertEquals('pay_at_counter', $order->payment_option);
         $this->assertEquals(20000, $order->subtotal);
         $this->assertEquals(2, $order->item_count);
@@ -159,7 +159,7 @@ class DineOrderTest extends TestCase
             ->where('warehouse_id', $this->warehouse->id)
             ->first();
         $this->assertEquals(47, $pivot->stock);
-        $this->assertEquals('accepted', $order->fresh()->status);
+        $this->assertEquals('accepted', $order->fresh()->status->value);
     }
 
     public function test_accept_creates_bill_without_transaction_or_profit(): void
@@ -269,7 +269,7 @@ class DineOrderTest extends TestCase
             ->post(route('dine-orders.accept', $order))
             ->assertSessionHasErrors('stock');
 
-        $this->assertEquals('submitted', $order->fresh()->status);
+        $this->assertEquals('submitted', $order->fresh()->status->value);
         $this->assertEquals(2, $product->fresh()->stock);
 
         $pivot = ProductWarehouse::where('product_id', $product->id)
@@ -294,7 +294,7 @@ class DineOrderTest extends TestCase
             ->post(route('dine-orders.accept', $order))
             ->assertSessionHasErrors('shift');
 
-        $this->assertEquals('submitted', $order->fresh()->status);
+        $this->assertEquals('submitted', $order->fresh()->status->value);
         $this->assertEquals(50, $product->fresh()->stock);
     }
 
@@ -337,7 +337,7 @@ class DineOrderTest extends TestCase
         $this->post(route('dine-orders.accept', $order))
             ->assertSessionHasErrors('shift');
 
-        $this->assertSame('submitted', $order->fresh()->status);
+        $this->assertSame('submitted', $order->fresh()->status->value);
         $this->assertSame(10, $product->fresh()->stock);
         $this->assertSame(10, $orderWarehouse->products()->whereKey($product->id)->first()->pivot->stock);
     }

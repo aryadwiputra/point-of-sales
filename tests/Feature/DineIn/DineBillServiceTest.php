@@ -125,7 +125,7 @@ class DineBillServiceTest extends TestCase
 
         $this->assertSame(1, $first->sequence);
         $this->assertSame(2, $second->sequence);
-        $this->assertSame(DineBill::STATUS_OPEN, $second->status);
+        $this->assertSame(DineBill::STATUS_OPEN, $second->status->value);
     }
 
     public function test_split_moves_selected_items_and_voids_emptied_source(): void
@@ -141,7 +141,7 @@ class DineBillServiceTest extends TestCase
 
         $this->assertSame($newBill->id, $item->fresh()->dine_bill_id);
         $this->assertSame(2, $newBill->sequence);
-        $this->assertSame(DineBill::STATUS_VOID, $bill->fresh()->status);
+        $this->assertSame(DineBill::STATUS_VOID, $bill->fresh()->status->value);
         $this->assertSame(20000, $newBill->fresh()->subtotal);
     }
 
@@ -199,9 +199,9 @@ class DineBillServiceTest extends TestCase
             'event' => 'dine_bill.item_voided',
             'auditable_id' => $bill->id,
         ]);
-        $this->assertSame(DineBill::STATUS_VOID, $bill->fresh()->status);
-        $this->assertSame(DineOrder::STATUS_CANCELLED, $order->fresh()->status);
-        $this->assertSame(DineSession::STATUS_CLOSED, $this->session->fresh()->status);
+        $this->assertSame(DineBill::STATUS_VOID, $bill->fresh()->status->value);
+        $this->assertSame(DineOrder::STATUS_CANCELLED, $order->fresh()->status->value);
+        $this->assertSame(DineSession::STATUS_CLOSED, $this->session->fresh()->status->value);
     }
 
     public function test_void_requires_a_reason(): void

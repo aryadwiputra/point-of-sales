@@ -77,7 +77,7 @@ class DineSchemaTest extends TestCase
         $this->assertSame(1, $session->bills()->count());
         $this->assertSame($session->id, $order->session->id);
         $this->assertSame($bill->id, $item->bill->id);
-        $this->assertSame('open', $session->status);
+        $this->assertSame('open', $session->status->value);
         $this->assertSame('qr', $order->source);
         $this->assertSame(0, $item->unit_cost);
         $this->assertFalse($item->isVoided());

@@ -131,15 +131,15 @@ class DineBillSettlementTest extends TestCase
             ->settleCash($bill, $this->cashier->id, 30000);
 
         $this->assertSame(1, Transaction::count());
-        $this->assertSame('settled', $result->bill->status);
+        $this->assertSame('settled', $result->bill->status->value);
         $this->assertNotNull($result->bill->settled_at);
         $this->assertSame(20000, $result->subtotal);
         $this->assertSame(20000, $result->grandTotal);
         $this->assertSame(30000, (int) $result->transaction->cash);
         $this->assertSame(10000, (int) $result->transaction->change);
         $this->assertSame(10000, (int) $result->transaction->profits()->sum('total'));
-        $this->assertSame(DineOrder::STATUS_COMPLETED, $order->fresh()->status);
-        $this->assertSame(DineSession::STATUS_CLOSED, $bill->session->fresh()->status);
+        $this->assertSame(DineOrder::STATUS_COMPLETED, $order->fresh()->status->value);
+        $this->assertSame(DineSession::STATUS_CLOSED, $bill->session->fresh()->status->value);
         $this->assertSame(10, $product->fresh()->stock);
         $this->assertSame(10, ProductWarehouse::where('product_id', $product->id)
             ->where('warehouse_id', $this->warehouse->id)->first()->stock);
