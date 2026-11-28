@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Apps\AuditLogController as AppsAuditLogController;
+use App\Http\Controllers\Controller;
 use App\Http\Traits\ApiResponder;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Queries\AuditLogs\AuditLogQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class AuditLogController extends AppsAuditLogController
+class AuditLogController extends Controller
 {
     use ApiResponder;
+
+    public function __construct(
+        protected readonly AuditLogQuery $auditLogQuery
+    ) {}
 
     /**
      * GET /api/v1/audit-logs
@@ -28,28 +33,9 @@ class AuditLogController extends AppsAuditLogController
             'search' => $request->input('search'),
         ];
 
-        $visibleUserIds = $this->visibleUserIds($request->user());
+        $visibleUserIds = $this->auditLogQuery->visibleUserIds($request->user());
 
-        $auditLogs = AuditLog::query()
-            ->with('user:id,name,email')
-            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn('user_id', $visibleUserIds))
-            ->when($filters['user_id'], fn (Builder $query, $userId) => $query->where('user_id', $userId))
-            ->when($filters['module'], fn (Builder $query, $module) => $query->where('module', $module))
-            ->when($filters['event'], fn (Builder $query, $event) => $query->where('event', $event))
-            ->when($filters['date_from'], fn (Builder $query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['date_to'], fn (Builder $query, $date) => $query->whereDate('created_at', '<=', $date))
-            ->when($filters['search'], function (Builder $query, $search) {
-                $query->where(function (Builder $builder) use ($search) {
-                    $builder
-                        ->where('target_label', 'like', '%'.$search.'%')
-                        ->orWhere('description', 'like', '%'.$search.'%');
-                });
-            })
-            ->latest('created_at')
-            ->paginate($this->perPage())
-            ->withQueryString();
-
-        $auditLogs->through(fn (AuditLog $log) => $this->transformSummary($log));
+        $auditLogs = $this->auditLogQuery->paginate($request->user(), $filters, $this->perPage());
 
         return $this->ok([
             'auditLogs' => $auditLogs,
@@ -71,14 +57,14 @@ class AuditLogController extends AppsAuditLogController
      */
     public function showAuditLog(AuditLog $auditLog): JsonResponse
     {
-        $visibleUserIds = $this->visibleUserIds(request()->user());
+        $visibleUserIds = $this->auditLogQuery->visibleUserIds(request()->user());
         abort_if($visibleUserIds !== null && ! in_array($auditLog->user_id, $visibleUserIds, true), 404);
 
         $auditLog->load('user:id,name,email');
 
         return $this->ok([
             'auditLog' => [
-                ...$this->transformSummary($auditLog),
+                ...$this->auditLogQuery->transformSummary($auditLog),
                 'auditable_type' => $auditLog->auditable_type,
                 'auditable_id' => $auditLog->auditable_id,
                 'before' => $auditLog->before,

@@ -5,16 +5,15 @@ namespace App\Http\Controllers\Apps;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
-use App\Services\OutletAccessService;
+use App\Queries\AuditLogs\AuditLogQuery;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AuditLogController extends Controller
 {
-    public function __construct(private readonly OutletAccessService $outletAccessService) {}
+    public function __construct(private readonly AuditLogQuery $auditLogQuery) {}
 
     public function index(Request $request): Response
     {
@@ -27,28 +26,9 @@ class AuditLogController extends Controller
             'search' => $request->input('search'),
         ];
 
-        $visibleUserIds = $this->visibleUserIds($request->user());
+        $visibleUserIds = $this->auditLogQuery->visibleUserIds($request->user());
 
-        $auditLogs = AuditLog::query()
-            ->with('user:id,name,email')
-            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn('user_id', $visibleUserIds))
-            ->when($filters['user_id'], fn (Builder $query, $userId) => $query->where('user_id', $userId))
-            ->when($filters['module'], fn (Builder $query, $module) => $query->where('module', $module))
-            ->when($filters['event'], fn (Builder $query, $event) => $query->where('event', $event))
-            ->when($filters['date_from'], fn (Builder $query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['date_to'], fn (Builder $query, $date) => $query->whereDate('created_at', '<=', $date))
-            ->when($filters['search'], function (Builder $query, $search) {
-                $query->where(function (Builder $builder) use ($search) {
-                    $builder
-                        ->where('target_label', 'like', '%'.$search.'%')
-                        ->orWhere('description', 'like', '%'.$search.'%');
-                });
-            })
-            ->latest('created_at')
-            ->paginate($this->perPage())
-            ->withQueryString();
-
-        $auditLogs->through(fn (AuditLog $log) => $this->transformSummary($log));
+        $auditLogs = $this->auditLogQuery->paginate($request->user(), $filters, $this->perPage());
 
         return Inertia::render('Dashboard/AuditLogs/Index', [
             'auditLogs' => $auditLogs,
@@ -67,14 +47,14 @@ class AuditLogController extends Controller
 
     public function show(AuditLog $auditLog): Response
     {
-        $visibleUserIds = $this->visibleUserIds(request()->user());
+        $visibleUserIds = $this->auditLogQuery->visibleUserIds(request()->user());
         abort_if($visibleUserIds !== null && ! in_array($auditLog->user_id, $visibleUserIds, true), 404);
 
         $auditLog->load('user:id,name,email');
 
         return Inertia::render('Dashboard/AuditLogs/Show', [
             'auditLog' => [
-                ...$this->transformSummary($auditLog),
+                ...$this->auditLogQuery->transformSummary($auditLog),
                 'auditable_type' => $auditLog->auditable_type,
                 'auditable_id' => $auditLog->auditable_id,
                 'before' => $auditLog->before,
@@ -84,40 +64,5 @@ class AuditLogController extends Controller
                 'user_agent' => $auditLog->user_agent,
             ],
         ]);
-    }
-
-    /**
-     * @return array<int>|null Null means unrestricted (super-admin).
-     */
-    protected function visibleUserIds(User $user): ?array
-    {
-        if ($user->isSuperAdmin()) {
-            return null;
-        }
-
-        $outletIds = $this->outletAccessService->accessibleOutlets($user)->pluck('id')->all();
-
-        $userIds = $outletIds === []
-            ? collect()
-            : DB::table('user_outlets')->whereIn('outlet_id', $outletIds)->pluck('user_id');
-
-        return $userIds->push($user->id)->unique()->values()->all();
-    }
-
-    protected function transformSummary(AuditLog $log): array
-    {
-        return [
-            'id' => $log->id,
-            'event' => $log->event,
-            'module' => $log->module,
-            'target_label' => $log->target_label,
-            'description' => $log->description,
-            'created_at' => optional($log->created_at)?->toISOString(),
-            'user' => $log->user ? [
-                'id' => $log->user->id,
-                'name' => $log->user->name,
-                'email' => $log->user->email,
-            ] : null,
-        ];
     }
 }
