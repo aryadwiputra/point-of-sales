@@ -1,94 +1,39 @@
-import { Head } from "@inertiajs/react";
+import { useTranslation } from "react-i18next";
 import PublicLayout from "@/Layouts/PublicLayout";
+import PublicSeo from "@/Components/Public/PublicSeo";
 import { IconBook2, IconArrowRight, IconBrandGithub } from "@tabler/icons-react";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
 const DOCS_BASE = `${GITHUB_URL}/blob/main/docs`;
 const REPO_BASE = `${GITHUB_URL}/blob/main`;
 
-const categories = [
-    {
-        title: "Mulai Cepat",
-        docs: [
-            { file: "getting-started.md", title: "Getting Started", desc: "Panduan setup lengkap dari nol sampai bisa login & mengakses dashboard." },
-            { file: "configuration.md", title: "Konfigurasi", desc: "Environment, payment gateway, pajak, printer thermal, dan WhatsApp." },
-            { file: "architecture-overview.md", title: "Arsitektur", desc: "Struktur kode, service layer, middleware, dan Node service." },
-            { file: "feature-index.md", title: "Indeks Fitur", desc: "Daftar fitur, dokumentasi, dan status implementasinya." },
-            { file: "CHANGELOG.md", href: `${REPO_BASE}/CHANGELOG.md`, title: "Changelog", desc: "Riwayat rilis aplikasi sampai versi terbaru." },
-        ],
-    },
-    {
-        title: "POS & Transaksi",
-        docs: [
-            { file: "features/pos-transactions.md", title: "Transaksi POS", desc: "Alur cart, checkout, hold/resume, dan multi-payment." },
-            { file: "features/cashier-shifts.md", title: "Shift Kasir", desc: "Buka/tutup shift dan rekap kas per shift." },
-            { file: "features/sales-returns.md", title: "Retur Penjualan", desc: "Proses retur dari transaksi yang sudah jadi." },
-            { file: "features/mobile-pos.md", title: "Mobile POS (PWA)", desc: "Gunakan kasir dari HP — installable dan offline-ready." },
-            { file: "features/offline-mode.md", title: "Offline Mode", desc: "Batasan, antrean transaksi, dan sinkronisasi offline." },
-            { file: "features/thermal-printer.md", title: "Printer Thermal", desc: "Cetak struk 58/80mm via WebUSB." },
-            { file: "features/dine-in.md", title: "Dine-in QR Menu", desc: "QR menu, self-order, floor plan, dan status pesanan." },
-            { file: "features/api-integration.md", title: "API & Integrasi", desc: "Auth, endpoint POS, master data, dan API documentation." },
-        ],
-    },
-    {
-        title: "Inventory & Warehouse",
-        docs: [
-            { file: "features/inventory-stock.md", title: "Inventory & Stok", desc: "Produk, kategori, stock opname, dan mutasi stok." },
-            { file: "features/multi-warehouse.md", title: "Multi-Warehouse", desc: "Stok per gudang dan transfer antar gudang." },
-            { file: "features/unit-conversion.md", title: "Multi-Satuan", desc: "Konversi satuan produk (pcs, box, kg, karton)." },
-        ],
-    },
-    {
-        title: "Purchasing & Finance",
-        docs: [
-            { file: "features/purchasing-chain.md", title: "Rantai Pengadaan", desc: "Purchase order, goods receiving, dan supplier return." },
-            { file: "features/payables-suppliers.md", title: "Supplier & Payables", desc: "Kelola supplier dan hutang." },
-            { file: "features/receivables.md", title: "Receivables", desc: "Piutang pelanggan dan pembayaran parsial." },
-            { file: "features/tax-management.md", title: "Manajemen Pajak", desc: "PPN, NPWP, dan NIB." },
-            { file: "features/customer-portal.md", title: "Customer Portal", desc: "Portal self-service: lihat invoice & bayar online." },
-        ],
-    },
-    {
-        title: "CRM & Loyalty",
-        docs: [
-            { file: "features/crm-segments.md", title: "Segmen & Campaign", desc: "Segmentasi otomatis dan campaign marketing." },
-            { file: "features/member-management.md", title: "Member Management", desc: "Tier member dan poin loyalty." },
-            { file: "features/promotions-loyalty.md", title: "Promo & Loyalty", desc: "Pricing rules, voucher, dan program loyalty." },
-        ],
-    },
-    {
-        title: "Admin & Tools",
-        docs: [
-            { file: "features/rbac-users-roles.md", title: "RBAC", desc: "User, role, dan permission." },
-            { file: "features/audit-logs.md", title: "Audit Log", desc: "Jejak perubahan before/after." },
-            { file: "features/settings-payments.md", title: "Payment Settings", desc: "Midtrans, Xendit, dan bank accounts." },
-            { file: "features/import-export.md", title: "Import/Export", desc: "Produk & customer via Excel." },
-            { file: "features/reports-documents.md", title: "Reports & Documents", desc: "Laporan dan dokumen PDF." },
-            { file: "features/whatsapp-gateway.md", title: "WhatsApp Gateway", desc: "Integrasi whatsapp-web.js." },
-            { file: "features/discount-approval.md", title: "Discount Approval", desc: "Approval diskon, permission, dan audit trail." },
-            { file: "features/app-versioning.md", title: "App Versioning", desc: "APP_VERSION, UI, dan kebijakan rilis." },
-        ],
-    },
-];
+const docHref = (file) =>
+    file === "CHANGELOG.md" ? `${REPO_BASE}/CHANGELOG.md` : `${DOCS_BASE}/${file}`;
 
 export default function Documentation() {
+    const { t } = useTranslation("landing");
+    const categories = t("pages.docs.categories", { returnObjects: true });
+
     return (
         <PublicLayout active="/dokumentasi">
-            <Head title="Dokumentasi — Dikasir" />
+            <PublicSeo
+                titleKey="pages.docs.seoTitle"
+                descriptionKey="pages.docs.seoDesc"
+                path="/dokumentasi"
+            />
 
             {/* Header */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">
                 <div className="max-w-4xl mx-auto text-center">
                     <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-600 dark:text-primary-400 text-sm font-medium mb-5 border border-primary-100 dark:border-primary-900">
                         <IconBook2 size={16} />
-                        Dokumentasi
+                        {t("pages.docs.badge")}
                     </div>
                     <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white">
-                        Dokumentasi Lengkap
+                        {t("pages.docs.title")}
                     </h1>
                     <p className="mt-5 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                        Semua panduan tersedia di repository GitHub — selalu terbaru, ikut
-                        berkembang bersama kode.
+                        {t("pages.docs.desc")}
                     </p>
                 </div>
             </section>
@@ -106,7 +51,7 @@ export default function Documentation() {
                                 {cat.docs.map((doc) => (
                                     <a
                                         key={doc.file}
-                                        href={doc.href || `${DOCS_BASE}/${doc.file}`}
+                                        href={docHref(doc.file)}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="group p-5 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-md transition-all"
@@ -133,11 +78,10 @@ export default function Documentation() {
                 <div className="max-w-3xl mx-auto">
                     <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-8 text-center">
                         <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                            Dokumentasi kurang jelas?
+                            {t("pages.docs.ctaTitle")}
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 mb-6">
-                            Dokumentasi juga open source — perbaiki dan buat PR, atau tanya di
-                            GitHub Discussions.
+                            {t("pages.docs.ctaDesc")}
                         </p>
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                             <a
@@ -147,7 +91,7 @@ export default function Documentation() {
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold rounded-xl hover:from-primary-600 hover:to-primary-700 transition-all"
                             >
                                 <IconBrandGithub size={18} />
-                                Lihat semua docs di GitHub
+                                {t("pages.docs.ctaGithub")}
                             </a>
                             <a
                                 href={`${GITHUB_URL}/discussions`}
@@ -155,7 +99,7 @@ export default function Documentation() {
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-primary-300 transition-colors"
                             >
-                                Tanya di Discussions
+                                {t("pages.docs.ctaDiscuss")}
                             </a>
                         </div>
                     </div>

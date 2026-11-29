@@ -1,5 +1,7 @@
-import { Head, Link } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import { useTranslation } from "react-i18next";
 import PublicLayout from "@/Layouts/PublicLayout";
+import PublicSeo from "@/Components/Public/PublicSeo";
 import { BrandLogo } from "@/Components/Brand/Logo";
 import {
     IconShoppingCart,
@@ -19,6 +21,13 @@ import {
     IconTerminal2,
     IconQrcode,
     IconApi,
+    IconSettings,
+    IconPackage,
+    IconCashRegister,
+    IconReceipt2,
+    IconCircleCheck,
+    IconCircleX,
+    IconCheck,
 } from "@tabler/icons-react";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
@@ -26,73 +35,33 @@ const DOCS_URL = `${GITHUB_URL}/blob/main/docs/getting-started.md`;
 const GALLERY_URL = `${GITHUB_URL}/blob/main/docs/screenshots.md`;
 
 const stats = [
-    { value: "200+", label: "GitHub Stars" },
-    { value: "44+", label: "Fitur Lengkap" },
-    { value: "AGPL-3.0", label: "Open Source" },
-    { value: "8", label: "Modul Terintegrasi" },
+    { value: "200+", labelKey: "stats.stars" },
+    { value: "44+", labelKey: "stats.features" },
+    { value: "AGPL-3.0", labelKey: "stats.license" },
+    { value: "8", labelKey: "stats.modules" },
 ];
 
 const features = [
-    {
-        icon: IconShoppingCart,
-        title: "POS Cepat & Mudah",
-        desc: "Cari produk via barcode atau keyboard, scan pakai kamera (PWA), cart hold/resume, dan checkout dalam hitungan detik.",
-    },
-    {
-        icon: IconWallet,
-        title: "Multi-Payment",
-        desc: "Tunai, transfer bank, QRIS (Midtrans), Xendit, hingga pay later (piutang) — semua dalam satu kasir.",
-    },
-    {
-        icon: IconBuildingWarehouse,
-        title: "Multi-Warehouse",
-        desc: "Stok terpisah per gudang/cabang, transfer antar gudang, stock opname, dan tracking batch/expiry (FEFO).",
-    },
-    {
-        icon: IconReceiptTax,
-        title: "PPN & Pajak",
-        desc: "Dukungan PPN 11% (exclusive/inclusive), data NPWP pelanggan, dan laporan pajak yang rapi.",
-    },
-    {
-        icon: IconChartBar,
-        title: "Laporan & Insight",
-        desc: "Laporan penjualan, profit & margin, performa per kasir, jam sibuk, dan repeat customer.",
-    },
-    {
-        icon: IconReportMoney,
-        title: "Piutang & Hutang",
-        desc: "Kelola piutang pelanggan & hutang supplier dengan aging analysis dan partial payment.",
-    },
-    {
-        icon: IconUsers,
-        title: "CRM & Loyalty",
-        desc: "Member tiers, poin loyalty, voucher, segmentasi pelanggan otomatis, dan campaign marketing.",
-    },
-    {
-        icon: IconBrandWhatsapp,
-        title: "WhatsApp Gateway",
-        desc: "Kirim struk, reminder piutang, dan promo via WhatsApp jika service Node dan perangkat sudah terhubung.",
-    },
-    {
-        icon: IconShieldLock,
-        title: "RBAC & Audit Log",
-        desc: "Kontrol akses per role (admin/kasir), persetujuan diskon, dan jejak audit before/after setiap perubahan.",
-    },
-    {
-        icon: IconCloudOff,
-        title: "Offline Mode",
-        desc: "Checkout yang sudah disiapkan dapat masuk antrean offline dan tersinkron saat koneksi kembali.",
-    },
-    {
-        icon: IconQrcode,
-        title: "Dine-in QR Menu",
-        desc: "Pelanggan scan QR meja, melihat menu, membuat pesanan, dan memantau status sampai diproses staff.",
-    },
-    {
-        icon: IconApi,
-        title: "API & Integrasi",
-        desc: "API terautentikasi untuk master data, POS, checkout, shift, transaksi, dan sinkronisasi offline.",
-    },
+    { icon: IconShoppingCart, key: "pos" },
+    { icon: IconWallet, key: "payment" },
+    { icon: IconBuildingWarehouse, key: "warehouse" },
+    { icon: IconReceiptTax, key: "tax" },
+    { icon: IconChartBar, key: "reports" },
+    { icon: IconReportMoney, key: "receivables" },
+    { icon: IconUsers, key: "crm" },
+    { icon: IconBrandWhatsapp, key: "whatsapp" },
+    { icon: IconShieldLock, key: "rbac" },
+    { icon: IconCloudOff, key: "offline" },
+    { icon: IconQrcode, key: "dinein" },
+    { icon: IconApi, key: "api" },
+];
+
+const workflowSteps = [
+    { no: "01", icon: IconSettings, key: "workflow.setup" },
+    { no: "02", icon: IconPackage, key: "workflow.stock" },
+    { no: "03", icon: IconCashRegister, key: "workflow.sell" },
+    { no: "04", icon: IconReceipt2, key: "workflow.lock" },
+    { no: "05", icon: IconChartBar, key: "workflow.report" },
 ];
 
 const techStack = [
@@ -105,35 +74,14 @@ const techStack = [
 ];
 
 const screenshots = [
-    { src: "/screenshots/01-dashboard.png", title: "Dashboard", span: "col-span-2 row-span-2" },
-    { src: "/screenshots/02-pos-checkout.png", title: "POS Checkout" },
-    { src: "/screenshots/06-stock-opnames.png", title: "Stock Opname" },
-    { src: "/screenshots/12-receivables.png", title: "Receivables" },
-    { src: "/screenshots/15-sales-report.png", title: "Sales Report" },
+    { src: "/screenshots/01-dashboard.png", labelKey: "screenshots.dashboard", span: "col-span-2 row-span-2" },
+    { src: "/screenshots/02-pos-checkout.png", labelKey: "screenshots.checkout" },
+    { src: "/screenshots/06-stock-opnames.png", labelKey: "screenshots.opname" },
+    { src: "/screenshots/12-receivables.png", labelKey: "screenshots.receivables" },
+    { src: "/screenshots/15-sales-report.png", labelKey: "screenshots.report" },
 ];
 
-const faqs = [
-    {
-        q: "Apakah Dikasir benar-benar gratis?",
-        a: "Ya. Dikasir dirilis di bawah lisensi GNU AGPL-3.0, sehingga bebas digunakan, dimodifikasi, dan didistribusikan. Hosting, hardware, biaya payment gateway, dan layanan pihak ketiga tetap menjadi tanggung jawab pengguna.",
-    },
-    {
-        q: "Bisakah dipakai untuk bisnis multi-cabang?",
-        a: "Bisa. Dikasir mendukung multi-warehouse dengan stok terpisah per gudang/cabang, transfer stok antar gudang, dan laporan per gudang.",
-    },
-    {
-        q: "Bagaimana kalau internet di toko mati?",
-        a: "Checkout yang sudah disiapkan dapat masuk antrean lokal dan tersinkron otomatis saat koneksi kembali. Menambahkan produk baru ke cart saat offline masih memiliki keterbatasan karena cart berbasis server.",
-    },
-    {
-        q: "Apa saja yang dibutuhkan untuk instalasi?",
-        a: "PHP 8.3+, MySQL/MariaDB, Composer, Node.js 18+, dan npm. Untuk WhatsApp Gateway, siapkan Chrome/Chromium dan service Node terpisah. Semua panduan ada di dokumentasi getting-started.",
-    },
-    {
-        q: "Bagaimana cara berkontribusi?",
-        a: "Fork repository, buat branch dari development (feature/nama-fitur), lalu buat Pull Request ke development. Pastikan php artisan test lulus sebelum submit.",
-    },
-];
+const faqKeys = ["free", "branches", "offline", "install", "contribute"];
 
 const quickStart = `git clone https://github.com/aryadwiputra/point-of-sales
 cd point-of-sales
@@ -150,9 +98,13 @@ composer run dev
 # Buka http://localhost:8000 dan selesaikan wizard /setup`;
 
 export default function Welcome() {
+    const { t } = useTranslation("landing");
+    const fits = t("workflow.fits", { returnObjects: true });
+    const doesNotFit = t("workflow.doesNotFit", { returnObjects: true });
+
     return (
         <PublicLayout>
-            <Head title="Dikasir — Sistem Kasir Open Source untuk UMKM" />
+            <PublicSeo titleKey="meta.title" descriptionKey="meta.description" path="/" />
 
             {/* ============ HERO ============ */}
             <section className="pt-28 pb-16 px-6">
@@ -163,20 +115,18 @@ export default function Welcome() {
                         </div>
                         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-600 dark:text-primary-400 text-sm font-medium mb-6 border border-primary-100 dark:border-primary-900">
                             <IconBrandGithub size={16} />
-                            Open Source · AGPL-3.0
+                            {t("hero.badge")}
                         </div>
 
                         <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight">
-                            Sistem Kasir Modern
+                            {t("hero.title")}
                             <span className="block mt-2 bg-gradient-to-r from-primary-500 to-primary-600 bg-clip-text text-transparent">
-                                Gratis &amp; Open Source
+                                {t("hero.titleAccent")}
                             </span>
                         </h1>
 
                         <p className="mt-6 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            Dikasir adalah aplikasi point of sale lengkap untuk warung, toko, dan
-                            UMKM Indonesia — multi-warehouse, PPN, loyalty &amp; CRM, WhatsApp
-                            gateway, hingga offline mode. Self-hosted, data 100% milik Anda.
+                            {t("hero.desc")}
                         </p>
 
                         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -187,7 +137,7 @@ export default function Welcome() {
                                 className="w-full sm:w-auto px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl hover:from-primary-600 hover:to-primary-700 shadow-xl shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
                             >
                                 <IconStar size={20} />
-                                Star di GitHub
+                                {t("hero.ctaStar")}
                                 <IconArrowRight size={18} />
                             </a>
                             <Link
@@ -195,7 +145,7 @@ export default function Welcome() {
                                 className="w-full sm:w-auto px-8 py-4 text-base font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary-300 dark:hover:border-primary-700 transition-all flex items-center justify-center gap-2"
                             >
                                 <IconDeviceMobile size={20} />
-                                Coba Demo
+                                {t("hero.ctaDemo")}
                             </Link>
                         </div>
                     </div>
@@ -229,12 +179,12 @@ export default function Welcome() {
             <section className="py-12 px-6 border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
                 <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
                     {stats.map((stat) => (
-                        <div key={stat.label} className="text-center">
+                        <div key={stat.labelKey} className="text-center">
                             <div className="text-3xl md:text-4xl font-extrabold text-primary-600 dark:text-primary-400">
                                 {stat.value}
                             </div>
                             <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                {stat.label}
+                                {t(stat.labelKey)}
                             </div>
                         </div>
                     ))}
@@ -246,29 +196,28 @@ export default function Welcome() {
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-14">
                         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            Tampilan Aplikasi
+                            {t("screenshots.title")}
                         </h2>
                         <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            Dari kasir harian hingga laporan manajemen — semua dalam satu aplikasi
-                            yang rapi dan cepat.
+                            {t("screenshots.desc")}
                         </p>
                     </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[140px] md:auto-rows-[180px]">
                         {screenshots.map((shot) => (
                             <div
-                                key={shot.title}
+                                key={shot.src}
                                 className={`${shot.span || ""} relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group`}
                             >
                                 <img
                                     src={shot.src}
-                                    alt={shot.title}
+                                    alt={t(shot.labelKey)}
                                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                                     loading="lazy"
                                 />
                                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-2">
                                     <span className="text-xs font-medium text-white">
-                                        {shot.title}
+                                        {t(shot.labelKey)}
                                     </span>
                                 </div>
                             </div>
@@ -282,10 +231,121 @@ export default function Welcome() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
                         >
-                            Lihat galeri lengkap (33 screenshot)
+                            {t("screenshots.gallery")}
                             <IconArrowRight size={16} />
                         </a>
                     </div>
+                </div>
+            </section>
+
+            {/* ============ WORKFLOW ============ */}
+            <section id="alur" className="py-20 px-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-16">
+                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+                            {t("workflow.title")}
+                        </h2>
+                        <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                            {t("workflow.desc")}
+                        </p>
+                    </div>
+
+                    <div className="relative">
+                        <div
+                            aria-hidden="true"
+                            className="hidden lg:block absolute left-5 right-5 top-5 h-px bg-gradient-to-r from-transparent via-primary-500/35 to-transparent"
+                        />
+                        <ol className="grid gap-10 lg:grid-cols-5 lg:gap-6">
+                            {workflowSteps.map((step) => (
+                                <li key={step.no} className="relative">
+                                    <div className="flex items-center gap-3 mb-4">
+                                        <span className="relative z-10 w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white text-sm font-bold flex items-center justify-center shadow-lg shadow-primary-500/25">
+                                            {step.no}
+                                        </span>
+                                        <step.icon
+                                            size={22}
+                                            className="text-primary-600 dark:text-primary-400"
+                                        />
+                                    </div>
+                                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                                        {t(`${step.key}.title`)}
+                                    </h3>
+                                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                        {t(`${step.key}.desc`)}
+                                    </p>
+                                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                                        <span className="font-semibold text-primary-600 dark:text-primary-400">
+                                            {t("workflow.resultLabel")}:
+                                        </span>{" "}
+                                        {t(`${step.key}.result`)}
+                                    </p>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6 mt-16">
+                        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 p-6">
+                            <div className="flex items-center gap-2 mb-4">
+                                <IconCircleCheck
+                                    size={20}
+                                    className="text-emerald-600 dark:text-emerald-400"
+                                />
+                                <h3 className="font-semibold text-slate-900 dark:text-white">
+                                    {t("workflow.fitsTitle")}
+                                </h3>
+                            </div>
+                            <ul className="space-y-3">
+                                {fits.map((item) => (
+                                    <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                                        <IconCheck
+                                            size={16}
+                                            className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                                        />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/20 p-6">
+                            <div className="flex items-center gap-2 mb-4">
+                                <IconCircleX
+                                    size={20}
+                                    className="text-rose-600 dark:text-rose-400"
+                                />
+                                <h3 className="font-semibold text-slate-900 dark:text-white">
+                                    {t("workflow.doesNotFitTitle")}
+                                </h3>
+                            </div>
+                            <ul className="space-y-3">
+                                {doesNotFit.map((item) => (
+                                    <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                                        <span className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-rose-500" />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p className="text-center mt-8 text-sm text-slate-500 dark:text-slate-400">
+                        {t("workflow.detailPrefix")}{" "}
+                        <Link
+                            href="/dokumentasi"
+                            className="font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                        >
+                            {t("workflow.detailDocs")}
+                        </Link>{" "}
+                        {t("workflow.detailOr")}{" "}
+                        <Link
+                            href="/fitur"
+                            className="font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
+                        >
+                            {t("workflow.detailFeatures")}
+                        </Link>
+                        .
+                    </p>
                 </div>
             </section>
 
@@ -294,28 +354,27 @@ export default function Welcome() {
                 <div className="max-w-7xl mx-auto">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            Fitur Lengkap untuk Bisnis Nyata
+                            {t("features.title")}
                         </h2>
                         <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            44+ modul terintegrasi — dari transaksi harian sampai analitik
-                            lanjutan, dirancang untuk kebutuhan UMKM Indonesia.
+                            {t("features.desc")}
                         </p>
                     </div>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {features.map((feature) => (
                             <div
-                                key={feature.title}
+                                key={feature.key}
                                 className="group p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow-lg hover:shadow-primary-500/5 transition-all"
                             >
                                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                                     <feature.icon size={24} className="text-white" />
                                 </div>
                                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                                    {feature.title}
+                                    {t(`features.${feature.key}.title`)}
                                 </h3>
                                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {feature.desc}
+                                    {t(`features.${feature.key}.desc`)}
                                 </p>
                             </div>
                         ))}
@@ -326,7 +385,7 @@ export default function Welcome() {
                             href="/fitur"
                             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors"
                         >
-                            Jelajahi semua fitur
+                            {t("features.cta")}
                             <IconArrowRight size={16} />
                         </Link>
                     </div>
@@ -337,10 +396,10 @@ export default function Welcome() {
             <section className="py-16 px-6">
                 <div className="max-w-4xl mx-auto text-center">
                     <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-                        Tech Stack Modern
+                        {t("tech.title")}
                     </h2>
                     <p className="text-slate-600 dark:text-slate-400 mb-10">
-                        Dibangun dengan teknologi yang teruji, cepat, dan mudah dikembangkan
+                        {t("tech.desc")}
                     </p>
                     <div className="flex flex-wrap justify-center gap-4">
                         {techStack.map((tech) => (
@@ -363,11 +422,10 @@ export default function Welcome() {
                 <div className="max-w-4xl mx-auto">
                     <div className="text-center mb-12">
                         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            Instalasi dalam Hitungan Menit
+                            {t("install.title")}
                         </h2>
                         <p className="mt-4 text-slate-600 dark:text-slate-400">
-                             Clone, install, lalu buka wizard setup untuk membuat akun admin,
-                             profil toko, kategori, dan gudang utama.
+                            {t("install.desc")}
                         </p>
                     </div>
 
@@ -388,7 +446,7 @@ export default function Welcome() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
                         >
-                            Baca dokumentasi lengkap
+                            {t("install.docs")}
                             <IconArrowRight size={16} />
                         </a>
                     </div>
@@ -400,17 +458,16 @@ export default function Welcome() {
                 <div className="max-w-3xl mx-auto">
                     <div className="rounded-2xl border border-primary-200 dark:border-primary-900 bg-primary-50/50 dark:bg-primary-950/30 p-8 text-center">
                         <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                            Ingin Coba Langsung?
+                            {t("demo.title")}
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 mb-6">
-                             Untuk mencoba aplikasi, jalankan instalasi lokal dan selesaikan
-                             wizard setup. Seeder utama tidak membuat akun demo atau sample data.
+                            {t("demo.desc")}
                         </p>
                         <Link
                             href="/setup"
                             className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold rounded-2xl hover:from-primary-600 hover:to-primary-700 shadow-lg shadow-primary-500/25 transition-all"
                         >
-                            Mulai Setup
+                            {t("demo.cta")}
                             <IconArrowRight size={18} />
                         </Link>
                     </div>
@@ -422,25 +479,25 @@ export default function Welcome() {
                 <div className="max-w-3xl mx-auto">
                     <div className="text-center mb-12">
                         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            Pertanyaan Umum
+                            {t("faq.title")}
                         </h2>
                     </div>
                     <div className="space-y-4">
-                        {faqs.map((faq) => (
+                        {faqKeys.map((key) => (
                             <details
-                                key={faq.q}
+                                key={key}
                                 className="group rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 open:shadow-md transition-all"
                             >
                                 <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none">
                                     <span className="font-medium text-slate-900 dark:text-white">
-                                        {faq.q}
+                                        {t(`faq.${key}.q`)}
                                     </span>
                                     <span className="text-primary-500 group-open:rotate-45 transition-transform text-lg">
                                         +
                                     </span>
                                 </summary>
                                 <p className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {faq.a}
+                                    {t(`faq.${key}.a`)}
                                 </p>
                             </details>
                         ))}
@@ -453,11 +510,10 @@ export default function Welcome() {
                 <div className="max-w-4xl mx-auto">
                     <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-3xl p-12 text-center text-white">
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                            Siap Kelola Bisnis dengan Dikasir?
+                            {t("cta.title")}
                         </h2>
                         <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">
-                             Gratis digunakan dan dimodifikasi di bawah lisensi AGPL-3.0, dengan data
-                             tetap berada di infrastruktur Anda.
+                            {t("cta.desc")}
                         </p>
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <a
@@ -467,13 +523,13 @@ export default function Welcome() {
                                 className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-600 font-semibold rounded-2xl hover:bg-slate-50 transition-colors"
                             >
                                 <IconBrandGithub size={20} />
-                                Star di GitHub
+                                {t("cta.star")}
                             </a>
                             <Link
                                 href="/login"
                                 className="inline-flex items-center gap-2 px-8 py-4 border border-white/40 text-white font-semibold rounded-2xl hover:bg-white/10 transition-colors"
                             >
-                                Coba Demo
+                                {t("cta.demo")}
                                 <IconArrowRight size={18} />
                             </Link>
                         </div>
