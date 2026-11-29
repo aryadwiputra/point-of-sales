@@ -2,8 +2,8 @@ import { cn } from './cn';
 
 const variants = {
     primary: 'bg-primary-600 text-white hover:bg-primary-700 disabled:bg-primary-300',
-    secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400',
-    ghost: 'text-slate-600 hover:bg-slate-100 disabled:text-slate-400',
+    secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:disabled:text-slate-500',
+    ghost: 'text-slate-600 hover:bg-slate-100 disabled:text-slate-400 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:disabled:text-slate-500',
     danger: 'bg-danger-600 text-white hover:bg-danger-700 disabled:bg-danger-300',
 };
 

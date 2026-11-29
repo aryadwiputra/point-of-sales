@@ -51,17 +51,18 @@ export default function Drawer({
                         >
                             <DialogPanel
                                 className={cn(
-                                    'flex h-full w-full flex-col bg-white shadow-xl',
+                                    'flex h-full w-full flex-col bg-white shadow-xl dark:bg-slate-900',
+                                    side === 'left' ? 'dark:border-r dark:border-slate-800' : 'dark:border-l dark:border-slate-800',
                                     sizes[size] ?? sizes.md,
                                 )}
                             >
-                                <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                                <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                                     <div>
-                                        <DialogTitle className="text-base font-semibold text-slate-900">
+                                        <DialogTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                             {title}
                                         </DialogTitle>
                                         {description ? (
-                                            <p className="mt-1 text-sm text-slate-500">{description}</p>
+                                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
                                         ) : null}
                                     </div>
                                     <IconButton label="Tutup" variant="ghost" size="sm" onClick={onClose}>
@@ -70,7 +71,7 @@ export default function Drawer({
                                 </div>
                                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
                                 {footer ? (
-                                    <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+                                    <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
                                         {footer}
                                     </div>
                                 ) : null}

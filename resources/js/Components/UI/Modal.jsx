@@ -56,17 +56,17 @@ export default function Modal({
                         >
                             <DialogPanel
                                 className={cn(
-                                    'w-full overflow-hidden rounded-2xl bg-white shadow-xl',
+                                    'w-full overflow-hidden rounded-2xl bg-white shadow-xl dark:border dark:border-slate-800 dark:bg-slate-900',
                                     sizes[size],
                                 )}
                             >
-                                <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                                <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                                     <div>
-                                        <DialogTitle className="text-base font-semibold text-slate-900">
+                                        <DialogTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                             {title}
                                         </DialogTitle>
                                         {description && (
-                                            <p className="mt-1 text-sm text-slate-500">{description}</p>
+                                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
                                         )}
                                     </div>
                                     <IconButton label="Tutup" variant="ghost" size="sm" onClick={onClose}>
@@ -75,7 +75,7 @@ export default function Modal({
                                 </div>
                                 <div className="px-5 py-4">{children}</div>
                                 {footer && (
-                                    <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+                                    <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
                                         {footer}
                                     </div>
                                 )}

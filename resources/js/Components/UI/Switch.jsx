@@ -31,19 +31,19 @@ export default function Switch({
             />
             <span
                 aria-hidden="true"
-                className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-primary-600 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2"
+                className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-slate-300 transition peer-checked:bg-primary-600 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 dark:bg-slate-700 dark:peer-checked:bg-primary-500 dark:peer-focus-visible:ring-offset-slate-900"
             >
                 <span
                     className={cn(
-                        'inline-block h-4 w-4 transform rounded-full bg-white shadow transition',
+                        'inline-block h-4 w-4 transform rounded-full bg-white shadow transition dark:bg-slate-100',
                         checked ? 'translate-x-6' : 'translate-x-1',
                     )}
                 />
             </span>
             {label || description ? (
                 <span className="min-w-0">
-                    {label ? <span className="block text-sm font-medium text-slate-700">{label}</span> : null}
-                    {description ? <span className="mt-0.5 block text-xs text-slate-500">{description}</span> : null}
+                    {label ? <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span> : null}
+                    {description ? <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{description}</span> : null}
                 </span>
             ) : null}
         </label>
