@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
-import { IconCheck, IconX, IconAlertCircle, IconEye } from "@tabler/icons-react";
+import { IconCheck, IconX, IconEye } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-
-const formatCurrency = (v = 0) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+import { formatCurrency } from "@/Utils/format";
 
 export default function DiscountApprovals({ pendingTransactions }) {
     const [pendingAction, setPendingAction] = useState(null);
@@ -27,12 +27,10 @@ export default function DiscountApprovals({ pendingTransactions }) {
         <>
             <Head title="Approval Diskon" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Approval Diskon</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        {pendingTransactions.length} transaksi menunggu persetujuan diskon
-                    </p>
-                </div>
+                <PageHeader
+                    title="Approval Diskon"
+                    description={`${pendingTransactions.length} transaksi menunggu persetujuan diskon`}
+                />
 
                 {pendingTransactions.length > 0 ? (
                     <div className="space-y-4">

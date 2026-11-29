@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
 import Button, { buttonStyles } from "@/Components/UI/Button";
@@ -9,7 +10,10 @@ import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
+import Badge from "@/Components/UI/Badge";
+import { cashierShiftStatus, statusMeta } from "@/Utils/status";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import {
     IconCashBanknote,
     IconClockHour4,
@@ -17,22 +21,6 @@ import {
     IconPrinter,
     IconUser,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDateTime = (value) => {
-    if (!value) return "-";
-
-    return new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "medium",
-        timeStyle: "short",
-    }).format(new Date(value));
-};
 
 export default function Index({
     shifts,
@@ -115,25 +103,22 @@ export default function Index({
             <Head title="Shift Kasir" />
 
             <div className="space-y-6">
-                <div
-                    data-tour="shifts-header"
-                    className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-                >
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Shift Kasir</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Buka shift, pantau shift aktif, dan review cash closing.
-                        </p>
-                    </div>
-                    {activeShift && (
-                        <Link
-                            href={route("cashier-shifts.show", activeShift.id)}
-                            className={buttonStyles({ variant: "primary" })}
-                        >
-                            <IconEye size={18} />
-                            <span>Lihat Shift Aktif</span>
-                        </Link>
-                    )}
+                <div data-tour="shifts-header">
+                    <PageHeader
+                        title="Shift Kasir"
+                        description="Buka shift, pantau shift aktif, dan review cash closing."
+                        actions={
+                            activeShift && (
+                                <Link
+                                    href={route("cashier-shifts.show", activeShift.id)}
+                                    className={buttonStyles({ variant: "primary" })}
+                                >
+                                    <IconEye size={18} />
+                                    <span>Lihat Shift Aktif</span>
+                                </Link>
+                            )
+                        }
+                    />
                 </div>
 
                 {!activeShift && canOpenShift && (
@@ -200,7 +185,7 @@ export default function Index({
                                 {activeShift.user?.name}
                             </p>
                             <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
-                                {activeShift.warehouse?.name || formatDateTime(activeShift.opened_at)}
+                                {activeShift.warehouse?.name || formatDateTime(activeShift.opened_at, { dateStyle: "medium", timeStyle: "short" })}
                             </p>
                             {activeShift.warehouse && (
                                 <p className="text-xs text-emerald-600 dark:text-emerald-400">
@@ -381,7 +366,7 @@ export default function Index({
                     <Table.Card title="Histori Shift Kasir">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Kasir</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th>Buka</Table.Th>
@@ -389,12 +374,12 @@ export default function Index({
                                 <Table.Th>Expected Cash</Table.Th>
                                 <Table.Th>Selisih</Table.Th>
                                 <Table.Th className="w-24 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {shifts.data.length > 0 ? (
                                 shifts.data.map((shift) => (
-                                    <tr key={shift.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                    <Table.Tr key={shift.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                         <Table.Td>
                                             <div>
                                                 <p className="font-semibold text-slate-800 dark:text-slate-200">
@@ -406,24 +391,12 @@ export default function Index({
                                             </div>
                                         </Table.Td>
                                         <Table.Td>
-                                            <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                                    shift.status === "open"
-                                                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                                                        : shift.status === "force_closed"
-                                                          ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
-                                                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                                }`}
-                                            >
-                                                {shift.status === "open"
-                                                    ? "Open"
-                                                    : shift.status === "force_closed"
-                                                      ? "Force Closed"
-                                                      : "Closed"}
-                                            </span>
+                                            <Badge tone={statusMeta(cashierShiftStatus, shift.status).tone}>
+                                                {statusMeta(cashierShiftStatus, shift.status).label}
+                                            </Badge>
                                         </Table.Td>
-                                        <Table.Td>{formatDateTime(shift.opened_at)}</Table.Td>
-                                        <Table.Td>{formatDateTime(shift.closed_at)}</Table.Td>
+                                        <Table.Td>{formatDateTime(shift.opened_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
+                                        <Table.Td>{formatDateTime(shift.closed_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                         <Table.Td>{formatCurrency(shift.expected_cash)}</Table.Td>
                                         <Table.Td>
                                             {shift.cash_difference === null
@@ -443,7 +416,7 @@ export default function Index({
                                                 <IconEye size={18} />
                                             </Link>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty

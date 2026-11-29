@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button, { buttonStyles } from "@/Components/UI/Button";
@@ -8,6 +8,8 @@ import DateInput from "@/Components/UI/DateInput";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
 import {
     IconArrowLeft,
     IconCreditCard,
@@ -18,6 +20,7 @@ import {
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 import { formatCurrency, formatDate } from "@/Utils/format";
+import { receivableStatus, statusMeta } from "@/Utils/status";
 
 export default function ReceivableShow({ receivable, bankAccounts = [] }) {
     const { flash, storeProfile } = usePage().props;
@@ -47,36 +50,6 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
         receivable.total
     )} - Sisa ${formatCurrency(receivable.remaining)}`;
 
-    const statusBadge = (value) => {
-        const base = "px-2 py-1 text-xs font-semibold rounded-full";
-        switch (value) {
-            case "paid":
-                return (
-                    <span className={`${base} bg-success-100 text-success-700`}>
-                        Lunas
-                    </span>
-                );
-            case "partial":
-                return (
-                    <span className={`${base} bg-primary-100 text-primary-700`}>
-                        Parsial
-                    </span>
-                );
-            case "overdue":
-                return (
-                    <span className={`${base} bg-rose-100 text-rose-700`}>
-                        Jatuh Tempo
-                    </span>
-                );
-            default:
-                return (
-                    <span className={`${base} bg-amber-100 text-amber-700`}>
-                        Belum Lunas
-                    </span>
-                );
-        }
-    };
-
     const submitPayment = (e) => {
         e.preventDefault();
         post(route("receivables.pay", receivable.id), {
@@ -100,17 +73,12 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
         );
     };
 
-    const handlePrint = () => {
-        if (!printRef.current) return;
-        window.print();
-    };
-
     return (
         <>
             <Head title={`Nota ${receivable.invoice}`} />
             <div className="space-y-6">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-3">
+                <div>
+                    <div className="mb-3">
                         <Link
                             href={route("receivables.index")}
                             className={buttonStyles({ variant: "secondary" })}
@@ -118,42 +86,46 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
-                        <div>
-                            <p className="text-xs text-slate-500">Invoice</p>
-                            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                {receivable.invoice}
-                            </h1>
-                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        {canCreateCrmCampaign && (
-                            <Link
-                                href={route(
-                                    "receivables.share-campaign",
-                                    receivable.id
+                    <p className="text-xs text-slate-500">Invoice</p>
+                    <PageHeader
+                        title={receivable.invoice}
+                        actions={
+                            <>
+                                {canCreateCrmCampaign && (
+                                    <Link
+                                        href={route(
+                                            "receivables.share-campaign",
+                                            receivable.id
+                                        )}
+                                        method="post"
+                                        as="button"
+                                        className={buttonStyles({ variant: "primary" })}
+                                    >
+                                        <IconBrandWhatsapp size={18} />
+                                        Campaign WA
+                                    </Link>
                                 )}
-                                method="post"
-                                as="button"
-                                className={buttonStyles({ variant: "primary" })}
-                            >
-                                <IconBrandWhatsapp size={18} />
-                                Campaign WA
-                            </Link>
-                        )}
-                        <a
-                            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonStyles({
-                                variant: "primary",
-                                className: "bg-success-500 hover:bg-success-600",
-                            })}
-                        >
-                            <IconBrandWhatsapp size={18} />
-                            Share WhatsApp
-                        </a>
-                        <div>{statusBadge(receivable.status)}</div>
-                    </div>
+                                <a
+                                    href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={buttonStyles({
+                                        variant: "primary",
+                                        className: "bg-success-500 hover:bg-success-600",
+                                    })}
+                                >
+                                    <IconBrandWhatsapp size={18} />
+                                    Share WhatsApp
+                                </a>
+                                <div>
+                                    <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
+                                        {statusMeta(receivableStatus, receivable.status).label}
+                                    </Badge>
+                                </div>
+                            </>
+                        }
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -262,7 +234,11 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                             </div>
                             <div className="flex justify-between">
                                 <span>Status</span>
-                                <span>{statusBadge(receivable.status)}</span>
+                                <span>
+                                    <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
+                                        {statusMeta(receivableStatus, receivable.status).label}
+                                    </Badge>
+                                </span>
                             </div>
                             {receivable.transaction_id && (
                                 <div className="flex justify-between">
@@ -459,7 +435,9 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                     <div className="text-right">
                                         <p className="text-slate-500">Status</p>
                                         <p className="font-semibold text-slate-800 dark:text-white">
-                                            {statusBadge(receivable.status)}
+                                            <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
+                                                {statusMeta(receivableStatus, receivable.status).label}
+                                            </Badge>
                                         </p>
                                     </div>
                                 </div>

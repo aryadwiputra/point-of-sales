@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button, { buttonStyles } from "@/Components/UI/Button";
@@ -8,6 +8,8 @@ import DateInput from "@/Components/UI/DateInput";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
 import {
     IconArrowLeft,
     IconCreditCard,
@@ -16,24 +18,8 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
-
-    const formatCurrency = (value = 0) =>
-        new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            minimumFractionDigits: 0,
-        }).format(value);
-
-    const formatDate = (value) => {
-        if (!value) return "-";
-        const d = new Date(value);
-        if (Number.isNaN(d.getTime())) return value;
-        return d.toLocaleDateString("id-ID", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-        });
-    };
+import { formatCurrency, formatDate } from "@/Utils/format";
+import { payableStatus, statusMeta } from "@/Utils/status";
 
 export default function PayableShow({ payable, bankAccounts = [] }) {
     const { flash, storeProfile } = usePage().props;
@@ -55,36 +41,6 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
         if (flash?.error) toast.error(flash.error);
     }, [flash]);
 
-    const statusBadge = (value) => {
-        const base = "px-2 py-1 text-xs font-semibold rounded-full";
-        switch (value) {
-            case "paid":
-                return (
-                    <span className={`${base} bg-success-100 text-success-700`}>
-                        Lunas
-                    </span>
-                );
-            case "partial":
-                return (
-                    <span className={`${base} bg-primary-100 text-primary-700`}>
-                        Parsial
-                    </span>
-                );
-            case "overdue":
-                return (
-                    <span className={`${base} bg-rose-100 text-rose-700`}>
-                        Jatuh Tempo
-                    </span>
-                );
-            default:
-                return (
-                    <span className={`${base} bg-amber-100 text-amber-700`}>
-                        Belum Lunas
-                    </span>
-                );
-        }
-    };
-
     const submitPayment = (e) => {
         e.preventDefault();
         post(route("payables.pay", payable.id), {
@@ -96,16 +52,12 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
         });
     };
 
-    const handlePrint = () => {
-        window.print();
-    };
-
     return (
         <>
             <Head title={`Hutang ${payable.document_number}`} />
             <div className="space-y-6">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-3">
+                <div>
+                    <div className="mb-3">
                         <Link
                             href={route("payables.index")}
                             className={buttonStyles({ variant: "secondary" })}
@@ -113,16 +65,16 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                             <IconArrowLeft size={18} />
                             Kembali
                         </Link>
-                        <div>
-                            <p className="text-xs text-slate-500">Dokumen</p>
-                            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                {payable.document_number}
-                            </h1>
-                        </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <div>{statusBadge(payable.status)}</div>
-                    </div>
+                    <p className="text-xs text-slate-500">Dokumen</p>
+                    <PageHeader
+                        title={payable.document_number}
+                        actions={
+                            <Badge tone={statusMeta(payableStatus, payable.status).tone}>
+                                {statusMeta(payableStatus, payable.status).label}
+                            </Badge>
+                        }
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -231,7 +183,11 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                             </div>
                             <div className="flex justify-between">
                                 <span>Status</span>
-                                <span>{statusBadge(payable.status)}</span>
+                                <span>
+                                    <Badge tone={statusMeta(payableStatus, payable.status).tone}>
+                                        {statusMeta(payableStatus, payable.status).label}
+                                    </Badge>
+                                </span>
                             </div>
                         </div>
 
@@ -388,7 +344,9 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                     <div className="text-right">
                                         <p className="text-slate-500">Status</p>
                                         <p className="font-semibold text-slate-800 dark:text-white">
-                                            {statusBadge(payable.status)}
+                                            <Badge tone={statusMeta(payableStatus, payable.status).tone}>
+                                                {statusMeta(payableStatus, payable.status).label}
+                                            </Badge>
                                         </p>
                                     </div>
                                 </div>

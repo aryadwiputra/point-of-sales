@@ -1,10 +1,14 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
+import Badge from "@/Components/UI/Badge";
+import StatCard from "@/Components/UI/StatCard";
+import { cashierShiftDetailStatus, statusMeta } from "@/Utils/status";
 import {
     IconArrowLeft,
     IconCashBanknote,
@@ -15,20 +19,6 @@ import {
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import { formatCurrency, formatDateTime } from "@/Utils/format";
-
-function MetricCard({ title, value, icon: Icon }) {
-    return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                <Icon size={18} />
-                <span>{title}</span>
-            </div>
-            <p className="mt-3 text-xl font-semibold text-slate-900 dark:text-white">
-                {value}
-            </p>
-        </div>
-    );
-}
 
 export default function Show({ cashierShift, canForceClose = false }) {
     const { auth, errors } = usePage().props;
@@ -75,62 +65,53 @@ export default function Show({ cashierShift, canForceClose = false }) {
             <Head title={`Shift #${cashierShift.id}`} />
 
             <div className="space-y-6">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <Link
-                            href={route("cashier-shifts.index")}
-                            className={`mb-3 ${buttonStyles({ variant: "ghost", size: "sm" })}`}
-                        >
-                            <IconArrowLeft size={16} />
-                            <span>Kembali ke histori shift</span>
-                        </Link>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Shift Kasir {cashierShift.user?.name || "-"}
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Dibuka {formatDateTime(cashierShift.opened_at)}
-                        </p>
-                    </div>
-                    {cashierShift.status !== "open" && (
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() =>
-                                window.open(
-                                    route("cashier-shifts.report", {
-                                        cashierShift: cashierShift.id,
-                                        type: "z",
-                                    }),
-                                    "_blank"
-                                )
-                            }
-                        >
-                            <IconPrinter size={18} />
-                            <span>Cetak Laporan Z</span>
-                        </Button>
-                    )}
-                    <span
-                        className={`inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ${
-                            cashierShift.status === "open"
-                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                                : cashierShift.status === "force_closed"
-                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
-                                  : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
+                <div>
+                    <Link
+                        href={route("cashier-shifts.index")}
+                        className={`mb-3 ${buttonStyles({ variant: "ghost", size: "sm" })}`}
                     >
-                        {cashierShift.status === "open"
-                            ? "Shift Aktif"
-                            : cashierShift.status === "force_closed"
-                              ? "Force Closed"
-                              : "Shift Closed"}
-                    </span>
+                        <IconArrowLeft size={16} />
+                        <span>Kembali ke histori shift</span>
+                    </Link>
+                    <PageHeader
+                        title={`Shift Kasir ${cashierShift.user?.name || "-"}`}
+                        description={`Dibuka ${formatDateTime(cashierShift.opened_at)}`}
+                        actions={
+                            <>
+                                {cashierShift.status !== "open" && (
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={() =>
+                                            window.open(
+                                                route("cashier-shifts.report", {
+                                                    cashierShift: cashierShift.id,
+                                                    type: "z",
+                                                }),
+                                                "_blank"
+                                            )
+                                        }
+                                    >
+                                        <IconPrinter size={18} />
+                                        <span>Cetak Laporan Z</span>
+                                    </Button>
+                                )}
+                                <Badge
+                                    tone={statusMeta(cashierShiftDetailStatus, cashierShift.status).tone}
+                                    className="px-3 py-1.5 text-sm"
+                                >
+                                    {statusMeta(cashierShiftDetailStatus, cashierShift.status).label}
+                                </Badge>
+                            </>
+                        }
+                    />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <MetricCard title="Modal Awal" value={formatCurrency(cashierShift.opening_cash)} icon={IconWallet} />
-                    <MetricCard title="Expected Cash" value={formatCurrency(cashierShift.expected_cash)} icon={IconCashBanknote} />
-                    <MetricCard title="Penjualan Tunai" value={formatCurrency(cashierShift.cash_sales_total)} icon={IconReceipt} />
-                    <MetricCard title="Refund Tunai" value={formatCurrency(cashierShift.cash_refund_total)} icon={IconRotateClockwise2} />
+                    <StatCard title="Modal Awal" value={formatCurrency(cashierShift.opening_cash)} icon={IconWallet} tone="slate" className="dark:border-slate-800 dark:bg-slate-900" />
+                    <StatCard title="Expected Cash" value={formatCurrency(cashierShift.expected_cash)} icon={IconCashBanknote} tone="slate" className="dark:border-slate-800 dark:bg-slate-900" />
+                    <StatCard title="Penjualan Tunai" value={formatCurrency(cashierShift.cash_sales_total)} icon={IconReceipt} tone="slate" className="dark:border-slate-800 dark:bg-slate-900" />
+                    <StatCard title="Refund Tunai" value={formatCurrency(cashierShift.cash_refund_total)} icon={IconRotateClockwise2} tone="slate" className="dark:border-slate-800 dark:bg-slate-900" />
                 </div>
 
                 <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">

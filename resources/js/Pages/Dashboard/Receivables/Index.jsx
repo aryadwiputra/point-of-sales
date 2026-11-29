@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
-    IconHistory,
     IconAlertCircle,
     IconChartBar,
     IconUsers,
@@ -13,38 +12,11 @@ import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDate = (value) => {
-    if (!value) return "-";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return value;
-    return d.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    });
-};
-
-const statusBadge = (value) => {
-    const base = "px-2 py-1 text-xs font-semibold rounded-full";
-    switch (value) {
-        case "paid":
-            return <span className={`${base} bg-success-100 text-success-700`}>Lunas</span>;
-        case "partial":
-            return <span className={`${base} bg-primary-100 text-primary-700`}>Parsial</span>;
-        case "overdue":
-            return <span className={`${base} bg-rose-100 text-rose-700`}>Jatuh Tempo</span>;
-        default:
-            return <span className={`${base} bg-amber-100 text-amber-700`}>Belum Lunas</span>;
-    }
-};
+import PageHeader from "@/Components/UI/PageHeader";
+import Table from "@/Components/UI/Table";
+import Badge from "@/Components/UI/Badge";
+import { formatCurrency, formatDate } from "@/Utils/format";
+import { receivableStatus, statusMeta } from "@/Utils/status";
 
 export default function ReceivablesIndex({ receivables, filters = {} }) {
     const { flash } = usePage().props;
@@ -72,7 +44,7 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                 setLoadingAging(false);
                 toast.error("Gagal memuat data aging");
             });
-    }, [activeTab]);
+    }, [activeTab, agingData]);
 
     const applyFilter = (e) => {
         e.preventDefault();
@@ -89,39 +61,37 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
         <>
             <Head title="Nota Barang" />
             <div className="space-y-6">
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Nota Barang (Piutang)</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Pantau piutang pelanggan dan pembayaran parsialnya.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
-                            <Button
-                                variant={activeTab === "list" ? "secondary" : "ghost"}
-                                size="sm"
-                                onClick={() => setActiveTab("list")}
+                <PageHeader
+                    title="Nota Barang (Piutang)"
+                    description="Pantau piutang pelanggan dan pembayaran parsialnya."
+                    actions={
+                        <>
+                            <div className="flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
+                                <Button
+                                    variant={activeTab === "list" ? "secondary" : "ghost"}
+                                    size="sm"
+                                    onClick={() => setActiveTab("list")}
+                                >
+                                    Daftar
+                                </Button>
+                                <Button
+                                    variant={activeTab === "aging" ? "secondary" : "ghost"}
+                                    size="sm"
+                                    onClick={() => setActiveTab("aging")}
+                                >
+                                    <IconChartBar size={16} />
+                                    Aging
+                                </Button>
+                            </div>
+                            <Link
+                                href={route("transactions.index")}
+                                className={buttonStyles({ variant: "primary" })}
                             >
-                                Daftar
-                            </Button>
-                            <Button
-                                variant={activeTab === "aging" ? "secondary" : "ghost"}
-                                size="sm"
-                                onClick={() => setActiveTab("aging")}
-                            >
-                                <IconChartBar size={16} />
-                                Aging
-                            </Button>
-                        </div>
-                        <Link
-                            href={route("transactions.index")}
-                            className={buttonStyles({ variant: "primary" })}
-                        >
-                            Buat Dari POS
-                        </Link>
-                    </div>
-                </div>
+                                Buat Dari POS
+                            </Link>
+                        </>
+                    }
+                />
 
                 {activeTab === "aging" ? (
                     <div className="space-y-6">
@@ -250,56 +220,58 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                             </Button>
                         </form>
 
-                        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-                            <div className="w-full overflow-x-auto">
-                                <div className="min-w-[720px]">
-                                    <div className="grid grid-cols-12 px-4 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
-                                        <div className="col-span-2">Invoice</div>
-                                        <div className="col-span-2">Pelanggan</div>
-                                        <div className="col-span-2 text-right">Total</div>
-                                        <div className="col-span-2 text-right">Sisa</div>
-                                        <div className="col-span-2 text-right">Jatuh Tempo</div>
-                                        <div className="col-span-2 text-center">Status</div>
-                                    </div>
+                        <Table.Card title="Daftar Nota Barang">
+                            <Table>
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>Invoice</Table.Th>
+                                        <Table.Th>Pelanggan</Table.Th>
+                                        <Table.Th align="right">Total</Table.Th>
+                                        <Table.Th align="right">Sisa</Table.Th>
+                                        <Table.Th align="right">Jatuh Tempo</Table.Th>
+                                        <Table.Th align="center">Status</Table.Th>
+                                    </Table.Tr>
+                                </Table.Thead>
+                                <Table.Tbody>
                                     {rows.length > 0 ? (
                                         rows.map((item) => (
-                                            <Link
-                                                key={item.id}
-                                                href={route("receivables.show", item.id)}
-                                                className="grid grid-cols-12 gap-2 px-4 py-3 items-center border-b border-slate-100 dark:border-slate-800 hover:bg-primary-50/50 dark:hover:bg-slate-800/50 transition-colors"
-                                            >
-                                                <div className="col-span-2">
-                                                    <p className="text-sm font-semibold text-slate-800 dark:text-white">{item.invoice}</p>
+                                            <Table.Tr key={item.id}>
+                                                <Table.Td>
+                                                    <Link
+                                                        href={route("receivables.show", item.id)}
+                                                        className="font-semibold text-slate-900 hover:text-primary-600 dark:text-white dark:hover:text-primary-400"
+                                                    >
+                                                        {item.invoice}
+                                                    </Link>
                                                     {item.transaction_id && (
-                                                        <p className="text-[11px] text-slate-500">POS #{item.transaction_id}</p>
+                                                        <p className="text-[11px] text-slate-500">
+                                                            POS #{item.transaction_id}
+                                                        </p>
                                                     )}
-                                                </div>
-                                                <div className="col-span-2">
-                                                    <p className="text-sm text-slate-700 dark:text-slate-200">{item.customer?.name || "Umum"}</p>
-                                                </div>
-                                                <div className="col-span-2 text-right text-sm font-semibold text-slate-900 dark:text-white">
-                                                    {formatCurrency(item.total)}
-                                                </div>
-                                                <div className="col-span-2 text-right text-sm font-semibold text-primary-600 dark:text-primary-400">
-                                                    {formatCurrency(item.remaining)}
-                                                </div>
-                                                <div className="col-span-2 text-right text-sm text-slate-600 dark:text-slate-400">
-                                                    {formatDate(item.due_date)}
-                                                </div>
-                                                <div className="col-span-2 flex justify-center">
-                                                    {statusBadge(item.status)}
-                                                </div>
-                                            </Link>
+                                                </Table.Td>
+                                                <Table.Td>{item.customer?.name || "Umum"}</Table.Td>
+                                                <Table.Td align="right">{formatCurrency(item.total)}</Table.Td>
+                                                <Table.Td align="right">
+                                                    <span className="font-semibold text-primary-600 dark:text-primary-400">
+                                                        {formatCurrency(item.remaining)}
+                                                    </span>
+                                                </Table.Td>
+                                                <Table.Td align="right">{formatDate(item.due_date)}</Table.Td>
+                                                <Table.Td align="center">
+                                                    <Badge tone={statusMeta(receivableStatus, item.status).tone}>
+                                                        {statusMeta(receivableStatus, item.status).label}
+                                                    </Badge>
+                                                </Table.Td>
+                                            </Table.Tr>
                                         ))
                                     ) : (
-                                        <div className="p-8 text-center text-slate-500 dark:text-slate-400">
-                                            <IconAlertCircle size={28} className="mx-auto mb-2" />
-                                            Belum ada data nota barang.
-                                        </div>
+                                        <Table.Empty colSpan={6} message="Belum ada data nota barang.">
+                                            <IconAlertCircle size={32} className="mx-auto text-slate-400" />
+                                        </Table.Empty>
                                     )}
-                                </div>
-                            </div>
-                        </div>
+                                </Table.Tbody>
+                            </Table>
+                        </Table.Card>
 
                         <Pagination links={receivables?.links} />
                     </>

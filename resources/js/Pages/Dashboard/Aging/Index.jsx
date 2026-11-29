@@ -1,56 +1,15 @@
-import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, usePage } from "@inertiajs/react";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
+import { agingBucketStatus, statusMeta } from "@/Utils/status";
+import { formatCurrency } from "@/Utils/format";
 import {
     IconAlertTriangle,
-    IconChartBar,
     IconClock,
-    IconCurrencyDollar,
     IconReceipt,
     IconTruck,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDate = (value) => {
-    if (!value) return "-";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return value;
-    return d.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-    });
-};
-
-const agingBucketLabel = (bucket) => {
-    const map = {
-        current: "Belum Jatuh Tempo",
-        "0-30": "1-30 Hari",
-        "31-60": "31-60 Hari",
-        "61-90": "61-90 Hari",
-        "90+": "90+ Hari",
-        paid: "Lunas",
-    };
-    return map[bucket] || bucket;
-};
-
-const agingBucketColor = (bucket) => {
-    const map = {
-        current: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
-        "0-30": "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
-        "31-60": "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400",
-        "61-90": "bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-400",
-        "90+": "bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400",
-        paid: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
-    };
-    return map[bucket] || "bg-slate-100 text-slate-600";
-};
 
 export default function AgingIndex() {
     const { payableAgingSummary, receivableAgingSummary, payableNotifications, receivableNotifications } = usePage().props;
@@ -65,12 +24,10 @@ export default function AgingIndex() {
         <>
             <Head title="Aging & Pengingat" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Aging & Pengingat</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Ringkasan piutang dan hutang berdasarkan aging bucket, plus pengingat jatuh tempo.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Aging & Pengingat"
+                    description="Ringkasan piutang dan hutang berdasarkan aging bucket, plus pengingat jatuh tempo."
+                />
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -146,9 +103,9 @@ export default function AgingIndex() {
                             <div className="space-y-3 mb-6">
                                 {payableAgingSummary?.map((bucket) => (
                                     <div key={bucket.bucket} className="flex items-center justify-between">
-                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${agingBucketColor(bucket.bucket)}`}>
-                                            {agingBucketLabel(bucket.bucket)}
-                                        </span>
+                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket).tone}>
+                                            {statusMeta(agingBucketStatus, bucket.bucket).label}
+                                        </Badge>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                 {formatCurrency(bucket.remaining)}
@@ -199,9 +156,9 @@ export default function AgingIndex() {
                             <div className="space-y-3 mb-6">
                                 {receivableAgingSummary?.map((bucket) => (
                                     <div key={bucket.bucket} className="flex items-center justify-between">
-                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${agingBucketColor(bucket.bucket)}`}>
-                                            {agingBucketLabel(bucket.bucket)}
-                                        </span>
+                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket).tone}>
+                                            {statusMeta(agingBucketStatus, bucket.bucket).label}
+                                        </Badge>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                 {formatCurrency(bucket.remaining)}
