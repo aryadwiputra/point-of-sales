@@ -58,6 +58,7 @@ use App\Http\Controllers\Reports\ProfitReportController;
 use App\Http\Controllers\Reports\SalesReportController;
 use App\Http\Controllers\Setup\SetupController;
 use App\Models\Setting;
+use App\Services\GitHubRepositoryService;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -84,7 +85,9 @@ Route::middleware('setup.notinstalled')->group(function () {
 // Public marketing pages (open source)
 Route::get('/fitur', fn () => Inertia::render('Public/Features'))->name('features.index');
 Route::get('/dokumentasi', fn () => Inertia::render('Public/Documentation'))->name('documentation.index');
-Route::get('/roadmap', fn () => Inertia::render('Public/Roadmap'))->name('roadmap.index');
+Route::get('/roadmap', fn () => Inertia::render('Public/Roadmap', [
+    'latestCommit' => app(GitHubRepositoryService::class)->latestCommit(),
+]))->name('roadmap.index');
 Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing'))->name('contributing.index');
 
 Route::get('/dashboard/access', function () {
