@@ -3,13 +3,7 @@ import { IconArmchair, IconX } from "@tabler/icons-react";
 import Button from "@/Components/UI/Button";
 import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
+import { formatCurrency } from "@/Utils/format";
 
 export default function TableSelector({
     tables = [],
@@ -89,7 +83,7 @@ export default function TableSelector({
                         <option value="">Pilih bill</option>
                         {openBills.map((bill) => (
                             <option key={bill.id} value={bill.id}>
-                                Bill {bill.sequence} · {formatPrice(bill.grand_total)}
+                                Bill {bill.sequence} · {formatCurrency(bill.grand_total)}
                             </option>
                         ))}
                     </Select>

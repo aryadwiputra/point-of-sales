@@ -1,31 +1,12 @@
-import React from "react";
 import {
     IconMapPin,
     IconPhone,
     IconUser,
     IconPackage,
-    IconCalendar,
-    IconInvoice,
 } from "@tabler/icons-react";
+import { formatCurrency, formatDate } from "@/Utils/format";
 
 export default function ShippingLabel({ transaction, store = {} }) {
-    const formatPrice = (price = 0) =>
-        Number(price || 0).toLocaleString("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            minimumFractionDigits: 0,
-        });
-
-    const formatDate = (value) => {
-        if (!value) return "-";
-        const d = new Date(value);
-        return d.toLocaleDateString("id-ID", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-        });
-    };
-
     const SimpleBarcode = ({ value }) => {
         const bars = (value || "").split("").map((char, idx) => {
             const weight = (char.charCodeAt(0) + idx * 17) % 4;
@@ -157,7 +138,7 @@ export default function ShippingLabel({ transaction, store = {} }) {
                                 </div>
                                 <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
                                     <span className="text-[10px] font-bold text-slate-400 uppercase">Total Bayar</span>
-                                    <span className="text-sm font-black text-slate-900">{formatPrice(transaction?.grand_total)}</span>
+                                    <span className="text-sm font-black text-slate-900">{formatCurrency(transaction?.grand_total)}</span>
                                 </div>
                             </div>
                         </div>

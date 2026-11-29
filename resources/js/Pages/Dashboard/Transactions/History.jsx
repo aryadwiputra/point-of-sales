@@ -1,26 +1,19 @@
 import { useEffect, useState } from "react";
 import { Head, router, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
-import Field from "@/Components/UI/Field";
-import Input from "@/Components/UI/Input";
-import DateInput from "@/Components/UI/DateInput";
+import PageHeader from "@/Components/UI/PageHeader";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 import Pagination from "@/Components/App/Pagination";
-import Modal from "@/Components/UI/Modal";
-import Select from "@/Components/UI/Select";
+import HistoryFilters from "@/Components/POS/HistoryFilters";
+import HistoryTable from "@/Components/POS/HistoryTable";
+import HistoryMobileList from "@/Components/POS/HistoryMobileList";
+import Table from "@/Components/UI/Table";
+import PaymentConfirmModal from "@/Components/POS/PaymentConfirmModal";
 import { useAuthorization } from "@/Utils/authorization";
-import { formatCurrency } from "@/Utils/format";
 import {
     IconDatabaseOff,
-    IconSearch,
     IconReceipt,
-    IconPrinter,
     IconFilter,
-    IconX,
-    IconCheck,
-    IconBuildingBank,
-    IconAlertCircle,
-    IconBrandWhatsapp,
 } from "@tabler/icons-react";
 
 const defaultFilters = {
@@ -88,618 +81,142 @@ const History = ({ transactions, filters, warehouses = [] }) => {
     const hasActiveFilters =
         filterData.invoice || filterData.start_date || filterData.end_date || filterData.warehouse_id;
 
+    const openConfirmModal = (transaction) => {
+        setConfirmModal({ open: true, transaction });
+    };
+
+    const closeConfirmModal = () => {
+        setConfirmModal({ open: false, transaction: null });
+    };
+
+    const confirmPayment = () => {
+        setIsConfirming(true);
+        router.patch(
+            route(
+                "transactions.confirm-payment",
+                confirmModal.transaction.id
+            ),
+            {},
+            {
+                onSuccess: () => {
+                    closeConfirmModal();
+                    setIsConfirming(false);
+                },
+                onError: () => {
+                    setIsConfirming(false);
+                },
+            }
+        );
+    };
+
     return (
         <>
             <Head title="Riwayat Transaksi" />
 
             <div className="space-y-6">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Riwayat Transaksi</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {transactions?.total || 0} transaksi tercatat
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={() => setShowFilters(!showFilters)}
-                            className={
-                                showFilters || hasActiveFilters
-                                    ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
-                                    : ""
-                            }
-                        >
-                            <IconFilter size={18} />
-                            <span>Filter</span>
-                            {hasActiveFilters && (
-                                <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                            )}
-                        </Button>
-                        <Link
-                            href={route("transactions.index")}
-                            className={buttonStyles({ className: "shadow-lg shadow-primary-500/30" })}
-                        >
-                            <IconReceipt size={18} />
-                            <span>Transaksi Baru</span>
-                        </Link>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Riwayat Transaksi"
+                    description={`${transactions?.total || 0} transaksi tercatat`}
+                    actions={
+                        <>
+                            <Button
+                                variant="secondary"
+                                onClick={() => setShowFilters(!showFilters)}
+                                className={
+                                    showFilters || hasActiveFilters
+                                        ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
+                                        : ""
+                                }
+                            >
+                                <IconFilter size={18} />
+                                <span>Filter</span>
+                                {hasActiveFilters && (
+                                    <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                                )}
+                            </Button>
+                            <Link
+                                href={route("transactions.index")}
+                                className={buttonStyles({ className: "shadow-lg shadow-primary-500/30" })}
+                            >
+                                <IconReceipt size={18} />
+                                <span>Transaksi Baru</span>
+                            </Link>
+                        </>
+                    }
+                />
 
-                {/* Filters Panel */}
-                {showFilters && (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
-                        <form onSubmit={applyFilters}>
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                                <Field label="Nomor Invoice">
-                                    <Input
-                                        type="text"
-                                        placeholder="TRX-..."
-                                        value={filterData.invoice}
-                                        onChange={(e) =>
-                                            handleChange(
-                                                "invoice",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="h-11"
-                                    />
-                                </Field>
-                                <Field label="Tanggal Mulai">
-                                    <DateInput
-                                        value={filterData.start_date}
-                                        onChange={(e) =>
-                                            handleChange(
-                                                "start_date",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="h-11"
-                                    />
-                                </Field>
-                                <Field label="Tanggal Akhir">
-                                    <DateInput
-                                        value={filterData.end_date}
-                                        onChange={(e) =>
-                                            handleChange(
-                                                "end_date",
-                                                e.target.value
-                                            )
-                                        }
-                                        className="h-11"
-                                    />
-                                </Field>
-                                <Field label="Gudang / Cabang">
-                                    <Select
-                                        value={filterData.warehouse_id}
-                                        onChange={(e) => handleChange("warehouse_id", e.target.value)}
-                                        className="h-11"
-                                    >
-                                        <option value="">Semua Gudang</option>
-                                        {warehouses.map((w) => (
-                                            <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
-                                        ))}
-                                    </Select>
-                                </Field>
-                                <div className="flex items-end gap-2">
-                                    <Button type="submit" className="flex-1">
-                                        <IconSearch size={18} />
-                                        <span>Cari</span>
-                                    </Button>
-                                    {hasActiveFilters && (
-                                        <IconButton
-                                            label="Reset filter"
-                                            variant="secondary"
-                                            onClick={resetFilters}
-                                        >
-                                            <IconX size={18} />
-                                        </IconButton>
-                                    )}
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                )}
+                <HistoryFilters
+                    showFilters={showFilters}
+                    filterData={filterData}
+                    warehouses={warehouses}
+                    hasActiveFilters={hasActiveFilters}
+                    onChange={handleChange}
+                    onApply={applyFilters}
+                    onReset={resetFilters}
+                />
 
-                {/* Transaction List */}
                 {rows.length > 0 ? (
-                    <div className="bg-transparent border-0 shadow-none rounded-2xl sm:bg-white sm:dark:bg-slate-900 sm:border sm:border-slate-200 sm:dark:border-slate-800 sm:overflow-hidden">
-                        {/* Desktop Table */}
-                        <div className="overflow-x-auto hidden sm:block">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-slate-100 dark:border-slate-800">
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            No
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Invoice
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Tanggal
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Kasir
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Pelanggan
-                                        </th>
-                                        <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Item
-                                        </th>
-                                        <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Total
-                                        </th>
-                                        <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Status
-                                        </th>
-                                        <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                            Aksi
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                    {rows.map((transaction, index) => (
-                                        <tr
-                                            key={transaction.id}
-                                            className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                                        >
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {index +
-                                                    1 +
-                                                    (currentPage - 1) * perPage}
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                    {transaction.invoice}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {transaction.created_at}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {transaction.cashier?.name ??
-                                                    "-"}
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <span className="px-2 py-1 text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-md">
-                                                    {transaction.customer
-                                                        ?.name ?? "Umum"}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4 text-center">
-                                                <span className="px-2 py-1 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full">
-                                                    {transaction.total_items ??
-                                                        0}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4 text-right text-sm font-semibold text-slate-900 dark:text-white">
-                                                {formatCurrency(
-                                                    transaction.grand_total ?? 0
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-4 text-center">
-                                                {transaction.payment_method ===
-                                                    "pay_later" &&
-                                                transaction.payment_status !==
-                                                    "paid" ? (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full">
-                                                        Piutang
-                                                    </span>
-                                                ) : transaction.payment_status ===
-                                                  "paid" ? (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-success-100 dark:bg-success-900/30 text-success-700 dark:text-success-400 rounded-full">
-                                                        <IconCheck size={12} />
-                                                        Lunas
-                                                    </span>
-                                                ) : transaction.payment_status ===
-                                                      "pending" &&
-                                                  canConfirmPayment ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            setConfirmModal({
-                                                                open: true,
-                                                                transaction,
-                                                            })
-                                                        }
-                                                        className="h-auto gap-1 rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400 dark:hover:bg-warning-900/50"
-                                                    >
-                                                        Pending - Konfirmasi
-                                                    </Button>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-danger-100 dark:bg-danger-900/30 text-danger-700 dark:text-danger-400 rounded-full">
-                                                        {transaction.payment_status ??
-                                                            "-"}
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <div className="flex items-center justify-center gap-2">
-                                                    {canCreateSalesReturn ? (
-                                                        transaction.can_create_sales_return ? (
-                                                        <Link
-                                                            href={route(
-                                                                "sales-returns.create",
-                                                                transaction.id
-                                                            )}
-                                                            className="inline-flex items-center justify-center rounded-lg bg-warning-50 px-3 py-2 text-xs font-semibold text-warning-700 hover:bg-warning-100 dark:bg-warning-950/30 dark:text-warning-300"
-                                                            title="Buat retur"
-                                                        >
-                                                            Retur
-                                                        </Link>
-                                                        ) : (
-                                                        <span className="inline-flex items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                                            Retur selesai
-                                                        </span>
-                                                        )
-                                                    ) : null}
-                                                    <a
-                                                        href={`https://wa.me/?text=${encodeURIComponent(
-                                                            `Invoice ${transaction.invoice}: ${route(
-                                                                "transactions.public",
-                                                                transaction.invoice,
-                                                                { token: transaction.access_token }
-                                                            )}`
-                                                        )}`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-green-600 hover:text-green-700 bg-green-50 hover:bg-green-100 dark:bg-green-900/30 dark:hover:bg-green-900/50 transition-colors"
-                                                        title="Bagikan ke WhatsApp"
-                                                    >
-                                                        <IconBrandWhatsapp
-                                                            size={18}
-                                                        />
-                                                    </a>
-                                                    {canCreateCrmCampaign && (
-                                                        <Link
-                                                            href={route(
-                                                                "transactions.share-campaign",
-                                                                transaction.id
-                                                            )}
-                                                            method="post"
-                                                            as="button"
-                                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600 transition-colors hover:bg-primary-100 hover:text-primary-700 dark:bg-primary-950/30 dark:hover:bg-primary-950/50"
-                                                            title="Buat campaign share"
-                                                        >
-                                                            <IconBuildingBank
-                                                                size={18}
-                                                            />
-                                                        </Link>
-                                                    )}
-                                                    <Link
-                                                        href={route(
-                                                            "transactions.print",
-                                                            transaction.invoice
-                                                        )}
-                                                        className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-950/50 transition-colors"
-                                                        title="Cetak Struk"
-                                                    >
-                                                        <IconPrinter size={18} />
-                                                    </Link>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Mobile Cards */}
-                        <div className="sm:hidden flex flex-col gap-3 px-1">
-                            {rows.map((transaction, index) => (
-                                <div
-                                    key={transaction.id}
-                                    className="p-4 space-y-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div className="space-y-1">
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                No {index + 1 + (currentPage - 1) * perPage}
-                                            </p>
-                                            <p className="text-base font-semibold text-slate-900 dark:text-white">
-                                                {transaction.invoice}
-                                            </p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                {transaction.created_at}
-                                            </p>
-                                        </div>
-                                        <div className="text-right space-y-2">
-                                            <div className="flex flex-wrap gap-2 justify-end">
-                                                {transaction.payment_method ===
-                                                    "pay_later" &&
-                                                transaction.payment_status !==
-                                                    "paid" ? (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full">
-                                                        Piutang
-                                                    </span>
-                                                ) : transaction.payment_status ===
-                                                  "paid" ? (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-success-100 dark:bg-success-900/30 text-success-700 dark:text-success-400 rounded-full">
-                                                        <IconCheck size={12} />
-                                                        Lunas
-                                                    </span>
-                                                ) : transaction.payment_status ===
-                                                      "pending" &&
-                                                  canConfirmPayment ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            setConfirmModal({
-                                                                open: true,
-                                                                transaction,
-                                                            })
-                                                        }
-                                                        className="h-auto gap-1 rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400"
-                                                    >
-                                                        Pending
-                                                    </Button>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-danger-100 dark:bg-danger-900/30 text-danger-700 dark:text-danger-400 rounded-full">
-                                                        {transaction.payment_status ??
-                                                            "-"}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                {formatCurrency(
-                                                    transaction.grand_total ?? 0
-                                                )}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
-                                        <div>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Kasir
-                                            </p>
-                                            <p className="font-medium">
-                                                {transaction.cashier?.name ??
-                                                    "-"}
-                                            </p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Pelanggan
-                                            </p>
-                                            <p className="font-medium">
-                                                {transaction.customer?.name ??
-                                                    "Umum"}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Item
-                                            </p>
-                                            <p className="font-medium">
-                                                {transaction.total_items ?? 0}
-                                            </p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Pembayaran
-                                            </p>
-                                            <p className="font-medium capitalize">
-                                                {transaction.payment_method?.replace("_", " ") ??
-                                                    "-"}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {canCreateSalesReturn ? (
-                                            transaction.can_create_sales_return ? (
-                                            <Link
-                                                href={route(
-                                                    "sales-returns.create",
-                                                    transaction.id
-                                                )}
-                                                className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-warning-50 text-warning-700 hover:bg-warning-100 dark:bg-warning-950/30 dark:text-warning-300"
-                                            >
-                                                Retur
-                                            </Link>
-                                            ) : (
-                                            <div className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                                Retur selesai
-                                            </div>
-                                            )
-                                        ) : null}
-                                        <Link
-                                            href={route(
-                                                "transactions.print",
-                                                transaction.invoice
-                                            )}
-                                            className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50"
-                                        >
-                                            Detail
-                                        </Link>
-                                        <a
-                                            href={route(
-                                                "transactions.public",
-                                                transaction.invoice,
-                                                { token: transaction.access_token }
-                                            )}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                                        >
-                                            Invoice
-                                        </a>
-                                        {canCreateCrmCampaign && (
-                                            <Link
-                                                href={route(
-                                                    "transactions.share-campaign",
-                                                    transaction.id
-                                                )}
-                                                method="post"
-                                                as="button"
-                                                className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50"
-                                            >
-                                                Campaign WA
-                                            </Link>
-                                        )}
-                                        <a
-                                            href={route(
-                                                "pdf.transactions.shipping",
-                                                transaction.invoice
-                                            )}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
-                                        >
-                                            Resi
-                                        </a>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    <>
+                        <HistoryTable
+                            rows={rows}
+                            currentPage={currentPage}
+                            perPage={perPage}
+                            canCreateSalesReturn={canCreateSalesReturn}
+                            canConfirmPayment={canConfirmPayment}
+                            canCreateCrmCampaign={canCreateCrmCampaign}
+                            onConfirmPayment={openConfirmModal}
+                        />
+                        <HistoryMobileList
+                            rows={rows}
+                            currentPage={currentPage}
+                            perPage={perPage}
+                            canCreateSalesReturn={canCreateSalesReturn}
+                            canConfirmPayment={canConfirmPayment}
+                            canCreateCrmCampaign={canCreateCrmCampaign}
+                            onConfirmPayment={openConfirmModal}
+                        />
+                    </>
                 ) : (
-                    /* Empty State */
-                    <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                            <IconDatabaseOff
-                                size={32}
-                                className="text-slate-400"
-                                strokeWidth={1.5}
-                            />
-                        </div>
-                        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                            Belum Ada Transaksi
-                        </h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {hasActiveFilters
-                                ? "Tidak ada transaksi sesuai filter."
-                                : "Transaksi akan muncul di sini."}
-                        </p>
-                    </div>
+                    <Table.Card title="Riwayat Transaksi">
+                        <Table>
+                            <Table.Tbody>
+                                <Table.Empty
+                                    colSpan={9}
+                                    message={
+                                        hasActiveFilters
+                                            ? "Tidak ada transaksi sesuai filter."
+                                            : "Transaksi akan muncul di sini."
+                                    }
+                                >
+                                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                                        <IconDatabaseOff
+                                            size={32}
+                                            className="text-slate-400"
+                                            strokeWidth={1.5}
+                                        />
+                                    </div>
+                                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200">
+                                        Belum Ada Transaksi
+                                    </h3>
+                                </Table.Empty>
+                            </Table.Tbody>
+                        </Table>
+                    </Table.Card>
                 )}
 
                 {links.length > 3 && <Pagination links={links} />}
             </div>
 
-            {/* Confirmation Modal */}
-            {confirmModal.open && confirmModal.transaction && (
-                <Modal
-                    open={confirmModal.open}
-                    onClose={() => {
-                        if (isConfirming) return;
-                        setConfirmModal({ open: false, transaction: null });
-                    }}
-                    title={
-                        <span className="flex items-center gap-2">
-                            <IconBuildingBank size={20} />
-                            Konfirmasi Pembayaran
-                        </span>
-                    }
-                    description="Transfer Bank"
-                    size="md"
-                    footer={
-                        <div className="flex w-full gap-3">
-                            <Button
-                                variant="secondary"
-                                className="flex-1"
-                                onClick={() =>
-                                    setConfirmModal({
-                                        open: false,
-                                        transaction: null,
-                                    })
-                                }
-                                disabled={isConfirming}
-                            >
-                                Batal
-                            </Button>
-                            <Button
-                                className="flex-1 bg-success-500 hover:bg-success-600"
-                                loading={isConfirming}
-                                onClick={() => {
-                                    setIsConfirming(true);
-                                    router.patch(
-                                        route(
-                                            "transactions.confirm-payment",
-                                            confirmModal.transaction.id
-                                        ),
-                                        {},
-                                        {
-                                            onSuccess: () => {
-                                                setConfirmModal({
-                                                    open: false,
-                                                    transaction: null,
-                                                });
-                                                setIsConfirming(false);
-                                            },
-                                            onError: () => {
-                                                setIsConfirming(false);
-                                            },
-                                        }
-                                    );
-                                }}
-                            >
-                                {isConfirming ? (
-                                    "Memproses..."
-                                ) : (
-                                    <>
-                                        <IconCheck size={18} />
-                                        Konfirmasi Lunas
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    }
-                >
-                    <div className="space-y-4">
-                        {/* Invoice Info */}
-                        <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <span className="text-sm text-slate-500 dark:text-slate-400">
-                                    Invoice
-                                </span>
-                                <span className="text-sm font-bold text-slate-900 dark:text-white">
-                                    {confirmModal.transaction.invoice}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-center mb-2">
-                                <span className="text-sm text-slate-500 dark:text-slate-400">
-                                    Pelanggan
-                                </span>
-                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    {confirmModal.transaction.customer?.name ??
-                                        "Umum"}
-                                </span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-slate-500 dark:text-slate-400">
-                                    Total
-                                </span>
-                                <span className="text-lg font-bold text-primary-600 dark:text-primary-400">
-                                    {formatCurrency(
-                                        confirmModal.transaction.grand_total ?? 0
-                                    )}
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Confirmation Message */}
-                        <div className="flex items-start gap-3 p-4 bg-warning-50 dark:bg-warning-900/20 rounded-xl border border-warning-200 dark:border-warning-800">
-                            <IconAlertCircle
-                                size={20}
-                                className="text-warning-600 dark:text-warning-400 flex-shrink-0 mt-0.5"
-                            />
-                            <p className="text-sm text-warning-800 dark:text-warning-300">
-                                Pastikan dana sudah diterima sebelum
-                                mengkonfirmasi pembayaran ini. Tindakan ini
-                                tidak dapat dibatalkan.
-                            </p>
-                        </div>
-                    </div>
-                </Modal>
-            )}
+            <PaymentConfirmModal
+                open={confirmModal.open}
+                transaction={confirmModal.transaction}
+                isConfirming={isConfirming}
+                onClose={() => {
+                    if (isConfirming) return;
+                    closeConfirmModal();
+                }}
+                onConfirm={confirmPayment}
+            />
         </>
     );
 };

@@ -1,10 +1,3 @@
-export const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-    });
-
 export const roundUpToNearest = (value, step) => Math.ceil(value / step) * step;
 
 export function summarizePricing(preview, fallbackSubtotal = 0) {

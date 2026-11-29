@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { post } from "@/Services/http";
 import {
     IconCrown,
@@ -23,6 +24,7 @@ export default function AddCustomerModal({
     onSuccess,
     tierOptions = [],
 }) {
+    const { t } = useTranslation();
     const defaultTier = tierOptions[0]?.value || "regular";
     const [form, setForm] = useState({
         name: "",
@@ -208,7 +210,7 @@ export default function AddCustomerModal({
                         fullWidth
                         onClick={handleClose}
                     >
-                        Batal
+                        {t("common.buttons.cancel")}
                     </Button>
                     <Button
                         type="submit"
@@ -216,7 +218,7 @@ export default function AddCustomerModal({
                         loading={isSubmitting}
                     >
                         <IconCheck size={18} />
-                        Simpan
+                        {t("common.buttons.save")}
                     </Button>
                 </div>
             </form>
@@ -228,6 +230,7 @@ export default function AddCustomerModal({
  * AddCustomerButton - Compact button to trigger modal
  */
 export function AddCustomerButton({ onClick, className = "" }) {
+    const { t } = useTranslation();
     return (
         <Button
             variant="secondary"
@@ -236,7 +239,7 @@ export function AddCustomerButton({ onClick, className = "" }) {
             title="Tambah pelanggan baru"
         >
             <IconUserPlus size={18} />
-            <span className="hidden sm:inline">Tambah</span>
+            <span className="hidden sm:inline">{t("common.buttons.add")}</span>
         </Button>
     );
 }

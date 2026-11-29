@@ -3,13 +3,7 @@ import { IconShoppingBag } from "@tabler/icons-react";
 import Button from "@/Components/UI/Button";
 import Input from "@/Components/UI/Input";
 import { getProductImageUrl } from "@/Utils/imageUrl";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
+import { formatCurrency } from "@/Utils/format";
 
 // Single Product Card
 function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
@@ -116,11 +110,11 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 <div className="mt-2">
                     {showPromo && !selectedUnit && (
                         <p className="text-xs text-slate-400 line-through">
-                            {formatPrice(basePrice)}
+                            {formatCurrency(basePrice)}
                         </p>
                     )}
                     <p className="text-base font-bold text-primary-600 dark:text-primary-400">
-                        {formatPrice(displayPrice)}
+                        {formatCurrency(displayPrice)}
                         {selectedUnit && (
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                                 {" "}/{selectedUnit.code}
@@ -194,6 +188,7 @@ function SearchInput({
     onSearch,
     isSearching,
     placeholder,
+    label,
     inputRef,
 }) {
     return (
@@ -204,7 +199,7 @@ function SearchInput({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
-                aria-label="Cari produk atau scan barcode"
+                aria-label={label ?? "Cari produk atau scan barcode"}
                 placeholder={
                     placeholder ||
                     "Cari produk atau scan barcode... (/ untuk fokus)"
@@ -269,6 +264,7 @@ export default function ProductGrid({
                     onChange={onSearchChange}
                     onSearch={onSearch}
                     isSearching={isSearching}
+                    label="Cari produk atau scan barcode"
                     placeholder="Cari produk atau scan barcode... (tekan / untuk fokus)"
                     inputRef={searchInputRef}
                 />

@@ -5,13 +5,7 @@ import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Modal from "@/Components/UI/Modal";
 import Textarea from "@/Components/UI/Textarea";
-
-const formatPrice = (value) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(Number(value) || 0);
+import { formatCurrency } from "@/Utils/format";
 
 const groupsFor = (product) => product?.modifier_groups || [];
 
@@ -111,14 +105,14 @@ export default function ModifierModal({
             open={show}
             onClose={onClose}
             title={product.title}
-            description={`${formatPrice(basePrice)}${unit?.code ? ` · ${unit.code}` : ""}`}
+            description={`${formatCurrency(basePrice)}${unit?.code ? ` · ${unit.code}` : ""}`}
             size="lg"
             footer={
                 <div className="flex w-full items-center justify-between gap-3">
                     <div>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
                         <p className="text-lg font-semibold text-slate-900 dark:text-white">
-                            {formatPrice(basePrice + delta)}
+                            {formatCurrency(basePrice + delta)}
                         </p>
                     </div>
                     <Button
@@ -144,9 +138,16 @@ export default function ModifierModal({
                     const max = group.selection_type === "single" ? 1 : group.max_select;
 
                     return (
-                        <div key={group.id}>
+                        <div
+                            key={group.id}
+                            role={group.selection_type === "single" ? "radiogroup" : "group"}
+                            aria-labelledby={`modifier-group-${group.id}`}
+                        >
                             <div className="flex items-center gap-2 mb-2">
-                                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                <h3
+                                    id={`modifier-group-${group.id}`}
+                                    className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                >
                                     {group.name}
                                 </h3>
                                 {Number(group.min_select) > 0 && (
@@ -183,7 +184,7 @@ export default function ModifierModal({
                                             <span className="flex items-center gap-2">
                                                 {group.selection_type === "single" ? (
                                                     <Radio
-                                                        
+                                                        aria-label={option.name}
                                                         name={`group-${group.id}`}
                                                         checked={checked}
                                                         disabled={atLimit}
@@ -204,7 +205,7 @@ export default function ModifierModal({
                                             <span className="text-sm text-slate-500 dark:text-slate-400">
                                                 {Number(option.price_delta) === 0
                                                     ? ""
-                                                    : `${Number(option.price_delta) > 0 ? "+" : "-"}${formatPrice(Math.abs(Number(option.price_delta)))}`}
+                                                    : `${Number(option.price_delta) > 0 ? "+" : "-"}${formatCurrency(Math.abs(Number(option.price_delta)))}`}
                                             </span>
                                         </label>
                                     );
