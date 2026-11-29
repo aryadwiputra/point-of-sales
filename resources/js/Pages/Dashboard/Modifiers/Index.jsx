@@ -8,6 +8,7 @@ import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Select from "@/Components/UI/Select";
+import PageHeader from "@/Components/UI/PageHeader";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconAdjustments,
@@ -17,6 +18,7 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 const formatDelta = (value) => {
     const amount = new Intl.NumberFormat("id-ID").format(Math.abs(value));
@@ -25,6 +27,7 @@ const formatDelta = (value) => {
 
 export default function Index({ groups }) {
     const { can } = useAuthorization();
+    const { t } = useTranslation();
     const canCreate = can("modifiers-create");
     const canEdit = can("modifiers-edit");
     const canDelete = can("modifiers-delete");
@@ -165,24 +168,22 @@ export default function Index({ groups }) {
         <>
             <Head title="Modifier Menu" />
 
-            <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Modifier Menu
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Grup opsi seperti ukuran, tingkat gula, dan topping untuk menu F&B.
-                    </p>
-                </div>
-                {canCreate && (
-                    <Button
-                        className="shadow-lg shadow-primary-500/30"
-                        onClick={openCreateGroup}
-                    >
-                        <IconCirclePlus size={18} strokeWidth={1.5} />
-                        Tambah Grup
-                    </Button>
-                )}
+            <div className="mb-6">
+                <PageHeader
+                    title="Modifier Menu"
+                    description="Grup opsi seperti ukuran, tingkat gula, dan topping untuk menu F&B."
+                    actions={
+                        canCreate && (
+                            <Button
+                                className="shadow-lg shadow-primary-500/30"
+                                onClick={openCreateGroup}
+                            >
+                                <IconCirclePlus size={18} strokeWidth={1.5} />
+                                Tambah Grup
+                            </Button>
+                        )
+                    }
+                />
             </div>
 
             {groups.length > 0 ? (
@@ -390,10 +391,10 @@ export default function Index({ groups }) {
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button variant="secondary" onClick={() => setGroupModal(false)}>
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Button>
                         <Button type="submit" loading={groupForm.processing}>
-                            {editingGroup ? "Perbarui" : "Simpan"}
+                            {editingGroup ? t("common.buttons.update") : t("common.buttons.save")}
                         </Button>
                     </div>
                 </form>
@@ -450,10 +451,10 @@ export default function Index({ groups }) {
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button variant="secondary" onClick={() => setOptionModal(false)}>
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Button>
                         <Button type="submit" loading={optionForm.processing}>
-                            {editingOption ? "Perbarui" : "Simpan"}
+                            {editingOption ? t("common.buttons.update") : t("common.buttons.save")}
                         </Button>
                     </div>
                 </form>

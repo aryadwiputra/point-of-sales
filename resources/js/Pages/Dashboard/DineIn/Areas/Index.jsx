@@ -1,5 +1,6 @@
 import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import { Head, router, useForm } from "@inertiajs/react";
 import Button, { IconButton } from "@/Components/UI/Button";
 import {
@@ -9,6 +10,7 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import Table from "@/Components/UI/Table";
+import EmptyState from "@/Components/UI/EmptyState";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Checkbox from "@/Components/UI/Checkbox";
@@ -16,9 +18,11 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ areas }) {
     const { can } = useAuthorization();
+    const { t } = useTranslation();
     const canCreate = can("dine-tables-create");
     const canUpdate = can("dine-tables-access");
     const canDelete = can("dine-tables-access");
@@ -76,17 +80,12 @@ export default function Index({ areas }) {
         <>
             <Head title="Area Dine-In" />
 
-            <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Area Dine-In
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {areas.length} area terdaftar
-                        </p>
-                    </div>
-                    {canCreate && (
+            <PageHeader
+                className="mb-6"
+                title="Area Dine-In"
+                description={`${areas.length} area terdaftar`}
+                actions={
+                    canCreate && (
                         <Button
                             className="shadow-lg shadow-primary-500/30"
                             onClick={openCreate}
@@ -94,25 +93,25 @@ export default function Index({ areas }) {
                             <IconCirclePlus size={18} strokeWidth={1.5} />
                             Tambah Area
                         </Button>
-                    )}
-                </div>
-            </div>
+                    )
+                }
+            />
 
             {areas.length > 0 ? (
                 <Table.Card title={"Data Area"}>
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th className="w-10">No</Table.Th>
                                 <Table.Th>Nama Area</Table.Th>
                                 <Table.Th>Jumlah Meja</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th></Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {areas.map((area, i) => (
-                                <tr
+                                <Table.Tr
                                     className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                     key={area.id}
                                 >
@@ -162,29 +161,26 @@ export default function Index({ areas }) {
                                             )}
                                         </div>
                                     </Table.Td>
-                                </tr>
+                                </Table.Tr>
                             ))}
                         </Table.Tbody>
                     </Table>
                 </Table.Card>
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                        <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Area
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan area dine-in pertama Anda.
-                    </p>
-                    {canCreate && (
-                        <Button onClick={openCreate}>
-                            <IconCirclePlus size={18} />
-                            Tambah Area
-                        </Button>
-                    )}
-                </div>
+                <EmptyState
+                    icon={IconDatabaseOff}
+                    title="Belum Ada Area"
+                    description="Tambahkan area dine-in pertama Anda."
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    action={
+                        canCreate && (
+                            <Button onClick={openCreate}>
+                                <IconCirclePlus size={18} />
+                                Tambah Area
+                            </Button>
+                        )
+                    }
+                />
             )}
 
             <Modal
@@ -224,10 +220,10 @@ export default function Index({ areas }) {
                             variant="secondary"
                             onClick={() => setModalOpen(false)}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Button>
                         <Button type="submit" loading={processing}>
-                            {editingArea ? "Perbarui" : "Simpan"}
+                            {editingArea ? t("common.buttons.update") : t("common.buttons.save")}
                         </Button>
                     </div>
                 </form>

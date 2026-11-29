@@ -4,6 +4,7 @@ import { get, patch, post } from "@/Services/http";
 import toast from "react-hot-toast";
 import { IconRefresh, IconSettings, IconToolsKitchen2 } from "@tabler/icons-react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import StationTabs from "@/Components/Kitchen/StationTabs";
 import TicketCard from "@/Components/Kitchen/TicketCard";
@@ -148,33 +149,32 @@ export default function Index({
             <Head title="Dapur" />
 
             <div className="space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">Dapur</h1>
-                        <p className="text-sm text-slate-600">Papan pesanan dapur diperbarui otomatis setiap 5 detik.</p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        {newCount > 0 ? (
-                            <span className="rounded-full bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
-                                {newCount} tiket baru
-                            </span>
-                        ) : null}
-                        <Button variant="secondary" onClick={fetchBoard}>
-                            <IconRefresh size={16} strokeWidth={1.8} />
-                            Segarkan
-                        </Button>
-                        {canManage ? (
-                            <Link
-                                href={route("kitchen.stations.index")}
-                                className={buttonStyles({ variant: "secondary" })}
-                            >
-                                <IconSettings size={16} strokeWidth={1.8} />
-                                Kelola station
-                            </Link>
-                        ) : null}
-                    </div>
-                </div>
+                <PageHeader
+                    title="Dapur"
+                    description="Papan pesanan dapur diperbarui otomatis setiap 5 detik."
+                    actions={
+                        <>
+                            {newCount > 0 ? (
+                                <span className="rounded-full bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">
+                                    {newCount} tiket baru
+                                </span>
+                            ) : null}
+                            <Button variant="secondary" onClick={fetchBoard}>
+                                <IconRefresh size={16} strokeWidth={1.8} />
+                                Segarkan
+                            </Button>
+                            {canManage ? (
+                                <Link
+                                    href={route("kitchen.stations.index")}
+                                    className={buttonStyles({ variant: "secondary" })}
+                                >
+                                    <IconSettings size={16} strokeWidth={1.8} />
+                                    Kelola station
+                                </Link>
+                            ) : null}
+                        </>
+                    }
+                />
 
                 <StationTabs stations={stations} selectedStationId={stationId} onSelect={setStationId} />
 

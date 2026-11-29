@@ -11,6 +11,7 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
@@ -19,6 +20,7 @@ import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Select from "@/Components/UI/Select";
 import Table from "@/Components/UI/Table";
+import { useTranslation } from "react-i18next";
 
 function Checklist({ items, selected, onToggle, emptyLabel }) {
     if (items.length === 0) {
@@ -61,6 +63,7 @@ export default function Index({
     filters = {},
 }) {
     const { flash } = usePage().props;
+    const { t } = useTranslation();
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [confirmingStation, setConfirmingStation] = useState(null);
@@ -190,32 +193,29 @@ export default function Index({
             <Head title="Station Dapur" />
 
             <div className="space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">Station Dapur</h1>
-                        <p className="text-sm text-slate-600">
-                            Petakan kategori dan produk ke station, lalu tugaskan pengguna dapur.
-                        </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={toggleKitchen}
-                            className={`font-semibold ${
-                                kitchenEnabled
-                                    ? "border-success-300 bg-success-50 text-success-800"
-                                    : "bg-slate-100 text-slate-700"
-                            }`}
-                        >
-                            Kitchen display: {kitchenEnabled ? "Aktif" : "Nonaktif"}
-                        </Button>
-                        <Button onClick={openCreate}>
-                            <IconPlus size={16} strokeWidth={2} />
-                            Tambah station
-                        </Button>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Station Dapur"
+                    description="Petakan kategori dan produk ke station, lalu tugaskan pengguna dapur."
+                    actions={
+                        <>
+                            <Button
+                                variant="secondary"
+                                onClick={toggleKitchen}
+                                className={`font-semibold ${
+                                    kitchenEnabled
+                                        ? "border-success-300 bg-success-50 text-success-800"
+                                        : "bg-slate-100 text-slate-700"
+                                }`}
+                            >
+                                Kitchen display: {kitchenEnabled ? "Aktif" : "Nonaktif"}
+                            </Button>
+                            <Button onClick={openCreate}>
+                                <IconPlus size={16} strokeWidth={2} />
+                                Tambah station
+                            </Button>
+                        </>
+                    }
+                />
 
                 <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
                     <Field label="Outlet" className="w-64">
@@ -254,8 +254,9 @@ export default function Index({
                     </div>
                 ) : null}
 
-                <Table>
-                    <Table.Thead>
+                <Table.Card>
+                    <Table>
+                        <Table.Thead>
                         <Table.Tr>
                             <Table.Th>Station</Table.Th>
                             <Table.Th>Kategori</Table.Th>
@@ -315,7 +316,8 @@ export default function Index({
                             ))
                         )}
                     </Table.Tbody>
-                </Table>
+                    </Table>
+                </Table.Card>
             </div>
 
             <Modal open={modalOpen} onClose={closeModal} title={editing ? "Ubah station" : "Tambah station"} size="2xl">
@@ -424,11 +426,11 @@ export default function Index({
 
                     <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
                         <Button variant="secondary" onClick={closeModal}>
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Button>
                         <Button type="submit" loading={form.processing}>
                             <IconDeviceFloppy size={16} strokeWidth={1.8} />
-                            Simpan
+                            {t("common.buttons.save")}
                         </Button>
                     </div>
                 </form>

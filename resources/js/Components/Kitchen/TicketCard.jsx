@@ -1,11 +1,9 @@
-import React from "react";
 import Button from "@/Components/UI/Button";
 import {
     IconArrowBackUp,
     IconCheck,
     IconClock,
     IconPlayerPlay,
-    IconToolsKitchen2,
 } from "@tabler/icons-react";
 
 const ORDER_TYPE_LABELS = {

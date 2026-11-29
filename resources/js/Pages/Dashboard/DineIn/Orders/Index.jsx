@@ -1,5 +1,8 @@
 import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
+import { dineOrderStatus, statusMeta } from "@/Utils/status";
 import { Head, Link, router } from "@inertiajs/react";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import {
@@ -14,12 +17,12 @@ import PromptDialog from "@/Components/UI/PromptDialog";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 
-const STATUS_CONFIG = {
-    submitted: { label: "Menunggu", color: "bg-warning-100 text-warning-700 dark:bg-warning-900/50 dark:text-warning-400", icon: IconClock },
-    accepted: { label: "Diterima", color: "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400", icon: IconCheck },
-    completed: { label: "Selesai", color: "bg-success-100 text-success-700 dark:bg-success-900/50 dark:text-success-400", icon: IconCheck },
-    rejected: { label: "Ditolak", color: "bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-400", icon: IconX },
-    cancelled: { label: "Dibatalkan", color: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400", icon: IconX },
+const STATUS_ICONS = {
+    submitted: IconClock,
+    accepted: IconCheck,
+    completed: IconCheck,
+    rejected: IconX,
+    cancelled: IconX,
 };
 
 const PAY_CONFIG = {
@@ -65,24 +68,17 @@ export default function Index({ orders }) {
         <>
             <Head title="Pesanan Dine-In" />
 
-            <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Pesanan Dine-In
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {orders.length} pesanan
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Pesanan Dine-In"
+                description={`${orders.length} pesanan`}
+            />
 
             {orders.length > 0 ? (
                 <div className="space-y-4">
                     {orders.map((order) => {
-                        const status = STATUS_CONFIG[order.status] ?? { label: order.status, color: "bg-slate-100 text-slate-500", icon: IconClock };
-                        const StatusIcon = status.icon;
+                        const status = statusMeta(dineOrderStatus, order.status);
+                        const StatusIcon = STATUS_ICONS[order.status] ?? IconClock;
                         const pay = PAY_CONFIG[order.payment_option] ?? { label: order.payment_option, color: "text-slate-500" };
 
                         return (
@@ -97,10 +93,10 @@ export default function Index({ orders }) {
                                                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                                                     {order.table?.name ?? "Meja"}
                                                 </span>
-                                                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                                                <Badge tone={status.tone} className="gap-1 px-2.5 py-0.5 font-medium">
                                                     <StatusIcon size={12} />
                                                     {status.label}
-                                                </span>
+                                                </Badge>
                                             </div>
                                             <div className="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
                                                 <span>{order.item_count} item</span>

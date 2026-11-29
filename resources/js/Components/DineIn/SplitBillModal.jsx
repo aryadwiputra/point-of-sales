@@ -4,13 +4,7 @@ import Modal from "@/Components/UI/Modal";
 import Button from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import toast from "react-hot-toast";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
+import { formatCurrency } from "@/Utils/format";
 
 export default function SplitBillModal({ show, bill, onClose }) {
     const [selected, setSelected] = useState([]);
@@ -70,12 +64,12 @@ export default function SplitBillModal({ show, bill, onClose }) {
                                     {item.product?.title ?? "Produk"}
                                 </span>
                                 <span className="block text-xs text-slate-500">
-                                    {item.qty} × {formatPrice(item.price)}
+                                    {item.qty} × {formatCurrency(item.price)}
                                 </span>
                             </span>
                         </span>
                         <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                            {formatPrice(Number(item.price) * Number(item.qty))}
+                            {formatCurrency(Number(item.price) * Number(item.qty))}
                         </span>
                     </label>
                 ))}
@@ -83,7 +77,7 @@ export default function SplitBillModal({ show, bill, onClose }) {
 
             <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
                 <span className="text-sm text-slate-500">Total pilihan</span>
-                <span className="text-lg font-bold text-slate-900 dark:text-white">{formatPrice(total)}</span>
+                <span className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(total)}</span>
             </div>
 
             <div className="mt-4 flex justify-end gap-3">

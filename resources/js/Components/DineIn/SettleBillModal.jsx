@@ -10,13 +10,7 @@ import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import NumpadModal from "@/Components/POS/NumpadModal";
 import toast from "react-hot-toast";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
+import { formatCurrency } from "@/Utils/format";
 
 export default function SettleBillModal({
     show,
@@ -126,15 +120,15 @@ export default function SettleBillModal({
                     <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>{formatPrice(subtotal)}</span>
+                            <span>{formatCurrency(subtotal)}</span>
                         </div>
                         <div className="flex justify-between">
                             <span>Diskon</span>
-                            <span>- {formatPrice(manualDiscount + pointsDiscount)}</span>
+                            <span>- {formatCurrency(manualDiscount + pointsDiscount)}</span>
                         </div>
                         <div className="mt-1 flex justify-between font-bold">
                             <span>Estimasi Total</span>
-                            <span>{formatPrice(estimatedTotal)}</span>
+                            <span>{formatCurrency(estimatedTotal)}</span>
                         </div>
                     </div>
 
@@ -243,10 +237,10 @@ export default function SettleBillModal({
                                                 onClick={() => setNumpadOpen(true)}
                                                 className="mt-1 !h-auto justify-start px-3 py-3 text-lg font-semibold"
                                             >
-                                                {formatPrice(cashValue)}
+                                                {formatCurrency(cashValue)}
                                             </Button>
                                             <p className="mt-1 text-xs text-slate-500">
-                                                Kembalian: {formatPrice(change)}
+                                                Kembalian: {formatCurrency(change)}
                                             </p>
                                         </div>
                                     ) : paymentMethod === "bank_transfer" ? (
@@ -319,7 +313,7 @@ export default function SettleBillModal({
                                         </div>
                                     ))}
                                     <p className="text-xs text-slate-500">
-                                        Total tender: {formatPrice(activeTenders.reduce((sum, tender) => sum + Number(tender.amount || 0), 0))}
+                                        Total tender: {formatCurrency(activeTenders.reduce((sum, tender) => sum + Number(tender.amount || 0), 0))}
                                     </p>
                                 </div>
                             )}

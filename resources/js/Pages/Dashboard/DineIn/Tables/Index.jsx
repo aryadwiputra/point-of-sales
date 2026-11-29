@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import { Head, router, useForm } from "@inertiajs/react";
 import Button, { IconButton } from "@/Components/UI/Button";
 import {
@@ -8,94 +9,17 @@ import {
     IconPencilCog,
     IconTrash,
     IconDownload,
-    IconQrcode,
-    IconArmchair,
 } from "@tabler/icons-react";
 import Table from "@/Components/UI/Table";
-import Modal from "@/Components/UI/Modal";
+import EmptyState from "@/Components/UI/EmptyState";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
-import Select from "@/Components/UI/Select";
-import Checkbox from "@/Components/UI/Checkbox";
-import Field from "@/Components/UI/Field";
-import Input from "@/Components/UI/Input";
 import OpenTableModal from "@/Components/DineIn/OpenTableModal";
 import BillDrawer from "@/Components/DineIn/BillDrawer";
+import FloorMap from "@/Components/DineIn/FloorMap";
+import TableFilters from "@/Components/DineIn/TableFilters";
+import TableFormModal from "@/Components/DineIn/TableFormModal";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
-
-const GRID_SIZE = 40;
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
-
-function TableShape({ table, onDragStart, isSelected, onClick }) {
-    const { shape, name, is_active, occupancy } = table;
-    const occupied = Boolean(occupancy);
-    const colorClass = !is_active
-        ? "fill-slate-200 dark:fill-slate-700"
-        : occupied
-          ? "fill-warning-200 dark:fill-warning-800"
-          : isSelected
-            ? "fill-primary-500"
-            : "fill-primary-200 dark:fill-primary-800";
-    const textClass = is_active
-        ? "text-slate-700 dark:text-slate-200"
-        : "text-slate-400 dark:text-slate-500";
-
-    const dragProps = onDragStart
-        ? { draggable: true, onDragStart: (e) => onDragStart(e, table) }
-        : {};
-
-    return (
-        <g
-            {...dragProps}
-            role="button"
-            tabIndex={0}
-            aria-label={`${name}, ${is_active ? "aktif" : "nonaktif"}`}
-            aria-pressed={isSelected}
-            onClick={() => onClick && onClick(table)}
-            onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    onClick?.(table);
-                }
-            }}
-            className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-        >
-            {shape === "circle" ? (
-                <circle
-                    cx={table.pos_x * GRID_SIZE + GRID_SIZE / 2}
-                    cy={table.pos_y * GRID_SIZE + GRID_SIZE / 2}
-                    r={GRID_SIZE / 2 - 2}
-                    className={`${colorClass} ${isSelected ? "stroke-primary-600 dark:stroke-primary-400" : "stroke-slate-300 dark:stroke-slate-600"} stroke-2 transition-colors`}
-                />
-            ) : (
-                <rect
-                    x={table.pos_x * GRID_SIZE + 1}
-                    y={table.pos_y * GRID_SIZE + 1}
-                    width={GRID_SIZE - 2}
-                    height={GRID_SIZE - 2}
-                    rx={4}
-                    className={`${colorClass} ${isSelected ? "stroke-primary-600 dark:stroke-primary-400" : "stroke-slate-300 dark:stroke-slate-600"} stroke-2 transition-colors`}
-                />
-            )}
-            <text
-                x={table.pos_x * GRID_SIZE + GRID_SIZE / 2}
-                y={table.pos_y * GRID_SIZE + GRID_SIZE / 2}
-                textAnchor="middle"
-                dominantBaseline="central"
-                className={`${textClass} text-xs font-semibold pointer-events-none select-none`}
-                fontSize={10}
-            >
-                {name}
-            </text>
-        </g>
-    );
-}
 
 export default function Index({
     tables,
@@ -254,32 +178,43 @@ export default function Index({
     const handleFilterArea = (areaId) => applyFilters(areaId, filterStatus);
     const handleFilterStatus = (status) => applyFilters(filterArea, status);
 
+    const applyOccupancy = (value) => {
+        router.get(
+            route("dine-tables.index"),
+            {
+                ...(filterArea ? { area_id: filterArea } : {}),
+                ...(filterStatus !== "all" ? { is_active: filterStatus } : {}),
+                ...(value !== "all" ? { occupancy: value } : {}),
+            },
+            { preserveScroll: true, preserveState: true }
+        );
+    };
+
+    const handleSelectTable = (table) => {
+        setSelectedTable(table);
+        const session = sessionsById[table.id];
+        if (session && canProcessBills) {
+            setActiveSessionId(session.id);
+            setSelectedBillId(
+                (session.bills ?? []).find((bill) => bill.status === "open")?.id ?? null
+            );
+        }
+    };
+
     const downloadQr = (table) => {
         window.open(route("dine-tables.qr", table.id), "_blank");
     };
-
-    const tablesByArea = {};
-    tables.forEach((t) => {
-        const key = t.dine_area_id || "unassigned";
-        if (!tablesByArea[key]) tablesByArea[key] = [];
-        tablesByArea[key].push(t);
-    });
 
     return (
         <>
             <Head title="Meja Dine-In" />
 
-            <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div className="min-w-0">
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Meja Dine-In
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {tables.length} meja ditampilkan
-                        </p>
-                    </div>
-                    <div className="flex w-full sm:w-auto flex-wrap gap-2">
+            <PageHeader
+                className="mb-6"
+                title="Meja Dine-In"
+                description={`${tables.length} meja ditampilkan`}
+                actions={
+                    <>
                         <Button
                             variant="secondary"
                             onClick={() => setActiveView(activeView === "grid" ? "list" : "grid")}
@@ -295,219 +230,80 @@ export default function Index({
                                 Tambah Meja
                             </Button>
                         )}
-                    </div>
-                </div>
-            </div>
+                    </>
+                }
+            />
 
             {canAccess && (
-                <div className="mb-4 flex flex-col gap-3">
-                    <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter area meja">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            aria-pressed={!filterArea}
-                            onClick={() => handleFilterArea("")}
-                            className={`min-h-11 px-3 ${
-                                !filterArea
-                                    ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
-                                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                            }`}
-                        >
-                            Semua
-                        </Button>
-                        {areas.map((area) => (
-                            <Button
-                                key={area.id}
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                aria-pressed={filterArea == area.id}
-                                onClick={() => handleFilterArea(area.id)}
-                                className={`min-h-11 px-3 ${
-                                    filterArea == area.id
-                                        ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
-                                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                                }`}
-                            >
-                                {area.name}
-                            </Button>
-                        ))}
-                    </div>
-                    <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter status meja">
-                        {[['all', 'Semua status'], ['active', 'Aktif'], ['inactive', 'Nonaktif']].map(([status, label]) => (
-                            <Button
-                                key={status}
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                aria-pressed={filterStatus === status}
-                                onClick={() => handleFilterStatus(status)}
-                                className={`min-h-11 px-3 ${
-                                    filterStatus === status
-                                        ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                                }`}
-                            >
-                                {label}
-                            </Button>
-                        ))}
-                    </div>
-                    <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter okupansi meja">
-                        {[["all", "Semua okupansi"], ["available", "Tersedia"], ["occupied", "Terisi"]].map(([value, label]) => (
-                            <Button
-                                key={value}
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                aria-pressed={(filters?.occupancy ?? "all") === value}
-                                onClick={() =>
-                                    router.get(
-                                        route("dine-tables.index"),
-                                        {
-                                            ...(filterArea ? { area_id: filterArea } : {}),
-                                            ...(filterStatus !== "all" ? { is_active: filterStatus } : {}),
-                                            ...(value !== "all" ? { occupancy: value } : {}),
-                                        },
-                                        { preserveScroll: true, preserveState: true }
-                                    )
-                                }
-                                className={`min-h-11 px-3 ${
-                                    (filters?.occupancy ?? "all") === value
-                                        ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
-                                        : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
-                                }`}
-                            >
-                                {label}
-                            </Button>
-                        ))}
-                    </div>
-                </div>
+                <TableFilters
+                    areas={areas}
+                    filterArea={filterArea}
+                    filterStatus={filterStatus}
+                    filters={filters}
+                    onFilterArea={handleFilterArea}
+                    onFilterStatus={handleFilterStatus}
+                    onOccupancy={applyOccupancy}
+                />
             )}
 
             {tables.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                        <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        {filterArea || filterStatus !== "all" ? "Tidak Ada Meja yang Cocok" : "Belum Ada Meja"}
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 text-center px-4">
-                        {filterArea || filterStatus !== "all" ? "Coba ubah filter area atau status." : "Tambahkan meja dine-in pertama Anda."}
-                    </p>
-                    {canCreate && !filterArea && filterStatus === "all" && (
-                        <Button onClick={openCreate}>
-                            <IconCirclePlus size={18} />
-                            Tambah Meja
-                        </Button>
-                    )}
-                </div>
+                <EmptyState
+                    icon={IconDatabaseOff}
+                    title={
+                        filterArea || filterStatus !== "all"
+                            ? "Tidak Ada Meja yang Cocok"
+                            : "Belum Ada Meja"
+                    }
+                    description={
+                        filterArea || filterStatus !== "all"
+                            ? "Coba ubah filter area atau status."
+                            : "Tambahkan meja dine-in pertama Anda."
+                    }
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    action={
+                        canCreate &&
+                        !filterArea &&
+                        filterStatus === "all" && (
+                            <Button onClick={openCreate}>
+                                <IconCirclePlus size={18} />
+                                Tambah Meja
+                            </Button>
+                        )
+                    }
+                />
             ) : activeView === "grid" ? (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 overflow-x-auto">
-                    <svg
-                        ref={svgRef}
-                        viewBox={`0 0 ${gridWidth * GRID_SIZE} ${gridHeight * GRID_SIZE}`}
-                        className="w-full min-h-[500px] bg-slate-50 dark:bg-slate-800 rounded-xl"
-                        onDrop={handleDrop}
-                        onDragOver={handleDragOver}
-                    >
-                        {Array.from({ length: gridWidth }, (_, col) =>
-                            Array.from({ length: gridHeight }, (_, row) => (
-                                <rect
-                                    key={`${col}-${row}`}
-                                    x={col * GRID_SIZE}
-                                    y={row * GRID_SIZE}
-                                    width={GRID_SIZE}
-                                    height={GRID_SIZE}
-                                    className="fill-transparent stroke-slate-200 dark:stroke-slate-700"
-                                    strokeWidth={0.5}
-                                />
-                            ))
-                        )}
-                        {tables.map((table) => (
-                            <TableShape
-                                key={table.id}
-                                table={table}
-                                onDragStart={canUpdate ? handleDragStart : null}
-                                isSelected={selectedTable?.id === table.id}
-                                onClick={(t) => {
-                                    setSelectedTable(t);
-                                    const session = sessionsById[t.id];
-                                    if (session && canProcessBills) {
-                                        setActiveSessionId(session.id);
-                                        setSelectedBillId(
-                                            (session.bills ?? []).find((bill) => bill.status === "open")?.id ?? null
-                                        );
-                                    }
-                                }}
-                            />
-                        ))}
-                    </svg>
-                    {selectedTable && (
-                        <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3" aria-live="polite">
-                            <div>
-                                <p className="font-medium text-slate-800 dark:text-slate-200">{selectedTable.name}</p>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    {selectedTable.area?.name ?? "Tanpa area"} · {selectedTable.capacity} orang ·{" "}
-                                    {selectedTable.occupancy
-                                        ? `Terisi · ${selectedTable.occupancy.guest_count ?? "-"} tamu · ${formatPrice(selectedTable.occupancy.running_total)}`
-                                        : selectedTable.is_active
-                                          ? "Tersedia"
-                                          : "Nonaktif"}
-                                </p>
-                            </div>
-                            <div className="flex gap-2">
-                                {canProcessBills && !selectedTable.occupancy && selectedTable.is_active && (
-                                    <Button
-                                        variant="secondary"
-                                        onClick={() => setOpenTableTarget(selectedTable)}
-                                        className="min-h-11 border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-900/50 dark:text-success-300"
-                                    >
-                                        <IconArmchair size={16} />
-                                        Buka Meja
-                                    </Button>
-                                )}
-                                {canAccess && (
-                                    <Button
-                                        variant="secondary"
-                                        onClick={() => downloadQr(selectedTable)}
-                                        className="min-h-11 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                    >
-                                        <IconQrcode size={16} />
-                                        QR Meja
-                                    </Button>
-                                )}
-                                {canUpdate && (
-                                    <Button
-                                        variant="secondary"
-                                        onClick={() => openEdit(selectedTable)}
-                                        className="min-h-11 border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-300"
-                                    >
-                                        <IconPencilCog size={16} />
-                                        Edit
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                    )}
-                    {canUpdate && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Pilih meja untuk melihat aksi. Seret meja untuk memindahkan atau atur posisi melalui Edit.</p>}
-                </div>
+                <FloorMap
+                    tables={tables}
+                    gridWidth={gridWidth}
+                    gridHeight={gridHeight}
+                    svgRef={svgRef}
+                    canUpdate={canUpdate}
+                    canAccess={canAccess}
+                    canProcessBills={canProcessBills}
+                    selectedTable={selectedTable}
+                    onDragStart={canUpdate ? handleDragStart : null}
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onSelect={handleSelectTable}
+                    onOpenTable={setOpenTableTarget}
+                    onDownloadQr={downloadQr}
+                    onEdit={openEdit}
+                />
             ) : tables.length > 0 ? (
                 <Table.Card title={"Daftar Meja"}>
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Meja</Table.Th>
                                 <Table.Th>Area</Table.Th>
                                 <Table.Th>Kapasitas</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th></Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {tables.map((table) => (
-                                <tr
+                                <Table.Tr
                                     className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                     key={table.id}
                                 >
@@ -574,117 +370,41 @@ export default function Index({
                                             )}
                                         </div>
                                     </Table.Td>
-                                </tr>
+                                </Table.Tr>
                             ))}
                         </Table.Tbody>
                     </Table>
                 </Table.Card>
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                        <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Meja
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan meja dine-in pertama Anda.
-                    </p>
-                    {canCreate && (
-                        <Button onClick={openCreate}>
-                            <IconCirclePlus size={18} />
-                            Tambah Meja
-                        </Button>
-                    )}
-                </div>
+                <EmptyState
+                    icon={IconDatabaseOff}
+                    title="Belum Ada Meja"
+                    description="Tambahkan meja dine-in pertama Anda."
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    action={
+                        canCreate && (
+                            <Button onClick={openCreate}>
+                                <IconCirclePlus size={18} />
+                                Tambah Meja
+                            </Button>
+                        )
+                    }
+                />
             )}
 
-            <Modal
+            <TableFormModal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                title={editingTable ? `Edit Meja: ${editingTable.name}` : "Tambah Meja"}
-                size="2xl"
-            >
-                <form onSubmit={submit} className="space-y-4">
-                    <Field label="Nama Meja" error={errors.name} required>
-                        <Input
-                            value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
-                            placeholder="Contoh: M1, Outdoor-1"
-                            required
-                        />
-                    </Field>
-                    <Field label="Area" error={errors.dine_area_id}>
-                        <Select
-                            value={data.dine_area_id}
-                            onChange={(e) => setData("dine_area_id", e.target.value)}
-                        >
-                            <option value="">Tanpa Area</option>
-                            {areas.map((area) => (
-                                <option key={area.id} value={area.id}>
-                                    {area.name}
-                                </option>
-                            ))}
-                        </Select>
-                    </Field>
-                    <div className="grid grid-cols-2 gap-4">
-                        <Field label="Kapasitas (org)" error={errors.capacity}>
-                            <Input
-                                type="number"
-                                min="1"
-                                value={data.capacity}
-                                onChange={(e) => setData("capacity", parseInt(e.target.value) || 1)}
-                            />
-                        </Field>
-                        <Field label="Bentuk">
-                            <Select
-                                value={data.shape}
-                                onChange={(e) => setData("shape", e.target.value)}
-                            >
-                                <option value="square">Kotak</option>
-                                <option value="circle">Bulat</option>
-                            </Select>
-                        </Field>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <Field label="Posisi X" error={errors.pos_x}>
-                            <Input
-                                type="number"
-                                min="0"
-                                max={gridWidth - 1}
-                                value={data.pos_x}
-                                onChange={(e) => setData("pos_x", parseInt(e.target.value) || 0)}
-                            />
-                        </Field>
-                        <Field label="Posisi Y" error={errors.pos_y}>
-                            <Input
-                                type="number"
-                                min="0"
-                                max={gridHeight - 1}
-                                value={data.pos_y}
-                                onChange={(e) => setData("pos_y", parseInt(e.target.value) || 0)}
-                            />
-                        </Field>
-                    </div>
-                    <label className="flex items-center gap-3 cursor-pointer">
-                        <Checkbox
-                            checked={data.is_active}
-                            onChange={(e) => setData("is_active", e.target.checked)}
-                        />
-                        <span className="text-sm text-slate-700 dark:text-slate-300">
-                            Meja aktif
-                        </span>
-                    </label>
-                    <div className="flex justify-end gap-3 pt-2">
-                        <Button variant="secondary" onClick={() => setModalOpen(false)}>
-                            Batal
-                        </Button>
-                        <Button type="submit" loading={processing}>
-                            {editingTable ? "Perbarui" : "Simpan"}
-                        </Button>
-                    </div>
-                </form>
-            </Modal>
+                editingTable={editingTable}
+                data={data}
+                setData={setData}
+                errors={errors}
+                processing={processing}
+                onSubmit={submit}
+                areas={areas}
+                gridWidth={gridWidth}
+                gridHeight={gridHeight}
+            />
 
             <ConfirmDialog
                 open={Boolean(confirmingTable)}

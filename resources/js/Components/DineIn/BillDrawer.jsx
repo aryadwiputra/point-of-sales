@@ -14,13 +14,8 @@ import MergeTableModal from "@/Components/DineIn/MergeTableModal";
 import MoveTableModal from "@/Components/DineIn/MoveTableModal";
 import SettleBillModal from "@/Components/DineIn/SettleBillModal";
 import toast from "react-hot-toast";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
+import { formatCurrency } from "@/Utils/format";
+import { dineBillStatus, statusMeta } from "@/Utils/status";
 
 const durationFor = (openedAt) => {
     if (!openedAt) return "-";
@@ -125,10 +120,10 @@ export default function BillDrawer({
                                     }`}
                                 >
                                     <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                        Bill {bill.sequence} · {bill.status} · {(bill.items ?? []).length} item
+                                        Bill {bill.sequence} · {statusMeta(dineBillStatus, bill.status).label} · {(bill.items ?? []).length} item
                                     </span>
                                     <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                        {formatPrice(bill.grand_total)}
+                                        {formatCurrency(bill.grand_total)}
                                     </span>
                                 </Button>
                             ))}
@@ -170,12 +165,12 @@ export default function BillDrawer({
                                                     <p className="text-[11px] italic text-slate-500">Catatan: {item.note}</p>
                                                 )}
                                                 <p className="text-xs text-slate-500">
-                                                    {item.qty} × {formatPrice(item.price)}
+                                                    {item.qty} × {formatCurrency(item.price)}
                                                 </p>
                                             </div>
                                             <div className="text-right">
                                                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                    {formatPrice(Number(item.price) * Number(item.qty))}
+                                                    {formatCurrency(Number(item.price) * Number(item.qty))}
                                                 </p>
                                                 {!item.voided_at && selectedBill.status === "open" && (
                                                     <Button
