@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo } from "@/Components/Brand/Logo";
 import Button from "@/Components/UI/Button";
 import StepShell from "./Steps/StepShell";
 import StoreStep from "./Steps/StoreStep";
@@ -225,11 +225,8 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
 
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
                 <div className="w-full max-w-2xl">
-                    <div className="flex items-center gap-3 mb-8 justify-center">
-                        <BrandMark size={38} />
-                        <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Dikasir
-                        </span>
+                    <div className="flex items-center mb-8 justify-center">
+                        <BrandLogo height={56} />
                     </div>
 
                     <div className="flex justify-center gap-1 mb-4">

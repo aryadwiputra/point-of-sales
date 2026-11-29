@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
 import AuthBotGuardFields from "@/Components/AuthBotGuardFields";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo } from "@/Components/Brand/Logo";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
@@ -47,7 +47,7 @@ export default function Register({ botGuard }) {
                 {/* Left - Decoration */}
                 <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-12">
                     <div className="max-w-md text-center text-white">
-                        <BrandMark size={96} tone="white" className="mx-auto mb-8" />
+                        <BrandLogo height={80} tone="white" className="mx-auto mb-8" />
                         <h2 className="text-3xl font-bold mb-4">
                             Bergabung Bersama Kami
                         </h2>
@@ -83,12 +83,9 @@ export default function Register({ botGuard }) {
                         <div className="mb-8">
                             <Link
                                 href="/"
-                                className="inline-flex items-center gap-2.5 mb-6"
+                                className="inline-flex items-center mb-6"
                             >
-                                <BrandMark size={34} />
-                                <span className="text-xl font-bold text-slate-900 dark:text-white">
-                                    Dikasir
-                                </span>
+                                <BrandLogo height={48} />
                             </Link>
                             <PageHeader
                                 title="Buat Akun Baru"

@@ -4,7 +4,7 @@ import LinkItem from "./LinkItem";
 import LinkItemDropdown from "./LinkItemDropdown";
 import Menu from "@/Utils/Menu";
 import { resolveActiveHref } from "@/Utils/activeMenu";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo, BrandMark } from "@/Components/Brand/Logo";
 
 let lastSidebarScrollTop = 0;
 
@@ -40,14 +40,9 @@ export default function Sidebar({ sidebarOpen }) {
             {/* Logo */}
             <div className="flex items-center justify-center h-16 border-b border-slate-100 dark:border-slate-800">
                 {sidebarOpen ? (
-                    <div className="flex items-center gap-2.5">
-                        <BrandMark size={28} />
-                        <span className="text-xl font-bold text-slate-800 dark:text-white truncate">
-                            Dikasir
-                        </span>
-                    </div>
+                    <BrandLogo height={46} />
                 ) : (
-                    <BrandMark size={30} />
+                    <BrandMark size={32} />
                 )}
             </div>
 

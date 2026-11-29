@@ -19,7 +19,7 @@ import {
 } from "@tabler/icons-react";
 import Notification from "@/Components/App/Notification";
 import { IconButton } from "@/Components/UI/Button";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo, BrandMark } from "@/Components/Brand/Logo";
 import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
 import {
@@ -106,11 +106,9 @@ export default function POSLayout({ children }) {
                     </IconButton>
 
                     {/* Logo */}
-                    <Link href={route("dashboard")} className="flex items-center gap-2.5">
-                        <BrandMark size={28} />
-                        <span className="hidden sm:block text-lg font-bold text-slate-800 dark:text-white">
-                            Dikasir
-                        </span>
+                    <Link href={route("dashboard")} className="flex items-center">
+                        <BrandLogo height={40} className="hidden sm:block" />
+                        <BrandMark size={28} className="sm:hidden" />
                     </Link>
 
                     {/* Divider */}

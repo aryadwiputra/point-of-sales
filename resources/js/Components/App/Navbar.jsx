@@ -13,7 +13,7 @@ import Menu from "@/Utils/Menu";
 import Notification from "./Notification";
 import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo } from "@/Components/Brand/Logo";
 import { IconButton } from "@/Components/UI/Button";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
@@ -70,11 +70,8 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 </IconButton>
 
                 {/* Mobile Logo */}
-                <div className="md:hidden flex items-center gap-2">
-                    <BrandMark size={26} />
-                    <span className="text-lg font-bold text-slate-800 dark:text-white">
-                        Dikasir
-                    </span>
+                <div className="md:hidden flex items-center">
+                    <BrandLogo height={40} />
                 </div>
 
                 {/* Current Page Title */}

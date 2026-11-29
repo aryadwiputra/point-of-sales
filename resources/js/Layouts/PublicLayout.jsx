@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { IconStar } from "@tabler/icons-react";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo } from "@/Components/Brand/Logo";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
 
@@ -17,11 +17,8 @@ export default function PublicLayout({ children, active = "" }) {
             {/* ============ NAVBAR ============ */}
             <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
                 <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-                    <Link href="/" className="flex items-center gap-2.5">
-                        <BrandMark size={26} />
-                        <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                            Dikasir
-                        </span>
+                    <Link href="/" className="flex items-center">
+                        <BrandLogo height={40} />
                     </Link>
 
                     <div className="hidden md:flex items-center gap-7">
@@ -74,15 +71,10 @@ export default function PublicLayout({ children, active = "" }) {
             {/* ============ FOOTER ============ */}
             <footer className="py-10 px-6 border-t border-slate-200 dark:border-slate-800">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-3">
-                        <BrandMark size={30} />
-                        <div>
-                            <div className="font-semibold text-slate-700 dark:text-slate-300">
-                                Dikasir
-                            </div>
-                            <div className="text-xs text-slate-500">
-                                Sistem kasir open source untuk UMKM
-                            </div>
+                    <div className="flex items-center gap-4">
+                        <BrandLogo height={38} />
+                        <div className="text-xs text-slate-500">
+                            Sistem kasir open source untuk UMKM
                         </div>
                     </div>
 

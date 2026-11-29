@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Head, Link, useForm } from "@inertiajs/react";
-import { BrandMark } from "@/Components/Brand/Logo";
+import { BrandLogo } from "@/Components/Brand/Logo";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
@@ -38,12 +38,9 @@ export default function ForgotPassword({ status, botGuard }) {
                         <div className="mb-8">
                             <Link
                                 href="/"
-                                className="inline-flex items-center gap-2.5 mb-6"
+                                className="inline-flex items-center mb-6"
                             >
-                                <BrandMark size={34} />
-                                <span className="text-xl font-bold text-slate-900 dark:text-white">
-                                    Dikasir
-                                </span>
+                                <BrandLogo height={48} />
                             </Link>
                             <PageHeader
                                 title="Reset Password"

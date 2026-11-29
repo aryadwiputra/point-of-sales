@@ -1,21 +1,49 @@
-const MARK_BOWL =
-    "M50 126a58 58 0 1 0 116 0 58 58 0 1 0-116 0zM82 126a26 26 0 1 0 52 0 26 26 0 1 0-52 0z";
-const MARK_STEM = "M146 44h36v148h-36z";
-const MARK_TEETH = "M146 192h36l-6 12-6-12-6 12-6-12-6 12-6-12z";
+const MARK_SYMBOL =
+    "M36 64A28 28 0 0 1 64 36H192A28 28 0 0 1 220 64V214L197 196L174 214L151 196L128 214L105 196L82 214L59 196L36 214ZM78.81 129.19L111.42 161.77L112.76 162.8L113.48 163.25L114.99 164L116.59 164.54L117.41 164.74L119.08 164.97L119.92 165L120.77 164.98L122.44 164.77L124.08 164.34L124.87 164.05L126.39 163.32L127.11 162.88L128.46 161.87L129.08 161.3L130.21 160.05L182.21 94.05L161.79 77.95L118.84 132.46L97.19 110.81L78.81 129.19Z";
 
+const WORDMARK = [
+    {
+        x: 0,
+        d: "M647 0H261V261H631Q779 261 876.5 315Q974 369 1022.5 477Q1071 585 1071 746Q1071 907 1022.5 1014.5Q974 1122 877 1175.5Q780 1229 634 1229H254V1490H652Q877 1490 1039.5 1400Q1202 1310 1290 1143Q1378 976 1378 746Q1378 515 1290 348Q1202 181 1038.5 90.5Q875 0 647 0ZM428 1490V0H122V1490Z",
+    },
+    {
+        x: 1414.04,
+        d: "M115 0V1084H412V0ZM263 1222Q192 1222 144 1267Q96 1312 96 1378Q96 1444 144 1488.5Q192 1533 262 1533Q333 1533 381 1488.5Q429 1444 429 1378Q429 1312 381 1267Q333 1222 263 1222Z",
+    },
+    {
+        x: 1899.08,
+        d: "M384 315V668H421L789 1084H1135L655 539H586ZM115 0V1490H412V0ZM809 0L474 473L671 682L1157 0Z",
+    },
+    {
+        x: 3012.12,
+        d: "M433 -19Q327 -19 244 17Q161 53 113.5 125Q66 197 66 304Q66 396 99.5 457Q133 518 191.5 555Q250 592 325 611.5Q400 631 482 639Q579 648 637 657Q695 666 721.5 683.5Q748 701 748 736V742Q748 785 727.5 816Q707 847 668 864.5Q629 882 574 882Q518 882 476 864.5Q434 847 408.5 817Q383 787 375 748L99 768Q115 872 177 947Q239 1022 341 1062Q443 1102 579 1102Q679 1102 764 1079Q849 1056 911.5 1009.5Q974 963 1008.5 894Q1043 825 1043 732V0H756V152H750Q722 100 679 61.5Q636 23 575.5 2Q515 -19 433 -19ZM516 188Q587 188 639.5 215Q692 242 721 288Q750 334 750 392V505Q737 497 713 490Q689 483 659 476.5Q629 470 596.5 465Q564 460 533 455Q481 448 439.5 431Q398 414 374 385Q350 356 350 313Q350 273 371 245Q392 217 429.5 202.5Q467 188 516 188Z",
+    },
+    {
+        x: 4128.16,
+        d: "M556 -24Q420 -24 314 16.5Q208 57 143.5 134Q79 211 65 320L350 341Q364 269 416 230Q468 191 557 191Q641 191 689 222.5Q737 254 737 304Q737 347 701.5 373.5Q666 400 597 414L408 451Q251 483 171 561.5Q91 640 91 763Q91 867 147.5 943Q204 1019 306.5 1060.5Q409 1102 548 1102Q683 1102 783 1061.5Q883 1021 941.5 947Q1000 873 1011 771L741 750Q733 811 684 850.5Q635 890 555 890Q480 890 433.5 858.5Q387 827 387 778Q387 736 420.5 708.5Q454 681 523 667L723 628Q884 595 961.5 523Q1039 451 1039 333Q1039 225 977 145Q915 65 806.5 20.5Q698 -24 556 -24Z",
+    },
+    {
+        x: 5189.2,
+        d: "M115 0V1084H412V0ZM263 1222Q192 1222 144 1267Q96 1312 96 1378Q96 1444 144 1488.5Q192 1533 262 1533Q333 1533 381 1488.5Q429 1444 429 1378Q429 1312 381 1267Q333 1222 263 1222Z",
+    },
+    {
+        x: 5674.24,
+        d: "M115 0V1084H402V897H409Q438 996 505 1045Q572 1094 671 1094Q696 1094 720 1092.5Q744 1091 763 1088V830Q745 834 708 837Q671 840 635 840Q571 840 520 811.5Q469 783 440.5 729.5Q412 676 412 601V0Z",
+    },
+];
 
 const TONES = {
     brand: {
-        mark: "fill-primary-600 dark:fill-primary-400",
-        teeth: "fill-accent-500 dark:fill-accent-400",
+        symbol: "fill-primary-600 dark:fill-primary-400",
+        wordmark: "fill-slate-900 dark:fill-white",
     },
     mono: {
-        mark: "fill-current",
-        teeth: "fill-current",
+        symbol: "fill-current",
+        wordmark: "fill-current",
     },
     white: {
-        mark: "fill-white",
-        teeth: "fill-white",
+        symbol: "fill-white",
+        wordmark: "fill-white",
     },
 };
 
@@ -32,9 +60,40 @@ export function BrandMark({ size = 32, tone = "brand", className = "" }) {
             aria-label="Dikasir"
             className={className}
         >
-            <path fillRule="evenodd" className={colors.mark} d={MARK_BOWL} />
-            <path className={colors.mark} d={MARK_STEM} />
-            <path className={colors.teeth} d={MARK_TEETH} />
+            <path fillRule="evenodd" className={colors.symbol} d={MARK_SYMBOL} />
+        </svg>
+    );
+}
+
+export function BrandLogo({ height = 44, tone = "brand", className = "" }) {
+    const colors = TONES[tone] ?? TONES.brand;
+    const width = Math.round((height * 664) / 256);
+
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 664 256"
+            width={width}
+            height={height}
+            role="img"
+            aria-label="Dikasir"
+            className={className}
+        >
+            <g transform="translate(12 0)">
+                <path
+                    fillRule="evenodd"
+                    className={colors.symbol}
+                    d={MARK_SYMBOL}
+                />
+            </g>
+            <g
+                transform="translate(286 162) scale(0.051007 -0.051007)"
+                className={colors.wordmark}
+            >
+                {WORDMARK.map((glyph) => (
+                    <path key={glyph.x} transform={`translate(${glyph.x} 0)`} d={glyph.d} />
+                ))}
+            </g>
         </svg>
     );
 }
