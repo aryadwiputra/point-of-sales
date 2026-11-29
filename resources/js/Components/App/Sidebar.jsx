@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePage } from "@inertiajs/react";
+import { IconHeartFilled } from "@tabler/icons-react";
 import LinkItem from "./LinkItem";
 import LinkItemDropdown from "./LinkItemDropdown";
 import Menu from "@/Utils/Menu";
@@ -118,6 +119,22 @@ export default function Sidebar({ sidebarOpen }) {
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800">
                     <p className="text-[10px] text-slate-400 dark:text-slate-600 text-center">
                         Dikasir {appVersion}
+                    </p>
+                    <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-600 flex items-center justify-center gap-1">
+                        <span>Built with love</span>
+                        <IconHeartFilled
+                            size={10}
+                            aria-hidden="true"
+                            className="text-rose-500"
+                        />
+                        <a
+                            href="https://aryadwip.com"
+                            target="_blank"
+                            rel="author noopener noreferrer"
+                            className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                        >
+                            Arya Dwi Putra
+                        </a>
                     </p>
                 </div>
             )}
