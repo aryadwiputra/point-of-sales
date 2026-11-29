@@ -7,3 +7,10 @@
 @import 'tailwindcss/utilities';
 
 /* Google Fonts - loaded via HTML head for better performance */
+
+/* Smooth in-page anchor scrolling (chip nav on /fitur, roadmap jumps) */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
