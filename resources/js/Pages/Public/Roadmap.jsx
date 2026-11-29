@@ -22,6 +22,7 @@ import {
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
 
 const RELEASES = [
+    { version: "v3.1.1", date: "2026-11-29" },
     { version: "v3.1.0", date: "2026-11-29" },
     { version: "v3.0.3", date: "2026-09-27" },
     { version: "v3.0.2", date: "2026-09-18" },

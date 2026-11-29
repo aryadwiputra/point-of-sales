@@ -583,6 +583,14 @@
             "ctaContribute": "Mulai berkontribusi",
             "releases": [
                 {
+                    "tag": "Perbaikan",
+                    "items": [
+                        "Demo data Cafeatrya untuk coffee shop dan eatery",
+                        "Foto menu lokal dan kredit di repositori",
+                        "Cetak struk dan invoice kembali normal"
+                    ]
+                },
+                {
                     "tag": "Rilis besar",
                     "items": [
                         "Kitchen Display System dan stasiun dapur",

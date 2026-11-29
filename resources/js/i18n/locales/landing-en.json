@@ -583,6 +583,14 @@
             "ctaContribute": "Start contributing",
             "releases": [
                 {
+                    "tag": "Fix release",
+                    "items": [
+                        "Cafeatrya coffee shop and eatery demo data",
+                        "Local menu photos and credits in the repository",
+                        "Receipt and invoice printing restored"
+                    ]
+                },
+                {
                     "tag": "Major release",
                     "items": [
                         "Kitchen Display System and stations",

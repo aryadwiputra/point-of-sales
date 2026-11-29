@@ -5,6 +5,19 @@ All notable application releases are listed here. Git tags using the same
 
 ## [Unreleased]
 
+## [v3.1.1] - 2026-11-29
+
+### Changed
+
+- **Demo dataset rebuilt for F&B**: the demo now follows one brand, Cafeatrya, a coffee shop and eatery with three Bogor outlets (Tajurhalang, Cibinong, Bogor Tengah) plus a central kitchen. The mixed retail catalogue is gone; the demo ships 47 menu items across coffee, non-coffee, snacks, mains, desserts, raw materials, and retail, along with modifier groups, kitchen stations and KDS routing, multi-area dine-in tables, batch expiries, composite recipes, cross-outlet transactions, catering receivables, and Bogor suppliers and customers.
+- Demo menu photos are now curated local files in `database/seeders/assets/menu/` with a `CREDITS.md` manifest, so `seed:demo` runs offline instead of downloading images from Unsplash.
+- Demo store settings use `updateOrCreate`, so re-seeding refreshes the store profile instead of keeping stale values.
+- `docs/demo-data.md`, `docs/getting-started.md`, `docs/multi-outlet.md`, `README.md`, and `AGENTS.md` describe the Cafeatrya dataset and the new `TJH`/`CBN`/`BGT` outlet codes and staff accounts.
+
+### Fixed
+
+- Receipt, invoice, and shipping PDFs eager load transaction detail modifiers; printing a document no longer throws `LazyLoadingViolationException` with lazy loading disabled.
+
 ## [v3.1.0] - 2026-11-29
 
 ### Added

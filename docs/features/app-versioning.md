@@ -1,6 +1,6 @@
 # App Versioning
 
-Versi aplikasi mengikuti SemVer dengan prefix `v`, misalnya `v3.1.0`.
+Versi aplikasi mengikuti SemVer dengan prefix `v`, misalnya `v3.1.1`.
 
 ## Sumber Versi
 
@@ -18,4 +18,4 @@ Versi aplikasi mengikuti SemVer dengan prefix `v`, misalnya `v3.1.0`.
 5. Buat annotated Git tag dengan nilai yang sama.
 6. Pastikan `APP_VERSION` sama dengan latest Git tag.
 
-Rilis saat ini: `v3.1.0`.
+Rilis saat ini: `v3.1.1`.
