@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "@inertiajs/react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { IconBrandGithub, IconStar } from "@tabler/icons-react";
 import { BrandLogo } from "@/Components/Brand/Logo";
 import { LanguageMenu, ThemeToggle } from "@/Components/Public/PublicControls";
@@ -170,7 +170,21 @@ export default function PublicLayout({ children, active = "" }) {
 
                     <div className="px-8 sm:px-10 py-5 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <p className="text-xs text-slate-500">
-                            {t("footer.copyright", { year: new Date().getFullYear() })}
+                            <Trans
+                                i18nKey="footer.copyright"
+                                ns="landing"
+                                values={{ year: new Date().getFullYear() }}
+                                components={{
+                                    a: (
+                                        <a
+                                            href="https://aryadwip.com"
+                                            target="_blank"
+                                            rel="author noopener noreferrer"
+                                            className="font-medium text-slate-600 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                        />
+                                    ),
+                                }}
+                            />
                         </p>
                         <p className="text-xs text-slate-500">{t("footer.meta")}</p>
                     </div>

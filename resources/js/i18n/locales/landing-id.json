@@ -33,7 +33,7 @@
         "linkBugs": "Laporkan bug",
         "linkPrs": "Pull request",
         "linkReleases": "Rilis terbaru",
-        "copyright": "© {{year}} Dikasir — Dibuat oleh Arya Dwi Putra",
+        "copyright": "© {{year}} Dikasir — Dibuat oleh <a>Arya Dwi Putra</a>",
         "meta": "AGPL-3.0 · Self-hosted · Laravel + React"
     },
     "hero": {
@@ -349,7 +349,8 @@
                         "Dokumentasi API tersedia melalui Scramble"
                     ]
                 }
-            ]
+            ],
+            "moreItems": "+{{count}} lainnya"
         },
         "docs": {
             "seoTitle": "Dokumentasi — Dikasir",
@@ -582,35 +583,130 @@
             "ctaContribute": "Mulai berkontribusi",
             "releases": [
                 {
-                    "tag": "Revamp besar",
+                    "tag": "Keamanan",
                     "items": [
-                        "Redesign UI modern & responsive",
-                        "33 screenshot dokumentasi semua modul",
-                        "Fondasi arsitektur service layer"
+                        "Token API kini benar-benar kedaluwarsa",
+                        "Ability pos-access wajib untuk endpoint POS",
+                        "Rate limit portal dan verifikasi webhook",
+                        "Header HSTS dan baseline CSP"
                     ]
                 },
                 {
-                    "tag": "Komunikasi",
+                    "tag": "Refactor",
                     "items": [
-                        "WhatsApp Gateway via whatsapp-web.js",
-                        "App versioning terpusat (APP_VERSION)",
-                        "Notifikasi low stock & aging"
+                        "Checkout API memakai CheckoutService yang sama",
+                        "CheckoutContext DTO untuk web dan API"
                     ]
                 },
                 {
-                    "tag": "Upgrade Stack",
+                    "tag": "Fondasi",
                     "items": [
-                        "Upgrade Laravel 12 → 13",
-                        "Inertia v3 + React 19",
-                        "Multi-language (Indonesia & English)"
+                        "CI menjalankan test di setiap push",
+                        "Test CheckoutService untuk kasus tepi",
+                        "Ekstraksi ~250 baris logika checkout",
+                        "Index komposit transaksi per outlet"
                     ]
                 },
                 {
-                    "tag": "Penguatan POS",
+                    "tag": "Multi-outlet",
                     "items": [
-                        "Perbaikan cart & penanganan shift",
-                        "Fallback stok per warehouse",
-                        "Dokumentasi lengkap per modul"
+                        "Outlet jadi batas keamanan dan operasional",
+                        "Pengaturan per outlet dengan fallback global",
+                        "Switcher outlet dan shift terkunci per outlet",
+                        "Outlet audit CLI sebagai gate rilis"
+                    ]
+                },
+                {
+                    "tag": "Split payment",
+                    "items": [
+                        "Hingga dua tender dalam satu transaksi",
+                        "Pelacakan tender, webhook, dan struk",
+                        "Ringkasan kas shift per metode bayar"
+                    ]
+                },
+                {
+                    "tag": "Demo dan seed",
+                    "items": [
+                        "Command seed:demo satu langkah",
+                        "Akun demo langsung terverifikasi"
+                    ]
+                },
+                {
+                    "tag": "Checkout cepat",
+                    "items": [
+                        "Nominal cepat dan tombol uang pas",
+                        "Pemilihan pelanggan lebih responsif",
+                        "Penataan ulang detail pesanan"
+                    ]
+                },
+                {
+                    "tag": "Stabilisasi setup",
+                    "items": [
+                        "Reuse warehouse seeded pada setup wizard",
+                        "Perbaikan submission form setup wizard"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Stabilisasi setup wizard dan first-run flow"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Perbaikan tour dan replay behavior"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Perbaikan walk-in checkout dan dokumentasi"
+                    ]
+                },
+                {
+                    "tag": "Printing",
+                    "items": [
+                        "Auto-print dan ESC/POS WebUSB"
+                    ]
+                },
+                {
+                    "tag": "Cashier Operations",
+                    "items": [
+                        "Cash movement shift, laporan X/Z, dan order types"
+                    ]
+                },
+                {
+                    "tag": "Offline & QRIS",
+                    "items": [
+                        "Offline transaction sync dan dynamic QRIS"
+                    ]
+                },
+                {
+                    "tag": "Setup Checklist",
+                    "items": [
+                        "Tour replay dan checklist setup aplikasi"
+                    ]
+                },
+                {
+                    "tag": "Guided Tour",
+                    "items": [
+                        "Guided tour untuk onboarding pengguna baru"
+                    ]
+                },
+                {
+                    "tag": "Onboarding",
+                    "items": [
+                        "First-install setup wizard",
+                        "Unified local development command"
+                    ]
+                },
+                {
+                    "tag": "Dine-in QR",
+                    "items": [
+                        "QR menu dan self-order pelanggan",
+                        "Floor plan area dan meja",
+                        "Status pesanan publik dan alur accept/reject staff"
                     ]
                 },
                 {
@@ -623,76 +719,126 @@
                     ]
                 },
                 {
-                    "tag": "Dine-in QR",
+                    "tag": "Penguatan POS",
                     "items": [
-                        "QR menu dan self-order pelanggan",
-                        "Floor plan area dan meja",
-                        "Status pesanan publik dan alur accept/reject staff"
+                        "Perbaikan cart & penanganan shift",
+                        "Fallback stok per warehouse",
+                        "Dokumentasi lengkap per modul"
                     ]
                 },
                 {
-                    "tag": "Onboarding",
+                    "tag": "Upgrade Stack",
                     "items": [
-                        "First-install setup wizard",
-                        "Unified local development command"
+                        "Upgrade Laravel 12 → 13",
+                        "Inertia v3 + React 19",
+                        "Multi-language (Indonesia & English)"
                     ]
                 },
                 {
-                    "tag": "Guided Tour",
+                    "tag": "Komunikasi",
                     "items": [
-                        "Guided tour untuk onboarding pengguna baru"
+                        "WhatsApp Gateway via whatsapp-web.js",
+                        "App versioning terpusat (APP_VERSION)",
+                        "Notifikasi low stock & aging"
                     ]
                 },
                 {
-                    "tag": "Setup Checklist",
+                    "tag": "Revamp besar",
                     "items": [
-                        "Tour replay dan checklist setup aplikasi"
-                    ]
-                },
-                {
-                    "tag": "Offline & QRIS",
-                    "items": [
-                        "Offline transaction sync dan dynamic QRIS"
-                    ]
-                },
-                {
-                    "tag": "Cashier Operations",
-                    "items": [
-                        "Cash movement shift, laporan X/Z, dan order types"
-                    ]
-                },
-                {
-                    "tag": "Printing",
-                    "items": [
-                        "Auto-print dan ESC/POS WebUSB"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Perbaikan walk-in checkout dan dokumentasi"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Perbaikan tour dan replay behavior"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Stabilisasi setup wizard dan first-run flow"
-                    ]
-                },
-                {
-                    "tag": "Rilis saat ini",
-                    "items": [
-                        "Reuse warehouse seeded pada setup wizard",
-                        "Perbaikan submission form setup wizard"
+                        "Redesign UI modern & responsive",
+                        "33 screenshot dokumentasi semua modul",
+                        "Fondasi arsitektur service layer"
                     ]
                 }
-            ]
+            ],
+            "now": "Sedang dikerjakan",
+            "next": "Berikutnya",
+            "updatedLabel": "Terakhir diperbarui",
+            "all": "Semua",
+            "shipped": "Sudah rilis",
+            "shippedTitle": "Sudah rilis",
+            "shippedDesc": "Setiap versi yang sudah tersedia, diurutkan dari yang terbaru.",
+            "changelog": "Changelog lengkap",
+            "more": "+{{count}} lagi",
+            "less": "Ringkas",
+            "stats": [
+                {
+                    "value": "{{count}}",
+                    "label": "rilis"
+                },
+                {
+                    "value": "44+",
+                    "label": "fitur"
+                },
+                {
+                    "value": "Rilis baru",
+                    "label": "tiap bulan"
+                }
+            ],
+            "laneNow": {
+                "label": "Sedang dikerjakan",
+                "desc": "Aktif di branch, target rilis terdekat.",
+                "items": [
+                    {
+                        "title": "Stabilisasi multi-outlet",
+                        "desc": "Audit outlet legacy, perbaikan scope laporan, dan pembersihan data pra-v3.",
+                        "tag": "v3.1"
+                    },
+                    {
+                        "title": "Modifier menu F&B",
+                        "desc": "Grup modifier, harga tambahan, dan validasi wajib pilih saat order.",
+                        "tag": "Dine-in"
+                    },
+                    {
+                        "title": "Pengerasan API",
+                        "desc": "CSP enforced, rotasi token, dan pembatasan endpoint publik.",
+                        "tag": "Keamanan"
+                    }
+                ]
+            },
+            "laneNext": {
+                "label": "Berikutnya",
+                "desc": "Sudah disepakati, menunggu jadwal.",
+                "items": [
+                    {
+                        "title": "Pembayaran online dine-in",
+                        "desc": "Bayar dari QR meja tanpa ke kasir; kini masih ditolak backend.",
+                        "tag": "Payment"
+                    },
+                    {
+                        "title": "Approval pembayaran piutang",
+                        "desc": "Alur persetujuan sebelum pelunasan piutang dicatat.",
+                        "tag": "Keuangan"
+                    },
+                    {
+                        "title": "Cetak thermal via jaringan",
+                        "desc": "Connector jaringan dan Windows selain WebUSB.",
+                        "tag": "Perangkat"
+                    }
+                ]
+            },
+            "laneLater": {
+                "label": "Direncanakan",
+                "desc": "Masih ditimbang, belum ada tanggal.",
+                "items": [
+                    {
+                        "title": "HPP per modifier",
+                        "desc": "Lacak biaya bahan modifier agar laporan profit akurat.",
+                        "tag": "Laporan"
+                    },
+                    {
+                        "title": "Portal pelanggan lanjutan",
+                        "desc": "Voucher, poin, dan riwayat pesanan dalam satu portal.",
+                        "tag": "CRM"
+                    },
+                    {
+                        "title": "Webhook event API",
+                        "desc": "Event transaksi dan stok untuk integrasi pihak ketiga.",
+                        "tag": "API"
+                    }
+                ]
+            },
+            "latest": "Rilis terbaru"
         },
         "contribute": {
             "seoTitle": "Kontribusi — Dikasir",

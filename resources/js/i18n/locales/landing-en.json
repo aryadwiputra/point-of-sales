@@ -33,7 +33,7 @@
         "linkBugs": "Report a bug",
         "linkPrs": "Pull requests",
         "linkReleases": "Latest releases",
-        "copyright": "© {{year}} Dikasir — Built by Arya Dwi Putra",
+        "copyright": "© {{year}} Dikasir — Built by <a>Arya Dwi Putra</a>",
         "meta": "AGPL-3.0 · Self-hosted · Laravel + React"
     },
     "hero": {
@@ -349,7 +349,8 @@
                         "API documentation available via Scramble"
                     ]
                 }
-            ]
+            ],
+            "moreItems": "+{{count}} more"
         },
         "docs": {
             "seoTitle": "Documentation — Dikasir",
@@ -582,35 +583,130 @@
             "ctaContribute": "Start contributing",
             "releases": [
                 {
-                    "tag": "Major revamp",
+                    "tag": "Security",
                     "items": [
-                        "Modern, responsive UI redesign",
-                        "33 screenshots documenting every module",
-                        "Service layer architecture foundation"
+                        "API tokens now actually expire",
+                        "pos-access ability required for POS endpoints",
+                        "Portal rate limits and webhook verification",
+                        "HSTS headers and a CSP baseline"
                     ]
                 },
                 {
-                    "tag": "Communication",
+                    "tag": "Refactor",
                     "items": [
-                        "WhatsApp gateway via whatsapp-web.js",
-                        "Centralized app versioning (APP_VERSION)",
-                        "Low stock & aging notifications"
+                        "API checkout reuses the same CheckoutService",
+                        "CheckoutContext DTO for web and API"
                     ]
                 },
                 {
-                    "tag": "Stack upgrade",
+                    "tag": "Foundation",
                     "items": [
-                        "Laravel 12 → 13 upgrade",
-                        "Inertia v3 + React 19",
-                        "Multi-language (Indonesian & English)"
+                        "CI runs tests on every push",
+                        "CheckoutService tests for edge cases",
+                        "Extracted ~250 lines of checkout logic",
+                        "Composite transaction index per outlet"
                     ]
                 },
                 {
-                    "tag": "POS hardening",
+                    "tag": "Multi-outlet",
                     "items": [
-                        "Cart and shift handling fixes",
-                        "Per-warehouse stock fallback",
-                        "Complete per-module documentation"
+                        "Outlet as a security and operational boundary",
+                        "Per-outlet settings with global fallback",
+                        "Outlet switcher and shift locking per outlet",
+                        "Outlet audit CLI as a release gate"
+                    ]
+                },
+                {
+                    "tag": "Split payments",
+                    "items": [
+                        "Up to two tenders per transaction",
+                        "Tender tracking, webhooks, and receipts",
+                        "Shift cash summary per payment method"
+                    ]
+                },
+                {
+                    "tag": "Demo and seeding",
+                    "items": [
+                        "One-command seed:demo",
+                        "Demo accounts verified out of the box"
+                    ]
+                },
+                {
+                    "tag": "Faster checkout",
+                    "items": [
+                        "Quick cash amounts and an exact-payment button",
+                        "More responsive customer selection",
+                        "Reordered order details and cash controls"
+                    ]
+                },
+                {
+                    "tag": "Setup stabilisation",
+                    "items": [
+                        "Reuse warehouse seeded by the setup wizard",
+                        "Setup wizard form submission fixes"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Setup wizard and first-run flow stabilization"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Tour and replay behavior fixes"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Walk-in checkout and documentation fixes"
+                    ]
+                },
+                {
+                    "tag": "Printing",
+                    "items": [
+                        "Auto-print and ESC/POS over WebUSB"
+                    ]
+                },
+                {
+                    "tag": "Cashier Operations",
+                    "items": [
+                        "Shift cash movements, X/Z reports, and order types"
+                    ]
+                },
+                {
+                    "tag": "Offline & QRIS",
+                    "items": [
+                        "Offline transaction sync and dynamic QRIS"
+                    ]
+                },
+                {
+                    "tag": "Setup Checklist",
+                    "items": [
+                        "Tour replay and app setup checklist"
+                    ]
+                },
+                {
+                    "tag": "Guided Tour",
+                    "items": [
+                        "Guided tour for new users"
+                    ]
+                },
+                {
+                    "tag": "Onboarding",
+                    "items": [
+                        "First-install setup wizard",
+                        "Unified local development command"
+                    ]
+                },
+                {
+                    "tag": "Dine-in QR",
+                    "items": [
+                        "QR menu and customer self-order",
+                        "Area and table floor plans",
+                        "Public order status and staff accept/reject flow"
                     ]
                 },
                 {
@@ -623,76 +719,126 @@
                     ]
                 },
                 {
-                    "tag": "Dine-in QR",
+                    "tag": "POS hardening",
                     "items": [
-                        "QR menu and customer self-order",
-                        "Area and table floor plans",
-                        "Public order status and staff accept/reject flow"
+                        "Cart and shift handling fixes",
+                        "Per-warehouse stock fallback",
+                        "Complete per-module documentation"
                     ]
                 },
                 {
-                    "tag": "Onboarding",
+                    "tag": "Stack upgrade",
                     "items": [
-                        "First-install setup wizard",
-                        "Unified local development command"
+                        "Laravel 12 → 13 upgrade",
+                        "Inertia v3 + React 19",
+                        "Multi-language (Indonesian & English)"
                     ]
                 },
                 {
-                    "tag": "Guided Tour",
+                    "tag": "Communication",
                     "items": [
-                        "Guided tour for new users"
+                        "WhatsApp gateway via whatsapp-web.js",
+                        "Centralized app versioning (APP_VERSION)",
+                        "Low stock & aging notifications"
                     ]
                 },
                 {
-                    "tag": "Setup Checklist",
+                    "tag": "Major revamp",
                     "items": [
-                        "Tour replay and app setup checklist"
-                    ]
-                },
-                {
-                    "tag": "Offline & QRIS",
-                    "items": [
-                        "Offline transaction sync and dynamic QRIS"
-                    ]
-                },
-                {
-                    "tag": "Cashier Operations",
-                    "items": [
-                        "Shift cash movements, X/Z reports, and order types"
-                    ]
-                },
-                {
-                    "tag": "Printing",
-                    "items": [
-                        "Auto-print and ESC/POS over WebUSB"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Walk-in checkout and documentation fixes"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Tour and replay behavior fixes"
-                    ]
-                },
-                {
-                    "tag": "Maintenance",
-                    "items": [
-                        "Setup wizard and first-run flow stabilization"
-                    ]
-                },
-                {
-                    "tag": "Current release",
-                    "items": [
-                        "Reuse warehouse seeded by the setup wizard",
-                        "Setup wizard form submission fixes"
+                        "Modern, responsive UI redesign",
+                        "33 screenshots documenting every module",
+                        "Service layer architecture foundation"
                     ]
                 }
-            ]
+            ],
+            "now": "In progress",
+            "next": "Next",
+            "updatedLabel": "Last updated",
+            "all": "All",
+            "shipped": "Shipped",
+            "shippedTitle": "Shipped",
+            "shippedDesc": "Every version available today, newest first.",
+            "changelog": "Full changelog",
+            "more": "+{{count}} more",
+            "less": "Show less",
+            "stats": [
+                {
+                    "value": "{{count}}",
+                    "label": "releases"
+                },
+                {
+                    "value": "44+",
+                    "label": "features"
+                },
+                {
+                    "value": "New releases",
+                    "label": "every month"
+                }
+            ],
+            "laneNow": {
+                "label": "In progress",
+                "desc": "Active in a branch, aimed at the nearest release.",
+                "items": [
+                    {
+                        "title": "Multi-outlet stabilisation",
+                        "desc": "Legacy outlet audit, report scoping fixes, and pre-v3 data cleanup.",
+                        "tag": "v3.1"
+                    },
+                    {
+                        "title": "F&B menu modifiers",
+                        "desc": "Modifier groups, extra pricing, and required-choice validation at order time.",
+                        "tag": "Dine-in"
+                    },
+                    {
+                        "title": "API hardening",
+                        "desc": "Enforced CSP, token rotation, and tighter public endpoints.",
+                        "tag": "Security"
+                    }
+                ]
+            },
+            "laneNext": {
+                "label": "Next",
+                "desc": "Agreed on, waiting for a slot.",
+                "items": [
+                    {
+                        "title": "Dine-in online payment",
+                        "desc": "Pay from the table QR without the counter; still rejected by the backend.",
+                        "tag": "Payment"
+                    },
+                    {
+                        "title": "Receivable payment approval",
+                        "desc": "An approval step before a receivable payment is recorded.",
+                        "tag": "Finance"
+                    },
+                    {
+                        "title": "Network thermal printing",
+                        "desc": "Network and Windows connectors beyond WebUSB.",
+                        "tag": "Hardware"
+                    }
+                ]
+            },
+            "laneLater": {
+                "label": "Planned",
+                "desc": "Still being weighed, no date yet.",
+                "items": [
+                    {
+                        "title": "Cost per modifier",
+                        "desc": "Track modifier ingredient cost so profit reports stay accurate.",
+                        "tag": "Reports"
+                    },
+                    {
+                        "title": "Extended customer portal",
+                        "desc": "Vouchers, points, and order history in one portal.",
+                        "tag": "CRM"
+                    },
+                    {
+                        "title": "API event webhooks",
+                        "desc": "Transaction and stock events for third-party integrations.",
+                        "tag": "API"
+                    }
+                ]
+            },
+            "latest": "Latest release"
         },
         "contribute": {
             "seoTitle": "Contributing — Dikasir",

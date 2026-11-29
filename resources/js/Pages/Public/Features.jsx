@@ -14,9 +14,11 @@ import {
     IconArrowRight,
     IconQrcode,
     IconApi,
+    IconSparkles,
 } from "@tabler/icons-react";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
+const VISIBLE_ITEMS = 5;
 
 const MODULE_VISUALS = {
     pos: { icon: IconShoppingCart, screenshot: "/screenshots/02-pos-checkout.png" },
@@ -54,19 +56,23 @@ export default function Features() {
 
             {/* Header */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">
-                <div className="max-w-7xl mx-auto text-center">
+                <div className="max-w-4xl mx-auto text-center">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-600 dark:text-primary-400 text-sm font-medium mb-5 border border-primary-100 dark:border-primary-900">
+                        <IconSparkles size={16} />
+                        {t("pages.features.badge")}
+                    </div>
                     <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white">
                         {t("pages.features.title")}
                     </h1>
-                    <p className="mt-5 text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
+                    <p className="mt-5 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                         {t("pages.features.desc")}
                     </p>
-                    <div className="mt-8 flex flex-wrap justify-center gap-3">
+                    <div className="mt-8 flex flex-wrap justify-center gap-2">
                         {modules.map((m) => (
                             <a
                                 key={m.key}
                                 href={`#${m.key}`}
-                                className="px-4 py-2 text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-600 dark:text-slate-300 hover:border-primary-300 dark:hover:border-primary-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                className="px-4 py-2 text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full text-slate-600 dark:text-slate-300 hover:border-primary-300 dark:hover:border-primary-700 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                             >
                                 {m.title}
                             </a>
@@ -77,34 +83,44 @@ export default function Features() {
 
             {/* Modules */}
             <section className="pb-20 px-6">
-                <div className="max-w-7xl mx-auto space-y-20">
-                    {modules.map((mod, idx) => {
+                <div className="max-w-5xl mx-auto grid gap-6 sm:grid-cols-2">
+                    {modules.map((mod) => {
                         const visual = MODULE_VISUALS[mod.key];
                         const Icon = visual.icon;
+                        const hidden = mod.items.length - VISIBLE_ITEMS;
+
                         return (
-                            <div
+                            <article
                                 key={mod.key}
                                 id={mod.key}
-                                className={`flex flex-col ${idx % 2 === 1 ? "lg:flex-row-reverse" : "lg:flex-row"} gap-10 items-center`}
+                                className="scroll-mt-28 flex flex-col overflow-hidden rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-800 transition-colors"
                             >
-                                {/* Text */}
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center">
-                                            <Icon size={22} className="text-white" />
+                                <div className="aspect-[16/10] overflow-hidden border-b border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
+                                    <img
+                                        src={visual.screenshot}
+                                        alt={`Screenshot ${mod.title}`}
+                                        className="w-full h-full object-cover object-top"
+                                        loading="lazy"
+                                    />
+                                </div>
+
+                                <div className="flex flex-1 flex-col p-5">
+                                    <div className="flex items-center gap-3 mb-2">
+                                        <div className="w-9 h-9 shrink-0 rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-950/50 dark:text-primary-400 flex items-center justify-center">
+                                            <Icon size={20} />
                                         </div>
-                                        <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
+                                        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                                             {mod.title}
                                         </h2>
                                     </div>
-                                    <p className="text-slate-600 dark:text-slate-400 mb-5">
+                                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
                                         {mod.desc}
                                     </p>
-                                    <ul className="space-y-2.5">
-                                        {mod.items.map((f) => (
+                                    <ul className="space-y-2">
+                                        {mod.items.slice(0, VISIBLE_ITEMS).map((f) => (
                                             <li key={f} className="flex items-start gap-2.5">
                                                 <IconCheck
-                                                    size={18}
+                                                    size={16}
                                                     className="text-emerald-500 mt-0.5 shrink-0"
                                                 />
                                                 <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -112,21 +128,14 @@ export default function Features() {
                                                 </span>
                                             </li>
                                         ))}
+                                        {hidden > 0 && (
+                                            <li className="pl-[26px] text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                {t("pages.features.moreItems", { count: hidden })}
+                                            </li>
+                                        )}
                                     </ul>
                                 </div>
-
-                                {/* Screenshot */}
-                                <div className="flex-1 w-full">
-                                    <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900">
-                                        <img
-                                            src={visual.screenshot}
-                                            alt={`Screenshot ${mod.title}`}
-                                            className="w-full"
-                                            loading="lazy"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
+                            </article>
                         );
                     })}
                 </div>
@@ -134,12 +143,14 @@ export default function Features() {
 
             {/* CTA */}
             <section className="pb-20 px-6">
-                <div className="max-w-3xl mx-auto text-center">
-                    <div className="bg-slate-900 dark:bg-slate-800 rounded-3xl p-10">
-                        <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
+                <div className="max-w-3xl mx-auto">
+                    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-8 text-center">
+                        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
                             {t("pages.features.ctaTitle")}
                         </h2>
-                        <p className="text-slate-400 mb-6">{t("pages.features.ctaDesc")}</p>
+                        <p className="text-slate-600 dark:text-slate-400 mb-6">
+                            {t("pages.features.ctaDesc")}
+                        </p>
                         <a
                             href={`${GITHUB_URL}/issues`}
                             target="_blank"
