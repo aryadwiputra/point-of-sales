@@ -1,12 +1,27 @@
 import { cn } from './cn';
 
-function Card({ icon, title, className, children }) {
+function Card({ icon, title, description, actions, className, children }) {
     return (
-        <div className={cn('rounded-t-xl border border-slate-200 bg-white px-4 py-3', className)}>
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                {icon}
-                {title}
-            </div>
+        <div
+            className={cn(
+                'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900',
+                className
+            )}
+        >
+            {(title || description || actions) && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                            {icon}
+                            {title}
+                        </div>
+                        {description ? (
+                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{description}</p>
+                        ) : null}
+                    </div>
+                    {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+                </div>
+            )}
             {children}
         </div>
     );
@@ -14,7 +29,7 @@ function Card({ icon, title, className, children }) {
 
 function Root({ className, children }) {
     return (
-        <div className="w-full overflow-x-auto rounded-b-xl border border-t-0 border-slate-200">
+        <div className="w-full overflow-x-auto">
             <table className={cn('w-full border-collapse text-sm', className)}>{children}</table>
         </div>
     );
@@ -22,29 +37,34 @@ function Root({ className, children }) {
 
 function Thead({ className, children }) {
     return (
-        <thead className={cn('border-b border-slate-200 bg-slate-50', className)}>{children}</thead>
+        <thead className={cn('border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50', className)}>{children}</thead>
     );
 }
 
 function Tbody({ className, children }) {
     return (
-        <tbody className={cn('divide-y divide-slate-200 bg-white', className)}>{children}</tbody>
+        <tbody className={cn('divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900', className)}>{children}</tbody>
     );
 }
 
 function Tr({ className, children, ...props }) {
     return (
-        <tr className={cn('transition hover:bg-slate-50', className)} {...props}>
+        <tr className={cn('transition hover:bg-slate-50 dark:hover:bg-slate-800/50', className)} {...props}>
             {children}
         </tr>
     );
 }
 
-function Th({ className, children, ...props }) {
+function Th({ align = 'left', className, children, ...props }) {
+    const alignment = { left: 'text-left', center: 'text-center', right: 'text-right' }[align];
     return (
         <th
             scope="col"
-            className={cn('h-11 px-4 text-left align-middle font-medium text-slate-600', className)}
+            className={cn(
+                'h-12 px-4 align-middle font-medium text-slate-600 dark:text-slate-300',
+                alignment,
+                className
+            )}
             {...props}
         >
             {children}
@@ -52,10 +72,15 @@ function Th({ className, children, ...props }) {
     );
 }
 
-function Td({ className, children, ...props }) {
+function Td({ align = 'left', className, children, ...props }) {
+    const alignment = { left: 'text-left', center: 'text-center', right: 'text-right' }[align];
     return (
         <td
-            className={cn('whitespace-nowrap px-4 py-3 align-middle text-slate-700', className)}
+            className={cn(
+                'whitespace-nowrap px-4 py-3.5 align-middle text-slate-700 dark:text-slate-300',
+                alignment,
+                className
+            )}
             {...props}
         >
             {children}
@@ -67,10 +92,12 @@ function Empty({ colSpan, message, children }) {
     return (
         <tr>
             <td colSpan={colSpan}>
-                <div className="flex min-h-56 items-center justify-center px-6 py-10 text-center">
+                <div className="flex min-h-56 items-center justify-center px-6 py-10 text-center dark:text-slate-400">
                     <div>
                         {children}
-                        {message ? <div className="mt-3 text-sm text-slate-500">{message}</div> : null}
+                        {message ? (
+                            <div className="mt-3 text-sm text-slate-500 dark:text-slate-400">{message}</div>
+                        ) : null}
                     </div>
                 </div>
             </td>

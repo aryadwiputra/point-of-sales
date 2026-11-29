@@ -1,5 +1,5 @@
-import Input from './Input';
+import DateInput from './DateInput';
 
 export default function DateTimeInput(props) {
-    return <Input type="datetime-local" {...props} />;
+    return <DateInput mode="datetime" {...props} />;
 }
