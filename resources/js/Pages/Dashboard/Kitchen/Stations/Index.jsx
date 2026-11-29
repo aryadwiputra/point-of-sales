@@ -13,7 +13,9 @@ import {
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/Dashboard/Button";
 import Input from "@/Components/Dashboard/Input";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Select from "@/Components/UI/Select";
 
 function Checklist({ items, selected, onToggle, emptyLabel }) {
     if (items.length === 0) {
@@ -60,6 +62,7 @@ export default function Index({
     const { flash } = usePage().props;
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [confirmingStation, setConfirmingStation] = useState(null);
     const [productSearch, setProductSearch] = useState("");
     const defaultOutletId = filters?.outlet_id ?? outlets[0]?.id ?? null;
 
@@ -154,12 +157,15 @@ export default function Index({
         form.post(route("kitchen.stations.store"), options);
     };
 
-    const destroy = (station) => {
-        if (!window.confirm(`Hapus station "${station.name}"?`)) {
+    const destroy = () => {
+        if (!confirmingStation) {
             return;
         }
 
-        router.delete(route("kitchen.stations.destroy", station.id), { preserveScroll: true });
+        router.delete(route("kitchen.stations.destroy", confirmingStation.id), {
+            preserveScroll: true,
+            onFinish: () => setConfirmingStation(null),
+        });
     };
 
     const changeOutlet = (event) => {
@@ -216,10 +222,11 @@ export default function Index({
                 <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
                     <label className="text-sm font-medium text-slate-700">
                         Outlet
-                        <select
+                        <Select
                             value={defaultOutletId ?? ""}
                             onChange={changeOutlet}
-                            className="mt-1 block w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                            fullWidth={false}
+                            className="mt-1 block w-64"
                         >
                             <option value="">Tanpa outlet (legacy)</option>
                             {outlets.map((outlet) => (
@@ -227,7 +234,7 @@ export default function Index({
                                     {outlet.name} ({outlet.code})
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </label>
                 </div>
 
@@ -305,7 +312,7 @@ export default function Index({
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() => destroy(station)}
+                                                    onClick={() => setConfirmingStation(station)}
                                                     className="rounded-lg border border-danger-200 p-2 text-danger-600 hover:bg-danger-50"
                                                     aria-label={`Hapus ${station.name}`}
                                                 >
@@ -321,16 +328,16 @@ export default function Index({
                 </div>
             </div>
 
-            <Modal show={modalOpen} onClose={closeModal} title={editing ? "Ubah station" : "Tambah station"} maxWidth="2xl">
+            <Modal open={modalOpen} onClose={closeModal} title={editing ? "Ubah station" : "Tambah station"} size="2xl">
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
                             <label className="text-sm font-medium text-slate-700">
                                 Outlet
-                                <select
+                                <Select
                                     value={form.data.outlet_id ?? ""}
                                     onChange={(event) => form.setData("outlet_id", event.target.value)}
-                                    className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                                    className="mt-1 block"
                                 >
                                     <option value="">Tanpa outlet (legacy)</option>
                                     {outlets.map((outlet) => (
@@ -338,7 +345,7 @@ export default function Index({
                                             {outlet.name} ({outlet.code})
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </label>
                             {form.errors.outlet_id ? (
                                 <p className="mt-1 text-xs text-danger-600">{form.errors.outlet_id}</p>
@@ -451,6 +458,14 @@ export default function Index({
                     </div>
                 </form>
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmingStation)}
+                onClose={() => setConfirmingStation(null)}
+                onConfirm={destroy}
+                title="Hapus Station"
+                description={`Hapus station "${confirmingStation?.name}"?`}
+            />
         </DashboardLayout>
     );
 }

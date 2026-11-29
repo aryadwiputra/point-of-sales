@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Select from "@/Components/UI/Select";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -111,7 +112,7 @@ export default function Index({ salesReturns, filters }) {
                         className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800"
                     />
                     <div className="flex gap-2">
-                        <select
+                        <Select
                             value={form.return_type}
                             onChange={(event) =>
                                 setForm((prev) => ({
@@ -119,12 +120,13 @@ export default function Index({ salesReturns, filters }) {
                                     return_type: event.target.value,
                                 }))
                             }
-                            className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800"
+                            fullWidth={false}
+                            className="h-11 flex-1"
                         >
                             <option value="">Semua metode</option>
                             <option value="refund_cash">Refund Tunai</option>
                             <option value="store_credit">Saldo Toko</option>
-                        </select>
+                        </Select>
                         <button
                             type="submit"
                             className="inline-flex h-11 items-center justify-center rounded-xl bg-primary-500 px-4 text-sm font-medium text-white hover:bg-primary-600"

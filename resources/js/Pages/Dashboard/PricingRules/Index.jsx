@@ -4,6 +4,7 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Select from "@/Components/UI/Select";
 import {
     IconChartInfographic,
     IconCirclePlus,
@@ -137,42 +138,45 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                 <IconSearch size={18} />
                             </div>
                         </div>
-                        <select
+                        <Select
                             value={filters.status || ""}
                             onChange={(event) =>
                                 handleFilterChange("status", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Status</option>
                             <option value="active">Aktif</option>
                             <option value="inactive">Nonaktif</option>
-                        </select>
-                        <select
+                        </Select>
+                        <Select
                             value={filters.target_type || ""}
                             onChange={(event) =>
                                 handleFilterChange("target_type", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Target</option>
                             <option value="all">Semua Produk</option>
                             <option value="product">Produk</option>
                             <option value="category">Kategori</option>
-                        </select>
-                        <select
+                        </Select>
+                        <Select
                             value={filters.kind || ""}
                             onChange={(event) =>
                                 handleFilterChange("kind", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Jenis</option>
                             <option value="standard_discount">Standar</option>
                             <option value="qty_break">Grosir</option>
                             <option value="bundle_price">Bundle</option>
                             <option value="buy_x_get_y">BXGY</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

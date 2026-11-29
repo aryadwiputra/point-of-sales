@@ -10,7 +10,8 @@ import {
     IconLayoutGrid,
 } from "@tabler/icons-react";
 import Table from "@/Components/Dashboard/Table";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Input from "@/Components/Dashboard/Input";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
@@ -23,6 +24,7 @@ export default function Index({ areas }) {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingArea, setEditingArea] = useState(null);
+    const [confirmingArea, setConfirmingArea] = useState(null);
     const { data, setData, post, patch, processing, errors, reset } = useForm({
         name: "",
         sort_order: 0,
@@ -60,11 +62,12 @@ export default function Index({ areas }) {
         }
     };
 
-    const handleDelete = (area) => {
-        if (!confirm(`Hapus area "${area.name}"?`)) return;
-        router.delete(route("dine-areas.destroy", area.id), {
+    const handleDelete = () => {
+        if (!confirmingArea) return;
+        router.delete(route("dine-areas.destroy", confirmingArea.id), {
             onSuccess: () => toast.success("Area berhasil dihapus."),
             onError: () => toast.error("Gagal menghapus area."),
+            onFinish: () => setConfirmingArea(null),
         });
     };
 
@@ -155,7 +158,7 @@ export default function Index({ areas }) {
                                                     className={
                                                         "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
                                                     }
-                                                    onClick={() => handleDelete(area)}
+                                                    onClick={() => setConfirmingArea(area)}
                                                 />
                                             )}
                                         </div>
@@ -189,9 +192,10 @@ export default function Index({ areas }) {
             )}
 
             <Modal
-                show={modalOpen}
+                open={modalOpen}
                 onClose={() => setModalOpen(false)}
                 title={editingArea ? "Edit Area" : "Tambah Area"}
+                size="2xl"
             >
                 <form onSubmit={submit} className="space-y-4">
                     <Input
@@ -236,6 +240,14 @@ export default function Index({ areas }) {
                     </div>
                 </form>
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmingArea)}
+                onClose={() => setConfirmingArea(null)}
+                onConfirm={handleDelete}
+                title="Hapus Area"
+                description={`Hapus area "${confirmingArea?.name}"?`}
+            />
         </>
     );
 }

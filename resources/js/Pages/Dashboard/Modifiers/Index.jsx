@@ -3,7 +3,9 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router, useForm } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Input from "@/Components/Dashboard/Input";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconAdjustments,
@@ -30,6 +32,7 @@ export default function Index({ groups }) {
     const [optionModal, setOptionModal] = useState(false);
     const [editingOption, setEditingOption] = useState(null);
     const [optionGroupId, setOptionGroupId] = useState(null);
+    const [confirming, setConfirming] = useState(null);
 
     const groupForm = useForm({
         name: "",
@@ -128,20 +131,31 @@ export default function Index({ groups }) {
     };
 
     const deleteGroup = (group) => {
-        if (!confirm(`Hapus grup "${group.name}" beserta semua opsinya?`)) return;
-        router.delete(route("modifiers.groups.destroy", group.id), {
-            preserveScroll: true,
-            onSuccess: () => toast.success("Grup modifier dihapus."),
-            onError: () => toast.error("Gagal menghapus grup modifier."),
-        });
+        setConfirming({ type: "group", item: group });
     };
 
     const deleteOption = (option) => {
-        if (!confirm(`Hapus opsi "${option.name}"?`)) return;
-        router.delete(route("modifiers.options.destroy", option.id), {
+        setConfirming({ type: "option", item: option });
+    };
+
+    const confirmDelete = () => {
+        if (!confirming) return;
+
+        if (confirming.type === "group") {
+            router.delete(route("modifiers.groups.destroy", confirming.item.id), {
+                preserveScroll: true,
+                onSuccess: () => toast.success("Grup modifier dihapus."),
+                onError: () => toast.error("Gagal menghapus grup modifier."),
+                onFinish: () => setConfirming(null),
+            });
+            return;
+        }
+
+        router.delete(route("modifiers.options.destroy", confirming.item.id), {
             preserveScroll: true,
             onSuccess: () => toast.success("Opsi modifier dihapus."),
             onError: () => toast.error("Gagal menghapus opsi modifier."),
+            onFinish: () => setConfirming(null),
         });
     };
 
@@ -309,9 +323,10 @@ export default function Index({ groups }) {
             )}
 
             <Modal
-                show={groupModal}
+                open={groupModal}
                 onClose={() => setGroupModal(false)}
                 title={editingGroup ? "Edit Grup Modifier" : "Tambah Grup Modifier"}
+                size="2xl"
             >
                 <form onSubmit={submitGroup} className="space-y-4">
                     <Input
@@ -326,14 +341,13 @@ export default function Index({ groups }) {
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                             Tipe Pilihan
                         </label>
-                        <select
+                        <Select
                             value={groupForm.data.selection_type}
                             onChange={(event) => groupForm.setData("selection_type", event.target.value)}
-                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
                         >
                             <option value="single">Pilih satu</option>
                             <option value="multiple">Pilih banyak</option>
-                        </select>
+                        </Select>
                         {groupForm.errors.selection_type && (
                             <p className="mt-1 text-sm text-danger-500">{groupForm.errors.selection_type}</p>
                         )}
@@ -389,9 +403,10 @@ export default function Index({ groups }) {
             </Modal>
 
             <Modal
-                show={optionModal}
+                open={optionModal}
                 onClose={() => setOptionModal(false)}
                 title={editingOption ? "Edit Opsi Modifier" : "Tambah Opsi Modifier"}
+                size="2xl"
             >
                 <form onSubmit={submitOption} className="space-y-4">
                     <Input
@@ -451,6 +466,18 @@ export default function Index({ groups }) {
                     </div>
                 </form>
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={confirmDelete}
+                title={confirming?.type === "group" ? "Hapus Grup Modifier" : "Hapus Opsi Modifier"}
+                description={
+                    confirming?.type === "group"
+                        ? `Hapus grup "${confirming?.item?.name}" beserta semua opsinya?`
+                        : `Hapus opsi "${confirming?.item?.name}"?`
+                }
+            />
         </>
     );
 }

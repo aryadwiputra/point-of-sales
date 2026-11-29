@@ -13,7 +13,9 @@ import {
     IconArmchair,
 } from "@tabler/icons-react";
 import Table from "@/Components/Dashboard/Table";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Select from "@/Components/UI/Select";
 import Input from "@/Components/Dashboard/Input";
 import OpenTableModal from "@/Components/DineIn/OpenTableModal";
 import BillDrawer from "@/Components/DineIn/BillDrawer";
@@ -113,6 +115,7 @@ export default function Index({
     const [selectedTable, setSelectedTable] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingTable, setEditingTable] = useState(null);
+    const [confirmingTable, setConfirmingTable] = useState(null);
     const [filterArea, setFilterArea] = useState(filters?.area_id || "");
     const [filterStatus, setFilterStatus] = useState(filters?.is_active || "all");
     const [activeView, setActiveView] = useState("grid");
@@ -224,11 +227,12 @@ export default function Index({
         }
     };
 
-    const handleDelete = (table) => {
-        if (!confirm(`Hapus meja "${table.name}"?`)) return;
-        router.delete(route("dine-tables.destroy", table.id), {
+    const handleDelete = () => {
+        if (!confirmingTable) return;
+        router.delete(route("dine-tables.destroy", confirmingTable.id), {
             onSuccess: () => toast.success("Meja berhasil dihapus."),
             onError: () => toast.error("Gagal menghapus meja."),
+            onFinish: () => setConfirmingTable(null),
         });
     };
 
@@ -551,7 +555,7 @@ export default function Index({
                                                     className={
                                                         "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
                                                     }
-                                                    onClick={() => handleDelete(table)}
+                                                    onClick={() => setConfirmingTable(table)}
                                                 />
                                             )}
                                         </div>
@@ -585,9 +589,10 @@ export default function Index({
             )}
 
             <Modal
-                show={modalOpen}
+                open={modalOpen}
                 onClose={() => setModalOpen(false)}
                 title={editingTable ? `Edit Meja: ${editingTable.name}` : "Tambah Meja"}
+                size="2xl"
             >
                 <form onSubmit={submit} className="space-y-4">
                     <Input
@@ -600,10 +605,9 @@ export default function Index({
                     />
                     <div>
                         <label className="text-sm text-slate-600 dark:text-slate-400 mb-1 block">Area</label>
-                        <select
+                        <Select
                             value={data.dine_area_id}
                             onChange={(e) => setData("dine_area_id", e.target.value)}
-                            className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-0"
                         >
                             <option value="">Tanpa Area</option>
                             {areas.map((area) => (
@@ -611,7 +615,7 @@ export default function Index({
                                     {area.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         {errors.dine_area_id && <p className="text-xs text-danger-500 mt-1">{errors.dine_area_id}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -625,14 +629,13 @@ export default function Index({
                         />
                         <div>
                             <label className="text-sm text-slate-600 dark:text-slate-400 mb-1 block">Bentuk</label>
-                            <select
+                            <Select
                                 value={data.shape}
                                 onChange={(e) => setData("shape", e.target.value)}
-                                className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-0"
                             >
                                 <option value="square">Kotak</option>
                                 <option value="circle">Bulat</option>
-                            </select>
+                            </Select>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -677,6 +680,14 @@ export default function Index({
                     </div>
                 </form>
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmingTable)}
+                onClose={() => setConfirmingTable(null)}
+                onConfirm={handleDelete}
+                title="Hapus Meja"
+                description={`Hapus meja "${confirmingTable?.name}"?`}
+            />
 
             <OpenTableModal
                 show={Boolean(openTableTarget)}

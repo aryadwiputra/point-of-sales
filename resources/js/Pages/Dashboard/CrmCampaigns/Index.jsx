@@ -4,6 +4,7 @@ import { Head, Link, router } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Pagination from "@/Components/Dashboard/Pagination";
 import Table from "@/Components/Dashboard/Table";
+import Select from "@/Components/UI/Select";
 import { IconBroadcast, IconCirclePlus, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 
@@ -48,28 +49,30 @@ export default function Index({ campaigns, filters }) {
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2">
-                        <select
+                        <Select
                             value={filters.type || ""}
                             onChange={(event) => handleFilterChange("type", event.target.value)}
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Tipe</option>
                             <option value="promo_broadcast">Promo Broadcast</option>
                             <option value="invoice_share">Invoice Share</option>
                             <option value="due_date_reminder">Due Date Reminder</option>
                             <option value="repeat_order_reminder">Repeat Order Reminder</option>
-                        </select>
-                        <select
+                        </Select>
+                        <Select
                             value={filters.status || ""}
                             onChange={(event) => handleFilterChange("status", event.target.value)}
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Status</option>
                             <option value="draft">Draft</option>
                             <option value="ready">Ready</option>
                             <option value="processed">Processed</option>
                             <option value="cancelled">Cancelled</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

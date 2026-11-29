@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Input from "@/Components/Dashboard/Input";
 import ListBox from "@/Components/Dashboard/ListBox";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Search from "@/Components/Dashboard/Search";
 import Pagination from "@/Components/Dashboard/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
@@ -95,6 +96,7 @@ export default function Index() {
     const canCreateRoles = can("roles-create");
     const canUpdateRoles = can("roles-update");
     const canDeleteRoles = can("roles-delete");
+    const [confirmingRole, setConfirmingRole] = useState(null);
 
     const {
         data,
@@ -154,9 +156,14 @@ export default function Index() {
     };
 
     const handleDelete = (roleId) => {
-        if (confirm("Hapus role ini?")) {
-            destroy(route("roles.destroy", roleId));
-        }
+        setConfirmingRole(roleId);
+    };
+
+    const confirmDeleteRole = () => {
+        if (!confirmingRole) return;
+        destroy(route("roles.destroy", confirmingRole), {
+            onFinish: () => setConfirmingRole(null),
+        });
     };
 
     return (
@@ -208,7 +215,7 @@ export default function Index() {
 
             {/* Modal */}
             <Modal
-                show={data.isOpen}
+                open={data.isOpen}
                 onClose={() =>
                     setData({
                         isOpen: false,
@@ -219,9 +226,12 @@ export default function Index() {
                     })
                 }
                 title={
-                    data.isUpdate ? "Ubah Akses Group" : "Tambah Akses Group"
+                    <span className="flex items-center gap-2">
+                        <IconUserShield size={20} strokeWidth={1.5} />
+                        {data.isUpdate ? "Ubah Akses Group" : "Tambah Akses Group"}
+                    </span>
                 }
-                icon={<IconUserShield size={20} strokeWidth={1.5} />}
+                size="2xl"
             >
                 <form onSubmit={data.isUpdate ? updateRole : saveRole}>
                     <div className="mb-4">
@@ -253,6 +263,14 @@ export default function Index() {
                     />
                 </form>
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmingRole)}
+                onClose={() => setConfirmingRole(null)}
+                onConfirm={confirmDeleteRole}
+                title="Hapus Role"
+                description="Hapus role ini?"
+            />
 
             {/* Content */}
             {roles.data.length > 0 ? (

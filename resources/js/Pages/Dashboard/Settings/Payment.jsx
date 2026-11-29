@@ -3,6 +3,7 @@ import { Head, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
+import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCreditCard,
@@ -114,13 +115,13 @@ export default function Payment({
                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                             Pilih Gateway
                         </label>
-                        <select
+                        <Select
                             value={data.default_gateway}
                             onChange={(e) =>
                                 setData("default_gateway", e.target.value)
                             }
                             disabled={!canUpdatePaymentSettings}
-                            className="w-full h-11 px-4 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                            className="h-11"
                         >
                             {supportedGateways.map((gw) => (
                                 <option
@@ -133,7 +134,7 @@ export default function Payment({
                                         " (nonaktif)"}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         {errors?.default_gateway && (
                             <small className="text-xs text-danger-500 mt-1">
                                 {errors.default_gateway}

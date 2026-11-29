@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
-import Modal from "@/Components/Dashboard/Modal";
+import Modal from "@/Components/UI/Modal";
 import Table from "@/Components/Dashboard/Table";
 import {
     IconArrowLeft,
@@ -60,6 +60,7 @@ export default function Show({
     const [productSearchInput, setProductSearchInput] = useState(
         productFilters.search || ""
     );
+    const productSearchRef = useRef(null);
 
     const notesForm = useForm({
         notes: stockOpname.notes || "",
@@ -513,21 +514,22 @@ export default function Show({
             </div>
 
             <Modal
-                show={showProductModal && canManageDraft}
+                open={showProductModal && canManageDraft}
                 onClose={() => setShowProductModal(false)}
                 title={
-                    <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-2">
                         <IconClipboardCheck size={18} />
                         Cari Produk untuk Stock Opname
-                    </div>
+                    </span>
                 }
-                maxWidth="2xl"
+                size="2xl"
+                initialFocus={productSearchRef}
             >
                 <div className="space-y-4">
                     <div className="relative">
                         <input
+                            ref={productSearchRef}
                             type="text"
-                            autoFocus
                             value={productSearchInput}
                             onChange={(event) =>
                                 setProductSearchInput(event.target.value)

@@ -4,6 +4,7 @@ import { Head, Link, router } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Pagination from "@/Components/Dashboard/Pagination";
 import Table from "@/Components/Dashboard/Table";
+import Select from "@/Components/UI/Select";
 import { IconCirclePlus, IconPencil, IconSearch, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 
@@ -50,15 +51,16 @@ export default function Index({ segments, filters }) {
                                 <IconSearch size={18} />
                             </div>
                         </div>
-                        <select
+                        <Select
                             value={filters.type || ""}
                             onChange={(event) => handleFilterChange("type", event.target.value)}
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Tipe</option>
                             <option value="manual">Manual</option>
                             <option value="auto">Auto</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

@@ -8,6 +8,7 @@ import {
     IconCheck,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Select from "@/Components/UI/Select";
 
 /**
  * AddCustomerModal - Modal to add new customer from transaction page
@@ -245,7 +246,7 @@ export default function AddCustomerModal({
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                                     Tier Awal
                                 </label>
-                                <select
+                                <Select
                                     value={form.loyalty_tier}
                                     onChange={(event) =>
                                         setForm((prev) => ({
@@ -253,7 +254,7 @@ export default function AddCustomerModal({
                                             loyalty_tier: event.target.value,
                                         }))
                                     }
-                                    className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
+                                    className="h-11 w-full"
                                 >
                                     {tierOptions.map((tier) => (
                                         <option
@@ -263,7 +264,7 @@ export default function AddCustomerModal({
                                             {tier.label}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </div>
                         ) : null}
                     </div>

@@ -3,6 +3,7 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
+import Select from "@/Components/UI/Select";
 import { IconArrowLeft, IconDatabaseOff, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 
 const formatDateTime = (value) =>
@@ -116,10 +117,10 @@ export default function Show({ segment, customers = [] }) {
                         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Tambah Anggota Manual</h2>
                             <form onSubmit={submit} className="space-y-4">
-                                <select
+                                <Select
                                     value={data.customer_id}
                                     onChange={(event) => setData("customer_id", event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-11"
                                 >
                                     <option value="">Pilih customer</option>
                                     {customers.map((customer) => (
@@ -127,7 +128,7 @@ export default function Show({ segment, customers = [] }) {
                                             {customer.name} | {customer.no_telp || "-"} | {customer.is_loyalty_member ? customer.loyalty_tier : "non-member"}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                                 <button
                                     type="submit"
                                     disabled={processing}

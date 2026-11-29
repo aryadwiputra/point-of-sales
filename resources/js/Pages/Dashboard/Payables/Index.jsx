@@ -9,6 +9,7 @@ import {
     IconPlus,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Select from "@/Components/UI/Select";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -103,10 +104,10 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                         <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                             Supplier
                         </label>
-                        <select
+                        <Select
                             value={data.supplier_id}
                             onChange={(e) => setData("supplier_id", e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                            className="w-full h-11"
                         >
                             <option value="">Umum</option>
                             {suppliers.map((s) => (
@@ -114,7 +115,7 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                                     {s.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
                     <div>
                         <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -194,10 +195,10 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                         />
                     </div>
                     <div className="w-full">
-                        <select
+                        <Select
                             value={supplierId}
                             onChange={(e) => setSupplierId(e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                            className="w-full h-11"
                         >
                             <option value="">Semua Supplier</option>
                             {suppliers.map((s) => (
@@ -205,24 +206,24 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                                     {s.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
                     <div className="relative w-full">
                         <IconCalendar
                             size={18}
                             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                         />
-                        <select
+                        <Select
                             value={status}
                             onChange={(e) => setStatus(e.target.value)}
-                            className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                            className="w-full h-11 pl-10"
                         >
                             <option value="">Semua Status</option>
                             <option value="unpaid">Belum Lunas</option>
                             <option value="partial">Parsial</option>
                             <option value="paid">Lunas</option>
                             <option value="overdue">Jatuh Tempo</option>
-                        </select>
+                        </Select>
                     </div>
                     <button
                         type="submit"

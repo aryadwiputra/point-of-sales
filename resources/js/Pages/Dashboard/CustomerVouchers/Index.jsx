@@ -5,6 +5,7 @@ import Button from "@/Components/Dashboard/Button";
 import Search from "@/Components/Dashboard/Search";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Select from "@/Components/UI/Select";
 import {
     IconCirclePlus,
     IconCreditCard,
@@ -109,12 +110,13 @@ export default function Index({ vouchers, filters = {} }) {
                             placeholder="Cari kode, voucher, pelanggan..."
                             query={filters.search || ""}
                         />
-                        <select
+                        <Select
                             value={filters.status || ""}
                             onChange={(event) =>
                                 handleFilterChange("status", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Status</option>
                             <option value="active">Aktif</option>
@@ -122,7 +124,7 @@ export default function Index({ vouchers, filters = {} }) {
                             <option value="expired">Expired</option>
                             <option value="used">Sudah Dipakai</option>
                             <option value="inactive">Nonaktif</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

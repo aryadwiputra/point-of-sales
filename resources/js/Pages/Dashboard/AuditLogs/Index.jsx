@@ -3,6 +3,7 @@ import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Select from "@/Components/UI/Select";
 import { IconEye, IconFileSearch } from "@tabler/icons-react";
 
 const formatDateTime = (value) =>
@@ -54,7 +55,7 @@ export default function Index({
             </div>
 
             <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3">
-                <select
+                <Select
                     value={currentFilters.user_id}
                     onChange={(event) =>
                         updateFilters({
@@ -62,7 +63,7 @@ export default function Index({
                             user_id: event.target.value,
                         })
                     }
-                    className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="h-11"
                 >
                     <option value="">Semua Aktor</option>
                     {users.map((user) => (
@@ -70,9 +71,9 @@ export default function Index({
                             {user.name}
                         </option>
                     ))}
-                </select>
+                </Select>
 
-                <select
+                <Select
                     value={currentFilters.module}
                     onChange={(event) =>
                         updateFilters({
@@ -80,7 +81,7 @@ export default function Index({
                             module: event.target.value,
                         })
                     }
-                    className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="h-11"
                 >
                     <option value="">Semua Modul</option>
                     {modules.map((module) => (
@@ -88,9 +89,9 @@ export default function Index({
                             {module}
                         </option>
                     ))}
-                </select>
+                </Select>
 
-                <select
+                <Select
                     value={currentFilters.event}
                     onChange={(event) =>
                         updateFilters({
@@ -98,7 +99,7 @@ export default function Index({
                             event: event.target.value,
                         })
                     }
-                    className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="h-11"
                 >
                     <option value="">Semua Event</option>
                     {events.map((eventName) => (
@@ -106,7 +107,7 @@ export default function Index({
                             {eventName}
                         </option>
                     ))}
-                </select>
+                </Select>
 
                 <input
                     type="date"

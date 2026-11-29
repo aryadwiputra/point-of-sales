@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
+import Select from "@/Components/UI/Select";
 import toast from "react-hot-toast";
 import { useState } from "react";
 
@@ -171,10 +172,10 @@ export default function Edit() {
                                 </label>
                             ))}
                         </div>
-                        <select className="mt-4 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-800" value={data.default_outlet_id ?? ""} onChange={(event) => setData("default_outlet_id", event.target.value ? Number(event.target.value) : null)}>
+                        <Select className="mt-4 h-10" value={data.default_outlet_id ?? ""} onChange={(event) => setData("default_outlet_id", event.target.value ? Number(event.target.value) : null)}>
                             <option value="">Outlet default (opsional)</option>
                             {outlets.map((outlet) => <option key={outlet.id} value={outlet.id}>{outlet.name}</option>)}
-                        </select>
+                        </Select>
                     </div>
 
                     {/* Roles */}

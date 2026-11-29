@@ -3,6 +3,7 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
 import toast from "react-hot-toast";
 import { IconPrinter } from "@tabler/icons-react";
+import Select from "@/Components/UI/Select";
 import {
     requestPrinter,
     disconnectPrinter,
@@ -101,11 +102,11 @@ export default function Printer({ settings }) {
                 <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
                     <div>
                         <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ukuran Kertas</label>
-                        <select value={data.printer_paper_size} onChange={(e) => setData("printer_paper_size", e.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm">
+                        <Select value={data.printer_paper_size} onChange={(e) => setData("printer_paper_size", e.target.value)}
+                            className="h-11">
                             <option value="80mm">80 mm</option>
                             <option value="58mm">58 mm</option>
-                        </select>
+                        </Select>
                     </div>
 
                     <label className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">

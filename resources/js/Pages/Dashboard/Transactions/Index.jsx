@@ -17,6 +17,8 @@ import CartPanel from "@/Components/POS/CartPanel";
 import ModifierModal from "@/Components/POS/ModifierModal";
 import CustomerSelect from "@/Components/POS/CustomerSelect";
 import NumpadModal from "@/Components/POS/NumpadModal";
+import Modal from "@/Components/UI/Modal";
+import Select from "@/Components/UI/Select";
 import TableSelector from "@/Components/POS/TableSelector";
 import HeldTransactions, {
     HoldButton,
@@ -989,19 +991,19 @@ export default function Index({
                                 <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Gudang
                                 </label>
-                                <select
+                                <Select
                                     value={shiftWarehouseId}
                                     onChange={(event) =>
                                         setShiftWarehouseId(event.target.value)
                                     }
-                                    className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-12 w-full"
                                 >
                                     {warehouses.map((warehouse) => (
                                         <option key={warehouse.id} value={warehouse.id}>
                                             {warehouse.code} — {warehouse.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                                 {errors?.warehouse_id && (
                                     <p className="mt-2 text-xs text-rose-500">
                                         {errors.warehouse_id}
@@ -1637,7 +1639,7 @@ export default function Index({
                                             key={index}
                                             className="space-y-2 rounded-xl bg-white p-3 dark:bg-slate-900"
                                         >
-                                            <select
+                                            <Select
                                                 value={tender.method}
                                                 onChange={(e) =>
                                                     updateSplitTender(index, {
@@ -1645,7 +1647,8 @@ export default function Index({
                                                         bank_account_id: null,
                                                     })
                                                 }
-                                                className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                size="sm"
+                                                className="h-9 w-full"
                                             >
                                                 <option value="">
                                                     Pilih metode...
@@ -1658,7 +1661,7 @@ export default function Index({
                                                         {option.label}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                             {tender.method && (
                                                 <div className="relative">
                                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
@@ -1705,7 +1708,7 @@ export default function Index({
                                             )}
                                             {tender.method === "bank_transfer" &&
                                                 bankAccounts.length > 0 && (
-                                                    <select
+                                                    <Select
                                                         value={
                                                             tender.bank_account_id ?? ""
                                                         }
@@ -1717,7 +1720,8 @@ export default function Index({
                                                                     ) || null,
                                                             })
                                                         }
-                                                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                        size="sm"
+                                                        className="h-9 w-full"
                                                     >
                                                         <option value="">
                                                             Pilih rekening...
@@ -1738,7 +1742,7 @@ export default function Index({
                                                                 </option>
                                                             )
                                                         )}
-                                                    </select>
+                                                    </Select>
                                                 )}
                                         </div>
                                     ))}
@@ -1981,14 +1985,14 @@ export default function Index({
                                         <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
                                             Voucher Customer
                                         </label>
-                                        <select
+                                        <Select
                                             value={selectedVoucherId}
                                             onChange={(e) =>
                                                 setSelectedVoucherId(
                                                     e.target.value
                                                 )
                                             }
-                                            className="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                                            className="h-10 w-full"
                                         >
                                             <option value="">
                                                 Tanpa voucher
@@ -2005,7 +2009,7 @@ export default function Index({
                                                     {voucher.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </div>
                                 )}
 
@@ -2212,47 +2216,48 @@ export default function Index({
             />
 
             {/* Keyboard Shortcuts Help */}
-            {showShortcuts && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div
-                        className="absolute inset-0 bg-slate-900/60"
+            <Modal
+                open={showShortcuts}
+                onClose={() => setShowShortcuts(false)}
+                title={
+                    <span className="flex items-center gap-2">
+                        <IconKeyboard size={24} />
+                        Keyboard Shortcuts
+                    </span>
+                }
+                size="sm"
+                footer={
+                    <button
+                        type="button"
                         onClick={() => setShowShortcuts(false)}
-                    />
-                    <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-xl p-6 max-w-sm w-full">
-                        <h3 className="text-lg font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-                            <IconKeyboard size={24} />
-                            Keyboard Shortcuts
-                        </h3>
-                        <div className="space-y-3">
-                            {[
-                                ["F1", "Buka Numpad"],
-                                ["F2", "Selesaikan Transaksi"],
-                                ["F3", "Toggle Produk/Keranjang"],
-                                ["F4", "Tampilkan Bantuan"],
-                                ["Esc", "Tutup Modal"],
-                            ].map(([key, desc]) => (
-                                <div
-                                    key={key}
-                                    className="flex items-center justify-between"
-                                >
-                                    <span className="text-slate-600 dark:text-slate-400">
-                                        {desc}
-                                    </span>
-                                    <kbd className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded text-sm font-mono font-bold text-slate-700 dark:text-slate-300">
-                                        {key}
-                                    </kbd>
-                                </div>
-                            ))}
-                        </div>
-                        <button
-                            onClick={() => setShowShortcuts(false)}
-                            className="mt-6 w-full py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium"
+                        className="w-full py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium"
+                    >
+                        Tutup
+                    </button>
+                }
+            >
+                <div className="space-y-3">
+                    {[
+                        ["F1", "Buka Numpad"],
+                        ["F2", "Selesaikan Transaksi"],
+                        ["F3", "Toggle Produk/Keranjang"],
+                        ["F4", "Tampilkan Bantuan"],
+                        ["Esc", "Tutup Modal"],
+                    ].map(([key, desc]) => (
+                        <div
+                            key={key}
+                            className="flex items-center justify-between"
                         >
-                            Tutup
-                        </button>
-                    </div>
+                            <span className="text-slate-600 dark:text-slate-400">
+                                {desc}
+                            </span>
+                            <kbd className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded text-sm font-mono font-bold text-slate-700 dark:text-slate-300">
+                                {key}
+                            </kbd>
+                        </div>
+                    ))}
                 </div>
-            )}
+            </Modal>
         </>
     );
 }

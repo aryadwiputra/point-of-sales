@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Modal from "@/Components/UI/Modal";
+import Select from "@/Components/UI/Select";
 import {
     IconArrowLeft,
     IconCreditCard,
@@ -380,12 +382,12 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
                                             Rekening
                                         </label>
-                                        <select
+                                        <Select
                                             value={data.bank_account_id}
                                             onChange={(e) =>
                                                 setData("bank_account_id", e.target.value)
                                             }
-                                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
+                                            className="w-full h-11"
                                         >
                                             <option value="">Pilih rekening</option>
                                             {bankAccounts.map((bank) => (
@@ -393,7 +395,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                                     {bank.bank_name} - {bank.account_number}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </div>
                                 )}
                                 <div>
@@ -433,35 +435,25 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                 </div>
             </div>
 
-            {showPreview && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-3xl relative overflow-hidden">
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-                            <div>
-                                <p className="text-xs text-slate-500">Preview Nota Barang</p>
-                                <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                                    {receivable.invoice}
-                                </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <a
-                                    href={route("pdf.receivables.show", receivable.id)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold"
-                                >
-                                    <IconPrinter size={16} />
-                                    PDF / Cetak
-                                </a>
-                                <button
-                                    onClick={() => setShowPreview(false)}
-                                    className="text-sm px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                                >
-                                    Tutup
-                                </button>
-                            </div>
-                        </div>
-                        <div className="p-6 bg-slate-50 dark:bg-slate-900">
+            <Modal
+                open={showPreview}
+                onClose={() => setShowPreview(false)}
+                title="Preview Nota Barang"
+                description={receivable.invoice}
+                size="3xl"
+            >
+                <div className="mb-4 flex justify-end">
+                    <a
+                        href={route("pdf.receivables.show", receivable.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold"
+                    >
+                        <IconPrinter size={16} />
+                        PDF / Cetak
+                    </a>
+                </div>
+                <div className="bg-slate-50 dark:bg-slate-900 p-4">
                             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 print-area">
                                 <div className="flex items-start justify-between gap-4">
                                     <div className="flex items-center gap-3">
@@ -573,9 +565,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            )}
+            </Modal>
 
             <style>{`
                 @media print {

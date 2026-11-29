@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { IconArmchair, IconX } from "@tabler/icons-react";
+import Select from "@/Components/UI/Select";
 
 const formatPrice = (value = 0) =>
     Number(value || 0).toLocaleString("id-ID", {
@@ -41,13 +42,13 @@ export default function TableSelector({
                 )}
             </div>
 
-            <select
+            <Select
                 value={selectedTable?.id ?? ""}
                 onChange={(event) => {
                     const table = tables.find((candidate) => String(candidate.id) === event.target.value);
                     onSelectTable(table ?? null);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                className="w-full"
             >
                 <option value="">Transaksi biasa (tanpa meja)</option>
                 {tables.map((table) => {
@@ -58,7 +59,7 @@ export default function TableSelector({
                         </option>
                     );
                 })}
-            </select>
+            </Select>
 
             {selectedTable && (
                 <div className="flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-sm text-primary-700 dark:bg-primary-950/30 dark:text-primary-300">
@@ -77,10 +78,10 @@ export default function TableSelector({
                     <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                         Kirim ke Bill
                     </label>
-                    <select
+                    <Select
                         value={selectedBillId ?? ""}
                         onChange={(event) => onSelectBill(Number(event.target.value) || null)}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                        className="w-full"
                     >
                         <option value="">Pilih bill</option>
                         {openBills.map((bill) => (
@@ -88,7 +89,7 @@ export default function TableSelector({
                                 Bill {bill.sequence} · {formatPrice(bill.grand_total)}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                     {openBills.length === 0 && (
                         <p className="mt-1 text-xs text-warning-600">Meja belum memiliki bill terbuka.</p>
                     )}

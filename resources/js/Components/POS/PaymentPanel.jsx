@@ -8,6 +8,7 @@ import {
     IconAlertCircle,
     IconBuildingBank,
 } from "@tabler/icons-react";
+import Select from "@/Components/UI/Select";
 
 const formatPrice = (value = 0) =>
     Number(value || 0).toLocaleString("id-ID", {
@@ -263,15 +264,12 @@ export default function PaymentPanel({
                             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                 Voucher Customer
                             </label>
-                            <select
+                            <Select
                                 value={selectedVoucherId}
                                 onChange={(e) =>
                                     onVoucherChange?.(e.target.value)
                                 }
-                                className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700
-                                    bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200
-                                    focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500
-                                    transition-all text-base"
+                                className="h-11 w-full"
                             >
                                 <option value="">Tanpa voucher</option>
                                 {voucherOptions.map((voucher) => (
@@ -279,7 +277,7 @@ export default function PaymentPanel({
                                         {voucher.code} - {voucher.name}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </div>
                     </>
                 )}

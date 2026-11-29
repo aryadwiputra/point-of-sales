@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Modal from "@/Components/UI/Modal";
+import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCashBanknote,
@@ -44,6 +46,7 @@ export default function Index({
     const [cashModal, setCashModal] = useState(null); // 'in' | 'out' | null
     const [cashAmount, setCashAmount] = useState("");
     const [cashNote, setCashNote] = useState("");
+    const cashAmountRef = useRef(null);
     const canOpenShift = can("cashier-shifts-open");
 
     const currentFilters = useMemo(
@@ -168,17 +171,17 @@ export default function Index({
                                 <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Gudang / Cabang
                                 </label>
-                                <select
+                                <Select
                                     value={warehouseId}
                                     onChange={(event) => setWarehouseId(event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-11 w-full"
                                 >
                                     {warehouses.map((w) => (
                                         <option key={w.id} value={w.id}>
                                             {w.code} — {w.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </div>
                             <div className="md:col-span-2">
                                 <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -285,51 +288,45 @@ export default function Index({
                 )}
 
                 {cashModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                        <div
-                            className="absolute inset-0 bg-slate-900/60"
-                            onClick={() => setCashModal(null)}
-                        />
-                        <form
-                            onSubmit={handleCashMovement}
-                            className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900"
-                        >
-                            <h3 className="text-lg font-bold text-slate-800 dark:text-white">
-                                {cashModal === "in" ? "Catat Kas Masuk" : "Catat Kas Keluar"}
-                            </h3>
-                            <div className="mt-4 space-y-3">
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Nominal
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        value={cashAmount}
-                                        onChange={(event) => setCashAmount(event.target.value)}
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                        placeholder="0"
-                                        required
-                                        autoFocus
-                                    />
-                                </div>
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Keterangan (opsional)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={cashNote}
-                                        onChange={(event) => setCashNote(event.target.value)}
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                        placeholder={
-                                            cashModal === "in"
-                                                ? "Misal: setoran tambahan modal"
-                                                : "Misal: beli galon, kirim uang ke kasir pusat"
-                                        }
-                                        maxLength={255}
-                                    />
-                                </div>
+                    <Modal
+                        open={Boolean(cashModal)}
+                        onClose={() => setCashModal(null)}
+                        title={cashModal === "in" ? "Catat Kas Masuk" : "Catat Kas Keluar"}
+                        size="sm"
+                        initialFocus={cashAmountRef}
+                    >
+                        <form onSubmit={handleCashMovement} className="space-y-3">
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Nominal
+                                </label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={cashAmount}
+                                    onChange={(event) => setCashAmount(event.target.value)}
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    placeholder="0"
+                                    required
+                                    ref={cashAmountRef}
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Keterangan (opsional)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={cashNote}
+                                    onChange={(event) => setCashNote(event.target.value)}
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    placeholder={
+                                        cashModal === "in"
+                                            ? "Misal: setoran tambahan modal"
+                                            : "Misal: beli galon, kirim uang ke kasir pusat"
+                                    }
+                                    maxLength={255}
+                                />
                             </div>
                             <div className="mt-6 flex gap-2">
                                 <button
@@ -351,7 +348,7 @@ export default function Index({
                                 </button>
                             </div>
                         </form>
-                    </div>
+                    </Modal>
                 )}
 
                 <div
@@ -359,10 +356,10 @@ export default function Index({
                     className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
                 >
                     {cashiers.length > 1 ? (
-                        <select
+                        <Select
                             value={currentFilters.cashier_id}
                             onChange={(event) => handleFilterChange("cashier_id", event.target.value)}
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="h-11"
                         >
                             <option value="">Semua Kasir</option>
                             {cashiers.map((cashier) => (
@@ -370,23 +367,23 @@ export default function Index({
                                     {cashier.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     ) : (
                         <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             <IconUser size={18} className="mr-2" />
                             {cashiers[0]?.name || auth?.user?.name}
                         </div>
                     )}
-                    <select
+                    <Select
                         value={currentFilters.status}
                         onChange={(event) => handleFilterChange("status", event.target.value)}
-                        className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        className="h-11"
                     >
                         <option value="">Semua Status</option>
                         <option value="open">Open</option>
                         <option value="closed">Closed</option>
                         <option value="force_closed">Force Closed</option>
-                    </select>
+                    </Select>
                     <input
                         type="date"
                         value={currentFilters.opened_from}

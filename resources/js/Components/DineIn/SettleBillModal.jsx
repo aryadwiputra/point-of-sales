@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { router } from "@inertiajs/react";
 import Modal from "@/Components/Dashboard/Modal";
 import Button from "@/Components/Dashboard/Button";
+import Select from "@/Components/UI/Select";
 import NumpadModal from "@/Components/POS/NumpadModal";
 import toast from "react-hot-toast";
 
@@ -134,14 +135,14 @@ export default function SettleBillModal({
 
                     <div>
                         <label className="mb-1 block text-sm font-medium">Pelanggan</label>
-                        <select
+                        <Select
                             value={customerId}
                             onChange={(event) => {
                                 setCustomerId(event.target.value);
                                 setVoucherId("");
                                 setRedeemPoints("");
                             }}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+                            className="w-full"
                         >
                             <option value="">Umum</option>
                             {customers.map((candidate) => (
@@ -149,7 +150,7 @@ export default function SettleBillModal({
                                     {candidate.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
 
                     {customer?.is_loyalty_member && (
@@ -166,10 +167,10 @@ export default function SettleBillModal({
                             </div>
                             <div>
                                 <label className="mb-1 block text-sm font-medium">Voucher</label>
-                                <select
+                                <Select
                                     value={voucherId}
                                     onChange={(event) => setVoucherId(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+                                    className="w-full"
                                 >
                                     <option value="">Tanpa voucher</option>
                                     {vouchers.map((voucher) => (
@@ -177,7 +178,7 @@ export default function SettleBillModal({
                                             {voucher.code} - {voucher.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </div>
                         </div>
                     )}
@@ -229,17 +230,17 @@ export default function SettleBillModal({
                                 <>
                                     <div>
                                         <label className="mb-1 block text-sm font-medium">Metode</label>
-                                        <select
+                                        <Select
                                             value={paymentMethod}
                                             onChange={(event) => setPaymentMethod(event.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+                                            className="w-full"
                                         >
                                             {paymentOptions.map((option) => (
                                                 <option key={option.value} value={option.value}>
                                                     {option.label}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </div>
 
                                     {paymentMethod === "cash" ? (
@@ -259,10 +260,10 @@ export default function SettleBillModal({
                                     ) : paymentMethod === "bank_transfer" ? (
                                         <div>
                                             <label className="mb-1 block text-sm font-medium">Rekening Tujuan</label>
-                                            <select
+                                            <Select
                                                 value={bankAccountId}
                                                 onChange={(event) => setBankAccountId(event.target.value)}
-                                                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+                                                className="w-full"
                                             >
                                                 <option value="">Pilih rekening</option>
                                                 {bankAccounts.map((bank) => (
@@ -270,7 +271,7 @@ export default function SettleBillModal({
                                                         {bank.bank_name} - {bank.account_number}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         </div>
                                     ) : null}
                                 </>
@@ -281,17 +282,16 @@ export default function SettleBillModal({
                                             key={index}
                                             className="grid gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700 sm:grid-cols-3"
                                         >
-                                            <select
+                                            <Select
                                                 value={tender.method}
                                                 onChange={(event) => updateTender(index, { method: event.target.value })}
-                                                className="rounded-lg border border-slate-200 px-2 py-2 dark:border-slate-700 dark:bg-slate-900"
                                             >
                                                 {paymentOptions.map((option) => (
                                                     <option key={option.value} value={option.value}>
                                                         {option.label}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                             <input
                                                 type="number"
                                                 placeholder="Nominal"
@@ -300,12 +300,11 @@ export default function SettleBillModal({
                                                 className="rounded-lg border border-slate-200 px-2 py-2 dark:border-slate-700 dark:bg-slate-900"
                                             />
                                             {tender.method === "bank_transfer" ? (
-                                                <select
+                                                <Select
                                                     value={tender.bank_account_id}
                                                     onChange={(event) =>
                                                         updateTender(index, { bank_account_id: event.target.value })
                                                     }
-                                                    className="rounded-lg border border-slate-200 px-2 py-2 dark:border-slate-700 dark:bg-slate-900"
                                                 >
                                                     <option value="">Rekening</option>
                                                     {bankAccounts.map((bank) => (
@@ -313,7 +312,7 @@ export default function SettleBillModal({
                                                             {bank.bank_name}
                                                         </option>
                                                     ))}
-                                                </select>
+                                                </Select>
                                             ) : (
                                                 <input
                                                     type="number"

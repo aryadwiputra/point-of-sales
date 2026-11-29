@@ -16,6 +16,7 @@ import ThermalReceipt, {
     ThermalReceipt58mm,
 } from "@/Components/Receipt/ThermalReceipt";
 import ShippingLabel from "@/Components/Receipt/ShippingLabel";
+import Modal from "@/Components/UI/Modal";
 import { useAuthorization } from "@/Utils/authorization";
 import { hasCachedPrinter, kickDrawer, printReceipt } from "@/Utils/escpos";
 import toast from "react-hot-toast";
@@ -918,36 +919,88 @@ export default function Print({ transaction }) {
 
             {/* Confirmation Modal */}
             {showConfirmModal && canConfirmPayment && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 print:hidden">
-                    {/* Backdrop */}
-                    <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                        onClick={() =>
-                            !isConfirming && setShowConfirmModal(false)
+                <div className="print:hidden">
+                    <Modal
+                        open={showConfirmModal}
+                        onClose={() => {
+                            if (isConfirming) return;
+                            setShowConfirmModal(false);
+                        }}
+                        className="print:hidden"
+                        title={
+                            <span className="flex items-center gap-2">
+                                <IconBuildingBank size={20} />
+                                Konfirmasi Pembayaran
+                            </span>
                         }
-                    />
-
-                    {/* Modal */}
-                    <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-                        {/* Header */}
-                        <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-5 text-white">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                                    <IconBuildingBank size={24} />
-                                </div>
-                                <div>
-                                    <h3 className="text-lg font-bold">
-                                        Konfirmasi Pembayaran
-                                    </h3>
-                                    <p className="text-sm opacity-90">
-                                        Transfer Bank
-                                    </p>
-                                </div>
+                        description="Transfer Bank"
+                        size="md"
+                        footer={
+                            <div className="flex w-full gap-3">
+                                <button
+                                    onClick={() => setShowConfirmModal(false)}
+                                    disabled={isConfirming}
+                                    className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setIsConfirming(true);
+                                        router.patch(
+                                            route(
+                                                "transactions.confirm-payment",
+                                                transaction.id
+                                            ),
+                                            {},
+                                            {
+                                                onSuccess: () => {
+                                                    setShowConfirmModal(false);
+                                                    setIsConfirming(false);
+                                                },
+                                                onError: () => {
+                                                    setIsConfirming(false);
+                                                },
+                                            }
+                                        );
+                                    }}
+                                    disabled={isConfirming}
+                                    className="flex-1 px-4 py-3 rounded-xl bg-success-500 hover:bg-success-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                                >
+                                    {isConfirming ? (
+                                        <>
+                                            <svg
+                                                className="animate-spin h-4 w-4"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <circle
+                                                    className="opacity-25"
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                    stroke="currentColor"
+                                                    strokeWidth="4"
+                                                    fill="none"
+                                                />
+                                                <path
+                                                    className="opacity-75"
+                                                    fill="currentColor"
+                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                                />
+                                            </svg>
+                                            Memproses...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <IconCheck size={18} />
+                                            Konfirmasi Lunas
+                                        </>
+                                    )}
+                                </button>
                             </div>
-                        </div>
-
-                        {/* Content */}
-                        <div className="p-6 space-y-4">
+                        }
+                    >
+                        <div className="space-y-4">
                             {/* Invoice Info */}
                             <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
                                 <div className="flex justify-between items-center mb-2">
@@ -991,71 +1044,7 @@ export default function Print({ transaction }) {
                                 </p>
                             </div>
                         </div>
-
-                        {/* Actions */}
-                        <div className="px-6 pb-6 flex gap-3">
-                            <button
-                                onClick={() => setShowConfirmModal(false)}
-                                disabled={isConfirming}
-                                className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
-                            >
-                                Batal
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setIsConfirming(true);
-                                    router.patch(
-                                        route(
-                                            "transactions.confirm-payment",
-                                            transaction.id
-                                        ),
-                                        {},
-                                        {
-                                            onSuccess: () => {
-                                                setShowConfirmModal(false);
-                                                setIsConfirming(false);
-                                            },
-                                            onError: () => {
-                                                setIsConfirming(false);
-                                            },
-                                        }
-                                    );
-                                }}
-                                disabled={isConfirming}
-                                className="flex-1 px-4 py-3 rounded-xl bg-success-500 hover:bg-success-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                            >
-                                {isConfirming ? (
-                                    <>
-                                        <svg
-                                            className="animate-spin h-4 w-4"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <circle
-                                                className="opacity-25"
-                                                cx="12"
-                                                cy="12"
-                                                r="10"
-                                                stroke="currentColor"
-                                                strokeWidth="4"
-                                                fill="none"
-                                            />
-                                            <path
-                                                className="opacity-75"
-                                                fill="currentColor"
-                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                            />
-                                        </svg>
-                                        Memproses...
-                                    </>
-                                ) : (
-                                    <>
-                                        <IconCheck size={18} />
-                                        Konfirmasi Lunas
-                                    </>
-                                )}
-                            </button>
-                        </div>
-                    </div>
+                    </Modal>
                 </div>
             )}
         </>

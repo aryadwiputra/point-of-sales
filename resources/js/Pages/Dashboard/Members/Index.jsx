@@ -2,6 +2,7 @@ import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Pagination from "@/Components/Dashboard/Pagination";
 import Table from "@/Components/Dashboard/Table";
+import Select from "@/Components/UI/Select";
 import { Head, Link, router } from "@inertiajs/react";
 import {
     IconCirclePlus,
@@ -120,12 +121,13 @@ export default function Index({ members, filters, tierOptions, summary }) {
                             </div>
                         </div>
 
-                        <select
+                        <Select
                             value={filters.tier || ""}
                             onChange={(event) =>
                                 handleFilterChange("tier", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="">Semua Tier</option>
                             {tierOptions.map((tier) => (
@@ -133,19 +135,20 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                     {tier.label}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
 
-                        <select
+                        <Select
                             value={filters.status || "active"}
                             onChange={(event) =>
                                 handleFilterChange("status", event.target.value)
                             }
-                            className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            fullWidth={false}
+                            className="h-11"
                         >
                             <option value="active">Member Aktif</option>
                             <option value="inactive">Member Nonaktif</option>
                             <option value="all">Semua Status</option>
-                        </select>
+                        </Select>
                     </div>
                 </div>
 

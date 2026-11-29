@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
+import Select from "@/Components/UI/Select";
 import { IconArrowLeft, IconCheck, IconDeviceFloppy } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -383,7 +384,7 @@ export default function SalesReturnForm({
                                     <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                                         Metode Penyelesaian
                                     </label>
-                                    <select
+                                    <Select
                                         value={form.data.return_type}
                                         disabled={!canEdit || !transaction.customer}
                                         onChange={(event) =>
@@ -392,7 +393,7 @@ export default function SalesReturnForm({
                                                 event.target.value
                                             )
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        className="h-11"
                                     >
                                         <option value="refund_cash">
                                             Refund Tunai
@@ -402,7 +403,7 @@ export default function SalesReturnForm({
                                                 Saldo Toko / Credit
                                             </option>
                                         )}
-                                    </select>
+                                    </Select>
                                     {!transaction.customer && (
                                         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                                             Transaksi tanpa pelanggan hanya

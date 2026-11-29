@@ -4,6 +4,8 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
 import Pagination from "@/Components/Dashboard/Pagination";
+import Modal from "@/Components/UI/Modal";
+import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconDatabaseOff,
@@ -194,16 +196,16 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                     <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                                         Gudang / Cabang
                                     </label>
-                                    <select
+                                    <Select
                                         value={filterData.warehouse_id}
                                         onChange={(e) => handleChange("warehouse_id", e.target.value)}
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="w-full h-11"
                                     >
                                         <option value="">Semua Gudang</option>
                                         {warehouses.map((w) => (
                                             <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </div>
                                 <div className="flex items-end gap-2">
                                     <button
@@ -606,85 +608,22 @@ const History = ({ transactions, filters, warehouses = [] }) => {
 
             {/* Confirmation Modal */}
             {confirmModal.open && confirmModal.transaction && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    {/* Backdrop */}
-                    <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                        onClick={() =>
-                            !isConfirming &&
-                            setConfirmModal({ open: false, transaction: null })
-                        }
-                    />
-
-                    {/* Modal */}
-                    <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-                        {/* Header */}
-                        <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-5 text-white">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
-                                    <IconBuildingBank size={24} />
-                                </div>
-                                <div>
-                                    <h3 className="text-lg font-bold">
-                                        Konfirmasi Pembayaran
-                                    </h3>
-                                    <p className="text-sm opacity-90">
-                                        Transfer Bank
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Content */}
-                        <div className="p-6 space-y-4">
-                            {/* Invoice Info */}
-                            <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
-                                <div className="flex justify-between items-center mb-2">
-                                    <span className="text-sm text-slate-500 dark:text-slate-400">
-                                        Invoice
-                                    </span>
-                                    <span className="text-sm font-bold text-slate-900 dark:text-white">
-                                        {confirmModal.transaction.invoice}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center mb-2">
-                                    <span className="text-sm text-slate-500 dark:text-slate-400">
-                                        Pelanggan
-                                    </span>
-                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        {confirmModal.transaction.customer
-                                            ?.name ?? "Umum"}
-                                    </span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm text-slate-500 dark:text-slate-400">
-                                        Total
-                                    </span>
-                                    <span className="text-lg font-bold text-primary-600 dark:text-primary-400">
-                                        {formatCurrency(
-                                            confirmModal.transaction
-                                                .grand_total ?? 0
-                                        )}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Confirmation Message */}
-                            <div className="flex items-start gap-3 p-4 bg-warning-50 dark:bg-warning-900/20 rounded-xl border border-warning-200 dark:border-warning-800">
-                                <IconAlertCircle
-                                    size={20}
-                                    className="text-warning-600 dark:text-warning-400 flex-shrink-0 mt-0.5"
-                                />
-                                <p className="text-sm text-warning-800 dark:text-warning-300">
-                                    Pastikan dana sudah diterima sebelum
-                                    mengkonfirmasi pembayaran ini. Tindakan ini
-                                    tidak dapat dibatalkan.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="px-6 pb-6 flex gap-3">
+                <Modal
+                    open={confirmModal.open}
+                    onClose={() => {
+                        if (isConfirming) return;
+                        setConfirmModal({ open: false, transaction: null });
+                    }}
+                    title={
+                        <span className="flex items-center gap-2">
+                            <IconBuildingBank size={20} />
+                            Konfirmasi Pembayaran
+                        </span>
+                    }
+                    description="Transfer Bank"
+                    size="md"
+                    footer={
+                        <div className="flex w-full gap-3">
                             <button
                                 onClick={() =>
                                     setConfirmModal({
@@ -754,8 +693,54 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                 )}
                             </button>
                         </div>
+                    }
+                >
+                    <div className="space-y-4">
+                        {/* Invoice Info */}
+                        <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-sm text-slate-500 dark:text-slate-400">
+                                    Invoice
+                                </span>
+                                <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                    {confirmModal.transaction.invoice}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-sm text-slate-500 dark:text-slate-400">
+                                    Pelanggan
+                                </span>
+                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    {confirmModal.transaction.customer?.name ??
+                                        "Umum"}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="text-sm text-slate-500 dark:text-slate-400">
+                                    Total
+                                </span>
+                                <span className="text-lg font-bold text-primary-600 dark:text-primary-400">
+                                    {formatCurrency(
+                                        confirmModal.transaction.grand_total ?? 0
+                                    )}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Confirmation Message */}
+                        <div className="flex items-start gap-3 p-4 bg-warning-50 dark:bg-warning-900/20 rounded-xl border border-warning-200 dark:border-warning-800">
+                            <IconAlertCircle
+                                size={20}
+                                className="text-warning-600 dark:text-warning-400 flex-shrink-0 mt-0.5"
+                            />
+                            <p className="text-sm text-warning-800 dark:text-warning-300">
+                                Pastikan dana sudah diterima sebelum
+                                mengkonfirmasi pembayaran ini. Tindakan ini
+                                tidak dapat dibatalkan.
+                            </p>
+                        </div>
                     </div>
-                </div>
+                </Modal>
             )}
         </>
     );
