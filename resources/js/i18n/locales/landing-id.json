@@ -583,6 +583,15 @@
             "ctaContribute": "Mulai berkontribusi",
             "releases": [
                 {
+                    "tag": "Rilis besar",
+                    "items": [
+                        "Kitchen Display System dan stasiun dapur",
+                        "Sesi dan bill dine-in multi-ronde",
+                        "Modifier menu dan catatan item",
+                        "Brand Dikasir, situs bilingual, dan API v1"
+                    ]
+                },
+                {
                     "tag": "Keamanan",
                     "items": [
                         "Token API kini benar-benar kedaluwarsa",

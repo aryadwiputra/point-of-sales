@@ -583,6 +583,15 @@
             "ctaContribute": "Start contributing",
             "releases": [
                 {
+                    "tag": "Major release",
+                    "items": [
+                        "Kitchen Display System and stations",
+                        "Multi-round dine-in sessions and bills",
+                        "Menu modifiers and item notes",
+                        "Dikasir brand, bilingual site, and API v1"
+                    ]
+                },
+                {
                     "tag": "Security",
                     "items": [
                         "API tokens now actually expire",

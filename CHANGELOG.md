@@ -5,6 +5,49 @@ All notable application releases are listed here. Git tags using the same
 
 ## [Unreleased]
 
+## [v3.1.0] - 2026-11-29
+
+### Added
+
+- **Kitchen Display System**: kitchen stations with category and per-product overrides, kitchen roles and permissions, ticket generation from dine-in rounds, takeaway, and delivery checkouts, a live KDS board, and station administration screens.
+- **Dine-in sessions and bills**: a table session now holds multiple order rounds that accumulate into one bill, cashiers can send a POS cart to an existing bill, and voiding a round cancels its kitchen ticket.
+- **Menu modifiers**: modifier groups, product assignments and per-product overrides, a modifier picker in the POS cart, and modifier/note support in the web and REST checkout payloads.
+- **REST API v1**: versioned controller and route layout for the public API, plus `api_step_up` middleware and a password-confirmation endpoint for sensitive operations.
+- **Brand identity**: Dikasir "Nota Centang" logo (horizontal, stacked, symbol, wordmark), favicons, PWA icons, and brand guidelines; the new lockup replaces the previous mark across app chrome, auth screens, and the landing page.
+- **Bilingual public site**: Indonesian and English translations for the landing page and the features, documentation, roadmap, and contributing pages, with theme and language toggles that persist in the browser.
+- **SEO and attribution**: per-page titles, descriptions, canonical URLs and `hreflang` alternates; JSON-LD `SoftwareApplication`/`Person` structured data crediting the author; author links in the site footer and the dashboard sidebar.
+- **Public roadmap timeline**: upcoming stages and shipped releases on a timeline grouped by year, expandable release cards, and the latest commit from the public repository.
+- **Shared UI primitives**: field, select, date picker, table, badge, and modal components with architecture guard tests, adopted across the dashboard.
+- `manager` role and `manager@gmail.com` demo account (scoped to outlets MAL + TKB) to demonstrate multi-outlet RBAC without super-admin privileges.
+- `docs/demo-data.md` — single reference for the demo dataset, credentials, reset steps, and production-safety guidance. Linked from `README.md`, `docs/README.md`, and `docs/getting-started.md`.
+- Demo seeder now seeds the full settings surface: store NPWP/NIB, default tax rate, printer, WhatsApp, discount-approval thresholds, and loyalty earn/redeem + tier thresholds.
+
+### Changed
+
+- **Backend structure**: dashboard controllers grouped into system/admin folders, API v1 controllers into versioned folders, form requests into domain folders, and report logic into query objects; shared stock-mutation queries and the checkout context/service are reused by web and API.
+- **Frontend structure**: shared auth screens, layouts, and dashboard chrome; dashboard pages migrated to the shared primitives; `tailwind-merge` resolves conflicting utility classes; dark mode completed on shared surfaces.
+- **Email verification disabled**: `User` no longer implements `MustVerifyEmail`; the `verified` middleware, verification routes/controllers, and `Auth/VerifyEmail` page are removed. The setup wizard and public registration now land users directly on the dashboard. `markEmailAsVerified()` remains available via the retained trait for seeders/tests.
+- `DineInSettingsSeeder` now sets `dine_in_pay_online_enabled = 0` to match the enforced behavior (only `pay_at_counter` is accepted).
+- `seed:demo` and `DemoSeeder` output now lists all three demo accounts with role and outlet scope.
+- Landing page: dedicated workflow section, floating SaaS-style navigation and footer, official tech-stack logos, and smooth in-page anchor scrolling.
+- Composer and npm metadata now describe Dikasir instead of the Laravel skeleton.
+
+### Fixed
+
+- POS cart falls back to a null unit for products without a base unit (#43).
+- Content Security Policy no longer blocks Google Fonts or Vite dev origins.
+- Composite product pricing eager-loads components, avoiding per-item queries.
+- Custom date inputs no longer pass conflicting `Intl.DateTimeFormat` options.
+- Dashboard document scrollbar, filter field labels, and dark-mode gaps on shared surfaces.
+
+### Performance
+
+- Report-supporting indexes added for the dashboard and report queries.
+
+### Docs
+
+- ADRs for layering, API decoupling, controller/request directories; architecture index, UI standards for tables, date pickers, and layouts.
+
 ### Added
 
 - `manager` role and `manager@gmail.com` demo account (scoped to outlets MAL + TKB) to demonstrate multi-outlet RBAC without super-admin privileges.
