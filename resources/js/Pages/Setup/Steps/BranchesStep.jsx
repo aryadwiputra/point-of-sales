@@ -1,0 +1,182 @@
+import Button, { IconButton } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
+
+export default function BranchesStep({
+    data,
+    errors,
+    addBranch,
+    removeBranch,
+    updateBranch,
+    t,
+}) {
+    return (
+        <>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+                {t("setup.branches.hint")}
+            </p>
+            <div className="space-y-4">
+                {data.branches.map((branch, index) => (
+                    <div
+                        key={index}
+                        className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3"
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                {t("setup.branches.label", {
+                                    index: index + 1,
+                                })}
+                            </span>
+                            {data.branches.length > 1 && (
+                                <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    label={t("setup.branches.remove")}
+                                    onClick={() => removeBranch(index)}
+                                    className="text-slate-400 hover:text-danger-500"
+                                >
+                                    <IconTrash size={16} />
+                                </IconButton>
+                            )}
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <Field
+                                label={t("setup.branches.outletCode")}
+                                error={
+                                    errors[`branches.${index}.outlet_code`]
+                                }
+                                required
+                            >
+                                <Input
+                                    type="text"
+                                    value={branch.outlet_code}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "outlet_code",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder={t(
+                                        "setup.branches.outletCodePlaceholder",
+                                    )}
+                                />
+                            </Field>
+                            <Field
+                                label={t("setup.branches.outletName")}
+                                error={
+                                    errors[`branches.${index}.outlet_name`]
+                                }
+                                required
+                            >
+                                <Input
+                                    type="text"
+                                    value={branch.outlet_name}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "outlet_name",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder={t(
+                                        "setup.branches.outletNamePlaceholder",
+                                    )}
+                                />
+                            </Field>
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <Field
+                                label={t("setup.branches.warehouseCode")}
+                                error={
+                                    errors[
+                                        `branches.${index}.warehouse_code`
+                                    ]
+                                }
+                                required
+                            >
+                                <Input
+                                    type="text"
+                                    value={branch.warehouse_code}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "warehouse_code",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder={t(
+                                        "setup.branches.warehouseCodePlaceholder",
+                                    )}
+                                />
+                            </Field>
+                            <Field
+                                label={t("setup.branches.warehouseName")}
+                                error={
+                                    errors[
+                                        `branches.${index}.warehouse_name`
+                                    ]
+                                }
+                                required
+                            >
+                                <Input
+                                    type="text"
+                                    value={branch.warehouse_name}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "warehouse_name",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder={t(
+                                        "setup.branches.warehouseNamePlaceholder",
+                                    )}
+                                />
+                            </Field>
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                            <Field label={t("setup.branches.address")}>
+                                <Input
+                                    type="text"
+                                    value={branch.address}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "address",
+                                            e.target.value,
+                                        )
+                                    }
+                                />
+                            </Field>
+                            <Field label={t("setup.branches.phone")}>
+                                <Input
+                                    type="text"
+                                    value={branch.phone}
+                                    onChange={(e) =>
+                                        updateBranch(
+                                            index,
+                                            "phone",
+                                            e.target.value,
+                                        )
+                                    }
+                                />
+                            </Field>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <Button
+                type="button"
+                variant="secondary"
+                onClick={addBranch}
+                className="rounded-xl border-dashed border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-primary-400"
+            >
+                <IconPlus size={16} />
+                {t("setup.branches.add")}
+            </Button>
+        </>
+    );
+}

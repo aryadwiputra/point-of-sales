@@ -2,21 +2,18 @@ import { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import { BrandMark } from "@/Components/Brand/Logo";
-import Button, { IconButton } from "@/Components/UI/Button";
-import Field from "@/Components/UI/Field";
-import Input from "@/Components/UI/Input";
-import Textarea from "@/Components/UI/Textarea";
+import Button from "@/Components/UI/Button";
+import StepShell from "./Steps/StepShell";
+import StoreStep from "./Steps/StoreStep";
+import BusinessTypeStep from "./Steps/BusinessTypeStep";
+import CategoriesStep from "./Steps/CategoriesStep";
+import BranchesStep from "./Steps/BranchesStep";
+import AccountStep from "./Steps/AccountStep";
 import {
     IconBuildingStore,
     IconTags,
     IconUserShield,
     IconBuilding,
-    IconPlus,
-    IconX,
-    IconCheck,
-    IconArrowLeft,
-    IconArrowRight,
-    IconTrash,
 } from "@tabler/icons-react";
 
 const STEPS = [
@@ -30,14 +27,14 @@ const STEPS = [
 export default function Wizard({ businessTypes, primaryWarehouse }) {
     const { t, i18n } = useTranslation();
     const { props } = usePage();
+    const currentLocale = props.locale?.current;
     const [step, setStep] = useState(0);
 
     useEffect(() => {
-        const locale = props.locale?.current;
-        if (locale && locale !== i18n.language) {
-            i18n.changeLanguage(locale);
+        if (currentLocale && currentLocale !== i18n.language) {
+            i18n.changeLanguage(currentLocale);
         }
-    }, [i18n, props.locale?.current]);
+    }, [i18n, currentLocale]);
 
     const changeLanguage = (locale) => {
         i18n.changeLanguage(locale);
@@ -110,9 +107,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
         setData("branches", next);
         clearErrors(`branches.${index}.${field}`);
     };
-
-    const categoryValue = (category) =>
-        `__setup:${data.business_type}:${category}`;
 
     const toggleCategory = (name) => {
         setData(
@@ -257,664 +251,73 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                         ))}
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-8">
-                        {/* Stepper */}
-                        <div className="mb-8">
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                                {t("setup.step", {
-                                    current: step + 1,
-                                    total: STEPS.length,
-                                })}
-                            </p>
-                            <div className="flex items-center gap-2">
-                                {STEPS.map((key, i) => {
-                                    const Icon = stepIcons[i];
-                                    return (
-                                        <div
-                                            key={key}
-                                            className="flex-1 flex items-center gap-2"
-                                        >
-                                            <div
-                                                className={`flex items-center justify-center w-9 h-9 rounded-full shrink-0 ${
-                                                    i < step
-                                                        ? "bg-success-500 text-white"
-                                                        : i === step
-                                                          ? "bg-primary-500 text-white"
-                                                          : "bg-slate-100 dark:bg-slate-800 text-slate-400"
-                                                }`}
-                                            >
-                                                {i < step ? (
-                                                    <IconCheck size={16} />
-                                                ) : (
-                                                    <Icon size={16} />
-                                                )}
-                                            </div>
-                                            <span
-                                                className={`hidden sm:block text-xs font-medium ${
-                                                    i === step
-                                                        ? "text-slate-900 dark:text-white"
-                                                        : "text-slate-400"
-                                                }`}
-                                            >
-                                                {t(`setup.steps.${key}`)}
-                                            </span>
-                                            {i < STEPS.length - 1 && (
-                                                <div
-                                                    className={`flex-1 h-0.5 rounded ${
-                                                        i < step
-                                                            ? "bg-success-500"
-                                                            : "bg-slate-200 dark:bg-slate-800"
-                                                    }`}
-                                                />
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                    <StepShell
+                        step={step}
+                        steps={STEPS}
+                        icons={stepIcons}
+                        t={t}
+                        onBack={() =>
+                            setStep((currentStep) => currentStep - 1)
+                        }
+                        onNext={next}
+                        onSubmit={submit}
+                        processing={processing}
+                    >
+                        {step === 0 && (
+                            <StoreStep
+                                data={data}
+                                errors={errors}
+                                setData={setData}
+                                t={t}
+                            />
+                        )}
 
-                        <h1 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-                            {t(`setup.steps.${STEPS[step]}`)}
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                            {t("setup.subtitle")}
-                        </p>
+                        {step === 1 && (
+                            <BusinessTypeStep
+                                businessTypes={businessTypes}
+                                data={data}
+                                errors={errors}
+                                setData={setData}
+                                clearErrors={clearErrors}
+                                t={t}
+                            />
+                        )}
 
-                        <div className="space-y-5">
-                            {/* Step 1: Store profile */}
-                            {step === 0 && (
-                                <>
-                                    <Field
-                                        label={t("setup.store.name")}
-                                        error={errors.store_name}
-                                        required
-                                    >
-                                        <Input
-                                            type="text"
-                                            value={data.store_name}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "store_name",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            placeholder={t(
-                                                "setup.store.namePlaceholder",
-                                            )}
-                                            autoFocus
-                                        />
-                                    </Field>
-                                    <Field label={t("setup.store.address")}>
-                                        <Textarea
-                                            value={data.store_address}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "store_address",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            rows={2}
-                                        />
-                                    </Field>
-                                    <div className="grid sm:grid-cols-2 gap-4">
-                                        <Field
-                                            label={t("setup.store.phone")}
-                                        >
-                                            <Input
-                                                type="text"
-                                                value={data.store_phone}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "store_phone",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </Field>
-                                        <Field
-                                            label={t("setup.store.email")}
-                                        >
-                                            <Input
-                                                type="email"
-                                                value={data.store_email}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "store_email",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </Field>
-                                    </div>
-                                </>
-                            )}
+                        {step === 2 && (
+                            <CategoriesStep
+                                selectedType={selectedType}
+                                data={data}
+                                errors={errors}
+                                customCategory={customCategory}
+                                setCustomCategory={setCustomCategory}
+                                addCustomCategory={addCustomCategory}
+                                toggleCategory={toggleCategory}
+                                t={t}
+                            />
+                        )}
 
-                            {/* Step 2: Business type */}
-                            {step === 1 && (
-                                <>
-                                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                                        {t("setup.businessType.hint")}
-                                    </p>
-                                    <div className="grid sm:grid-cols-2 gap-3">
-                                        {businessTypes?.map((type) => (
-                                            <Button
-                                                key={type.key}
-                                                type="button"
-                                                variant="ghost"
-                                                onClick={() => {
-                                                    setData(
-                                                        "business_type",
-                                                        type.key,
-                                                    );
-                                                    clearErrors(
-                                                        "business_type",
-                                                    );
-                                                }}
-                                                className={`!h-auto flex-col items-start justify-start p-4 rounded-xl border text-left transition ${
-                                                    data.business_type ===
-                                                    type.key
-                                                        ? "border-primary-500 bg-primary-50 dark:bg-primary-950/40"
-                                                        : "border-slate-200 dark:border-slate-700 hover:border-primary-300"
-                                                }`}
-                                            >
-                                                <span className="font-medium text-slate-900 dark:text-white">
-                                                    {t(`setup.businessType.${type.key}`)}
-                                                </span>
-                                                <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                                    {type.categories
-                                                        .map((category) => t(
-                                                            `setup.categoryOptions.${type.key}.${category}`,
-                                                        ))
-                                                        .join(", ")}
-                                                </span>
-                                            </Button>
-                                        ))}
-                                    </div>
-                                    {errors.business_type && (
-                                        <p className="text-sm text-danger-600">
-                                            {errors.business_type}
-                                        </p>
-                                    )}
-                                </>
-                            )}
+                        {step === 3 && (
+                            <BranchesStep
+                                data={data}
+                                errors={errors}
+                                addBranch={addBranch}
+                                removeBranch={removeBranch}
+                                updateBranch={updateBranch}
+                                t={t}
+                            />
+                        )}
 
-                            {/* Step 3: Categories */}
-                            {step === 2 && (
-                                <>
-                                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                                        {t("setup.categories.hint")}
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(selectedType?.categories ?? []).map(
-                                            (category) => {
-                                                const name = t(
-                                                    `setup.categoryOptions.${selectedType.key}.${category}`,
-                                                );
-                                                const value = categoryValue(
-                                                    category,
-                                                );
-
-                                                return (
-                                                    <CategoryChip
-                                                        key={category}
-                                                        name={name}
-                                                        active={data.categories.includes(
-                                                            value,
-                                                        )}
-                                                        onClick={() =>
-                                                            toggleCategory(value)
-                                                        }
-                                                    />
-                                                );
-                                            },
-                                        )}
-                                    </div>
-                                    {data.categories.filter(
-                                        (c) =>
-                                            !selectedType?.categories.some(
-                                                (category) =>
-                                                    categoryValue(category) ===
-                                                    c,
-                                            ),
-                                    ).length > 0 && (
-                                        <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                                            {data.categories
-                                                .filter(
-                                                    (c) =>
-                                                        !selectedType?.categories.some(
-                                                            (category) =>
-                                                                categoryValue(
-                                                                    category,
-                                                                ) === c,
-                                                        ),
-                                                )
-                                                .map((name) => (
-                                                    <CategoryChip
-                                                        key={name}
-                                                        name={name}
-                                                        active
-                                                        onClick={() =>
-                                                            toggleCategory(name)
-                                                        }
-                                                    />
-                                                ))}
-                                        </div>
-                                    )}
-                                    <div className="flex gap-2">
-                                        <Input
-                                            type="text"
-                                            value={customCategory}
-                                            onChange={(e) =>
-                                                setCustomCategory(
-                                                    e.target.value,
-                                                )
-                                            }
-                                            onKeyDown={(e) => {
-                                                if (e.key === "Enter") {
-                                                    e.preventDefault();
-                                                    e.stopPropagation();
-                                                    addCustomCategory();
-                                                }
-                                            }}
-                                            placeholder={t(
-                                                "setup.categories.placeholder",
-                                            )}
-                                            aria-label={t(
-                                                "setup.categories.placeholder",
-                                            )}
-                                        />
-                                        <Button
-                                            type="button"
-                                            onClick={addCustomCategory}
-                                            className="shrink-0 rounded-xl"
-                                        >
-                                            <IconPlus size={16} />
-                                            {t("setup.categories.add")}
-                                        </Button>
-                                    </div>
-                                    {errors.categories && (
-                                        <p className="text-sm text-danger-600">
-                                            {errors.categories}
-                                        </p>
-                                    )}
-                                </>
-                            )}
-
-                            {/* Step 4: Branches */}
-                            {step === 3 && (
-                                <>
-                                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                                        {t("setup.branches.hint")}
-                                    </p>
-                                    <div className="space-y-4">
-                                        {data.branches.map((branch, index) => (
-                                            <div
-                                                key={index}
-                                                className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3"
-                                            >
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                        {t(
-                                                            "setup.branches.label",
-                                                            { index: index + 1 },
-                                                        )}
-                                                    </span>
-                                                    {data.branches.length >
-                                                        1 && (
-                                                        <IconButton
-                                                            type="button"
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            label={t(
-                                                                "setup.branches.remove",
-                                                            )}
-                                                            onClick={() =>
-                                                                removeBranch(
-                                                                    index,
-                                                                )
-                                                            }
-                                                            className="text-slate-400 hover:text-danger-500"
-                                                        >
-                                                            <IconTrash
-                                                                size={16}
-                                                            />
-                                                        </IconButton>
-                                                    )}
-                                                </div>
-                                                <div className="grid sm:grid-cols-2 gap-3">
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.outletCode",
-                                                        )}
-                                                        error={
-                                                            errors[
-                                                                `branches.${index}.outlet_code`
-                                                            ]
-                                                        }
-                                                        required
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.outlet_code
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "outlet_code",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            placeholder={t(
-                                                                "setup.branches.outletCodePlaceholder",
-                                                            )}
-                                                        />
-                                                    </Field>
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.outletName",
-                                                        )}
-                                                        error={
-                                                            errors[
-                                                                `branches.${index}.outlet_name`
-                                                            ]
-                                                        }
-                                                        required
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.outlet_name
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "outlet_name",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            placeholder={t(
-                                                                "setup.branches.outletNamePlaceholder",
-                                                            )}
-                                                        />
-                                                    </Field>
-                                                </div>
-                                                <div className="grid sm:grid-cols-2 gap-3">
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.warehouseCode",
-                                                        )}
-                                                        error={
-                                                            errors[
-                                                                `branches.${index}.warehouse_code`
-                                                            ]
-                                                        }
-                                                        required
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.warehouse_code
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "warehouse_code",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            placeholder={t(
-                                                                "setup.branches.warehouseCodePlaceholder",
-                                                            )}
-                                                        />
-                                                    </Field>
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.warehouseName",
-                                                        )}
-                                                        error={
-                                                            errors[
-                                                                `branches.${index}.warehouse_name`
-                                                            ]
-                                                        }
-                                                        required
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.warehouse_name
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "warehouse_name",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            placeholder={t(
-                                                                "setup.branches.warehouseNamePlaceholder",
-                                                            )}
-                                                        />
-                                                    </Field>
-                                                </div>
-                                                <div className="grid sm:grid-cols-2 gap-3">
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.address",
-                                                        )}
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.address
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "address",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                        />
-                                                    </Field>
-                                                    <Field
-                                                        label={t(
-                                                            "setup.branches.phone",
-                                                        )}
-                                                    >
-                                                        <Input
-                                                            type="text"
-                                                            value={
-                                                                branch.phone
-                                                            }
-                                                            onChange={(e) =>
-                                                                updateBranch(
-                                                                    index,
-                                                                    "phone",
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                        />
-                                                    </Field>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        variant="secondary"
-                                        onClick={addBranch}
-                                        className="rounded-xl border-dashed border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-primary-400"
-                                    >
-                                        <IconPlus size={16} />
-                                        {t("setup.branches.add")}
-                                    </Button>
-                                </>
-                            )}
-
-                            {/* Step 5: Admin + warehouse */}
-                            {step === 4 && (
-                                <>
-                                    <div className="p-3 rounded-xl bg-primary-50 dark:bg-primary-950/40 text-sm text-primary-700 dark:text-primary-300">
-                                        {t("setup.account.adminHint")}
-                                    </div>
-                                    <div className="grid sm:grid-cols-2 gap-4">
-                                        <Field
-                                            label={t("setup.account.name")}
-                                            error={errors.user_name}
-                                            required
-                                        >
-                                            <Input
-                                                type="text"
-                                                value={data.user_name}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "user_name",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                autoFocus
-                                            />
-                                        </Field>
-                                        <Field
-                                            label={t("auth.login.email")}
-                                            error={errors.user_email}
-                                            required
-                                        >
-                                            <Input
-                                                type="email"
-                                                value={data.user_email}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "user_email",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </Field>
-                                    </div>
-                                    <Field
-                                        label={t("setup.password")}
-                                        error={errors.password}
-                                        required
-                                        hint={t("setup.passwordHint")}
-                                    >
-                                        <Input
-                                            type="password"
-                                            value={data.password}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "password",
-                                                    e.target.value,
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                    <div className="grid sm:grid-cols-2 gap-4">
-                                        <Field
-                                            label={t(
-                                                "setup.account.warehouseCode",
-                                            )}
-                                            error={errors.warehouse_code}
-                                            required
-                                        >
-                                            <Input
-                                                type="text"
-                                                value={data.warehouse_code}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "warehouse_code",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                placeholder={t(
-                                                    "setup.account.warehouseCodePlaceholder",
-                                                )}
-                                            />
-                                        </Field>
-                                        <Field
-                                            label={t(
-                                                "setup.account.warehouseName",
-                                            )}
-                                            error={errors.warehouse_name}
-                                            required
-                                        >
-                                            <Input
-                                                type="text"
-                                                value={data.warehouse_name}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "warehouse_name",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                            />
-                                        </Field>
-                                    </div>
-                                </>
-                            )}
-
-                            {/* Nav buttons */}
-                            <div className="flex items-center justify-between pt-4">
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    onClick={() =>
-                                        setStep((currentStep) => currentStep - 1)
-                                    }
-                                    disabled={step === 0}
-                                    className="rounded-xl px-4 text-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
-                                >
-                                    <IconArrowLeft size={16} />
-                                    {t("setup.back")}
-                                </Button>
-
-                                {step < STEPS.length - 1 ? (
-                                    <Button
-                                        type="button"
-                                        onClick={next}
-                                        className="rounded-xl px-5"
-                                    >
-                                        {t("setup.next")}
-                                        <IconArrowRight size={16} />
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        type="button"
-                                        onClick={submit}
-                                        loading={processing}
-                                        className="rounded-xl px-5"
-                                    >
-                                        {t("setup.finish")}
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+                        {step === 4 && (
+                            <AccountStep
+                                data={data}
+                                errors={errors}
+                                setData={setData}
+                                t={t}
+                            />
+                        )}
+                    </StepShell>
                 </div>
             </div>
         </>
     );
 }
-
-function CategoryChip({ name, active, onClick }) {
-    return (
-        <Button
-            type="button"
-            variant={active ? "primary" : "ghost"}
-            size="sm"
-            onClick={onClick}
-            className={`rounded-full border px-3.5 ${
-                active
-                    ? "border-primary-500"
-                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary-300"
-            }`}
-        >
-            {active && <IconCheck size={14} />}
-            {name}
-            {active && <IconX size={14} className="opacity-60" />}
-        </Button>
-    );
-}
-
-
