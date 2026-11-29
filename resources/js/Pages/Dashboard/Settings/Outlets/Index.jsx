@@ -136,7 +136,7 @@ export default function Outlets({ outlets = [] }) {
                                     <Input value={form.warehouse_name} onChange={(event) => update("warehouse_name", event.target.value)} />
                                 </Field>
                                 <Field label="Kode Gudang" error={errors.warehouse_code}>
-                                    <Input placeholder="WH-MAL" value={form.warehouse_code} onChange={(event) => update("warehouse_code", event.target.value.toUpperCase())} />
+                                    <Input placeholder="WH-CBN" value={form.warehouse_code} onChange={(event) => update("warehouse_code", event.target.value.toUpperCase())} />
                                 </Field>
                             </div>
                         )}

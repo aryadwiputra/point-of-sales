@@ -32,12 +32,15 @@ class OperationalCoreSeeder extends Seeder
             return;
         }
 
-        $cashier = User::where('email', 'cashier@gmail.com')->first() ?? User::first();
+        $cashier = User::where('email', 'cashier@gmail.com')->first();
+        $barista = User::where('email', 'barista@gmail.com')->first();
+        $barista2 = User::where('email', 'barista2@gmail.com')->first();
         $supervisor = User::where('email', 'arya@gmail.com')->first() ?? $cashier;
-        $warehouse = Warehouse::where('code', 'WH-MAL')->first();
 
-        if (! $cashier || ! $supervisor || ! $warehouse) {
-            $this->command?->warn('Skipping OperationalCoreSeeder because seed users are missing.');
+        $warehouses = Warehouse::whereIn('code', ['WH-TJH', 'WH-CBN', 'WH-BGT'])->get()->keyBy('code');
+
+        if (! $cashier || ! $barista || ! $barista2 || ! $supervisor || $warehouses->count() < 3) {
+            $this->command?->warn('Skipping OperationalCoreSeeder because demo outlets or users are missing.');
 
             return;
         }
@@ -52,9 +55,9 @@ class OperationalCoreSeeder extends Seeder
             return;
         }
 
-        $this->command?->info('Seeding cashier shifts and sales returns...');
+        $this->command?->info('Seeding cashier shifts and sales returns per outlet...');
 
-        DB::transaction(function () use ($cashier, $supervisor, $warehouse, $transactions) {
+        DB::transaction(function () use ($cashier, $barista, $barista2, $supervisor, $warehouses, $transactions) {
             SalesReturn::query()->delete();
             CustomerCredit::query()->delete();
             CashierShift::query()->delete();
@@ -62,122 +65,152 @@ class OperationalCoreSeeder extends Seeder
             Transaction::query()->update(['cashier_shift_id' => null]);
 
             $today = now();
-            $twoDaysAgoOpen = $today->copy()->subDays(2)->setTime(8, 0);
-            $twoDaysAgoClose = $today->copy()->subDays(2)->setTime(15, 30);
-            $yesterdayOpen = $today->copy()->subDay()->setTime(9, 0);
-            $yesterdayClose = $today->copy()->subDay()->setTime(17, 15);
+            $twoDaysAgo = $today->copy()->subDays(2)->setTime(8, 0);
+            $yesterday = $today->copy()->subDay()->setTime(9, 0);
             $todayOpen = $today->copy()->setTime(8, 0);
 
-            $historicalShift = CashierShift::create([
-                'user_id' => $cashier->id,
-                'opened_by' => $supervisor->id,
-                'opened_at' => $twoDaysAgoOpen,
-                'warehouse_id' => $warehouse->id,
-                'opening_cash' => 175000,
-                'expected_cash' => 175000,
-                'notes' => 'Shift pagi weekday untuk sample histori.',
-                'status' => CashierShift::STATUS_OPEN,
-            ]);
+            $plan = [
+                'WH-TJH' => ['user' => $cashier, 'history' => true, 'opening' => [175000, 200000, 250000]],
+                'WH-CBN' => ['user' => $barista, 'history' => true, 'opening' => [150000, 175000, 200000]],
+                'WH-BGT' => ['user' => $barista2, 'history' => false, 'opening' => [125000, 150000]],
+            ];
 
-            $forceClosedShift = CashierShift::create([
-                'user_id' => $cashier->id,
-                'opened_by' => $cashier->id,
-                'opened_at' => $yesterdayOpen,
-                'warehouse_id' => $warehouse->id,
-                'opening_cash' => 200000,
-                'expected_cash' => 200000,
-                'notes' => 'Shift sore yang nanti ditutup supervisor.',
-                'status' => CashierShift::STATUS_OPEN,
-            ]);
+            $shifts = [];
+            $historyShifts = [];
+            $recentShifts = [];
 
-            $activeShift = CashierShift::create([
-                'user_id' => $cashier->id,
-                'opened_by' => $cashier->id,
-                'opened_at' => $todayOpen,
-                'warehouse_id' => $warehouse->id,
-                'opening_cash' => 250000,
-                'expected_cash' => 250000,
-                'notes' => 'Shift aktif hari ini.',
-                'status' => CashierShift::STATUS_OPEN,
-            ]);
+            foreach ($plan as $code => $config) {
+                $warehouse = $warehouses->get($code);
+                $user = $config['user'];
+                $openings = $config['opening'];
 
-            $historicalTransactions = $transactions->take(2)->values();
-            $forceClosedTransactions = $transactions->slice(2, 2)->values();
-            $activeTransactions = $transactions->slice(4)->values();
+                if ($config['history']) {
+                    $historyShifts[$code] = CashierShift::create([
+                        'user_id' => $user->id,
+                        'opened_by' => $supervisor->id,
+                        'opened_at' => $twoDaysAgo,
+                        'warehouse_id' => $warehouse->id,
+                        'opening_cash' => $opening = $openings[0],
+                        'expected_cash' => $opening,
+                        'notes' => "Shift dua hari lalu di {$warehouse->name}.",
+                        'status' => CashierShift::STATUS_OPEN,
+                    ]);
 
-            $this->assignTransactionsToShift($historicalTransactions, $historicalShift, $twoDaysAgoOpen);
-            $this->assignTransactionsToShift($forceClosedTransactions, $forceClosedShift, $yesterdayOpen);
-            $this->assignTransactionsToShift($activeTransactions, $activeShift, $todayOpen);
+                    $shifts[$code]['history'] = $historyShifts[$code];
+                    array_shift($openings);
+                }
+
+                $recentShifts[$code] = CashierShift::create([
+                    'user_id' => $user->id,
+                    'opened_by' => $user->id,
+                    'opened_at' => $yesterday,
+                    'warehouse_id' => $warehouse->id,
+                    'opening_cash' => $opening = $openings[0],
+                    'expected_cash' => $opening,
+                    'notes' => "Shift kemarin di {$warehouse->name}.",
+                    'status' => CashierShift::STATUS_OPEN,
+                ]);
+
+                $shifts[$code]['recent'] = $recentShifts[$code];
+                $openings = array_slice($openings, 1);
+
+                $shifts[$code]['active'] = CashierShift::create([
+                    'user_id' => $user->id,
+                    'opened_by' => $user->id,
+                    'opened_at' => $todayOpen,
+                    'warehouse_id' => $warehouse->id,
+                    'opening_cash' => $opening = $openings[0],
+                    'expected_cash' => $opening,
+                    'notes' => "Shift aktif hari ini di {$warehouse->name}.",
+                    'status' => CashierShift::STATUS_OPEN,
+                ]);
+            }
+
+            $codeByWarehouse = $warehouses->mapWithKeys(fn (Warehouse $warehouse, string $code) => [$warehouse->id => $code]);
+
+            foreach ($transactions as $transaction) {
+                $code = $codeByWarehouse->get($transaction->warehouse_id);
+
+                if (! $code || ! isset($shifts[$code])) {
+                    continue;
+                }
+
+                $date = $transaction->created_at->toDateString();
+                $shift = collect($shifts[$code])->first(
+                    fn (CashierShift $candidate) => $candidate->opened_at->toDateString() === $date,
+                );
+
+                $transaction->update(['cashier_shift_id' => $shift?->id]);
+            }
 
             $this->seedSalesReturns(
                 transactions: $transactions,
                 cashier: $cashier,
-                historicalShift: $historicalShift,
-                activeShift: $activeShift,
+                shifts: $shifts,
+                codeByWarehouse: $codeByWarehouse,
             );
 
-            $this->closeShiftWithOffset(
-                $historicalShift,
-                $cashier,
-                $twoDaysAgoClose,
-                -5000,
-                'Closing normal dengan selisih kurang kecil.',
-                false,
-            );
+            $offsets = [-5000, 2500];
 
-            $this->closeShiftWithOffset(
-                $forceClosedShift,
-                $supervisor,
-                $yesterdayClose,
-                7000,
-                'Supervisor menutup shift terlambat dengan selisih lebih.',
-                true,
-            );
+            foreach (array_values($historyShifts) as $index => $shift) {
+                $this->closeShiftWithOffset(
+                    $shift,
+                    $supervisor,
+                    $shift->opened_at->copy()->setTime(16, 30),
+                    $offsets[$index % count($offsets)],
+                    'Closing dua hari lalu dengan selisih kecil.',
+                );
+            }
+
+            foreach ($recentShifts as $code => $shift) {
+                $forceClose = $code === 'WH-TJH';
+
+                $this->closeShiftWithOffset(
+                    $shift,
+                    $forceClose ? $supervisor : $shift->user_id,
+                    $shift->opened_at->copy()->setTime(17, 15),
+                    $forceClose ? 7000 : -2000,
+                    $forceClose
+                        ? 'Supervisor menutup shift terlambat dengan selisih lebih.'
+                        : 'Closing normal dengan selisih kurang kecil.',
+                    $forceClose,
+                );
+            }
         });
     }
 
-    private function assignTransactionsToShift(Collection $transactions, CashierShift $shift, $openedAt): void
-    {
-        foreach ($transactions->values() as $index => $transaction) {
-            $timestamp = $openedAt->copy()->addHours($index + 1);
-
-            $transaction->update([
-                'cashier_shift_id' => $shift->id,
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
-
-            $transaction->details()->update([
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
-
-            $transaction->profits()->update([
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
-        }
-    }
-
+    /**
+     * @param  array<string, array<string, CashierShift>>  $shifts
+     */
     private function seedSalesReturns(
         Collection $transactions,
         User $cashier,
-        CashierShift $historicalShift,
-        CashierShift $activeShift
+        array $shifts,
+        Collection $codeByWarehouse,
     ): void {
         $stockMutationService = app(StockMutationService::class);
 
-        $creditTransaction = $transactions
-            ->first(fn (Transaction $transaction) => $transaction->customer_id !== null && $transaction->payment_method !== 'cash');
+        $shiftFor = function (Transaction $transaction) use ($shifts, $codeByWarehouse): ?CashierShift {
+            $code = $codeByWarehouse->get($transaction->warehouse_id);
 
-        if ($creditTransaction) {
+            return $shifts[$code]['active'] ?? null;
+        };
+
+        $creditTransaction = $transactions->first(
+            fn (Transaction $transaction) => $transaction->customer_id !== null
+                && $transaction->payment_status === 'paid'
+                && $transaction->payment_method !== 'cash',
+        );
+
+        if ($creditTransaction && ($shift = $shiftFor($creditTransaction))) {
             $detail = $creditTransaction->details->first();
+
             if ($detail && $detail->product) {
                 $this->createCompletedSalesReturn(
                     transaction: $creditTransaction,
                     detail: $detail,
                     cashier: $cashier,
-                    shift: $historicalShift,
+                    shift: $shift,
                     type: 'store_credit',
                     returnReason: 'Pelanggan menerima credit note untuk item yang tidak sesuai.',
                     notes: 'Retur sample untuk module 3 dengan store credit.',
@@ -186,30 +219,37 @@ class OperationalCoreSeeder extends Seeder
             }
         }
 
-        $cashTransaction = $transactions
-            ->first(fn (Transaction $transaction) => $transaction->customer_id !== null && $transaction->payment_method === 'cash');
+        $cashTransaction = $transactions->first(
+            fn (Transaction $transaction) => $transaction->customer_id !== null
+                && $transaction->payment_status === 'paid'
+                && $transaction->payment_method === 'cash',
+        );
 
-        if ($cashTransaction) {
+        if ($cashTransaction && ($shift = $shiftFor($cashTransaction))) {
             $detail = $cashTransaction->details->first();
+
             if ($detail && $detail->product) {
                 $this->createCompletedSalesReturn(
                     transaction: $cashTransaction,
                     detail: $detail,
                     cashier: $cashier,
-                    shift: $activeShift,
+                    shift: $shift,
                     type: 'refund_cash',
-                    returnReason: 'Barang dikembalikan dan dana dikembalikan tunai.',
+                    returnReason: 'Pesanan salah input dan dana dikembalikan tunai.',
                     notes: 'Retur sample untuk cash refund.',
                     stockMutationService: $stockMutationService,
                 );
             }
         }
 
-        $draftTransaction = $transactions
-            ->first(fn (Transaction $transaction) => $transaction->customer_id !== null && $transaction->details->count() > 1);
+        $draftTransaction = $transactions->first(
+            fn (Transaction $transaction) => $transaction->customer_id !== null
+                && $transaction->details->count() > 1,
+        );
 
-        if ($draftTransaction) {
+        if ($draftTransaction && ($shift = $shiftFor($draftTransaction))) {
             $detail = $draftTransaction->details->last();
+
             if ($detail && $detail->product) {
                 $unitPrice = (int) round($detail->price / max(1, $detail->qty));
 
@@ -218,6 +258,7 @@ class OperationalCoreSeeder extends Seeder
                     'transaction_id' => $draftTransaction->id,
                     'customer_id' => $draftTransaction->customer_id,
                     'cashier_id' => $cashier->id,
+                    'cashier_shift_id' => $shift->id,
                     'status' => 'draft',
                     'return_type' => 'refund_cash',
                     'refund_amount' => $unitPrice,
@@ -328,11 +369,11 @@ class OperationalCoreSeeder extends Seeder
 
     private function closeShiftWithOffset(
         CashierShift $shift,
-        User $actor,
+        int|User $actor,
         $closedAt,
         int $differenceOffset,
         string $closeNotes,
-        bool $forceClose
+        bool $forceClose = false,
     ): void {
         $cashierShiftService = app(CashierShiftService::class);
         $summary = $cashierShiftService->calculateSummary($shift);
@@ -340,7 +381,7 @@ class OperationalCoreSeeder extends Seeder
 
         $cashierShiftService->closeShift(
             shift: $shift,
-            actor: $actor,
+            actor: $actor instanceof User ? $actor : User::find($actor),
             actualCash: $actualCash,
             closeNotes: $closeNotes,
             forceClose: $forceClose,

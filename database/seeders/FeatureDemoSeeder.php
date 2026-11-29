@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\BankAccount;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\CustomerCampaign;
 use App\Models\CustomerCampaignLog;
@@ -12,12 +13,18 @@ use App\Models\DineArea;
 use App\Models\DineOrder;
 use App\Models\DiningTable;
 use App\Models\DiscountApprovalLog;
+use App\Models\KitchenStation;
+use App\Models\KitchenStationCategory;
 use App\Models\LoyaltyPointHistory;
+use App\Models\Modifier;
+use App\Models\ModifierGroup;
+use App\Models\Outlet;
 use App\Models\PriceList;
 use App\Models\PricingRule;
 use App\Models\PricingRuleBuyGetItem;
 use App\Models\Product;
 use App\Models\ProductBatch;
+use App\Models\ProductModifierOverride;
 use App\Models\ProductWarehouse;
 use App\Models\Transaction;
 use App\Models\TransactionTender;
@@ -71,12 +78,14 @@ class FeatureDemoSeeder extends Seeder
             $this->seedUnits($products);
             $this->seedProductBatches($products, $warehouses);
             $this->seedCompositeProduct($products);
+            $modifiers = $this->seedModifiers($products);
+            $this->seedKitchenStations();
             $this->seedPricingRules($products);
             $this->seedPriceLists($products);
             $this->seedCustomerSegments($customers);
             $this->seedCustomerCampaigns($customers);
             $this->seedStockTransfers($products, $warehouses, $admin);
-            $this->seedDineIn($products, $customers, $cashier);
+            $this->seedDineIn($products, $customers, $cashier, $modifiers);
             $this->seedDiscountApprovalLogs($cashier, $admin);
             $this->seedLoyaltyPointHistory($customers);
             $this->seedSplitPayment();
@@ -175,11 +184,24 @@ class FeatureDemoSeeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        foreach ([
+        $tables = [
+            'kitchen_ticket_items',
+            'kitchen_tickets',
+            'product_kitchen_station_overrides',
+            'kitchen_station_categories',
+            'kitchen_stations',
+            'dine_order_item_modifiers',
+            'dine_order_item_batch_allocations',
             'dine_order_items',
             'dine_orders',
+            'dine_bills',
+            'dine_sessions',
             'dine_tables',
             'dine_areas',
+            'product_modifier_overrides',
+            'product_modifier_groups',
+            'modifiers',
+            'modifier_groups',
             'stock_transfer_items',
             'stock_transfers',
             'customer_campaign_logs',
@@ -197,8 +219,12 @@ class FeatureDemoSeeder extends Seeder
             'product_units',
             'discount_approval_logs',
             'loyalty_point_histories',
-        ] as $table) {
-            DB::table($table)->truncate();
+        ];
+
+        foreach ($tables as $table) {
+            if (Schema::hasTable($table)) {
+                DB::table($table)->truncate();
+            }
         }
 
         Schema::enableForeignKeyConstraints();
@@ -211,7 +237,7 @@ class FeatureDemoSeeder extends Seeder
         if (! $pusat) {
             $pusat = Warehouse::create([
                 'code' => 'PUSAT',
-                'name' => 'Gudang Pusat',
+                'name' => 'Dapur & Gudang Pusat',
                 'type' => 'main',
                 'is_active' => true,
                 'sort_order' => 0,
@@ -230,7 +256,7 @@ class FeatureDemoSeeder extends Seeder
             );
         }
 
-        $salesWarehouses = Warehouse::whereIn('code', ['WH-MAL', 'WH-TKB', 'WH-PUT'])
+        $salesWarehouses = Warehouse::whereIn('code', ['WH-TJH', 'WH-CBN', 'WH-BGT'])
             ->get()
             ->keyBy('code');
 
@@ -243,13 +269,13 @@ class FeatureDemoSeeder extends Seeder
             }
         }
 
-        $this->command?->info('  - Warehouses ready (PUSAT + 3 sales outlets).');
+        $this->command?->info('  - Warehouses ready (PUSAT + 3 cafe outlets).');
 
         return [
             'pusat' => $pusat,
-            'mal' => $salesWarehouses->get('WH-MAL'),
-            'tkb' => $salesWarehouses->get('WH-TKB'),
-            'put' => $salesWarehouses->get('WH-PUT'),
+            'tjh' => $salesWarehouses->get('WH-TJH'),
+            'cbn' => $salesWarehouses->get('WH-CBN'),
+            'bgt' => $salesWarehouses->get('WH-BGT'),
         ];
     }
 
@@ -258,12 +284,13 @@ class FeatureDemoSeeder extends Seeder
         $pcs = Unit::where('code', 'PCS')->first() ?? Unit::create(['code' => 'PCS', 'name' => 'Pieces', 'symbol' => 'pcs']);
         $box = Unit::where('code', 'BOX')->first() ?? Unit::create(['code' => 'BOX', 'name' => 'Box', 'symbol' => 'box']);
         $karton = Unit::where('code', 'KARTON')->first() ?? Unit::create(['code' => 'KARTON', 'name' => 'Karton', 'symbol' => 'krt']);
+        $liter = Unit::where('code', 'LITER')->first() ?? Unit::create(['code' => 'LITER', 'name' => 'Liter', 'symbol' => 'l']);
 
         $targets = [
-            'MNM-0001' => ['base' => $pcs, 'alt' => $box, 'factor' => 24],
-            'SNK-0001' => ['base' => $pcs, 'alt' => $box, 'factor' => 12],
-            'SNK-0003' => ['base' => $pcs, 'alt' => $karton, 'factor' => 40],
-            'BMB-0002' => ['base' => $pcs, 'alt' => $box, 'factor' => 6],
+            'BBK-0010' => ['base' => $pcs, 'alt' => $box, 'factor' => 50],
+            'BBK-0011' => ['base' => $pcs, 'alt' => $box, 'factor' => 50],
+            'BBK-0003' => ['base' => $liter, 'alt' => $karton, 'factor' => 12],
+            'BBK-0004' => ['base' => $liter, 'alt' => $karton, 'factor' => 6],
         ];
 
         foreach ($targets as $barcode => $cfg) {
@@ -293,16 +320,16 @@ class FeatureDemoSeeder extends Seeder
             ]);
         }
 
-        $this->command?->info('  - Units attached to sample products.');
+        $this->command?->info('  - Units attached (cup per box, susu per karton).');
     }
 
     private function seedProductBatches(Collection $products, array $warehouses): void
     {
         $targets = [
-            'MNM-0001' => ['BATCH-AQUA-001', now()->addMonths(6)->toDateString()],
-            'SSU-0001' => ['BATCH-ULTRA-001', now()->addMonths(4)->toDateString()],
-            'SSU-0002' => ['BATCH-YOG-001', now()->addDays(20)->toDateString()],
-            'RTI-0001' => ['BATCH-ROTI-001', now()->addDays(10)->toDateString()],
+            'BBK-0001' => ['BATCH-GAYO-001', now()->addMonths(6)->toDateString()],
+            'BBK-0003' => ['BATCH-SUSU-001', now()->addDays(10)->toDateString()],
+            'BBK-0004' => ['BATCH-OAT-001', now()->addDays(20)->toDateString()],
+            'SNK-0001' => ['BATCH-CROISSANT-001', now()->addDays(2)->toDateString()],
         ];
 
         foreach ($targets as $barcode => [$batchNumber, $expiredAt]) {
@@ -317,49 +344,264 @@ class FeatureDemoSeeder extends Seeder
                 'warehouse_id' => $warehouses['pusat']->id,
                 'batch_number' => $batchNumber,
                 'expired_at' => $expiredAt,
-                'received_at' => now()->subDays(30)->toDateString(),
+                'received_at' => now()->subDays(14)->toDateString(),
                 'stock' => (int) floor($product->stock / 2),
             ]);
         }
 
-        $this->command?->info('  - Product batches seeded (incl. expiring soon).');
+        $this->command?->info('  - Product batches seeded (incl. susu & pastry expiring soon).');
     }
 
     private function seedCompositeProduct(Collection $products): void
     {
         $nasiGoreng = $products->get('MKN-0001');
-        $sosis = $products->get('MKN-0003');
-        $kecap = $products->get('BMB-0001');
+        $beras = $products->get('BBK-0007');
+        $telur = $products->get('BBK-0008');
+        $minyak = $products->get('BBK-0009');
 
-        if (! $nasiGoreng || ! $sosis || ! $kecap) {
+        if (! $nasiGoreng || ! $beras || ! $telur || ! $minyak) {
             return;
         }
 
         $nasiGoreng->update(['is_composite' => true]);
 
         $nasiGoreng->components()->sync([
-            $sosis->id => ['qty' => 1],
-            $kecap->id => ['qty' => 1],
+            $beras->id => ['qty' => 1],
+            $telur->id => ['qty' => 1],
+            $minyak->id => ['qty' => 1],
         ]);
 
-        $this->command?->info('  - Composite product (Nasi Goreng) created.');
+        $this->command?->info('  - Composite product (Nasi Goreng Kampung) created.');
+    }
+
+    /**
+     * @return array{groups: array<string, ModifierGroup>, items: array<string, Modifier>}
+     */
+    private function seedModifiers(Collection $products): array
+    {
+        if (! Schema::hasTable('modifier_groups') || ! Schema::hasTable('modifiers')) {
+            return ['groups' => [], 'items' => []];
+        }
+
+        $definitions = [
+            [
+                'name' => 'Ukuran',
+                'selection_type' => ModifierGroup::SELECTION_SINGLE,
+                'min_select' => 1,
+                'max_select' => 1,
+                'sort_order' => 1,
+                'items' => [
+                    ['Regular', 0, true],
+                    ['Large', 6000, false],
+                ],
+            ],
+            [
+                'name' => 'Suhu',
+                'selection_type' => ModifierGroup::SELECTION_SINGLE,
+                'min_select' => 1,
+                'max_select' => 1,
+                'sort_order' => 2,
+                'items' => [
+                    ['Panas', 0, true],
+                    ['Dingin', 2000, false],
+                ],
+            ],
+            [
+                'name' => 'Level Gula',
+                'selection_type' => ModifierGroup::SELECTION_SINGLE,
+                'min_select' => 0,
+                'max_select' => 1,
+                'sort_order' => 3,
+                'items' => [
+                    ['Normal', 0, true],
+                    ['Less Sugar', 0, false],
+                    ['No Sugar', 0, false],
+                ],
+            ],
+            [
+                'name' => 'Pilihan Susu',
+                'selection_type' => ModifierGroup::SELECTION_SINGLE,
+                'min_select' => 0,
+                'max_select' => 1,
+                'sort_order' => 4,
+                'items' => [
+                    ['Susu Segar', 0, true],
+                    ['Oat Milk', 8000, false],
+                    ['Susu Almond', 8000, false],
+                ],
+            ],
+            [
+                'name' => 'Extra Shot',
+                'selection_type' => ModifierGroup::SELECTION_MULTIPLE,
+                'min_select' => 0,
+                'max_select' => 2,
+                'sort_order' => 5,
+                'items' => [
+                    ['Extra Espresso', 7000, false],
+                    ['Extra Vanilla Syrup', 5000, false],
+                ],
+            ],
+            [
+                'name' => 'Topping',
+                'selection_type' => ModifierGroup::SELECTION_MULTIPLE,
+                'min_select' => 0,
+                'max_select' => 3,
+                'sort_order' => 6,
+                'items' => [
+                    ['Whipped Cream', 5000, false],
+                    ['Boba', 6000, false],
+                    ['Cinnamon', 3000, false],
+                ],
+            ],
+        ];
+
+        $groups = [];
+        $items = [];
+
+        foreach ($definitions as $definition) {
+            $group = ModifierGroup::create([
+                'name' => $definition['name'],
+                'selection_type' => $definition['selection_type'],
+                'min_select' => $definition['min_select'],
+                'max_select' => $definition['max_select'],
+                'is_active' => true,
+                'sort_order' => $definition['sort_order'],
+            ]);
+
+            $group->modifiers()->createMany(collect($definition['items'])
+                ->map(fn (array $item, int $index) => [
+                    'name' => $item[0],
+                    'price_delta' => $item[1],
+                    'is_default' => $item[2],
+                    'is_active' => true,
+                    'sort_order' => $index + 1,
+                ])
+                ->all());
+
+            $group->load('modifiers');
+
+            $groups[$group->name] = $group;
+
+            foreach ($group->modifiers as $modifier) {
+                $items[$modifier->name] = $modifier;
+            }
+        }
+
+        $categorySlugs = [
+            'Coffee' => ['Ukuran', 'Suhu', 'Level Gula', 'Pilihan Susu', 'Extra Shot'],
+            'Non-Coffee' => ['Ukuran', 'Suhu', 'Level Gula', 'Pilihan Susu', 'Topping'],
+            'Dessert' => ['Topping'],
+        ];
+
+        $categoryNames = Category::pluck('name', 'id');
+
+        foreach ($products as $product) {
+            $categoryName = $categoryNames[$product->category_id] ?? null;
+
+            if (! $categoryName || ! isset($categorySlugs[$categoryName])) {
+                continue;
+            }
+
+            $pivot = [];
+            $sort = 1;
+
+            foreach ($categorySlugs[$categoryName] as $groupName) {
+                if (! isset($groups[$groupName])) {
+                    continue;
+                }
+
+                $pivot[$groups[$groupName]->id] = ['sort_order' => $sort++, 'is_active' => true];
+            }
+
+            if ($pivot !== []) {
+                $product->modifierGroups()->syncWithoutDetaching($pivot);
+            }
+        }
+
+        // Oat milk is charged a little more on the signature gula aren latte.
+        $signature = $products->get('KOP-0003');
+        $oatMilk = $items['Oat Milk'] ?? null;
+
+        if ($signature && $oatMilk && Schema::hasTable('product_modifier_overrides')) {
+            ProductModifierOverride::updateOrCreate(
+                ['product_id' => $signature->id, 'modifier_id' => $oatMilk->id],
+                ['price_delta' => 9000, 'is_active' => true]
+            );
+        }
+
+        $this->command?->info('  - Modifier groups seeded (ukuran, suhu, gula, susu, extra shot, topping).');
+
+        return ['groups' => $groups, 'items' => $items];
+    }
+
+    private function seedKitchenStations(): void
+    {
+        if (! Schema::hasTable('kitchen_stations') || ! Schema::hasTable('kitchen_station_categories')) {
+            return;
+        }
+
+        /** @var Collection<int, Outlet> $outlets */
+        $outlets = Outlet::whereIn('code', ['TJH', 'CBN', 'BGT'])->get();
+
+        if ($outlets->isEmpty()) {
+            return;
+        }
+
+        $stationSort = ['Bar' => 1, 'Hot Kitchen' => 2, 'Pastry' => 3];
+
+        $categoryNames = Category::pluck('id', 'name');
+
+        $routes = [
+            'Coffee' => 'Bar',
+            'Non-Coffee' => 'Bar',
+            'Makanan Ringan' => 'Pastry',
+            'Dessert' => 'Pastry',
+            'Makanan Berat' => 'Hot Kitchen',
+        ];
+
+        foreach ($outlets as $outlet) {
+            $stations = [];
+
+            foreach ($stationSort as $name => $sort) {
+                $stations[$name] = KitchenStation::create([
+                    'outlet_id' => $outlet->id,
+                    'name' => $name,
+                    'sort_order' => $sort,
+                    'is_active' => true,
+                ]);
+            }
+
+            foreach ($routes as $categoryName => $stationName) {
+                $categoryId = $categoryNames[$categoryName] ?? null;
+
+                if (! $categoryId) {
+                    continue;
+                }
+
+                KitchenStationCategory::create([
+                    'kitchen_station_id' => $stations[$stationName]->id,
+                    'category_id' => $categoryId,
+                    'outlet_id' => $outlet->id,
+                ]);
+            }
+        }
+
+        $this->command?->info('  - Kitchen stations seeded (Bar, Hot Kitchen, Pastry per outlet).');
     }
 
     private function seedPricingRules(Collection $products): void
     {
-        $minuman = $products->get('MNM-0001');
-        $snack = $products->get('SNK-0001');
-        $indomie = $products->get('SNK-0003');
-        $kopi = $products->get('MNM-0003');
+        $signature = $products->get('KOP-0003');
+        $croissant = $products->get('SNK-0001');
 
-        if ($minuman) {
-            $rule = PricingRule::create([
-                'name' => 'Diskon Minuman 10%',
+        if ($signature) {
+            PricingRule::create([
+                'name' => 'Ngopi Pagi 10%',
                 'kind' => PricingRule::KIND_STANDARD_DISCOUNT,
                 'is_active' => true,
                 'priority' => 10,
                 'target_type' => PricingRule::TARGET_PRODUCT,
-                'product_id' => $minuman->id,
+                'product_id' => $signature->id,
                 'category_id' => null,
                 'customer_scope' => PricingRule::SCOPE_ALL,
                 'eligible_loyalty_tiers' => null,
@@ -368,19 +610,19 @@ class FeatureDemoSeeder extends Seeder
                 'starts_at' => now()->subDay(),
                 'ends_at' => now()->addMonths(3),
                 'preview_quantity_multiplier' => 1,
-                'notes' => 'Demo: diskon standar per produk.',
+                'notes' => 'Demo: diskon kopi susu gula aren sebelum jam 10.',
                 'created_by' => auth()->id(),
             ]);
         }
 
-        if ($snack) {
+        if ($croissant) {
             $rule = PricingRule::create([
-                'name' => 'Beli Banyak Snack Lebih Hemat',
+                'name' => 'Beli 3 Pastry Lebih Hemat',
                 'kind' => PricingRule::KIND_QTY_BREAK,
                 'is_active' => true,
                 'priority' => 20,
                 'target_type' => PricingRule::TARGET_PRODUCT,
-                'product_id' => $snack->id,
+                'product_id' => $croissant->id,
                 'category_id' => null,
                 'customer_scope' => PricingRule::SCOPE_ALL,
                 'eligible_loyalty_tiers' => null,
@@ -389,7 +631,7 @@ class FeatureDemoSeeder extends Seeder
                 'starts_at' => now()->subDay(),
                 'ends_at' => now()->addMonths(3),
                 'preview_quantity_multiplier' => 1,
-                'notes' => 'Demo: qty break.',
+                'notes' => 'Demo: qty break pastry untuk sharing.',
                 'created_by' => auth()->id(),
             ]);
 
@@ -399,9 +641,9 @@ class FeatureDemoSeeder extends Seeder
             ]);
         }
 
-        if ($indomie && $kopi) {
+        if ($signature && $croissant) {
             $rule = PricingRule::create([
-                'name' => 'Bundle Indomie + Kopi',
+                'name' => 'Bundle Kopi Susu + Croissant',
                 'kind' => PricingRule::KIND_BUNDLE_PRICE,
                 'is_active' => true,
                 'priority' => 30,
@@ -411,28 +653,26 @@ class FeatureDemoSeeder extends Seeder
                 'customer_scope' => PricingRule::SCOPE_ALL,
                 'eligible_loyalty_tiers' => null,
                 'discount_type' => PricingRule::TYPE_FIXED_PRICE,
-                'discount_value' => 20000,
+                'discount_value' => 42000,
                 'starts_at' => now()->subDay(),
                 'ends_at' => now()->addMonths(3),
                 'preview_quantity_multiplier' => 1,
-                'notes' => 'Demo: bundle price.',
+                'notes' => 'Demo: paket sarapan kopi susu dan croissant.',
                 'created_by' => auth()->id(),
             ]);
 
             $rule->bundleItems()->createMany([
-                ['product_id' => $indomie->id, 'quantity' => 1, 'sort_order' => 1],
-                ['product_id' => $kopi->id, 'quantity' => 1, 'sort_order' => 2],
+                ['product_id' => $signature->id, 'quantity' => 1, 'sort_order' => 1],
+                ['product_id' => $croissant->id, 'quantity' => 1, 'sort_order' => 2],
             ]);
-        }
 
-        if ($indomie) {
-            $rule = PricingRule::create([
-                'name' => 'Beli 2 Indomie Gratis 1',
+            $buyGet = PricingRule::create([
+                'name' => 'Beli 2 Kopi Susu Gratis Croissant',
                 'kind' => PricingRule::KIND_BUY_X_GET_Y,
                 'is_active' => true,
                 'priority' => 40,
                 'target_type' => PricingRule::TARGET_PRODUCT,
-                'product_id' => $indomie->id,
+                'product_id' => $signature->id,
                 'category_id' => null,
                 'customer_scope' => PricingRule::SCOPE_ALL,
                 'eligible_loyalty_tiers' => null,
@@ -441,49 +681,55 @@ class FeatureDemoSeeder extends Seeder
                 'starts_at' => now()->subDay(),
                 'ends_at' => now()->addMonths(3),
                 'preview_quantity_multiplier' => 1,
-                'notes' => 'Demo: buy x get y.',
+                'notes' => 'Demo: buy x get y paket ngopi bareng.',
                 'created_by' => auth()->id(),
             ]);
 
-            $rule->buyGetItems()->createMany([
-                ['product_id' => $indomie->id, 'role' => PricingRuleBuyGetItem::ROLE_BUY, 'quantity' => 2, 'sort_order' => 1],
-                ['product_id' => $indomie->id, 'role' => PricingRuleBuyGetItem::ROLE_GET, 'quantity' => 1, 'sort_order' => 2],
+            $buyGet->buyGetItems()->createMany([
+                ['product_id' => $signature->id, 'role' => PricingRuleBuyGetItem::ROLE_BUY, 'quantity' => 2, 'sort_order' => 1],
+                ['product_id' => $croissant->id, 'role' => PricingRuleBuyGetItem::ROLE_GET, 'quantity' => 1, 'sort_order' => 2],
             ]);
         }
 
-        $this->command?->info('  - Pricing rules seeded (standard, qty break, bundle, buy-get).');
+        $this->command?->info('  - Pricing rules seeded (ngopi pagi, qty break, bundle, buy-get).');
     }
 
     private function seedPriceLists(Collection $products): void
     {
         $list = PriceList::create([
-            'name' => 'Harga Grosir',
-            'slug' => 'harga-grosir',
+            'name' => 'Harga Reseller Biji Kopi',
+            'slug' => 'harga-reseller-biji-kopi',
             'customer_scope' => 'all',
             'customer_segment_id' => null,
             'is_active' => true,
             'priority' => 1,
-            'notes' => 'Demo: daftar harga grosir.',
+            'notes' => 'Demo: harga reseller untuk biji kopi dan house blend.',
         ]);
 
-        foreach ($products->take(6) as $product) {
+        foreach (['RTL-0001', 'BBK-0001', 'BBK-0002'] as $barcode) {
+            $product = $products->get($barcode);
+
+            if (! $product) {
+                continue;
+            }
+
             $list->items()->create([
                 'product_id' => $product->id,
-                'price' => (int) round($product->sell_price * 0.9),
+                'price' => (int) round($product->sell_price * 0.85),
             ]);
         }
 
-        $this->command?->info('  - Price list seeded.');
+        $this->command?->info('  - Price list seeded (harga reseller biji kopi).');
     }
 
     private function seedCustomerSegments(Collection $customers): void
     {
-        $vip = CustomerSegment::create([
-            'name' => 'VIP Pelanggan',
-            'slug' => 'vip-pelanggan',
+        $regulars = CustomerSegment::create([
+            'name' => 'Langganan Ngopi',
+            'slug' => 'langganan-ngopi',
             'type' => CustomerSegment::TYPE_MANUAL,
             'is_active' => true,
-            'description' => 'Demo: segmen manual untuk pelanggan prioritas.',
+            'description' => 'Demo: segmen manual pelanggan langganan harian.',
             'auto_rule_type' => null,
             'rule_config' => [],
         ]);
@@ -498,13 +744,13 @@ class FeatureDemoSeeder extends Seeder
             'rule_config' => ['min_total_spent' => 1000000],
         ]);
 
-        $vipCustomer = $customers->get('Andi Nugraha');
-        $highSpenderCustomer = $customers->get('Eko Saputra');
+        $regularCustomer = $customers->get('Andi Nugraha');
+        $highSpenderCustomer = $customers->get('Gina Putri');
 
-        if ($vipCustomer) {
+        if ($regularCustomer) {
             CustomerSegmentMembership::create([
-                'customer_id' => $vipCustomer->id,
-                'customer_segment_id' => $vip->id,
+                'customer_id' => $regularCustomer->id,
+                'customer_segment_id' => $regulars->id,
                 'source' => CustomerSegmentMembership::SOURCE_MANUAL,
                 'matched_at' => now(),
             ]);
@@ -525,14 +771,14 @@ class FeatureDemoSeeder extends Seeder
     private function seedCustomerCampaigns(Collection $customers): void
     {
         $campaign = CustomerCampaign::create([
-            'name' => 'Promo Akhir Bulan',
+            'name' => 'Promo Ngopi Sore',
             'type' => CustomerCampaign::TYPE_PROMO_BROADCAST,
             'status' => CustomerCampaign::STATUS_READY,
             'channel' => CustomerCampaign::CHANNEL_INTERNAL,
-            'context_key' => 'promo-akhir-bulan-'.now()->format('Ymd'),
-            'audience_filters' => ['segment' => 'vip-pelanggan'],
+            'context_key' => 'promo-ngopi-sore-'.now()->format('Ymd'),
+            'audience_filters' => ['segment' => 'langganan-ngopi'],
             'audience_snapshot' => $customers->take(2)->pluck('id')->all(),
-            'message_template' => 'Halo {name}, dapatkan diskon spesial akhir bulan!',
+            'message_template' => 'Halo {name}, ada promo ngopi sore di Cafeatrya. Tunjukkan pesan ini di kasir ya!',
             'processed_at' => null,
             'created_by' => auth()->id(),
         ]);
@@ -557,50 +803,89 @@ class FeatureDemoSeeder extends Seeder
     {
         $service = app(StockTransferService::class);
 
+        $targets = [
+            'BBK-0001' => 4,
+            'BBK-0003' => 24,
+            'BBK-0010' => 500,
+        ];
+
         $items = [];
-        foreach (['MNM-0001', 'SNK-0001', 'BMB-0002'] as $barcode) {
+        foreach ($targets as $barcode => $qty) {
             $product = $products->get($barcode);
 
             if ($product) {
-                $items[] = ['product_id' => $product->id, 'qty' => 10];
+                $items[] = ['product_id' => $product->id, 'qty' => $qty];
             }
         }
 
-        if (empty($items)) {
+        if (empty($items) || ! $warehouses['cbn']) {
             return;
         }
 
         $transfer = $service->createDraft([
             'source_warehouse_id' => $warehouses['pusat']->id,
-            'destination_warehouse_id' => $warehouses['tkb']->id,
-            'notes' => 'Demo: transfer stok ke outlet Taman Kencana.',
+            'destination_warehouse_id' => $warehouses['cbn']->id,
+            'notes' => 'Demo: kiriman biji kopi, susu, dan cup ke Cafeatrya Cibinong.',
         ], $items, $admin->id);
 
         $service->send($transfer, $admin->id);
         $service->receive($transfer, $admin->id);
 
-        $this->command?->info('  - Stock transfer completed (PUSAT → WH-TKB).');
+        $this->command?->info('  - Stock transfer completed (PUSAT → WH-CBN).');
     }
 
-    private function seedDineIn(Collection $products, Collection $customers, User $cashier): void
+    /**
+     * @param  array{groups: array<string, ModifierGroup>, items: array<string, Modifier>}  $modifiers
+     */
+    private function seedDineIn(Collection $products, Collection $customers, User $cashier, array $modifiers): void
     {
-        $outletId = Warehouse::where('code', 'WH-MAL')->value('outlet_id');
-        $area = DineArea::create(['outlet_id' => $outletId, 'name' => 'Area Utama', 'sort_order' => 1, 'is_active' => true]);
-        $area2 = DineArea::create(['outlet_id' => $outletId, 'name' => 'Area Teras', 'sort_order' => 2, 'is_active' => true]);
+        $tjhOutletId = Warehouse::where('code', 'WH-TJH')->value('outlet_id');
+        $cbnOutletId = Warehouse::where('code', 'WH-CBN')->value('outlet_id');
 
-        $table1 = DiningTable::create(['dine_area_id' => $area->id, 'name' => 'Meja 1', 'capacity' => 4, 'pos_x' => 10, 'pos_y' => 10, 'shape' => 'circle', 'sort_order' => 1, 'is_active' => true]);
-        $table2 = DiningTable::create(['dine_area_id' => $area->id, 'name' => 'Meja 2', 'capacity' => 6, 'pos_x' => 30, 'pos_y' => 10, 'shape' => 'rectangle', 'sort_order' => 2, 'is_active' => true]);
-        $table3 = DiningTable::create(['dine_area_id' => $area2->id, 'name' => 'Meja 3', 'capacity' => 2, 'pos_x' => 10, 'pos_y' => 30, 'shape' => 'circle', 'sort_order' => 1, 'is_active' => true]);
+        if (! $tjhOutletId) {
+            return;
+        }
+
+        $indoor = $this->createDineArea($tjhOutletId, 'Indoor', 1, [
+            ['Meja 1', 'circle', 2, 10, 10],
+            ['Meja 2', 'circle', 2, 30, 10],
+            ['Meja 3', 'rectangle', 4, 10, 30],
+            ['Meja 4', 'rectangle', 4, 30, 30],
+        ]);
+
+        $this->createDineArea($tjhOutletId, 'Teras', 2, [
+            ['Meja 5', 'circle', 4, 10, 10],
+            ['Meja 6', 'circle', 4, 30, 10],
+        ]);
+
+        $this->createDineArea($tjhOutletId, 'Bar', 3, [
+            ['Meja 7', 'rectangle', 2, 10, 10],
+            ['Meja 8', 'rectangle', 2, 30, 10],
+        ]);
+
+        if ($cbnOutletId) {
+            $this->createDineArea($cbnOutletId, 'Indoor', 1, [
+                ['Meja 1', 'rectangle', 4, 10, 10],
+                ['Meja 2', 'rectangle', 4, 30, 10],
+                ['Meja 3', 'circle', 2, 10, 30],
+                ['Meja 4', 'circle', 2, 30, 30],
+            ]);
+        }
 
         $customer = $customers->get('Andi Nugraha');
-        $product1 = $products->get('MNM-0001');
-        $product2 = $products->get('SNK-0001');
+        $signature = $products->get('KOP-0003');
+        $croissant = $products->get('SNK-0001');
+        $table = $indoor[0] ?? null;
+
+        if (! $table) {
+            return;
+        }
 
         $order = DineOrder::create([
-            'dine_table_id' => $table1->id,
+            'dine_table_id' => $table->id,
             'customer_id' => $customer?->id,
             'status' => DineOrder::STATUS_SUBMITTED,
-            'notes' => 'Demo: pesanan dine-in.',
+            'notes' => 'Demo: pesanan dine-in sore, es kopi susu dan croissant.',
             'payment_option' => DineOrder::PAY_AT_COUNTER,
             'payment_method' => 'cash',
             'payment_status' => 'unpaid',
@@ -612,29 +897,57 @@ class FeatureDemoSeeder extends Seeder
         $subtotal = 0;
         $count = 0;
 
-        if ($product1) {
-            $order->items()->create([
-                'product_id' => $product1->id,
+        $large = $modifiers['items']['Large'] ?? null;
+        $iced = $modifiers['items']['Dingin'] ?? null;
+        $sizeGroup = $modifiers['groups']['Ukuran'] ?? null;
+        $tempGroup = $modifiers['groups']['Suhu'] ?? null;
+
+        if ($signature) {
+            $modifierDelta = (int) ($large?->price_delta ?? 0) + (int) ($iced?->price_delta ?? 0);
+
+            $item = $order->items()->create([
+                'product_id' => $signature->id,
                 'unit_id' => null,
                 'conversion_factor' => 1,
                 'qty' => 2,
-                'price' => $product1->sell_price,
-                'note' => null,
+                'price' => (int) $signature->sell_price + $modifierDelta,
+                'note' => 'Es sedikit',
             ]);
-            $subtotal += $product1->sell_price * 2;
+
+            if ($large && $sizeGroup) {
+                $item->modifiers()->create([
+                    'modifier_id' => $large->id,
+                    'modifier_group_id' => $sizeGroup->id,
+                    'group_name' => $sizeGroup->name,
+                    'name' => $large->name,
+                    'price_delta' => $large->price_delta,
+                ]);
+            }
+
+            if ($iced && $tempGroup) {
+                $item->modifiers()->create([
+                    'modifier_id' => $iced->id,
+                    'modifier_group_id' => $tempGroup->id,
+                    'group_name' => $tempGroup->name,
+                    'name' => $iced->name,
+                    'price_delta' => $iced->price_delta,
+                ]);
+            }
+
+            $subtotal += ((int) $signature->sell_price + $modifierDelta) * 2;
             $count += 2;
         }
 
-        if ($product2) {
+        if ($croissant) {
             $order->items()->create([
-                'product_id' => $product2->id,
+                'product_id' => $croissant->id,
                 'unit_id' => null,
                 'conversion_factor' => 1,
                 'qty' => 1,
-                'price' => $product2->sell_price,
+                'price' => $croissant->sell_price,
                 'note' => null,
             ]);
-            $subtotal += $product2->sell_price;
+            $subtotal += (int) $croissant->sell_price;
             $count += 1;
         }
 
@@ -649,6 +962,38 @@ class FeatureDemoSeeder extends Seeder
         }
 
         $this->command?->info('  - Dine-in areas, tables, and orders seeded.');
+    }
+
+    /**
+     * @param  array<int, array{0: string, 1: string, 2: int, 3: int, 4: int}>  $tables
+     * @return array<int, DiningTable>
+     */
+    private function createDineArea(int $outletId, string $name, int $sortOrder, array $tables): array
+    {
+        $area = DineArea::create([
+            'outlet_id' => $outletId,
+            'name' => $name,
+            'sort_order' => $sortOrder,
+            'is_active' => true,
+        ]);
+
+        $created = [];
+        $order = 1;
+
+        foreach ($tables as [$label, $shape, $capacity, $posX, $posY]) {
+            $created[] = DiningTable::create([
+                'dine_area_id' => $area->id,
+                'name' => $label,
+                'capacity' => $capacity,
+                'pos_x' => $posX,
+                'pos_y' => $posY,
+                'shape' => $shape,
+                'sort_order' => $order++,
+                'is_active' => true,
+            ]);
+        }
+
+        return $created;
     }
 
     private function seedDiscountApprovalLogs(User $cashier, User $admin): void
@@ -666,7 +1011,7 @@ class FeatureDemoSeeder extends Seeder
             'status' => 'approved',
             'responded_by' => $admin->id,
             'responded_at' => now(),
-            'notes' => 'Demo: diskon disetujui.',
+            'notes' => 'Demo: diskon disetujui supervisor.',
         ]);
 
         $this->command?->info('  - Discount approval log seeded.');
@@ -688,7 +1033,7 @@ class FeatureDemoSeeder extends Seeder
             'balance_after' => $customer->loyalty_points + 50,
             'amount_delta' => 500000,
             'reference' => 'Demo earn',
-            'notes' => 'Demo: riwayat poin loyalty.',
+            'notes' => 'Demo: riwayat poin loyalty kunjungan akhir pekan.',
         ]);
 
         $this->command?->info('  - Loyalty point history seeded.');

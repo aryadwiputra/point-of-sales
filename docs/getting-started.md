@@ -61,15 +61,17 @@ Untuk dataset demo lengkap secara eksplisit:
 php artisan db:seed --class=DemoSeeder --force
 ```
 
-`DemoSeeder` membuat outlet demo `MAL`, `TKB`, dan `PUT`, user demo, produk, transaksi, shift, purchasing, inventory, pricing, dine-in, dan feature coverage. Transaksi penjualan hanya dibuat pada gudang outlet penjualan; tidak ada panggilan gateway pembayaran nyata.
+`DemoSeeder` membuat dataset demo Cafeatrya: outlet `TJH`, `CBN`, dan `BGT`, user demo, 47 menu F&B, transaksi, shift, purchasing, inventory, modifier, kitchen station, pricing, dine-in, dan feature coverage. Transaksi penjualan hanya dibuat pada gudang outlet penjualan; tidak ada panggilan gateway pembayaran nyata.
 
 Akun demo yang dibuat:
 
 | Email | Password | Role | Outlet |
 |-------|----------|------|--------|
 | `arya@gmail.com` | `password` | super-admin | Semua |
-| `manager@gmail.com` | `password` | manager | MAL + TKB |
-| `cashier@gmail.com` | `password` | cashier | MAL |
+| `manager@gmail.com` | `password` | manager | TJH + CBN |
+| `cashier@gmail.com` | `password` | cashier | TJH |
+| `barista@gmail.com` | `password` | cashier | CBN |
+| `barista2@gmail.com` | `password` | cashier | BGT |
 
 Rincian lengkap dataset demo ada di `docs/demo-data.md`.
 
@@ -99,13 +101,13 @@ Cek minimal:
 
 Jika toko memiliki lebih dari satu cabang, gunakan skenario ini:
 
-1. Saat instalasi pertama (`/setup`), isi minimal satu cabang pada langkah "Cabang". Contoh untuk Cafe UD Djaya:
-   - `PUSAT` (pusat) sudah dibuat otomatis sebagai gudang pusat non-penjualan.
-   - `MAL` / Malabar (cabang penjualan)
-   - `TKB` / Taman Kencana (cabang penjualan)
-   - `PUT` / Puter (cabang penjualan)
+1. Saat instalasi pertama (`/setup`), isi minimal satu cabang pada langkah "Cabang". Contoh untuk Cafeatrya di Bogor:
+   - `PUSAT` (dapur pusat) sudah dibuat otomatis sebagai gudang pusat non-penjualan.
+   - `TJH` / Cafeatrya Tajurhalang (cabang penjualan)
+   - `CBN` / Cafeatrya Cibinong (cabang penjualan)
+   - `BGT` / Cafeatrya Bogor Tengah (cabang penjualan)
 2. Akun Super Admin otomatis terasosiasi ke setiap outlet; kasir baru dibuat lewat `Pengguna` dengan outlet assignment dan satu default outlet.
-3. Stok awal cabang: transfer dari `PUSAT → WH-MAL/WH-TKB/WH-PUT` lewat menu **Stock Transfer** atau isi lewat **Stock Opname**.
+3. Stok awal cabang: transfer dari `PUSAT → WH-TJH/WH-CBN/WH-BGT` lewat menu **Stock Transfer** atau isi lewat **Stock Opname**.
 4. Pengaturan per-cabang (logo, struk, payment gateway, bank account, printer, WhatsApp, target) ada di halaman Settings dengan outlet switcher di navbar.
 5. Tutup shift sebelum pindah outlet — selector outlet terkunci selama shift kasir aktif.
 

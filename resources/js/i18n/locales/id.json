@@ -169,11 +169,11 @@
             "outletCode": "Kode Outlet",
             "outletCodePlaceholder": "Contoh: MAL",
             "outletName": "Nama Outlet",
-            "outletNamePlaceholder": "Contoh: Cafe Malabar",
+            "outletNamePlaceholder": "Contoh: Cafeatrya Cibinong",
             "warehouseCode": "Kode Gudang Cabang",
-            "warehouseCodePlaceholder": "Contoh: WH-MAL",
+            "warehouseCodePlaceholder": "Contoh: WH-CBN",
             "warehouseName": "Nama Gudang Cabang",
-            "warehouseNamePlaceholder": "Contoh: Gudang Malabar",
+            "warehouseNamePlaceholder": "Contoh: Gudang Cibinong",
             "address": "Alamat (opsional)",
             "phone": "Telepon (opsional)"
         },
@@ -181,7 +181,7 @@
             "name": "Nama Lengkap",
             "adminHint": "Akun ini menjadi Super Admin — digunakan untuk masuk pertama kali",
             "warehouseCode": "Kode Gudang Utama",
-            "warehouseCodePlaceholder": "Contoh: PUSAT",
+            "warehouseCodePlaceholder": "Contoh: WH-CBN",
             "warehouseName": "Nama Gudang Utama"
         },
         "password": "Kata Sandi",

@@ -169,11 +169,11 @@
             "outletCode": "Outlet Code",
             "outletCodePlaceholder": "e.g. MAL",
             "outletName": "Outlet Name",
-            "outletNamePlaceholder": "e.g. Malabar Cafe",
+            "outletNamePlaceholder": "e.g. Cafeatrya Cibinong",
             "warehouseCode": "Branch Warehouse Code",
-            "warehouseCodePlaceholder": "e.g. WH-MAL",
+            "warehouseCodePlaceholder": "e.g. WH-CBN",
             "warehouseName": "Branch Warehouse Name",
-            "warehouseNamePlaceholder": "e.g. Malabar Warehouse",
+            "warehouseNamePlaceholder": "e.g. Cibinong Warehouse",
             "address": "Address (optional)",
             "phone": "Phone (optional)"
         },
@@ -181,7 +181,7 @@
             "name": "Full Name",
             "adminHint": "This account becomes the Super Admin — used for your first sign in",
             "warehouseCode": "Main Warehouse Code",
-            "warehouseCodePlaceholder": "e.g. PUSAT",
+            "warehouseCodePlaceholder": "e.g. WH-CBN",
             "warehouseName": "Main Warehouse Name"
         },
         "password": "Password",

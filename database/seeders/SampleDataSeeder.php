@@ -16,638 +16,677 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SampleDataSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Share of a product's central stock that each outlet carries on the shelf.
      */
+    private const OUTLET_STOCK_FACTOR = [
+        'WH-TJH' => 0.5,
+        'WH-CBN' => 0.35,
+        'WH-BGT' => 0.25,
+    ];
+
     public function run(): void
     {
-        Storage::disk('public')->makeDirectory('category');
-        Storage::disk('public')->makeDirectory('products');
+        $warehouses = Warehouse::whereIn('code', ['PUSAT', 'WH-TJH', 'WH-CBN', 'WH-BGT'])
+            ->get()
+            ->keyBy('code');
 
-        $this->command->info('Seeding customers...');
+        if ($warehouses->count() < 4) {
+            $this->command?->warn('Skipping SampleDataSeeder because demo warehouses are missing.');
+
+            return;
+        }
+
+        $this->prepareStorage();
+
+        $this->command?->info('Seeding Cafeatrya menu, customers, and transactions...');
+
         $customers = $this->seedCustomers();
-
-        $this->command->info('Seeding suppliers...');
         $suppliers = $this->seedSuppliers();
-
-        $this->command->info('Seeding categories with images...');
         $categories = $this->seedCategories();
-
-        $this->command->info('Seeding products with images...');
         $products = $this->seedProducts($categories);
-        $this->seedWarehouseStock($products);
 
-        $this->command->info('Seeding transactions...');
-        $this->seedTransactions($customers, $products);
+        $this->seedWarehouseStock($products, $warehouses);
 
-        $this->command->info('Seeding receivables...');
+        $vouchers = $this->seedCustomerVouchers($customers);
+
+        $this->seedTransactions($products, $customers, $vouchers, $warehouses);
         $this->seedReceivables($customers);
-
-        $this->command->info('Seeding loyalty vouchers...');
-        $this->seedCustomerVouchers($customers);
-
-        $this->command->info('Seeding payables...');
         $this->seedPayables($suppliers);
 
-        $this->command->info('Sample data seeding completed!');
+        $this->command?->info('  - Menu: '.$products->count().' produk, '.$categories->count().' kategori F&B.');
     }
 
-    private function seedWarehouseStock(Collection $products): void
+    private function prepareStorage(): void
     {
-        $warehouses = Warehouse::whereIn('code', ['PUSAT', 'WH-MAL', 'WH-TKB', 'WH-PUT'])->get();
-        foreach ($warehouses as $warehouse) {
-            foreach ($products as $product) {
-                $product->warehouses()->syncWithoutDetaching([
-                    $warehouse->id => ['stock' => $warehouse->code === 'PUSAT' ? (int) $product->stock : 25],
-                ]);
-            }
+        $disk = Storage::disk('public');
+
+        $disk->deleteDirectory('products');
+        $disk->deleteDirectory('category');
+        $disk->makeDirectory('products');
+        $disk->makeDirectory('category');
+    }
+
+    private function copyPhoto(string $folder, string $file): ?string
+    {
+        $source = database_path('seeders/assets/menu/'.$file.'.jpg');
+
+        if (! is_file($source)) {
+            $this->command?->warn('  - Missing demo photo: '.$file.'.jpg');
+
+            return null;
         }
-        $products->each(fn ($product) => $product->update(['stock' => (int) $product->warehouses()->sum('product_warehouse.stock')]));
+
+        Storage::disk('public')->put($folder.'/'.$file.'.jpg', file_get_contents($source));
+
+        return $file.'.jpg';
     }
 
     /**
-     * Download image from URL and save to storage
+     * @return \Illuminate\Support\Collection<string, Customer>
      */
-    private function downloadImage(string $url, string $folder, string $filename): ?string
+    private function seedCustomers()
     {
-        try {
-            $this->command->info("  Downloading: {$filename}...");
-
-            $response = Http::timeout(30)->get($url);
-
-            if ($response->successful()) {
-                $extension = 'jpg';
-                $fullFilename = $filename.'.'.$extension;
-
-                Storage::disk('public')->put(
-                    $folder.'/'.$fullFilename,
-                    $response->body()
-                );
-
-                return $fullFilename;
-            }
-        } catch (\Exception $e) {
-            $this->command->warn("  Failed to download {$filename}: ".$e->getMessage());
-        }
-
-        return null;
-    }
-
-    /**
-     * Seed master customers.
-     */
-    private function seedCustomers(): Collection
-    {
-        $customers = collect([
-            ['name' => 'Andi Nugraha', 'no_telp' => '6281211111111', 'address' => 'Jl. Melati No. 21, Bandung', 'is_loyalty_member' => true, 'member_code' => 'MEM-ANDI001', 'loyalty_tier' => 'gold', 'loyalty_points' => 180, 'loyalty_total_spent' => 1800000, 'loyalty_transaction_count' => 12, 'loyalty_member_since' => now()->subMonths(8)],
-            ['name' => 'Bunga Maharani', 'no_telp' => '6281312345678', 'address' => 'Jl. Mawar No. 5, Jakarta', 'is_loyalty_member' => true, 'member_code' => 'MEM-BUNGA01', 'loyalty_tier' => 'silver', 'loyalty_points' => 60, 'loyalty_total_spent' => 780000, 'loyalty_transaction_count' => 6, 'loyalty_member_since' => now()->subMonths(4)],
-            ['name' => 'Cici Amelia', 'no_telp' => '6281512340000', 'address' => 'Jl. Anggrek No. 17, Surabaya'],
-            ['name' => 'Davin Pradipta', 'no_telp' => '6285612349911', 'address' => 'Jl. Kenanga No. 2, Yogyakarta'],
-            ['name' => 'Eko Saputra', 'no_telp' => '6287712348822', 'address' => 'Jl. Cemara No. 45, Semarang', 'is_loyalty_member' => true, 'member_code' => 'MEM-EKO0001', 'loyalty_tier' => 'platinum', 'loyalty_points' => 420, 'loyalty_total_spent' => 3600000, 'loyalty_transaction_count' => 21, 'loyalty_member_since' => now()->subYear()],
-            ['name' => 'Fitri Lestari', 'no_telp' => '6282213345566', 'address' => 'Jl. Sakura No. 7, Medan'],
-            ['name' => 'Gina Putri', 'no_telp' => '6281399887766', 'address' => 'Jl. Dahlia No. 12, Malang'],
-            ['name' => 'Hendra Wijaya', 'no_telp' => '6285544332211', 'address' => 'Jl. Flamboyan No. 8, Denpasar'],
-        ]);
-
-        return $customers
-            ->map(fn ($customer) => Customer::create($customer))
-            ->keyBy('name');
-    }
-
-    private function seedCustomerVouchers(Collection $customers): void
-    {
-        $blueprints = [
-            [
-                'customer' => 'Andi Nugraha',
-                'code' => 'VCR-ANDI10',
-                'name' => 'Voucher Loyal Gold',
-                'discount_type' => 'fixed_amount',
-                'discount_value' => 10000,
-                'minimum_order' => 75000,
-            ],
-            [
-                'customer' => 'Bunga Maharani',
-                'code' => 'VCR-BUNGA5',
-                'name' => 'Voucher Repeat Order',
-                'discount_type' => 'percentage',
-                'discount_value' => 5,
-                'minimum_order' => 50000,
-            ],
-            [
-                'customer' => 'Eko Saputra',
-                'code' => 'VCR-EKO25',
-                'name' => 'Voucher Platinum',
-                'discount_type' => 'fixed_amount',
-                'discount_value' => 25000,
-                'minimum_order' => 150000,
-            ],
+        $rows = [
+            ['name' => 'Andi Nugraha', 'no_telp' => '081234567801', 'address' => 'Jl. Raya Tajurhalang No. 8, Bogor', 'member' => true, 'tier' => 'gold', 'points' => 320, 'spent' => 2400000, 'count' => 26],
+            ['name' => 'Bunga Maharani', 'no_telp' => '081234567802', 'address' => 'Jl. Mayor Oking No. 45, Cibinong, Bogor', 'member' => true, 'tier' => 'silver', 'points' => 140, 'spent' => 980000, 'count' => 12],
+            ['name' => 'Cici Amelia', 'no_telp' => '081234567803', 'address' => 'Jl. Pajajaran No. 12, Bogor Tengah', 'member' => true, 'tier' => 'regular', 'points' => 35, 'spent' => 310000, 'count' => 5],
+            ['name' => 'Davin Pradipta', 'no_telp' => '081234567804', 'address' => 'Jl. Tegar Beriman, Cibinong, Bogor', 'member' => true, 'tier' => 'silver', 'points' => 95, 'spent' => 720000, 'count' => 9],
+            ['name' => 'Eko Saputra', 'no_telp' => '081234567805', 'address' => 'Jl. Raya Jakarta-Bogor KM 45, Cibinong', 'member' => true, 'tier' => 'gold', 'points' => 260, 'spent' => 1850000, 'count' => 21],
+            ['name' => 'Fitri Lestari', 'no_telp' => '081234567806', 'address' => 'Perumahan Tajurhalang Makmur Blok C2, Bogor', 'member' => false, 'tier' => null, 'points' => 0, 'spent' => 0, 'count' => 0],
+            ['name' => 'Gina Putri', 'no_telp' => '081234567807', 'address' => 'Jl. Suryakencana No. 77, Bogor Tengah', 'member' => true, 'tier' => 'platinum', 'points' => 610, 'spent' => 4300000, 'count' => 44],
+            ['name' => 'Hendra Wijaya', 'no_telp' => '081234567808', 'address' => 'Jl. Raya Cibinong No. 120, Bogor', 'member' => false, 'tier' => null, 'points' => 0, 'spent' => 0, 'count' => 0],
+            ['name' => 'PT Sentul Teknologi', 'no_telp' => '02187901234', 'address' => 'Kawasan Industri Sentul, Bogor', 'member' => false, 'tier' => null, 'points' => 0, 'spent' => 0, 'count' => 0],
+            ['name' => 'Kantor Kecamatan Cibinong', 'no_telp' => '02187654321', 'address' => 'Jl. KSR Dadi Kusmayadi, Cibinong, Bogor', 'member' => false, 'tier' => null, 'points' => 0, 'spent' => 0, 'count' => 0],
         ];
 
-        foreach ($blueprints as $blueprint) {
-            $customer = $customers->get($blueprint['customer']);
+        foreach ($rows as $index => $row) {
+            Customer::create([
+                'name' => $row['name'],
+                'no_telp' => $row['no_telp'],
+                'address' => $row['address'],
+                'is_loyalty_member' => $row['member'],
+                'member_code' => $row['member'] ? 'CAT-'.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT) : null,
+                'loyalty_tier' => $row['tier'] ?? 'regular',
+                'loyalty_points' => $row['points'],
+                'loyalty_total_spent' => $row['spent'],
+                'loyalty_transaction_count' => $row['count'],
+                'loyalty_member_since' => $row['member'] ? now()->subMonths(8)->toDateString() : null,
+            ]);
+        }
+
+        return Customer::orderBy('id')->get()->keyBy('name');
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<string, Supplier>
+     */
+    private function seedSuppliers()
+    {
+        $rows = [
+            ['name' => 'PT Kopi Nusantara', 'phone' => '02177881234', 'email' => 'sales@kopinusantara.test', 'address' => 'Jl. Raya Bogor KM 30, Jakarta Timur'],
+            ['name' => 'CV Susu Segar Puncak', 'phone' => '02518331122', 'email' => 'order@sususegarpuncak.test', 'address' => 'Jl. Raya Puncak KM 12, Cisarua, Bogor'],
+            ['name' => 'PT Kemasan Andalan', 'phone' => '02187905678', 'email' => 'halo@kemasanandalan.test', 'address' => 'Kawasan Industri Sentul, Bogor'],
+            ['name' => 'UD Sayur & Daging Puncak', 'phone' => '02518339900', 'email' => 'admin@sayurdagingpuncak.test', 'address' => 'Pasar Induk Caringin, Bogor'],
+            ['name' => 'Bogor Bakery Supply', 'phone' => '02518345566', 'email' => 'sales@bogorbakery.test', 'address' => 'Jl. Pajajaran No. 210, Bogor'],
+        ];
+
+        foreach ($rows as $row) {
+            Supplier::create($row);
+        }
+
+        return Supplier::orderBy('id')->get()->keyBy('name');
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<string, Category>
+     */
+    private function seedCategories()
+    {
+        $rows = [
+            'coffee' => ['name' => 'Coffee', 'description' => 'Espresso based dan manual brew dari biji arabika Gayo serta robusta Puncak.'],
+            'non-coffee' => ['name' => 'Non-Coffee', 'description' => 'Matcha, cokelat, teh, dan minuman segar tanpa kopi.'],
+            'makanan-ringan' => ['name' => 'Makanan Ringan', 'description' => 'Pastry, gorengan, dan camilan pendamping kopi.'],
+            'makanan-berat' => ['name' => 'Makanan Berat', 'description' => 'Nasi, mie, ayam, pasta, dan sandwich porsi kenyang.'],
+            'dessert' => ['name' => 'Dessert', 'description' => 'Kue dan hidangan penutup rumahan.'],
+            'bahan-baku' => ['name' => 'Bahan Baku', 'description' => 'Biji kopi, susu, sirup, bahan dapur, dan kemasan operasional.'],
+            'retail' => ['name' => 'Retail', 'description' => 'Produk siap bawa pulang: biji kopi, tumbler, dan merchandise.'],
+        ];
+
+        $categories = collect();
+
+        foreach ($rows as $slug => $row) {
+            $categories->put($slug, Category::create([
+                'name' => $row['name'],
+                'description' => $row['description'],
+                'image' => $this->copyPhoto('category', 'cat-'.$slug),
+            ]));
+        }
+
+        return $categories;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<string, Category>  $categories
+     * @return \Illuminate\Support\Collection<string, Product>
+     */
+    private function seedProducts($categories)
+    {
+        $rows = [
+            ['KOP-0001', 'coffee', 'Espresso', 'Satu shot espresso dari house blend arabika Gayo dan robusta Puncak.', 4500, 18000, 120],
+            ['KOP-0002', 'coffee', 'Americano', 'Espresso dengan air panas atau es, pilihan ukuran regular.', 5000, 20000, 120],
+            ['KOP-0003', 'coffee', 'Kopi Susu Gula Aren', 'Best seller: espresso, susu segar, dan gula aren cair khas Puncak.', 8000, 24000, 100],
+            ['KOP-0004', 'coffee', 'Cappuccino', 'Espresso dengan microfoam tebal dan latte art.', 9000, 26000, 90],
+            ['KOP-0005', 'coffee', 'Caffe Latte', 'Espresso dengan susu steamed, lembut dan creamy.', 9000, 26000, 90],
+            ['KOP-0006', 'coffee', 'Caramel Macchiato', 'Latte dengan sirup vanila dan saus karamel.', 11000, 30000, 80],
+            ['KOP-0007', 'coffee', 'V60 Single Origin', 'Manual brew V60, biji single origin Gayo, diseduh per gelas.', 12000, 32000, 60],
+            ['KOP-0008', 'coffee', 'Cold Brew', 'Kopi seduh dingin 18 jam, disajikan dengan es batu.', 9000, 28000, 70],
+            ['KOP-0009', 'coffee', 'Affogato', 'Es krim vanila disiram satu shot espresso panas.', 12000, 30000, 50],
+
+            ['NCP-0001', 'non-coffee', 'Matcha Latte', 'Matcha grade premium dengan susu segar.', 11000, 28000, 70],
+            ['NCP-0002', 'non-coffee', 'Chocolate', 'Cokelat hitam lokal dengan susu steamed.', 9000, 26000, 80],
+            ['NCP-0003', 'non-coffee', 'Teh Tarik', 'Teh hitam kental dengan susu, ditarik sampai berbusa.', 6000, 22000, 90],
+            ['NCP-0004', 'non-coffee', 'Lemon Tea', 'Teh hitam dingin dengan perasan lemon segar.', 5000, 20000, 100],
+            ['NCP-0005', 'non-coffee', 'Strawberry Squash', 'Soda dengan sirup stroberi dan potongan buah segar.', 7000, 24000, 80],
+            ['NCP-0006', 'non-coffee', 'Air Mineral', 'Air mineral botol 600 ml.', 3000, 8000, 240],
+
+            ['SNK-0001', 'makanan-ringan', 'Croissant Butter', 'Croissant butter panggang, renyah di luar dan lembut di dalam.', 9000, 22000, 40],
+            ['SNK-0002', 'makanan-ringan', 'Pain au Chocolat', 'Pastry berlapis dengan isian cokelat batang.', 10000, 24000, 36],
+            ['SNK-0003', 'makanan-ringan', 'Cinnamon Roll', 'Roti gulung kayu manis dengan cream cheese glaze.', 8000, 22000, 40],
+            ['SNK-0004', 'makanan-ringan', 'French Fries', 'Kentang goreng renyah dengan saus mayo dan sambal.', 8000, 25000, 60],
+            ['SNK-0005', 'makanan-ringan', 'Pisang Goreng Keju', 'Pisang goreng hangat dengan keju parut dan susu kental.', 7000, 24000, 50],
+            ['SNK-0006', 'makanan-ringan', 'Tahu Crispy', 'Tahu goreng crispy dengan sambal kecap.', 6000, 20000, 50],
+
+            ['MKN-0001', 'makanan-berat', 'Nasi Goreng Kampung', 'Nasi goreng dengan telur, ayam suwir, dan kerupuk.', 14000, 38000, 45],
+            ['MKN-0002', 'makanan-berat', 'Mie Goreng Jawa', 'Mie goreng bumbu Jawa dengan ayam dan telur.', 12000, 36000, 45],
+            ['MKN-0003', 'makanan-berat', 'Ayam Geprek Sambal Matah', 'Ayam crispy digeprek sambal matah Bali, dengan nasi.', 16000, 42000, 40],
+            ['MKN-0004', 'makanan-berat', 'Rice Bowl Chicken Katsu', 'Nasi dengan chicken katsu dan saus teriyaki.', 17000, 45000, 40],
+            ['MKN-0005', 'makanan-berat', 'Spaghetti Aglio Olio', 'Spaghetti dengan bawang putih, cabai, dan olive oil.', 14000, 42000, 30],
+            ['MKN-0006', 'makanan-berat', 'Chicken Steak', 'Steak ayam dengan saus lada hitam, kentang, dan sayur.', 22000, 55000, 25],
+            ['MKN-0007', 'makanan-berat', 'Club Sandwich', 'Triple decker dengan ayam, telur, dan sayur, plus kentang.', 15000, 40000, 30],
+
+            ['DSR-0001', 'dessert', 'Cheesecake Slice', 'Cheesecake panggang dengan selai stroberi.', 12000, 32000, 24],
+            ['DSR-0002', 'dessert', 'Brownies Fudge', 'Brownies cokelat pekat dengan topping kacang.', 10000, 28000, 30],
+            ['DSR-0003', 'dessert', 'Banana Split', 'Pisang, es krim vanila, cokelat, dan kacang.', 10000, 30000, 20],
+            ['DSR-0004', 'dessert', 'Panna Cotta', 'Panna cotta susu dengan saus markisa.', 11000, 30000, 20],
+
+            ['BBK-0001', 'bahan-baku', 'Biji Kopi Arabika Gayo 1kg', 'Green bean arabika Gayo, medium roast, kemasan 1 kg.', 150000, 180000, 24],
+            ['BBK-0002', 'bahan-baku', 'Biji Kopi Robusta Puncak 1kg', 'Robusta Puncak Bogor, dark roast, kemasan 1 kg.', 95000, 120000, 24],
+            ['BBK-0003', 'bahan-baku', 'Susu UHT Full Cream 1L', 'Susu UHT full cream untuk latte dan kopi susu.', 17000, 20000, 96],
+            ['BBK-0004', 'bahan-baku', 'Oat Milk 1L', 'Susu oat untuk pelanggan plant based.', 38000, 45000, 48],
+            ['BBK-0005', 'bahan-baku', 'Gula Aren 1kg', 'Gula aren asli Puncak, dipakai untuk kopi susu.', 28000, 35000, 30],
+            ['BBK-0006', 'bahan-baku', 'Sirup Vanila 750ml', 'Sirup vanila untuk caramel macchiato dan latte.', 45000, 55000, 24],
+            ['BBK-0007', 'bahan-baku', 'Beras Premium 5kg', 'Beras premium untuk nasi goreng dan rice bowl.', 62000, 75000, 30],
+            ['BBK-0008', 'bahan-baku', 'Telur Ayam 1kg', 'Telur ayam segar dari peternak Cisarua.', 26000, 30000, 40],
+            ['BBK-0009', 'bahan-baku', 'Minyak Goreng 2L', 'Minyak goreng untuk ayam crispy dan gorengan.', 33000, 38000, 36],
+            ['BBK-0010', 'bahan-baku', 'Cup Plastik 16oz', 'Cup plastik 16oz untuk minuman dingin, per pcs.', 550, 800, 2000],
+            ['BBK-0011', 'bahan-baku', 'Cup Kertas 8oz', 'Cup kertas 8oz untuk minuman panas, per pcs.', 600, 900, 2000],
+            ['BBK-0012', 'bahan-baku', 'Paper Bag', 'Paper bag untuk takeaway, per pcs.', 320, 500, 1500],
+
+            ['RTL-0001', 'retail', 'House Blend 250g', 'House blend Cafeatrya, roasted weekly, kemasan 250 g.', 45000, 65000, 40],
+            ['RTL-0002', 'retail', 'Tumbler Cafeatrya', 'Tumbler stainless 500 ml dengan logo Cafeatrya.', 95000, 150000, 30],
+            ['RTL-0003', 'retail', 'Tote Bag Cafeatrya', 'Tote bag kanvas untuk belanja dan merchandise.', 42000, 75000, 25],
+        ];
+
+        $products = collect();
+
+        foreach ($rows as [$barcode, $categorySlug, $title, $description, $buyPrice, $sellPrice, $stock]) {
+            $products->put($barcode, Product::create([
+                'category_id' => $categories->get($categorySlug)->id,
+                'image' => $this->copyPhoto('products', $barcode),
+                'barcode' => $barcode,
+                'sku' => $barcode,
+                'title' => $title,
+                'description' => $description,
+                'buy_price' => $buyPrice,
+                'sell_price' => $sellPrice,
+                'stock' => $stock,
+                'tax_rate' => 0,
+                'min_stock' => max(1, (int) floor($stock * 0.1)),
+                'max_stock' => $stock * 4,
+            ]));
+        }
+
+        return $products;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<string, Product>  $products
+     * @param  \Illuminate\Support\Collection<string, Warehouse>  $warehouses
+     */
+    private function seedWarehouseStock($products, $warehouses): void
+    {
+        $pusat = $warehouses->get('PUSAT');
+
+        foreach ($products as $product) {
+            $branchStock = [];
+
+            foreach (self::OUTLET_STOCK_FACTOR as $code => $factor) {
+                $warehouse = $warehouses->get($code);
+                if ($warehouse) {
+                    $branchStock[$warehouse->id] = max(3, (int) floor((int) $product->stock * $factor));
+                }
+            }
+
+            ProductWarehouse::updateOrCreate(
+                ['product_id' => $product->id, 'warehouse_id' => $pusat->id],
+                ['stock' => (int) $product->stock]
+            );
+
+            foreach ($branchStock as $warehouseId => $stock) {
+                ProductWarehouse::updateOrCreate(
+                    ['product_id' => $product->id, 'warehouse_id' => $warehouseId],
+                    ['stock' => $stock]
+                );
+            }
+
+            $product->update([
+                'stock' => (int) $product->warehouses()->sum('product_warehouse.stock'),
+            ]);
+        }
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
+     * @return \Illuminate\Support\Collection<string, CustomerVoucher>
+     */
+    private function seedCustomerVouchers($customers)
+    {
+        $rows = [
+            ['VCR-ANDI10', 'Andi Nugraha', 'Diskon 10% Member Andi', 'percentage', 10, 50000, now()->addMonths(2)],
+            ['VCR-BUNGA5', 'Bunga Maharani', 'Potongan Rp5.000 Bunga', 'fixed_amount', 5000, 30000, now()->addWeeks(3)],
+            ['VCR-EKO25', 'Eko Saputra', 'Potongan Rp25.000 Eko', 'fixed_amount', 25000, 150000, now()->addMonth()],
+        ];
+
+        $vouchers = collect();
+
+        foreach ($rows as [$code, $customerName, $name, $type, $value, $minimum, $expiresAt]) {
+            $customer = $customers->get($customerName);
 
             if (! $customer) {
                 continue;
             }
 
-            CustomerVoucher::create([
+            $vouchers->put($code, CustomerVoucher::create([
                 'customer_id' => $customer->id,
-                'code' => $blueprint['code'],
-                'name' => $blueprint['name'],
-                'discount_type' => $blueprint['discount_type'],
-                'discount_value' => $blueprint['discount_value'],
-                'minimum_order' => $blueprint['minimum_order'],
+                'code' => $code,
+                'name' => $name,
+                'discount_type' => $type,
+                'discount_value' => $value,
+                'minimum_order' => $minimum,
                 'is_active' => true,
-                'starts_at' => now()->subDays(7),
-                'expires_at' => now()->addDays(30),
-            ]);
+                'starts_at' => now()->subWeeks(2)->toDateString(),
+                'expires_at' => $expiresAt->toDateString(),
+            ]));
         }
+
+        return $vouchers;
     }
 
     /**
-     * Seed master suppliers.
+     * @param  \Illuminate\Support\Collection<string, Product>  $products
+     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
+     * @param  \Illuminate\Support\Collection<string, CustomerVoucher>  $vouchers
+     * @param  \Illuminate\Support\Collection<string, Warehouse>  $warehouses
      */
-    private function seedSuppliers(): Collection
+    private function seedTransactions($products, $customers, $vouchers, $warehouses): void
     {
-        $suppliers = collect([
-            ['name' => 'PT Sumber Pangan Nusantara', 'phone' => '0215551001', 'email' => 'sales@sumberpangan.test', 'address' => 'Jl. Industri Pangan No. 10, Jakarta'],
-            ['name' => 'CV Makmur Jaya Distribusi', 'phone' => '0225551002', 'email' => 'order@makmurjaya.test', 'address' => 'Jl. Soekarno Hatta No. 88, Bandung'],
-            ['name' => 'PT Segar Sentosa Abadi', 'phone' => '0315551003', 'email' => 'hello@segarsentosa.test', 'address' => 'Jl. Raya Darmo No. 21, Surabaya'],
-            ['name' => 'UD Berkah Retail Grosir', 'phone' => '0245551004', 'email' => 'admin@berkahretail.test', 'address' => 'Jl. Pandanaran No. 45, Semarang'],
-        ]);
+        $cashier = User::where('email', 'cashier@gmail.com')->first();
+        $barista = User::where('email', 'barista@gmail.com')->first();
+        $barista2 = User::where('email', 'barista2@gmail.com')->first();
 
-        return $suppliers
-            ->map(fn ($supplier) => Supplier::create($supplier))
-            ->keyBy('name');
-    }
+        if (! $cashier || ! $barista || ! $barista2) {
+            $this->command?->warn('  - Demo cashier accounts are missing, skipping transactions.');
 
-    /**
-     * Seed master categories with downloaded images.
-     */
-    private function seedCategories(): Collection
-    {
-        // Categories with Unsplash image URLs (direct download links)
-        $categories = collect([
-            [
-                'name' => 'Minuman',
-                'description' => 'Aneka minuman segar dan kemasan',
-                'image_url' => 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Makanan Ringan',
-                'description' => 'Camilan dan snack kemasan',
-                'image_url' => 'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Makanan Berat',
-                'description' => 'Makanan siap saji dan frozen food',
-                'image_url' => 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Produk Susu',
-                'description' => 'Susu, yogurt, dan produk olahan susu',
-                'image_url' => 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Roti & Kue',
-                'description' => 'Roti segar dan aneka kue',
-                'image_url' => 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Bumbu & Rempah',
-                'description' => 'Bumbu masak dan rempah-rempah',
-                'image_url' => 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Perawatan Tubuh',
-                'description' => 'Sabun, shampoo, dan perawatan diri',
-                'image_url' => 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&h=400&fit=crop',
-            ],
-            [
-                'name' => 'Kebutuhan Rumah',
-                'description' => 'Perlengkapan rumah tangga',
-                'image_url' => 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=400&h=400&fit=crop',
-            ],
-        ]);
-
-        return $categories->map(function ($category) {
-            $slug = Str::slug($category['name']);
-            $image = $this->downloadImage(
-                $category['image_url'],
-                'category',
-                'cat-'.$slug
-            );
-
-            return Category::create([
-                'name' => $category['name'],
-                'description' => $category['description'],
-                'image' => $image,
-            ]);
-        })->keyBy('name');
-    }
-
-    /**
-     * Seed products mapped to categories with downloaded images.
-     */
-    private function seedProducts(Collection $categories): Collection
-    {
-        // Products with Unsplash image URLs
-        $products = collect([
-            // Minuman
-            ['category' => 'Minuman', 'barcode' => 'MNM-0001', 'title' => 'Aqua Botol 600ml', 'description' => 'Air mineral murni dalam kemasan botol praktis', 'buy_price' => 3000, 'sell_price' => 5000, 'stock' => 200, 'image_url' => 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=300&h=300&fit=crop'],
-            ['category' => 'Minuman', 'barcode' => 'MNM-0002', 'title' => 'Teh Botol Sosro 450ml', 'description' => 'Teh manis segar dalam kemasan botol', 'buy_price' => 4000, 'sell_price' => 6000, 'stock' => 150, 'image_url' => 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300&h=300&fit=crop'],
-            ['category' => 'Minuman', 'barcode' => 'MNM-0003', 'title' => 'Kopi Susu Gula Aren', 'description' => 'Kopi susu dengan gula aren asli', 'buy_price' => 12000, 'sell_price' => 18000, 'stock' => 80, 'image_url' => 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=300&h=300&fit=crop'],
-            ['category' => 'Minuman', 'barcode' => 'MNM-0004', 'title' => 'Jus Jeruk Segar 500ml', 'description' => 'Jus jeruk murni tanpa pengawet', 'buy_price' => 8000, 'sell_price' => 12000, 'stock' => 60, 'image_url' => 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=300&h=300&fit=crop'],
-
-            // Makanan Ringan
-            ['category' => 'Makanan Ringan', 'barcode' => 'SNK-0001', 'title' => 'Chitato Original 68g', 'description' => 'Keripik kentang renyah rasa original', 'buy_price' => 8000, 'sell_price' => 12000, 'stock' => 120, 'image_url' => 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=300&h=300&fit=crop'],
-            ['category' => 'Makanan Ringan', 'barcode' => 'SNK-0002', 'title' => 'Oreo Vanilla 133g', 'description' => 'Biskuit sandwich dengan krim vanilla', 'buy_price' => 10000, 'sell_price' => 15000, 'stock' => 100, 'image_url' => 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=300&h=300&fit=crop'],
-            ['category' => 'Makanan Ringan', 'barcode' => 'SNK-0003', 'title' => 'Indomie Goreng', 'description' => 'Mie instant goreng favorit Indonesia', 'buy_price' => 2500, 'sell_price' => 3500, 'stock' => 300, 'image_url' => 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=300&h=300&fit=crop'],
-            ['category' => 'Makanan Ringan', 'barcode' => 'SNK-0004', 'title' => 'Pringles Sour Cream', 'description' => 'Keripik kentang premium rasa sour cream', 'buy_price' => 25000, 'sell_price' => 35000, 'stock' => 50, 'image_url' => 'https://images.unsplash.com/photo-1613919113640-25732ec5e61f?w=300&h=300&fit=crop'],
-
-            // Makanan Berat
-            ['category' => 'Makanan Berat', 'barcode' => 'MKN-0001', 'title' => 'Nasi Goreng Frozen', 'description' => 'Nasi goreng siap saji tinggal panaskan', 'buy_price' => 15000, 'sell_price' => 22000, 'stock' => 40, 'image_url' => 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300&h=300&fit=crop'],
-            ['category' => 'Makanan Berat', 'barcode' => 'MKN-0002', 'title' => 'Ayam Goreng Frozen', 'description' => 'Ayam goreng krispy siap goreng', 'buy_price' => 25000, 'sell_price' => 38000, 'stock' => 35, 'image_url' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=300&h=300&fit=crop'],
-            ['category' => 'Makanan Berat', 'barcode' => 'MKN-0003', 'title' => 'Sosis Sapi 500g', 'description' => 'Sosis sapi premium isi 12 pcs', 'buy_price' => 35000, 'sell_price' => 48000, 'stock' => 45, 'image_url' => 'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=300&h=300&fit=crop'],
-
-            // Produk Susu
-            ['category' => 'Produk Susu', 'barcode' => 'SSU-0001', 'title' => 'Ultra Milk 1L', 'description' => 'Susu UHT full cream', 'buy_price' => 16000, 'sell_price' => 21000, 'stock' => 80, 'image_url' => 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=300&h=300&fit=crop'],
-            ['category' => 'Produk Susu', 'barcode' => 'SSU-0002', 'title' => 'Yogurt Cimory 250ml', 'description' => 'Yogurt drink rasa strawberry', 'buy_price' => 8000, 'sell_price' => 12000, 'stock' => 60, 'image_url' => 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300&h=300&fit=crop'],
-            ['category' => 'Produk Susu', 'barcode' => 'SSU-0003', 'title' => 'Keju Cheddar 165g', 'description' => 'Keju cheddar slice praktis', 'buy_price' => 22000, 'sell_price' => 30000, 'stock' => 40, 'image_url' => 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=300&h=300&fit=crop'],
-
-            // Roti & Kue
-            ['category' => 'Roti & Kue', 'barcode' => 'RTI-0001', 'title' => 'Roti Tawar Sari Roti', 'description' => 'Roti tawar lembut tanpa kulit', 'buy_price' => 12000, 'sell_price' => 16000, 'stock' => 50, 'image_url' => 'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=300&h=300&fit=crop'],
-            ['category' => 'Roti & Kue', 'barcode' => 'RTI-0002', 'title' => 'Donat Coklat', 'description' => 'Donat lembut dengan topping coklat', 'buy_price' => 5000, 'sell_price' => 8000, 'stock' => 30, 'image_url' => 'https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300&h=300&fit=crop'],
-            ['category' => 'Roti & Kue', 'barcode' => 'RTI-0003', 'title' => 'Croissant Butter', 'description' => 'Croissant dengan butter premium', 'buy_price' => 10000, 'sell_price' => 15000, 'stock' => 25, 'image_url' => 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=300&h=300&fit=crop'],
-
-            // Bumbu & Rempah
-            ['category' => 'Bumbu & Rempah', 'barcode' => 'BMB-0001', 'title' => 'Kecap Manis ABC 600ml', 'description' => 'Kecap manis kualitas premium', 'buy_price' => 18000, 'sell_price' => 25000, 'stock' => 70, 'image_url' => 'https://images.unsplash.com/photo-1472476443507-c7a5948772fc?w=300&h=300&fit=crop'],
-            ['category' => 'Bumbu & Rempah', 'barcode' => 'BMB-0002', 'title' => 'Minyak Goreng 2L', 'description' => 'Minyak goreng sawit berkualitas', 'buy_price' => 28000, 'sell_price' => 38000, 'stock' => 90, 'image_url' => 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&h=300&fit=crop'],
-            ['category' => 'Bumbu & Rempah', 'barcode' => 'BMB-0003', 'title' => 'Gula Pasir 1kg', 'description' => 'Gula pasir putih premium', 'buy_price' => 14000, 'sell_price' => 18000, 'stock' => 100, 'image_url' => 'https://images.unsplash.com/photo-1581622558663-b2e33377dfb2?w=300&h=300&fit=crop'],
-
-            // Perawatan Tubuh
-            ['category' => 'Perawatan Tubuh', 'barcode' => 'PRW-0001', 'title' => 'Sabun Lifebuoy 85g', 'description' => 'Sabun mandi antibakteri', 'buy_price' => 4000, 'sell_price' => 6500, 'stock' => 150, 'image_url' => 'https://images.unsplash.com/photo-1600857062241-98e5dba7f214?w=300&h=300&fit=crop'],
-            ['category' => 'Perawatan Tubuh', 'barcode' => 'PRW-0002', 'title' => 'Shampoo Pantene 170ml', 'description' => 'Shampoo anti rontok', 'buy_price' => 22000, 'sell_price' => 32000, 'stock' => 60, 'image_url' => 'https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?w=300&h=300&fit=crop'],
-            ['category' => 'Perawatan Tubuh', 'barcode' => 'PRW-0003', 'title' => 'Pasta Gigi Pepsodent 190g', 'description' => 'Pasta gigi pencegah gigi berlubang', 'buy_price' => 12000, 'sell_price' => 18000, 'stock' => 100, 'image_url' => 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=300&h=300&fit=crop'],
-
-            // Kebutuhan Rumah
-            ['category' => 'Kebutuhan Rumah', 'barcode' => 'RMH-0001', 'title' => 'Tisu Paseo 250 Sheet', 'description' => 'Tisu wajah lembut dan kuat', 'buy_price' => 15000, 'sell_price' => 22000, 'stock' => 80, 'image_url' => 'https://images.unsplash.com/photo-1584556812952-905ffd0c611a?w=300&h=300&fit=crop'],
-            ['category' => 'Kebutuhan Rumah', 'barcode' => 'RMH-0002', 'title' => 'Sabun Cuci Piring 800ml', 'description' => 'Sabun cuci piring anti lemak', 'buy_price' => 12000, 'sell_price' => 18000, 'stock' => 90, 'image_url' => 'https://images.unsplash.com/photo-1585441695325-21557ab93f7e?w=300&h=300&fit=crop'],
-            ['category' => 'Kebutuhan Rumah', 'barcode' => 'RMH-0003', 'title' => 'Pewangi Pakaian 900ml', 'description' => 'Pelembut dan pewangi pakaian', 'buy_price' => 18000, 'sell_price' => 26000, 'stock' => 70, 'image_url' => 'https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c?w=300&h=300&fit=crop'],
-        ]);
-
-        return $products->map(function ($product) use ($categories) {
-            $category = $categories->get($product['category']);
-
-            // Download product image
-            $slug = Str::slug($product['title']);
-            $image = $this->downloadImage(
-                $product['image_url'],
-                'products',
-                'prod-'.$slug
-            );
-
-            return Product::create([
-                'category_id' => $category?->id,
-                'image' => $image,
-                'barcode' => $product['barcode'],
-                'title' => $product['title'],
-                'description' => $product['description'],
-                'buy_price' => $product['buy_price'],
-                'sell_price' => $product['sell_price'],
-                'stock' => $product['stock'],
-            ]);
-        })->keyBy('barcode');
-    }
-
-    /**
-     * Seed historical transactions, transaction details, and profits.
-     */
-    private function seedTransactions(Collection $customers, Collection $products): void
-    {
-        $cashier = User::where('email', 'cashier@gmail.com')->first() ?? User::first();
-        $warehouse = Warehouse::where('code', 'WH-MAL')->first();
-
-        if (! $cashier || ! $warehouse) {
             return;
         }
 
-        $blueprints = [
-            [
-                'customer' => 'Andi Nugraha',
-                'discount' => 5000,
-                'cash' => 100000,
-                'items' => [
-                    ['barcode' => 'MNM-0001', 'qty' => 3],
-                    ['barcode' => 'SNK-0001', 'qty' => 2],
-                    ['barcode' => 'RTI-0001', 'qty' => 1],
-                ],
-            ],
-            [
-                'customer' => 'Bunga Maharani',
-                'discount' => 0,
-                'cash' => 150000,
-                'items' => [
-                    ['barcode' => 'SSU-0001', 'qty' => 2],
-                    ['barcode' => 'RTI-0002', 'qty' => 3],
-                    ['barcode' => 'PRW-0001', 'qty' => 2],
-                ],
-            ],
-            [
-                'customer' => 'Cici Amelia',
-                'discount' => 10000,
-                'cash' => 200000,
-                'items' => [
-                    ['barcode' => 'MKN-0002', 'qty' => 2],
-                    ['barcode' => 'BMB-0002', 'qty' => 1],
-                    ['barcode' => 'RMH-0001', 'qty' => 2],
-                ],
-            ],
-            [
-                'customer' => 'Davin Pradipta',
-                'discount' => 0,
-                'cash' => 80000,
-                'items' => [
-                    ['barcode' => 'MNM-0003', 'qty' => 2],
-                    ['barcode' => 'SNK-0003', 'qty' => 5],
-                    ['barcode' => 'SSU-0002', 'qty' => 2],
-                ],
-            ],
-            [
-                'customer' => 'Fitri Lestari',
-                'discount' => 15000,
-                'cash' => 250000,
-                'items' => [
-                    ['barcode' => 'PRW-0002', 'qty' => 1],
-                    ['barcode' => 'BMB-0001', 'qty' => 2],
-                    ['barcode' => 'MKN-0003', 'qty' => 2],
-                    ['barcode' => 'RMH-0003', 'qty' => 1],
-                ],
-            ],
-            [
-                'customer' => null,
-                'discount' => 0,
-                'cash' => 50000,
-                'items' => [
-                    ['barcode' => 'MNM-0002', 'qty' => 2],
-                    ['barcode' => 'SNK-0002', 'qty' => 1],
-                ],
-            ],
-        ];
+        $this->createTransaction(
+            cashier: $cashier,
+            warehouse: $warehouses->get('WH-TJH'),
+            customer: null,
+            lines: [['KOP-0003', 2], ['SNK-0001', 1]],
+            paymentMethod: 'cash',
+            orderType: 'in_store',
+            createdAt: now()->setTime(8, 40),
+            invoice: 'INV-TJH-0001',
+            products: $products,
+        );
 
-        foreach ($blueprints as $blueprint) {
-            $customer = $blueprint['customer']
-                ? $customers->get($blueprint['customer'])
-                : null;
+        $this->createTransaction(
+            cashier: $cashier,
+            warehouse: $warehouses->get('WH-TJH'),
+            customer: $customers->get('Andi Nugraha'),
+            lines: [['KOP-0004', 1], ['MKN-0001', 1]],
+            paymentMethod: 'qris',
+            orderType: 'in_store',
+            createdAt: now()->setTime(10, 15),
+            invoice: 'INV-TJH-0002',
+            products: $products,
+            voucher: $vouchers->get('VCR-ANDI10'),
+        );
 
-            $items = collect($blueprint['items'])
-                ->map(function ($item) use ($products) {
-                    $product = $products->get($item['barcode']);
+        $this->createTransaction(
+            cashier: $cashier,
+            warehouse: $warehouses->get('WH-TJH'),
+            customer: null,
+            lines: [['KOP-0002', 2], ['SNK-0004', 1]],
+            paymentMethod: 'cash',
+            orderType: 'takeaway',
+            createdAt: now()->subDay()->setTime(13, 20),
+            invoice: 'INV-TJH-0003',
+            products: $products,
+        );
 
-                    if (! $product) {
-                        return null;
-                    }
+        $this->createTransaction(
+            cashier: $cashier,
+            warehouse: $warehouses->get('WH-TJH'),
+            customer: $customers->get('Gina Putri'),
+            lines: [['MKN-0006', 1], ['NCP-0004', 1]],
+            paymentMethod: 'bank_transfer',
+            orderType: 'in_store',
+            createdAt: now()->subDay()->setTime(16, 5),
+            invoice: 'INV-TJH-0004',
+            products: $products,
+        );
 
-                    $lineTotal = $product->sell_price * $item['qty'];
+        $this->createTransaction(
+            cashier: $cashier,
+            warehouse: $warehouses->get('WH-TJH'),
+            customer: null,
+            lines: [['NCP-0001', 1], ['DSR-0001', 1]],
+            paymentMethod: 'cash',
+            orderType: 'in_store',
+            createdAt: now()->subDays(2)->setTime(9, 10),
+            invoice: 'INV-TJH-0005',
+            products: $products,
+        );
 
-                    return [
-                        'product' => $product,
-                        'qty' => $item['qty'],
-                        'line_total' => $lineTotal,
-                        'profit' => ($product->sell_price - $product->buy_price) * $item['qty'],
-                    ];
-                })
-                ->filter();
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: null,
+            lines: [['KOP-0007', 1], ['SNK-0002', 1]],
+            paymentMethod: 'cash',
+            orderType: 'in_store',
+            createdAt: now()->setTime(9, 0),
+            invoice: 'INV-CBN-0001',
+            products: $products,
+        );
 
-            if ($items->isEmpty()) {
-                continue;
-            }
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: $customers->get('Bunga Maharani'),
+            lines: [['MKN-0004', 2], ['NCP-0006', 2]],
+            paymentMethod: 'qris',
+            orderType: 'in_store',
+            createdAt: now()->setTime(11, 30),
+            invoice: 'INV-CBN-0002',
+            products: $products,
+            voucher: $vouchers->get('VCR-BUNGA5'),
+        );
 
-            $discount = max(0, $blueprint['discount']);
-            $gross = $items->sum('line_total');
-            $grandTotal = max(0, $gross - $discount);
-            $cashPaid = max($grandTotal, $blueprint['cash']);
-            $change = $cashPaid - $grandTotal;
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: null,
+            lines: [['KOP-0003', 3], ['SNK-0005', 2]],
+            paymentMethod: 'cash',
+            orderType: 'takeaway',
+            createdAt: now()->subDay()->setTime(14, 0),
+            invoice: 'INV-CBN-0003',
+            products: $products,
+        );
 
-            $transaction = Transaction::create([
-                'cashier_id' => $cashier->id,
-                'customer_id' => $customer?->id,
-                'invoice' => 'TRX-'.Str::upper(Str::random(8)),
-                'cash' => $cashPaid,
-                'change' => $change,
-                'discount' => $discount,
-                'grand_total' => $grandTotal,
-                'payment_method' => 'cash',
-                'payment_status' => 'paid',
-                'warehouse_id' => $warehouse->id,
-            ]);
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: null,
+            lines: [['NCP-0003', 1], ['SNK-0006', 1]],
+            paymentMethod: 'cash',
+            orderType: 'in_store',
+            createdAt: now()->subDays(2)->setTime(15, 40),
+            invoice: 'INV-CBN-0004',
+            products: $products,
+        );
 
-            foreach ($items as $item) {
-                $transaction->details()->create([
-                    'product_id' => $item['product']->id,
-                    'qty' => $item['qty'],
-                    'price' => $item['line_total'],
-                ]);
+        $this->createTransaction(
+            cashier: $barista2,
+            warehouse: $warehouses->get('WH-BGT'),
+            customer: null,
+            lines: [['KOP-0004', 1], ['SNK-0003', 1]],
+            paymentMethod: 'cash',
+            orderType: 'in_store',
+            createdAt: now()->setTime(8, 20),
+            invoice: 'INV-BGT-0001',
+            products: $products,
+        );
 
-                $transaction->profits()->create([
-                    'total' => $item['profit'],
-                ]);
+        $this->createTransaction(
+            cashier: $barista2,
+            warehouse: $warehouses->get('WH-BGT'),
+            customer: null,
+            lines: [['MKN-0003', 1], ['KOP-0003', 1], ['DSR-0002', 1]],
+            paymentMethod: 'qris',
+            orderType: 'in_store',
+            createdAt: now()->subDay()->setTime(12, 0),
+            invoice: 'INV-BGT-0002',
+            products: $products,
+        );
 
-                ProductWarehouse::query()
-                    ->where('product_id', $item['product']->id)
-                    ->where('warehouse_id', $warehouse->id)
-                    ->decrement('stock', $item['qty']);
-                $item['product']->update([
-                    'stock' => (int) $item['product']->warehouses()->sum('product_warehouse.stock'),
-                ]);
-            }
-        }
+        $this->createTransaction(
+            cashier: $barista2,
+            warehouse: $warehouses->get('WH-BGT'),
+            customer: $customers->get('Cici Amelia'),
+            lines: [['MKN-0007', 1], ['NCP-0004', 2]],
+            paymentMethod: 'cash',
+            orderType: 'takeaway',
+            createdAt: now()->subDay()->setTime(10, 0),
+            invoice: 'INV-BGT-0003',
+            products: $products,
+        );
+
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: $customers->get('Kantor Kecamatan Cibinong'),
+            lines: [['MKN-0001', 30], ['KOP-0003', 30], ['NCP-0006', 30]],
+            paymentMethod: 'bank_transfer',
+            orderType: 'delivery',
+            createdAt: now()->setTime(8, 15),
+            invoice: 'INV-CBN-0005',
+            products: $products,
+            paymentStatus: 'unpaid',
+        );
+
+        $this->createTransaction(
+            cashier: $barista,
+            warehouse: $warehouses->get('WH-CBN'),
+            customer: $customers->get('PT Sentul Teknologi'),
+            lines: [['MKN-0004', 20], ['NCP-0004', 20], ['DSR-0001', 10]],
+            paymentMethod: 'bank_transfer',
+            orderType: 'delivery',
+            createdAt: now()->subDays(2)->setTime(9, 0),
+            invoice: 'INV-CBN-0006',
+            products: $products,
+            paymentStatus: 'partial',
+        );
+
+        $this->command?->info('  - 14 transaksi demo tersebar di 3 outlet.');
     }
 
     /**
-     * Seed receivables and their payments.
+     * @param  \Illuminate\Support\Collection<string, Product>  $products
      */
-    private function seedReceivables(Collection $customers): void
+    private function createTransaction(
+        User $cashier,
+        Warehouse $warehouse,
+        ?Customer $customer,
+        array $lines,
+        string $paymentMethod,
+        string $orderType,
+        $createdAt,
+        string $invoice,
+        $products,
+        ?CustomerVoucher $voucher = null,
+        string $paymentStatus = 'paid',
+        bool $applyVoucher = true,
+    ): Transaction {
+        $subtotal = 0;
+        $prepared = [];
+
+        foreach ($lines as [$barcode, $qty]) {
+            $product = $products->get($barcode);
+
+            if (! $product) {
+                continue;
+            }
+
+            $lineTotal = (int) $product->sell_price * $qty;
+            $subtotal += $lineTotal;
+            $prepared[] = ['product' => $product, 'qty' => $qty, 'total' => $lineTotal];
+        }
+
+        $voucherDiscount = 0;
+
+        if ($voucher && $applyVoucher && $subtotal >= (int) $voucher->minimum_order) {
+            $voucherDiscount = $voucher->discount_type === 'percentage'
+                ? (int) floor($subtotal * ((float) $voucher->discount_value / 100))
+                : (int) $voucher->discount_value;
+            $voucherDiscount = min($voucherDiscount, $subtotal);
+        }
+
+        $grandTotal = $subtotal - $voucherDiscount;
+        $isUnpaid = in_array($paymentStatus, ['unpaid', 'partial'], true);
+
+        $transaction = Transaction::create([
+            'cashier_id' => $cashier->id,
+            'customer_id' => $customer?->id,
+            'warehouse_id' => $warehouse->id,
+            'invoice' => $invoice,
+            'cash' => $isUnpaid ? 0 : $grandTotal,
+            'change' => 0,
+            'discount' => 0,
+            'grand_total' => $grandTotal,
+            'payment_method' => $paymentMethod,
+            'payment_status' => $paymentStatus,
+            'order_type' => $orderType,
+            'customer_voucher_discount' => $voucherDiscount,
+            'customer_voucher_code' => $voucherDiscount > 0 ? $voucher->code : null,
+            'customer_voucher_name' => $voucherDiscount > 0 ? $voucher->name : null,
+            'loyalty_points_earned' => $customer && $customer->is_loyalty_member
+                ? (int) floor($grandTotal / 10000)
+                : 0,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
+
+        foreach ($prepared as $row) {
+            $transaction->details()->create([
+                'product_id' => $row['product']->id,
+                'qty' => $row['qty'],
+                'price' => $row['total'],
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            $transaction->profits()->create([
+                'total' => ((int) $row['product']->sell_price - (int) $row['product']->buy_price) * $row['qty'],
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            ProductWarehouse::where('product_id', $row['product']->id)
+                ->where('warehouse_id', $warehouse->id)
+                ->decrement('stock', $row['qty']);
+
+            $row['product']->update([
+                'stock' => (int) $row['product']->warehouses()->sum('product_warehouse.stock'),
+            ]);
+        }
+
+        return $transaction;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
+     */
+    private function seedReceivables($customers): void
     {
-        $cashier = User::where('email', 'cashier@gmail.com')->first() ?? User::first();
+        $admin = User::where('email', 'arya@gmail.com')->first();
 
-        $sourceTransactions = Transaction::with('customer')
-            ->whereNotNull('customer_id')
-            ->take(3)
-            ->get();
+        foreach ([
+            ['INV-CBN-0005', 'RCV-INV-CBN-0005', 'unpaid', 0, now()->addDays(14)->toDateString(), 'Katering rapat koordinasi kecamatan, 30 porsi.'],
+            ['INV-CBN-0006', 'RCV-INV-CBN-0006', 'partial', 500000, now()->addDays(7)->toDateString(), 'Katering kantor, DP 50% diterima.'],
+        ] as [$invoice, $receivableInvoice, $status, $paid, $dueDate, $note]) {
+            $transaction = Transaction::where('invoice', $invoice)->first();
 
-        foreach ($sourceTransactions as $index => $transaction) {
-            $paid = match ($index) {
-                0 => (float) ($transaction->grand_total * 0.4),
-                1 => (float) ($transaction->grand_total * 0.7),
-                default => 0,
-            };
-
-            $status = $paid <= 0
-                ? 'unpaid'
-                : ($paid >= $transaction->grand_total ? 'paid' : 'partial');
+            if (! $transaction) {
+                continue;
+            }
 
             $receivable = Receivable::create([
                 'customer_id' => $transaction->customer_id,
                 'transaction_id' => $transaction->id,
-                'invoice' => 'RCV-'.$transaction->invoice,
-                'total' => $transaction->grand_total,
+                'invoice' => $receivableInvoice,
+                'total' => (int) $transaction->grand_total,
                 'paid' => $paid,
-                'due_date' => now()->addDays(($index + 1) * 7)->toDateString(),
+                'due_date' => $dueDate,
                 'status' => $status,
-                'note' => 'Piutang dari transaksi penjualan '.$transaction->invoice,
+                'note' => $note,
+                'created_at' => $transaction->created_at,
+                'updated_at' => $transaction->created_at,
             ]);
 
             if ($paid > 0) {
                 ReceivablePayment::create([
                     'receivable_id' => $receivable->id,
-                    'paid_at' => now()->subDays(2 + $index)->toDateString(),
+                    'paid_at' => now()->subDays(2)->toDateString(),
                     'amount' => $paid,
-                    'method' => 'cash',
-                    'user_id' => $cashier?->id,
-                    'note' => 'Pembayaran awal piutang',
-                ]);
-            }
-
-            $transaction->update([
-                'payment_method' => 'credit',
-                'payment_status' => $status === 'paid' ? 'paid' : 'unpaid',
-                'cash' => (int) $paid,
-                'change' => 0,
-            ]);
-        }
-
-        $manualReceivables = [
-            [
-                'customer' => 'Gina Putri',
-                'invoice' => 'RCV-MANUAL-001',
-                'total' => 185000,
-                'paid' => 50000,
-                'due_date' => now()->addDays(10)->toDateString(),
-                'status' => 'partial',
-                'note' => 'Piutang manual untuk pembelian grosir bulanan',
-            ],
-            [
-                'customer' => 'Hendra Wijaya',
-                'invoice' => 'RCV-MANUAL-002',
-                'total' => 275000,
-                'paid' => 0,
-                'due_date' => now()->subDays(3)->toDateString(),
-                'status' => 'overdue',
-                'note' => 'Piutang manual yang sudah melewati jatuh tempo',
-            ],
-        ];
-
-        foreach ($manualReceivables as $item) {
-            $customer = $customers->get($item['customer']);
-
-            if (! $customer) {
-                continue;
-            }
-
-            $receivable = Receivable::create([
-                'customer_id' => $customer->id,
-                'invoice' => $item['invoice'],
-                'total' => $item['total'],
-                'paid' => $item['paid'],
-                'due_date' => $item['due_date'],
-                'status' => $item['status'],
-                'note' => $item['note'],
-            ]);
-
-            if ($item['paid'] > 0) {
-                ReceivablePayment::create([
-                    'receivable_id' => $receivable->id,
-                    'paid_at' => now()->subDays(1)->toDateString(),
-                    'amount' => $item['paid'],
                     'method' => 'bank_transfer',
-                    'user_id' => $cashier?->id,
-                    'note' => 'Pembayaran sebagian piutang manual',
+                    'user_id' => $admin?->id,
+                    'note' => 'DP katering via transfer BCA.',
                 ]);
             }
         }
     }
 
     /**
-     * Seed payables and their payments.
+     * @param  \Illuminate\Support\Collection<string, Supplier>  $suppliers
      */
-    private function seedPayables(Collection $suppliers): void
+    private function seedPayables($suppliers): void
     {
-        $cashier = User::where('email', 'cashier@gmail.com')->first() ?? User::first();
+        $admin = User::where('email', 'arya@gmail.com')->first();
+        $supplier = $suppliers->get('CV Susu Segar Puncak');
 
-        $blueprints = [
-            [
-                'supplier' => 'PT Sumber Pangan Nusantara',
-                'document_number' => 'PYB-0001',
-                'total' => 450000,
-                'paid' => 150000,
-                'due_date' => now()->addDays(14)->toDateString(),
-                'status' => 'partial',
-                'note' => 'Pengadaan stok minuman dan snack',
-            ],
-            [
-                'supplier' => 'CV Makmur Jaya Distribusi',
-                'document_number' => 'PYB-0002',
-                'total' => 720000,
-                'paid' => 0,
-                'due_date' => now()->addDays(21)->toDateString(),
-                'status' => 'unpaid',
-                'note' => 'Pengadaan produk rumah tangga',
-            ],
-            [
-                'supplier' => 'PT Segar Sentosa Abadi',
-                'document_number' => 'PYB-0003',
-                'total' => 390000,
-                'paid' => 390000,
-                'due_date' => now()->subDays(2)->toDateString(),
-                'status' => 'paid',
-                'note' => 'Pembelian produk susu dan frozen food',
-            ],
-            [
-                'supplier' => 'UD Berkah Retail Grosir',
-                'document_number' => 'PYB-0004',
-                'total' => 510000,
-                'paid' => 100000,
-                'due_date' => now()->subDays(5)->toDateString(),
-                'status' => 'overdue',
-                'note' => 'Pengadaan barang campuran jatuh tempo',
-            ],
-        ];
-
-        foreach ($blueprints as $item) {
-            $supplier = $suppliers->get($item['supplier']);
-
-            if (! $supplier) {
-                continue;
-            }
-
-            $payable = Payable::create([
-                'supplier_id' => $supplier->id,
-                'document_number' => $item['document_number'],
-                'total' => $item['total'],
-                'paid' => $item['paid'],
-                'due_date' => $item['due_date'],
-                'status' => $item['status'],
-                'note' => $item['note'],
-            ]);
-
-            if ($item['paid'] > 0) {
-                PayablePayment::create([
-                    'payable_id' => $payable->id,
-                    'paid_at' => now()->subDays(3)->toDateString(),
-                    'amount' => $item['paid'],
-                    'method' => 'bank_transfer',
-                    'user_id' => $cashier?->id,
-                    'note' => 'Pembayaran hutang supplier',
-                ]);
-            }
+        if (! $supplier) {
+            return;
         }
+
+        $payable = Payable::create([
+            'supplier_id' => $supplier->id,
+            'document_number' => 'INV-SSG-2026-0912',
+            'total' => 1500000,
+            'paid' => 500000,
+            'due_date' => now()->addDays(10)->toDateString(),
+            'status' => 'partial',
+            'note' => 'Pembelian susu UHT dan oat milk minggu ini.',
+        ]);
+
+        PayablePayment::create([
+            'payable_id' => $payable->id,
+            'paid_at' => now()->subDays(3)->toDateString(),
+            'amount' => 500000,
+            'method' => 'bank_transfer',
+            'user_id' => $admin?->id,
+            'note' => 'Pembayaran termin pertama.',
+        ]);
     }
 }

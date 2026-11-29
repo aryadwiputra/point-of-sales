@@ -35,7 +35,8 @@ class DemoSeeder extends Seeder
 
         $this->command?->info('Demo data seeder completed.');
         $this->command?->info('Admin   : arya@gmail.com / password (super-admin, semua outlet)');
-        $this->command?->info('Manager : manager@gmail.com / password (outlet MAL + TKB)');
-        $this->command?->info('Kasir   : cashier@gmail.com / password (outlet MAL)');
+        $this->command?->info('Manager : manager@gmail.com / password (Tajurhalang + Cibinong)');
+        $this->command?->info('Kasir   : cashier@gmail.com / password (Tajurhalang)');
+        $this->command?->info('Barista : barista@gmail.com / barista2@gmail.com / password (Cibinong, Bogor Tengah)');
     }
 }

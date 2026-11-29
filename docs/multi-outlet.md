@@ -51,10 +51,10 @@ Create or verify:
 
 | Code | Role | Sales |
 | --- | --- | --- |
-| `PUSAT` | Central warehouse | No |
-| `MAL` | Malabar outlet | Yes |
-| `TKB` | Taman Kencana outlet | Yes |
-| `PUT` | Puter outlet | Yes |
+| `PUSAT` | Central kitchen & warehouse | No |
+| `TJH` | Cafeatrya Tajurhalang | Yes |
+| `CBN` | Cafeatrya Cibinong | Yes |
+| `BGT` | Cafeatrya Bogor Tengah | Yes |
 
 For every sales outlet:
 

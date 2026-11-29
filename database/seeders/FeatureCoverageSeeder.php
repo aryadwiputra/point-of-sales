@@ -157,14 +157,14 @@ class FeatureCoverageSeeder extends Seeder
     {
         $settings = [
             'monthly_sales_target' => ['value' => '15000000', 'description' => 'Target penjualan bulanan'],
-            'store_name' => ['value' => 'Toko Maju Bersama', 'description' => 'Nama toko'],
+            'store_name' => ['value' => 'Cafeatrya', 'description' => 'Nama toko'],
             'store_logo' => ['value' => null, 'description' => 'Logo toko'],
-            'store_address' => ['value' => 'Jl. Sukajadi No. 88, Bandung', 'description' => 'Alamat lengkap toko'],
-            'store_phone' => ['value' => '022-6012345', 'description' => 'Nomor telepon toko'],
-            'store_email' => ['value' => 'halo@majubersama.test', 'description' => 'Email toko'],
-            'store_website' => ['value' => 'https://majubersama.test', 'description' => 'Website atau sosial media'],
-            'store_city' => ['value' => 'Bandung', 'description' => 'Kota/Kabupaten toko'],
-            'store_npwp' => ['value' => '01.234.567.8-901.000', 'description' => 'NPWP toko'],
+            'store_address' => ['value' => 'Jl. Raya Tajurhalang No. 21, Tajurhalang, Kabupaten Bogor', 'description' => 'Alamat lengkap toko'],
+            'store_phone' => ['value' => '0251-8765432', 'description' => 'Nomor telepon toko'],
+            'store_email' => ['value' => 'hello@cafeatrya.id', 'description' => 'Email toko'],
+            'store_website' => ['value' => 'https://cafeatrya.id', 'description' => 'Website atau sosial media'],
+            'store_city' => ['value' => 'Kabupaten Bogor', 'description' => 'Kota/Kabupaten toko'],
+            'store_npwp' => ['value' => '09.345.678.9-404.000', 'description' => 'NPWP toko'],
             'store_nib' => ['value' => '1234567890123', 'description' => 'NIB toko'],
             'tax_default_rate' => ['value' => '11.00', 'description' => 'Tarif PPN default (%)'],
             'printer_auto_print' => ['value' => '1', 'description' => 'Cetak struk otomatis setelah transaksi'],
@@ -186,7 +186,7 @@ class FeatureCoverageSeeder extends Seeder
         ];
 
         foreach ($settings as $key => $payload) {
-            Setting::firstOrCreate(
+            Setting::updateOrCreate(
                 ['key' => $key],
                 [
                     'value' => $payload['value'],
@@ -202,21 +202,21 @@ class FeatureCoverageSeeder extends Seeder
             [
                 'bank_name' => 'BCA',
                 'account_number' => '0149988776',
-                'account_name' => 'PT Maju Bersama Retail',
+                'account_name' => 'PT Cafeatrya Bogor',
                 'is_active' => true,
                 'sort_order' => 0,
             ],
             [
                 'bank_name' => 'Mandiri',
                 'account_number' => '1370012345678',
-                'account_name' => 'PT Maju Bersama Retail',
+                'account_name' => 'PT Cafeatrya Bogor',
                 'is_active' => true,
                 'sort_order' => 1,
             ],
             [
                 'bank_name' => 'BRI',
                 'account_number' => '002401998877503',
-                'account_name' => 'PT Maju Bersama Retail',
+                'account_name' => 'PT Cafeatrya Bogor',
                 'is_active' => false,
                 'sort_order' => 2,
             ],
@@ -271,24 +271,24 @@ class FeatureCoverageSeeder extends Seeder
         $purchaseOrderService = app(PurchaseOrderService::class);
         $goodsReceivingService = app(GoodsReceivingService::class);
         $supplierReturnService = app(SupplierReturnService::class);
-        $warehouseId = Warehouse::where('code', 'WH-MAL')->value('id');
+        $warehouseId = Warehouse::where('code', 'WH-TJH')->value('id');
 
         $draftOrder = $purchaseOrderService->createOrder(
             [
-                'supplier_id' => $suppliers->get('CV Makmur Jaya Distribusi')?->id,
+                'supplier_id' => $suppliers->get('PT Kemasan Andalan')?->id,
                 'warehouse_id' => $warehouseId,
-                'notes' => 'Draft pengadaan perlengkapan rumah tangga akhir minggu.',
+                'notes' => 'Draft PO kemasan cup dan paper bag untuk minggu depan.',
             ],
             [
                 [
-                    'product_id' => $products->get('RMH-0001')?->id,
-                    'qty_ordered' => 18,
-                    'unit_price' => 14000,
+                    'product_id' => $products->get('BBK-0010')?->id,
+                    'qty_ordered' => 2000,
+                    'unit_price' => 550,
                 ],
                 [
-                    'product_id' => $products->get('RMH-0002')?->id,
-                    'qty_ordered' => 12,
-                    'unit_price' => 11500,
+                    'product_id' => $products->get('BBK-0012')?->id,
+                    'qty_ordered' => 1000,
+                    'unit_price' => 320,
                 ],
             ],
             $admin->id,
@@ -301,20 +301,20 @@ class FeatureCoverageSeeder extends Seeder
 
         $cancelledOrder = $purchaseOrderService->createOrder(
             [
-                'supplier_id' => $suppliers->get('UD Berkah Retail Grosir')?->id,
+                'supplier_id' => $suppliers->get('Bogor Bakery Supply')?->id,
                 'warehouse_id' => $warehouseId,
-                'notes' => 'PO dibatalkan karena harga supplier berubah.',
+                'notes' => 'PO pastry dibatalkan karena supplier tutup sementara.',
             ],
             [
                 [
-                    'product_id' => $products->get('PRW-0001')?->id,
-                    'qty_ordered' => 30,
-                    'unit_price' => 3800,
+                    'product_id' => $products->get('SNK-0001')?->id,
+                    'qty_ordered' => 24,
+                    'unit_price' => 9000,
                 ],
                 [
-                    'product_id' => $products->get('PRW-0003')?->id,
-                    'qty_ordered' => 20,
-                    'unit_price' => 11500,
+                    'product_id' => $products->get('SNK-0002')?->id,
+                    'qty_ordered' => 18,
+                    'unit_price' => 10000,
                 ],
             ],
             $admin->id,
@@ -330,20 +330,20 @@ class FeatureCoverageSeeder extends Seeder
 
         $partialOrder = $purchaseOrderService->createOrder(
             [
-                'supplier_id' => $suppliers->get('PT Sumber Pangan Nusantara')?->id,
+                'supplier_id' => $suppliers->get('PT Kopi Nusantara')?->id,
                 'warehouse_id' => $warehouseId,
-                'notes' => 'PO barang cepat laku untuk restock mingguan.',
+                'notes' => 'PO biji kopi untuk restock roasted beans mingguan.',
             ],
             [
                 [
-                    'product_id' => $products->get('MNM-0001')?->id,
-                    'qty_ordered' => 48,
-                    'unit_price' => 2900,
+                    'product_id' => $products->get('BBK-0001')?->id,
+                    'qty_ordered' => 15,
+                    'unit_price' => 150000,
                 ],
                 [
-                    'product_id' => $products->get('SNK-0001')?->id,
-                    'qty_ordered' => 24,
-                    'unit_price' => 7600,
+                    'product_id' => $products->get('BBK-0002')?->id,
+                    'qty_ordered' => 20,
+                    'unit_price' => 95000,
                 ],
             ],
             $admin->id,
@@ -361,16 +361,16 @@ class FeatureCoverageSeeder extends Seeder
             [
                 [
                     'purchase_order_item_id' => $partialOrder->items[0]->id,
-                    'qty_received' => 30,
-                    'notes' => 'Sebagian aqua diterima lebih awal.',
+                    'qty_received' => 10,
+                    'notes' => 'Sebagian arabika Gayo diterima lebih awal.',
                 ],
                 [
                     'purchase_order_item_id' => $partialOrder->items[1]->id,
-                    'qty_received' => 10,
-                    'notes' => 'Sebagian snack diterima sesuai surat jalan pertama.',
+                    'qty_received' => 12,
+                    'notes' => 'Sebagian robusta diterima sesuai surat jalan pertama.',
                 ],
             ],
-            'Penerimaan pertama untuk PO restock mingguan.',
+            'Penerimaan pertama untuk PO restock biji kopi mingguan.',
             $cashier->id,
         );
 
@@ -387,25 +387,25 @@ class FeatureCoverageSeeder extends Seeder
 
         $completedOrder = $purchaseOrderService->createOrder(
             [
-                'supplier_id' => $suppliers->get('PT Segar Sentosa Abadi')?->id,
+                'supplier_id' => $suppliers->get('CV Susu Segar Puncak')?->id,
                 'warehouse_id' => $warehouseId,
-                'notes' => 'PO lengkap untuk frozen food dan produk susu.',
+                'notes' => 'PO lengkap susu, oat milk, dan gula aren untuk bar.',
             ],
             [
                 [
-                    'product_id' => $products->get('MKN-0002')?->id,
-                    'qty_ordered' => 15,
-                    'unit_price' => 24800,
+                    'product_id' => $products->get('BBK-0003')?->id,
+                    'qty_ordered' => 48,
+                    'unit_price' => 17000,
                 ],
                 [
-                    'product_id' => $products->get('SSU-0001')?->id,
-                    'qty_ordered' => 20,
-                    'unit_price' => 15500,
+                    'product_id' => $products->get('BBK-0004')?->id,
+                    'qty_ordered' => 24,
+                    'unit_price' => 38000,
                 ],
                 [
-                    'product_id' => $products->get('SSU-0002')?->id,
-                    'qty_ordered' => 16,
-                    'unit_price' => 7600,
+                    'product_id' => $products->get('BBK-0005')?->id,
+                    'qty_ordered' => 12,
+                    'unit_price' => 28000,
                 ],
             ],
             $admin->id,
@@ -447,7 +447,7 @@ class FeatureCoverageSeeder extends Seeder
 
         if ($completedPayable) {
             $completedPayable->update([
-                'paid' => 250000,
+                'paid' => 1000000,
                 'status' => 'partial',
                 'due_date' => now()->addDays(14)->toDateString(),
                 'updated_at' => now()->subHours(12),
@@ -456,10 +456,10 @@ class FeatureCoverageSeeder extends Seeder
             PayablePayment::create([
                 'payable_id' => $completedPayable->id,
                 'paid_at' => now()->subHours(12)->toDateString(),
-                'amount' => 250000,
+                'amount' => 1000000,
                 'method' => 'bank_transfer',
                 'user_id' => $admin->id,
-                'note' => 'Pembayaran DP untuk penerimaan barang.',
+                'note' => 'Pembayaran termin pertama susu dan oat milk.',
                 'created_at' => now()->subHours(12),
                 'updated_at' => now()->subHours(12),
             ]);
@@ -472,7 +472,7 @@ class FeatureCoverageSeeder extends Seeder
                 'supplier_id' => $completedOrder->supplier_id,
                 'goods_receiving_id' => $completedReceiving->id,
                 'payable_id' => $completedPayable?->id,
-                'notes' => 'Draft retur untuk yogurt penyok, menunggu persetujuan supplier.',
+                'notes' => 'Draft retur paper bag sobek, menunggu persetujuan supplier.',
             ],
             [
                 [
@@ -497,7 +497,7 @@ class FeatureCoverageSeeder extends Seeder
                 'supplier_id' => $completedOrder->supplier_id,
                 'goods_receiving_id' => $completedReceiving->id,
                 'payable_id' => $completedPayable?->id,
-                'notes' => 'Retur barang rusak dari batch frozen food.',
+                'notes' => 'Retur barang rusak dari batch susu dan oat milk.',
             ],
             [
                 [
@@ -524,22 +524,22 @@ class FeatureCoverageSeeder extends Seeder
     {
         $stockMutationService = app(StockMutationService::class);
         $auditLogService = app(AuditLogService::class);
-        $warehouseId = Warehouse::where('code', 'WH-MAL')->value('id');
+        $warehouseId = Warehouse::where('code', 'WH-TJH')->value('id');
 
         $draftOpname = StockOpname::create([
             'code' => 'SO-DRAFT-001',
             'warehouse_id' => $warehouseId,
             'status' => 'draft',
-            'notes' => 'Sesi stock opname rak depan, belum semua item dihitung.',
+            'notes' => 'Sesi opname rak bahan baku dan kemasan, belum semua item dihitung.',
             'created_by' => $admin->id,
             'created_at' => now()->subHours(5),
             'updated_at' => now()->subHours(5),
         ]);
 
         $draftItems = [
-            $products->get('MNM-0002'),
-            $products->get('SNK-0002'),
-            $products->get('RMH-0002'),
+            $products->get('BBK-0003'),
+            $products->get('BBK-0005'),
+            $products->get('BBK-0010'),
         ];
 
         foreach (collect($draftItems)->filter() as $product) {
@@ -556,7 +556,7 @@ class FeatureCoverageSeeder extends Seeder
             'code' => 'SO-FINAL-001',
             'warehouse_id' => $warehouseId,
             'status' => 'draft',
-            'notes' => 'Opname gudang pendingin untuk batch awal pekan.',
+            'notes' => 'Opname gudang bahan baku untuk batch awal pekan.',
             'created_by' => $admin->id,
             'created_at' => now()->subHours(3),
             'updated_at' => now()->subHours(3),
@@ -564,19 +564,19 @@ class FeatureCoverageSeeder extends Seeder
 
         $adjustments = collect([
             [
-                'product' => $products->get('MKN-0002'),
+                'product' => $products->get('BBK-0003'),
                 'physical_stock' => null,
-                'adjustment' => -1,
-                'reason' => 'Satu pcs rusak saat bongkar muat.',
+                'adjustment' => -2,
+                'reason' => 'Dua liter susu bocor saat bongkar muat.',
             ],
             [
-                'product' => $products->get('SSU-0001'),
+                'product' => $products->get('BBK-0001'),
                 'physical_stock' => null,
-                'adjustment' => 2,
-                'reason' => 'Temuan stok terselip di rak pendingin.',
+                'adjustment' => 1,
+                'reason' => 'Temuan biji kopi terselip di rak roasting.',
             ],
             [
-                'product' => $products->get('SSU-0002'),
+                'product' => $products->get('BBK-0009'),
                 'physical_stock' => null,
                 'adjustment' => 0,
                 'reason' => null,

@@ -37,17 +37,17 @@ class UserSeeder extends Seeder
         $admin->syncPermissions($permissions);
         $admin->markEmailAsVerified();
 
-        $outlets = Outlet::whereIn('code', ['MAL', 'TKB', 'PUT'])->get();
+        $outlets = Outlet::whereIn('code', ['TJH', 'CBN', 'BGT'])->get();
         if ($outlets->isNotEmpty()) {
             $admin->outlets()->sync($outlets->mapWithKeys(fn (Outlet $outlet) => [
-                $outlet->id => ['is_default' => $outlet->code === 'MAL'],
+                $outlet->id => ['is_default' => $outlet->code === 'TJH'],
             ])->all());
         }
 
         $manager = User::updateOrCreate(
             ['email' => 'manager@gmail.com'],
             [
-                'name' => 'Manager Cabang',
+                'name' => 'Manager Bogor',
                 'password' => Hash::make('password'),
             ]
         );
@@ -55,10 +55,10 @@ class UserSeeder extends Seeder
         $managerRole = Role::where('name', 'manager')->first();
         $manager->markEmailAsVerified();
 
-        $managerOutlets = $outlets->whereIn('code', ['MAL', 'TKB'])->values();
+        $managerOutlets = $outlets->whereIn('code', ['TJH', 'CBN'])->values();
         if ($managerOutlets->isNotEmpty()) {
             $manager->outlets()->sync($managerOutlets->mapWithKeys(fn (Outlet $outlet) => [
-                $outlet->id => ['is_default' => $outlet->code === 'MAL'],
+                $outlet->id => ['is_default' => $outlet->code === 'TJH'],
             ])->all());
         }
 
@@ -67,32 +67,40 @@ class UserSeeder extends Seeder
             $manager->syncPermissions([]);
         }
 
-        $cashier = User::updateOrCreate(
-            ['email' => 'cashier@gmail.com'],
-            [
-                'name' => 'Cashier',
-                'password' => Hash::make('password'),
-            ]
-        );
-
         $cashierRole = Role::where('name', 'cashier')->first();
-        $cashier->markEmailAsVerified();
-
-        $mal = $outlets->firstWhere('code', 'MAL');
-        if ($mal) {
-            $cashier->outlets()->sync([$mal->id => ['is_default' => true]]);
-        }
-
-        if ($cashierRole) {
-            $cashier->syncRoles([$cashierRole->name]);
-            $cashier->syncPermissions([]);
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-            return;
-        }
-
         $transactionsPermission = Permission::where('name', 'transactions-access')->first();
-        $cashier->syncPermissions($transactionsPermission ? [$transactionsPermission] : []);
+
+        $staff = [
+            ['email' => 'cashier@gmail.com', 'name' => 'Kasir Tajurhalang', 'outlet' => 'TJH'],
+            ['email' => 'barista@gmail.com', 'name' => 'Barista Cibinong', 'outlet' => 'CBN'],
+            ['email' => 'barista2@gmail.com', 'name' => 'Barista Bogor Tengah', 'outlet' => 'BGT'],
+        ];
+
+        foreach ($staff as $row) {
+            $user = User::updateOrCreate(
+                ['email' => $row['email']],
+                [
+                    'name' => $row['name'],
+                    'password' => Hash::make('password'),
+                ]
+            );
+
+            $user->markEmailAsVerified();
+
+            $outlet = $outlets->firstWhere('code', $row['outlet']);
+            if ($outlet) {
+                $user->outlets()->sync([$outlet->id => ['is_default' => true]]);
+            }
+
+            if ($cashierRole) {
+                $user->syncRoles([$cashierRole->name]);
+                $user->syncPermissions([]);
+
+                continue;
+            }
+
+            $user->syncPermissions($transactionsPermission ? [$transactionsPermission] : []);
+        }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
