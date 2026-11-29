@@ -1,0 +1,104 @@
+import Card from "@/Components/UI/Card";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import FormButton, { IconButton } from "@/Components/UI/Button";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
+
+export default function BuyGetSection({
+    data,
+    updateArrayRow,
+    addRow,
+    removeRow,
+    products,
+}) {
+    if (data.kind !== "buy_x_get_y") {
+        return null;
+    }
+
+    return (
+        <Card
+            title="Buy X Get Y"
+            description="Atur item pembelian (buy) dan item hadiah/diskon (get)."
+        >
+            <div className="space-y-3">
+                {data.buy_get_items.map((row, index) => (
+                    <div
+                        key={`buy-get-item-${index}`}
+                        className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[160px_1fr_140px_48px] dark:border-slate-700 dark:bg-slate-800"
+                    >
+                        <Select
+                            value={row.role}
+                            onChange={(event) =>
+                                updateArrayRow(
+                                    "buy_get_items",
+                                    index,
+                                    "role",
+                                    event.target.value
+                                )
+                            }
+                            aria-label="Peran item"
+                        >
+                            <option value="buy">Buy</option>
+                            <option value="get">Get</option>
+                        </Select>
+                        <Select
+                            value={row.product_id}
+                            onChange={(event) =>
+                                updateArrayRow(
+                                    "buy_get_items",
+                                    index,
+                                    "product_id",
+                                    event.target.value
+                                )
+                            }
+                            aria-label="Produk buy get"
+                        >
+                            <option value="">Pilih produk</option>
+                            {products.map((product) => (
+                                <option key={product.id} value={product.id}>
+                                    {product.title}
+                                </option>
+                            ))}
+                        </Select>
+                        <Input
+                            type="number"
+                            min="1"
+                            value={row.quantity}
+                            onChange={(event) =>
+                                updateArrayRow(
+                                    "buy_get_items",
+                                    index,
+                                    "quantity",
+                                    event.target.value
+                                )
+                            }
+                            aria-label="Jumlah buy get"
+                        />
+                        <IconButton
+                            label="Hapus item buy get"
+                            variant="secondary"
+                            onClick={() => removeRow("buy_get_items", index)}
+                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
+                        >
+                            <IconTrash size={16} />
+                        </IconButton>
+                    </div>
+                ))}
+                <FormButton
+                    variant="secondary"
+                    onClick={() =>
+                        addRow("buy_get_items", {
+                            product_id: "",
+                            role: "buy",
+                            quantity: "1",
+                            sort_order: String(data.buy_get_items.length),
+                        })
+                    }
+                >
+                    <IconPlus size={16} />
+                    Tambah Item Buy/Get
+                </FormButton>
+            </div>
+        </Card>
+    );
+}

@@ -1,21 +1,15 @@
 import { useMemo } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Field from "@/Components/UI/Field";
 import DateInput from "@/Components/UI/DateInput";
 import SearchInput from "@/Components/UI/SearchInput";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
 import Select from "@/Components/UI/Select";
-import { IconEye, IconFileSearch } from "@tabler/icons-react";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
+import { IconEye } from "@tabler/icons-react";
+import { formatDateTime } from "@/Utils/format";
 
 export default function Index({
     auditLogs,
@@ -47,12 +41,11 @@ export default function Index({
         <>
             <Head title="Audit Log" />
 
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Audit Log</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Histori aktivitas sensitif untuk investigasi operasional dan administratif.
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Audit Log"
+                description="Histori aktivitas sensitif untuk investigasi operasional dan administratif."
+            />
 
             <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3">
                 <Field label="Aktor">
@@ -160,7 +153,7 @@ export default function Index({
             <Table.Card title="Histori Audit">
                 <Table>
                     <Table.Thead>
-                        <tr>
+                        <Table.Tr>
                             <Table.Th>Waktu</Table.Th>
                             <Table.Th>Aktor</Table.Th>
                             <Table.Th>Modul</Table.Th>
@@ -168,16 +161,16 @@ export default function Index({
                             <Table.Th>Target</Table.Th>
                             <Table.Th>Deskripsi</Table.Th>
                             <Table.Th className="w-20 text-center">Aksi</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {auditLogs.data.length > 0 ? (
                             auditLogs.data.map((log) => (
-                                <tr
+                                <Table.Tr
                                     key={log.id}
                                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                 >
-                                    <Table.Td>{formatDateTime(log.created_at)}</Table.Td>
+                                    <Table.Td>{formatDateTime(log.created_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                     <Table.Td>
                                         <div>
                                             <p className="font-medium text-slate-800 dark:text-slate-200">
@@ -205,7 +198,7 @@ export default function Index({
                                             Detail
                                         </Link>
                                     </Table.Td>
-                                </tr>
+                                </Table.Tr>
                             ))
                         ) : (
                             <Table.Empty

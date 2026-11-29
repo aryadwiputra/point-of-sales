@@ -2,9 +2,12 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { useState } from "react";
 import { Head, useForm, usePage, Link, router } from "@inertiajs/react";
 import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Card from "@/Components/UI/Card";
 import Checkbox from "@/Components/UI/Checkbox";
+import PageHeader from "@/Components/UI/PageHeader";
 import SearchInput from "@/Components/UI/SearchInput";
 import Table from "@/Components/UI/Table";
+import EmptyState from "@/Components/UI/EmptyState";
 import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
 import Swal from "sweetalert2";
@@ -18,6 +21,7 @@ import {
     IconLayoutGrid,
     IconList,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 // User Card for Grid View
 function UserCard({
@@ -28,6 +32,7 @@ function UserCard({
     canUpdate,
     canDelete,
 }) {
+    const { t } = useTranslation();
     const avatarUrl = user.avatar;
     const initial =
         user.name?.charAt(0)?.toUpperCase() ||
@@ -35,16 +40,13 @@ function UserCard({
         "?";
 
     return (
-        <div
-            className={`
-            group bg-white dark:bg-slate-900 rounded-2xl border-2
-            ${
+        <Card
+            className={`group !border-2 overflow-hidden hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-200 dark:bg-slate-900 ${
                 isSelected
-                    ? "border-primary-500 dark:border-primary-600"
-                    : "border-slate-200 dark:border-slate-800"
-            }
-            overflow-hidden hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700 transition-all duration-200
-        `}
+                    ? "!border-primary-500 dark:!border-primary-600"
+                    : "dark:!border-slate-800"
+            }`}
+            bodyClassName="!p-0"
         >
             {/* Header with checkbox */}
             <div className="p-4 flex items-start justify-between">
@@ -117,18 +119,19 @@ function UserCard({
                             className="flex-1 !rounded-none !h-auto py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50"
                         >
                             <IconTrash size={16} />
-                            <span>Hapus</span>
+                            <span>{t("common.buttons.delete")}</span>
                         </Button>
                     )}
                 </div>
             )}
-        </div>
+        </Card>
     );
 }
 
 export default function Index() {
     const { users } = usePage().props;
     const { can } = useAuthorization();
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState("grid");
     const [search, setSearch] = useState("");
     const canCreateUsers = can("users-create");
@@ -165,7 +168,7 @@ export default function Index() {
             confirmButtonColor: "#ef4444",
             cancelButtonColor: "#64748b",
             confirmButtonText: "Ya, Hapus!",
-            cancelButtonText: "Batal",
+            cancelButtonText: t("common.buttons.cancel"),
         }).then((result) => {
             if (result.isConfirmed) {
                 destroy(route("users.destroy", [id]));
@@ -185,19 +188,12 @@ export default function Index() {
         <>
             <Head title="Pengguna" />
 
-            {/* Header */}
-            <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Pengguna
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {users.total || users.data?.length || 0} pengguna
-                            terdaftar
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
+            <PageHeader
+                className="mb-6"
+                title="Pengguna"
+                description={`${users.total || users.data?.length || 0} pengguna terdaftar`}
+                actions={
+                    <>
                         {canDeleteUsers && data.selectedUser.length > 0 && (
                             <Button
                                 variant="danger"
@@ -221,9 +217,9 @@ export default function Index() {
                                 Tambah Pengguna
                             </Link>
                         )}
-                    </div>
-                </div>
-            </div>
+                    </>
+                }
+            />
 
             {/* Toolbar */}
             <div className="mb-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
@@ -275,7 +271,7 @@ export default function Index() {
                     <Table.Card title={"Data Pengguna"}>
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th className={"w-10"}>
                                         {canDeleteUsers && (
                                             <Checkbox
@@ -303,11 +299,11 @@ export default function Index() {
                                     <Table.Th>Pengguna</Table.Th>
                                     <Table.Th>Group Akses</Table.Th>
                                     <Table.Th></Table.Th>
-                                </tr>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {users.data.map((user, i) => (
-                                    <tr
+                                    <Table.Tr
                                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                         key={user.id}
                                     >
@@ -411,37 +407,30 @@ export default function Index() {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))}
                             </Table.Tbody>
                         </Table>
                     </Table.Card>
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                        <IconDatabaseOff
-                            size={32}
-                            className="text-slate-400"
-                            strokeWidth={1.5}
-                        />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Pengguna
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan pengguna pertama Anda.
-                    </p>
-                    {canCreateUsers && (
-                        <Link
-                            href={route("users.create")}
-                            className={buttonStyles()}
-                        >
-                            <IconCirclePlus size={18} />
-                            Tambah Pengguna
-                        </Link>
-                    )}
-                </div>
+                <EmptyState
+                    icon={IconDatabaseOff}
+                    title="Belum Ada Pengguna"
+                    description="Tambahkan pengguna pertama Anda."
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    action={
+                        canCreateUsers && (
+                            <Link
+                                href={route("users.create")}
+                                className={buttonStyles()}
+                            >
+                                <IconCirclePlus size={18} />
+                                Tambah Pengguna
+                            </Link>
+                        )
+                    }
+                />
             )}
 
             {users.last_page !== 1 && <Pagination links={users.links} />}

@@ -5,9 +5,10 @@ import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
-    IconCategory,
     IconDeviceFloppy,
     IconArrowLeft,
     IconPhoto,
@@ -15,6 +16,7 @@ import {
 
 export default function Edit({ category }) {
     const { errors } = usePage().props;
+    const { t } = useTranslation();
 
     const { data, setData, post, processing } = useForm({
         id: category.id,
@@ -54,8 +56,7 @@ export default function Edit({ category }) {
                     <IconArrowLeft size={16} />
                     Kembali ke Kategori
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Kategori</h1>
-                <p className="text-sm text-slate-500 mt-1">{category.name}</p>
+                <PageHeader title="Edit Kategori" description={category.name} />
             </div>
 
             <form onSubmit={submit}>
@@ -125,7 +126,7 @@ export default function Edit({ category }) {
                                 href={route("categories.index")}
                                 className={buttonStyles({ variant: "secondary" })}
                             >
-                                Batal
+                                {t("common.buttons.cancel")}
                             </Link>
                             <Button
                                 type="submit"
@@ -134,8 +135,8 @@ export default function Edit({ category }) {
                             >
                                 <IconDeviceFloppy size={18} />
                                 {processing
-                                    ? "Menyimpan..."
-                                    : "Simpan Perubahan"}
+                                    ? t("common.buttons.saving")
+                                    : t("common.buttons.saveChanges")}
                             </Button>
                         </div>
                     </div>

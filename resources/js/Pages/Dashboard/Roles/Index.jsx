@@ -2,6 +2,7 @@ import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router, useForm, usePage } from "@inertiajs/react";
 import Button from "@/Components/UI/Button";
+import Card from "@/Components/UI/Card";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import SearchInput from "@/Components/UI/SearchInput";
@@ -9,6 +10,7 @@ import Select from "@/Components/UI/Select";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Pagination from "@/Components/App/Pagination";
+import PageHeader from "@/Components/UI/PageHeader";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconDatabaseOff,
@@ -19,11 +21,16 @@ import {
     IconPencilCheck,
     IconShield,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 // Role Card Component
 function RoleCard({ role, onEdit, onDelete, canUpdate, canDelete }) {
+    const { t } = useTranslation();
     return (
-        <div className="flex h-full flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:shadow-lg transition-all">
+        <Card
+            className="flex h-full flex-col overflow-hidden hover:shadow-lg transition-all dark:border-slate-800 dark:bg-slate-900"
+            bodyClassName="!p-0"
+        >
             {/* Header */}
             <div className="p-5 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-3">
@@ -84,18 +91,19 @@ function RoleCard({ role, onEdit, onDelete, canUpdate, canDelete }) {
                             className="flex-1 !h-auto !rounded-none py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50"
                         >
                             <IconTrash size={16} />
-                            <span>Hapus</span>
+                            <span>{t("common.buttons.delete")}</span>
                         </Button>
                     )}
                 </div>
             )}
-        </div>
+        </Card>
     );
 }
 
 export default function Index() {
     const { roles, permissions, errors } = usePage().props;
     const { can } = useAuthorization();
+    const { t } = useTranslation();
     const canCreateRoles = can("roles-create");
     const canUpdateRoles = can("roles-update");
     const canDeleteRoles = can("roles-delete");
@@ -180,16 +188,12 @@ export default function Index() {
             <Head title="Akses Group" />
 
             {/* Header */}
-            <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Akses Group</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {roles.total || roles.data?.length || 0} group
-                            terdaftar
-                        </p>
-                    </div>
-                    {canCreateRoles && (
+            <PageHeader
+                className="mb-6"
+                title="Akses Group"
+                description={`${roles.total || roles.data?.length || 0} group terdaftar`}
+                actions={
+                    canCreateRoles && (
                         <Button
                             className="shadow-lg shadow-primary-500/30"
                             onClick={() => setData("isOpen", true)}
@@ -197,9 +201,9 @@ export default function Index() {
                             <IconCirclePlus size={18} strokeWidth={1.5} />
                             Tambah Group
                         </Button>
-                    )}
-                </div>
-            </div>
+                    )
+                }
+            />
 
             {/* Search */}
             <form onSubmit={submitSearch} className="mb-4 w-full sm:w-80">
@@ -266,7 +270,7 @@ export default function Index() {
                     </div>
                     <Button type="submit" fullWidth>
                         <IconPencilCheck size={18} />
-                        Simpan
+                        {t("common.buttons.save")}
                     </Button>
                 </form>
             </Modal>

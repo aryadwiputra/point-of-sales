@@ -1,24 +1,25 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import { useTranslation } from "react-i18next";
 import { Head, useForm } from "@inertiajs/react";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Fieldset from "@/Components/UI/Fieldset";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Repeater from "@/Components/UI/Repeater";
 import Switch from "@/Components/UI/Switch";
 import { IconDeviceFloppy, IconGift, IconMedal } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
-const formatNumber = (value) => String(value ?? 0);
-
 export default function Loyalty({ settings }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         enable_earn: Boolean(settings.enable_earn),
         enable_redeem: Boolean(settings.enable_redeem),
-        earn_rate_amount: formatNumber(settings.earn_rate_amount),
-        redeem_point_value: formatNumber(settings.redeem_point_value),
+        earn_rate_amount: String(settings.earn_rate_amount ?? 0),
+        redeem_point_value: String(settings.redeem_point_value ?? 0),
         tiers: settings.tiers.reduce((accumulator, tier) => {
-            accumulator[tier.key] = formatNumber(tier.minimum_total_spent);
+            accumulator[tier.key] = String(tier.minimum_total_spent ?? 0);
             return accumulator;
         }, {}),
     });
@@ -37,14 +38,10 @@ export default function Loyalty({ settings }) {
             <Head title="Pengaturan Loyalty" />
 
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Loyalty Settings
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Atur earn rate, redeem value, dan threshold tier member.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Loyalty Settings"
+                    description="Atur earn rate, redeem value, dan threshold tier member."
+                />
 
                 <form
                     onSubmit={submit}
@@ -170,7 +167,7 @@ export default function Loyalty({ settings }) {
                     <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
                         <Button type="submit" disabled={processing} loading={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Pengaturan"}
+                            {processing ? t("common.buttons.saving") : "Simpan Pengaturan"}
                         </Button>
                     </div>
                 </form>

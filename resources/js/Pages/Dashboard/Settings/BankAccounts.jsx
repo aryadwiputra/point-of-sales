@@ -12,6 +12,7 @@ import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
 
 export default function BankAccounts({ bankAccounts = [] }) {
@@ -38,12 +39,11 @@ export default function BankAccounts({ bankAccounts = [] }) {
         <>
             <Head title="Pengaturan Rekening Bank" />
 
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Rekening Bank</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Kelola rekening bank untuk pembayaran transfer
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Rekening Bank"
+                description="Kelola rekening bank untuk pembayaran transfer"
+            />
 
             <div className="max-w-3xl space-y-6">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">

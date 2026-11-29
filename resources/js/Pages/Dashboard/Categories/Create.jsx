@@ -5,9 +5,10 @@ import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import {
-    IconCategory,
     IconDeviceFloppy,
     IconArrowLeft,
     IconPhoto,
@@ -15,6 +16,7 @@ import {
 
 export default function Create() {
     const { errors } = usePage().props;
+    const { t } = useTranslation();
 
     const { data, setData, post, processing } = useForm({
         name: "",
@@ -52,7 +54,7 @@ export default function Create() {
                     <IconArrowLeft size={16} />
                     Kembali ke Kategori
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Tambah Kategori Baru</h1>
+                <PageHeader title="Tambah Kategori Baru" />
             </div>
 
             <form onSubmit={submit}>
@@ -122,7 +124,7 @@ export default function Create() {
                                 href={route("categories.index")}
                                 className={buttonStyles({ variant: "secondary" })}
                             >
-                                Batal
+                                {t("common.buttons.cancel")}
                             </Link>
                             <Button
                                 type="submit"
@@ -130,7 +132,7 @@ export default function Create() {
                                 loading={processing}
                             >
                                 <IconDeviceFloppy size={18} />
-                                {processing ? "Menyimpan..." : "Simpan"}
+                                {processing ? t("common.buttons.saving") : t("common.buttons.save")}
                             </Button>
                         </div>
                     </div>

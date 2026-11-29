@@ -1,8 +1,10 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import { useTranslation } from "react-i18next";
 import { Head, useForm } from "@inertiajs/react";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Textarea from "@/Components/UI/Textarea";
 import toast from "react-hot-toast";
 import { useState, useEffect } from "react";
@@ -14,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 
 export default function Store({ settings }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
         store_name: settings.store_name || "",
         store_logo: null,
@@ -54,14 +57,10 @@ export default function Store({ settings }) {
             <Head title="Profil Toko" />
 
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Pengaturan Toko
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Atur identitas toko yang muncul di struk dan laporan.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Pengaturan Toko"
+                    description="Atur identitas toko yang muncul di struk dan laporan."
+                />
 
                 <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
                     <div className="flex flex-col lg:flex-row gap-6">
@@ -195,7 +194,7 @@ export default function Store({ settings }) {
                     <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
                         <Button type="submit" disabled={processing} loading={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Profil"}
+                            {processing ? t("common.buttons.saving") : "Simpan Profil"}
                         </Button>
                     </div>
                 </form>

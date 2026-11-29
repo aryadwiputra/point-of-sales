@@ -1,19 +1,16 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import { useTranslation } from "react-i18next";
 import { Head, useForm } from "@inertiajs/react";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import toast from "react-hot-toast";
 import { IconTarget, IconDeviceFloppy } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
+import { formatCurrency } from "@/Utils/format";
 
 export default function Target({ settings }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         monthly_sales_target: settings?.monthly_sales_target || "",
     });
@@ -33,14 +30,10 @@ export default function Target({ settings }) {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Target Penjualan
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Atur target penjualan bulanan untuk bisnis Anda
-                    </p>
-                </div>
+                <PageHeader
+                    title="Target Penjualan"
+                    description="Atur target penjualan bulanan untuk bisnis Anda"
+                />
 
                 {/* Form Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
@@ -84,7 +77,7 @@ export default function Target({ settings }) {
                         <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
                             <Button type="submit" disabled={processing} loading={processing}>
                                 <IconDeviceFloppy size={18} />
-                                {processing ? "Menyimpan..." : "Simpan Target"}
+                                {processing ? t("common.buttons.saving") : "Simpan Target"}
                             </Button>
                         </div>
                     </form>

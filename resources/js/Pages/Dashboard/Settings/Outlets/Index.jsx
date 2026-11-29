@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Head, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button, { IconButton } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
 import Textarea from "@/Components/UI/Textarea";
 import { useAuthorization } from "@/Utils/authorization";
@@ -14,6 +16,7 @@ import toast from "react-hot-toast";
 const emptyForm = { name: "", code: "", address: "", phone: "", email: "", is_active: true, is_sales_enabled: true, warehouse_name: "", warehouse_code: "" };
 
 export default function Outlets({ outlets = [] }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const { can } = useAuthorization();
     const [showForm, setShowForm] = useState(false);
@@ -57,18 +60,19 @@ export default function Outlets({ outlets = [] }) {
     return (
         <DashboardLayout>
             <Head title="Outlet" />
-            <div className="mb-6 flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Outlet</h1>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Buat outlet penjualan dan gudang operasionalnya.</p>
-                </div>
-                {can("outlets-create") && (
-                    <Button size="sm" onClick={() => { setEditing(null); setForm(emptyForm); setErrors({}); setShowForm(true); }}>
-                        <IconPlus size={18} />
-                        Tambah Outlet
-                    </Button>
-                )}
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Outlet"
+                description="Buat outlet penjualan dan gudang operasionalnya."
+                actions={
+                    can("outlets-create") && (
+                        <Button size="sm" onClick={() => { setEditing(null); setForm(emptyForm); setErrors({}); setShowForm(true); }}>
+                            <IconPlus size={18} />
+                            Tambah Outlet
+                        </Button>
+                    )
+                }
+            />
             <div className="max-w-4xl space-y-6">
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                     {outlets.length ? outlets.map((outlet) => (
@@ -137,8 +141,8 @@ export default function Outlets({ outlets = [] }) {
                             </div>
                         )}
                         <div className="flex justify-end gap-2">
-                            <Button variant="ghost" onClick={() => { setShowForm(false); setEditing(null); }}>Batal</Button>
-                            <Button type="submit">{editing ? "Simpan Perubahan" : "Buat Outlet"}</Button>
+                            <Button variant="ghost" onClick={() => { setShowForm(false); setEditing(null); }}>{t("common.buttons.cancel")}</Button>
+                            <Button type="submit">{editing ? t("common.buttons.saveChanges") : "Buat Outlet"}</Button>
                         </div>
                     </form>
                 )}

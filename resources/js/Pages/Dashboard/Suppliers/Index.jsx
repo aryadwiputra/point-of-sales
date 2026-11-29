@@ -6,18 +6,17 @@ import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
-import {
-    IconBuildingStore,
-    IconPencil,
-    IconTrash,
-    IconPlus,
-} from "@tabler/icons-react";
+import PageHeader from "@/Components/UI/PageHeader";
+import EmptyState from "@/Components/UI/EmptyState";
+import { IconPencil, IconTrash, IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
+import { useTranslation } from "react-i18next";
 
 export default function SuppliersIndex({ suppliers = [] }) {
     const { flash } = usePage().props;
     const { can } = useAuthorization();
+    const { t } = useTranslation();
     const [editing, setEditing] = useState(null);
     const [confirming, setConfirming] = useState(null);
     const canManageSuppliers = can("suppliers-access");
@@ -78,20 +77,18 @@ export default function SuppliersIndex({ suppliers = [] }) {
         <>
             <Head title="Supplier" />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Supplier</h1>
-                        <p className="text-sm text-slate-500">
-                            Data pemasok untuk pencatatan hutang.
-                        </p>
-                    </div>
-                    {canManageSuppliers && (
-                        <Button onClick={cancel}>
-                            <IconPlus size={16} />
-                            Tambah Supplier
-                        </Button>
-                    )}
-                </div>
+                <PageHeader
+                    title="Supplier"
+                    description="Data pemasok untuk pencatatan hutang."
+                    actions={
+                        canManageSuppliers && (
+                            <Button onClick={cancel}>
+                                <IconPlus size={16} />
+                                Tambah Supplier
+                            </Button>
+                        )
+                    }
+                />
 
                 {canManageSuppliers && (
                     <form
@@ -135,11 +132,11 @@ export default function SuppliersIndex({ suppliers = [] }) {
                         </Field>
                         <div className="md:col-span-4 flex gap-2">
                             <Button type="submit" disabled={processing}>
-                                {editing ? "Update" : "Simpan"}
+                                {editing ? "Update" : t("common.buttons.save")}
                             </Button>
                             {editing && (
                                 <Button variant="secondary" onClick={cancel}>
-                                    Batal
+                                    {t("common.buttons.cancel")}
                                 </Button>
                             )}
                         </div>
@@ -192,9 +189,10 @@ export default function SuppliersIndex({ suppliers = [] }) {
                             </div>
                         ))
                     ) : (
-                        <div className="p-6 text-center text-slate-500">
-                            Belum ada supplier.
-                        </div>
+                        <EmptyState
+                            title="Belum ada supplier."
+                            description="Belum ada supplier."
+                        />
                     )}
                 </div>
 

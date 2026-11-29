@@ -1,20 +1,13 @@
-import React from "react";
 import { Head, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
+import Table from "@/Components/UI/Table";
+import { formatDateTime } from "@/Utils/format";
 import {
     IconArrowLeft,
     IconDeviceDesktopAnalytics,
-    IconHistory,
     IconUser,
 } from "@tabler/icons-react";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
 
 const renderValue = (value) => {
     if (value === null || value === undefined || value === "") return "-";
@@ -31,31 +24,35 @@ function KeyValueTable({ data }) {
 
     if (entries.length === 0) {
         return (
-            <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                Tidak ada data.
-            </div>
+            <Table.Card>
+                <Table>
+                    <Table.Tbody>
+                        <Table.Empty colSpan={2} message="Tidak ada data." />
+                    </Table.Tbody>
+                </Table>
+            </Table.Card>
         );
     }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
-            <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
-                <tbody className="divide-y divide-slate-200 bg-white dark:divide-slate-800 dark:bg-slate-900">
-                    {entries.map(([key, value]) => (
-                        <tr key={key}>
-                            <td className="w-64 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
-                                {key}
-                            </td>
-                            <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
-                                <pre className="whitespace-pre-wrap break-words font-sans">
-                                    {renderValue(value)}
-                                </pre>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+        <Table.Card>
+            <Table>
+                <Table.Tbody>
+                {entries.map(([key, value]) => (
+                    <Table.Tr key={key}>
+                        <Table.Td className="w-64 bg-slate-50 font-medium dark:bg-slate-800/60">
+                            {key}
+                        </Table.Td>
+                        <Table.Td className="whitespace-normal">
+                            <pre className="whitespace-pre-wrap break-words font-sans">
+                                {renderValue(value)}
+                            </pre>
+                        </Table.Td>
+                    </Table.Tr>
+                ))}
+            </Table.Tbody>
+            </Table>
+        </Table.Card>
     );
 }
 
@@ -65,21 +62,19 @@ export default function Show({ auditLog }) {
             <Head title={`Audit Log ${auditLog.id}`} />
 
             <div className="space-y-6">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Detail Audit Log</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Event {auditLog.event} pada modul {auditLog.module}.
-                        </p>
-                    </div>
-                    <Link
-                        href={route("audit-logs.index")}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                        <IconArrowLeft size={18} />
-                        Kembali
-                    </Link>
-                </div>
+                <PageHeader
+                    title="Detail Audit Log"
+                    description={`Event ${auditLog.event} pada modul ${auditLog.module}.`}
+                    actions={
+                        <Link
+                            href={route("audit-logs.index")}
+                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                            <IconArrowLeft size={18} />
+                            Kembali
+                        </Link>
+                    }
+                />
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -87,7 +82,7 @@ export default function Show({ auditLog }) {
                             Waktu
                         </p>
                         <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
-                            {formatDateTime(auditLog.created_at)}
+                            {formatDateTime(auditLog.created_at, { dateStyle: "medium", timeStyle: "short" })}
                         </p>
                     </div>
                     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">

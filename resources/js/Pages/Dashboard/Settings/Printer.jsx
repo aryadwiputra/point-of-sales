@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
 import toast from "react-hot-toast";
-import { IconPrinter } from "@tabler/icons-react";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
+import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import Switch from "@/Components/UI/Switch";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/Utils/escpos";
 
 export default function Printer({ settings }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         printer_auto_print: settings.printer_auto_print || false,
         printer_paper_size: settings.printer_paper_size || "80mm",
@@ -94,10 +96,10 @@ export default function Printer({ settings }) {
         <>
             <Head title="Pengaturan Printer" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Pengaturan Printer</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Atur printer thermal untuk cetak struk otomatis</p>
-                </div>
+                <PageHeader
+                    title="Pengaturan Printer"
+                    description="Atur printer thermal untuk cetak struk otomatis"
+                />
 
                 <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
                     <Field label="Ukuran Kertas" error={errors.printer_paper_size}>
@@ -157,7 +159,7 @@ export default function Printer({ settings }) {
                             )}
                         </div>
                         <Button type="submit" disabled={processing} loading={processing}>
-                            {processing ? "Menyimpan..." : "Simpan Pengaturan"}
+                            {processing ? t("common.buttons.saving") : "Simpan Pengaturan"}
                         </Button>
                     </div>
                 </form>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Head, usePage, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -13,11 +14,13 @@ import Button, { IconButton } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import Switch from "@/Components/UI/Switch";
 import Textarea from "@/Components/UI/Textarea";
 
 export default function Warehouses({ warehouses = [] }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const { can } = useAuthorization();
     const canCreate = can("warehouses-create");
@@ -105,12 +108,11 @@ export default function Warehouses({ warehouses = [] }) {
         <>
             <Head title="Pengaturan Gudang" />
 
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Gudang / Cabang</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Kelola gudang dan cabang untuk pemisahan stok per lokasi
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Gudang / Cabang"
+                description="Kelola gudang dan cabang untuk pemisahan stok per lokasi"
+            />
 
             <div className="max-w-4xl space-y-6">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -257,10 +259,10 @@ export default function Warehouses({ warehouses = [] }) {
                             </div>
                             <div className="flex items-center gap-3">
                                 <Button type="submit">
-                                    {editing ? "Update" : "Simpan"}
+                                    {editing ? "Update" : t("common.buttons.save")}
                                 </Button>
                                 <Button variant="secondary" onClick={resetForm}>
-                                    Batal
+                                    {t("common.buttons.cancel")}
                                 </Button>
                             </div>
                         </form>

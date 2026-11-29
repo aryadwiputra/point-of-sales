@@ -5,9 +5,10 @@ import toast from "react-hot-toast";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
 import { get } from "@/Services/http";
-import { IconBrandWhatsapp, IconPlugConnected, IconPlugConnectedX } from "@tabler/icons-react";
+import { IconPlugConnected, IconPlugConnectedX } from "@tabler/icons-react";
 
 export default function Whatsapp({ settings, waStatus }) {
     const { data, setData, post, processing } = useForm({
@@ -84,12 +85,10 @@ export default function Whatsapp({ settings, waStatus }) {
         <>
             <Head title="Pengaturan WhatsApp" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">WhatsApp Gateway</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        Hubungkan WhatsApp untuk kirim pesan otomatis via campaign CRM
-                    </p>
-                </div>
+                <PageHeader
+                    title="WhatsApp Gateway"
+                    description="Hubungkan WhatsApp untuk kirim pesan otomatis via campaign CRM"
+                />
 
                 {/* Status Card */}
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">

@@ -1,16 +1,19 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
-import { IconListDetails, IconPlus, IconPencil, IconTrash, IconEye } from "@tabler/icons-react";
+import { IconPlus, IconPencil, IconTrash, IconEye } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
 export default function PriceLists({ priceLists }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState(null);
@@ -51,15 +54,15 @@ export default function PriceLists({ priceLists }) {
         <>
             <Head title="Price List" />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Price List</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">Harga khusus per kelompok pelanggan</p>
-                    </div>
-                    <Button onClick={() => { resetForm(); setShowForm(true); }}>
-                        <IconPlus size={18} /> Baru
-                    </Button>
-                </div>
+                <PageHeader
+                    title="Price List"
+                    description="Harga khusus per kelompok pelanggan"
+                    actions={
+                        <Button onClick={() => { resetForm(); setShowForm(true); }}>
+                            <IconPlus size={18} /> Baru
+                        </Button>
+                    }
+                />
 
                 {showForm && (
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
@@ -90,8 +93,8 @@ export default function PriceLists({ priceLists }) {
                                 <Textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} rows={2} />
                             </Field>
                             <div className="flex gap-3">
-                                <Button type="submit">{editing ? "Update" : "Simpan"}</Button>
-                                <Button variant="secondary" onClick={resetForm}>Batal</Button>
+                                <Button type="submit">{editing ? "Update" : t("common.buttons.save")}</Button>
+                                <Button variant="secondary" onClick={resetForm}>{t("common.buttons.cancel")}</Button>
                             </div>
                         </form>
                     </div>

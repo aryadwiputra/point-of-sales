@@ -1,8 +1,9 @@
 import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router, usePage } from "@inertiajs/react";
-import { IconDatabaseOff, IconKey, IconShield } from "@tabler/icons-react";
+import { IconDatabaseOff, IconShield } from "@tabler/icons-react";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
 
 export default function Index() {
@@ -20,15 +21,10 @@ export default function Index() {
 
             {/* Header */}
             <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Hak Akses</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {permissions.total || permissions.data?.length || 0}{" "}
-                            hak akses terdaftar
-                        </p>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Hak Akses"
+                    description={`${permissions.total || permissions.data?.length || 0} hak akses terdaftar`}
+                />
             </div>
 
             {/* Search */}

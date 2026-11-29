@@ -1,9 +1,11 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import Switch from "@/Components/UI/Switch";
 import { useAuthorization } from "@/Utils/authorization";
@@ -22,6 +24,7 @@ export default function Payment({
     webhookUrls = {},
     webhookWarnings = [],
 }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const { can } = useAuthorization();
     const canUpdatePaymentSettings = can("payment-settings-update");
@@ -87,12 +90,11 @@ export default function Payment({
         <>
             <Head title="Pengaturan Payment" />
 
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Pengaturan Payment Gateway</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Konfigurasi metode pembayaran dan gateway
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Pengaturan Payment Gateway"
+                description="Konfigurasi metode pembayaran dan gateway"
+            />
 
             <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
                 {/* Default Gateway */}
@@ -439,7 +441,7 @@ export default function Payment({
                         loading={processing}
                     >
                         <IconDeviceFloppy size={18} />
-                        {processing ? "Menyimpan..." : "Simpan Konfigurasi"}
+                        {processing ? t("common.buttons.saving") : "Simpan Konfigurasi"}
                     </Button>
                 </div>
             </form>

@@ -1,58 +1,19 @@
 import { useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
-import FormButton, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import FormButton, { buttonStyles } from "@/Components/UI/Button";
+import Card from "@/Components/UI/Card";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
-import FieldError from "@/Components/UI/FieldError";
-import Input from "@/Components/UI/Input";
 import DateTimeInput from "@/Components/UI/DateTimeInput";
-import Label from "@/Components/UI/Label";
-import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
-import {
-    IconArrowLeft,
-    IconChartInfographic,
-    IconDeviceFloppy,
-    IconPlus,
-    IconTrash,
-} from "@tabler/icons-react";
-
-const targetOptions = [
-    { value: "all", label: "Semua Produk" },
-    { value: "product", label: "Produk Tertentu" },
-    { value: "category", label: "Kategori Tertentu" },
-];
-
-const customerScopeOptions = [
-    { value: "all", label: "Semua Pelanggan" },
-    { value: "walk_in", label: "Tanpa Pelanggan / Umum" },
-    { value: "registered", label: "Pelanggan Terdaftar" },
-    { value: "member", label: "Member Loyalty" },
-];
-
-const discountTypeOptions = [
-    { value: "percentage", label: "Persentase (%)" },
-    { value: "fixed_amount", label: "Potongan Nominal" },
-    { value: "fixed_price", label: "Harga Final" },
-];
-
-function CardSection({ title, description, children }) {
-    return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-4">
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                    {title}
-                </h2>
-                {description && (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {description}
-                    </p>
-                )}
-            </div>
-            {children}
-        </section>
-    );
-}
+import PageHeader from "@/Components/UI/PageHeader";
+import BasicSection from "@/Components/PricingRules/BasicSection";
+import QtyBreakSection from "@/Components/PricingRules/QtyBreakSection";
+import BundleSection from "@/Components/PricingRules/BundleSection";
+import BuyGetSection from "@/Components/PricingRules/BuyGetSection";
+import PreviewSection from "@/Components/PricingRules/PreviewSection";
+import { IconArrowLeft, IconDeviceFloppy } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Form({
     mode = "create",
@@ -62,6 +23,7 @@ export default function Form({
     tierOptions = [],
     kindOptions = [],
 }) {
+    const { t } = useTranslation();
     const isEdit = mode === "edit";
     const { data, setData, post, put, processing, errors } = useForm({
         name: rule?.name ?? "",
@@ -178,493 +140,56 @@ export default function Form({
                         <IconArrowLeft size={18} />
                         Kembali ke promo harga
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {isEdit ? "Edit Promo Harga" : "Buat Promo Harga"}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Kelola promo standar, grosir, bundle, dan buy x get y dalam satu engine.
-                    </p>
+                    <PageHeader
+                        title={isEdit ? "Edit Promo Harga" : "Buat Promo Harga"}
+                        description="Kelola promo standar, grosir, bundle, dan buy x get y dalam satu engine."
+                    />
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
-                    <CardSection
-                        title="Informasi Rule"
-                        description="Identitas dasar rule, jenis promo, dan prioritas penerapan."
-                    >
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Nama Rule" error={errors.name}>
-                                <Input
-                                    type="text"
-                                    value={data.name}
-                                    onChange={(event) =>
-                                        setData("name", event.target.value)
-                                    }
-                                />
-                            </Field>
-                            <Field label="Jenis Rule" error={errors.kind}>
-                                <Select
-                                    value={data.kind}
-                                    onChange={(event) =>
-                                        setData("kind", event.target.value)
-                                    }
-                                >
-                                    {kindOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </Field>
-                            <Field label="Priority">
-                                <Input
-                                    type="number"
-                                    min="0"
-                                    value={data.priority}
-                                    onChange={(event) =>
-                                        setData("priority", event.target.value)
-                                    }
-                                />
-                            </Field>
-                            <Field label="Qty Preview POS">
-                                <Input
-                                    type="number"
-                                    min="1"
-                                    value={data.preview_quantity_multiplier}
-                                    onChange={(event) =>
-                                        setData(
-                                            "preview_quantity_multiplier",
-                                            event.target.value
-                                        )
-                                    }
-                                />
-                            </Field>
-                        </div>
-                    </CardSection>
+                    <BasicSection
+                        data={data}
+                        setData={setData}
+                        errors={errors}
+                        products={products}
+                        categories={categories}
+                        tierOptions={tierOptions}
+                        kindOptions={kindOptions}
+                    />
 
-                    <CardSection
-                        title="Target & Scope"
-                        description="Tentukan produk/kategori yang terkena promo dan siapa yang berhak."
-                    >
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Target Rule">
-                                <Select
-                                    value={data.target_type}
-                                    onChange={(event) =>
-                                        setData("target_type", event.target.value)
-                                    }
-                                >
-                                    {targetOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </Field>
-                            <Field label="Scope Pelanggan">
-                                <Select
-                                    value={data.customer_scope}
-                                    onChange={(event) =>
-                                        setData("customer_scope", event.target.value)
-                                    }
-                                >
-                                    {customerScopeOptions.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </Field>
-                            {data.target_type === "product" && (
-                                <Field
-                                    label="Produk"
-                                    error={errors.product_id}
-                                    className="md:col-span-2"
-                                >
-                                    <Select
-                                        value={data.product_id}
-                                        onChange={(event) =>
-                                            setData("product_id", event.target.value)
-                                        }
-                                    >
-                                        <option value="">Pilih produk</option>
-                                        {products.map((product) => (
-                                            <option key={product.id} value={product.id}>
-                                                {product.title}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                </Field>
-                            )}
-                            {data.target_type === "category" && (
-                                <Field
-                                    label="Kategori"
-                                    error={errors.category_id}
-                                    className="md:col-span-2"
-                                >
-                                    <Select
-                                        value={data.category_id}
-                                        onChange={(event) =>
-                                            setData("category_id", event.target.value)
-                                        }
-                                    >
-                                        <option value="">Pilih kategori</option>
-                                        {categories.map((category) => (
-                                            <option key={category.id} value={category.id}>
-                                                {category.name}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                </Field>
-                            )}
-                            {data.customer_scope === "member" && (
-                                <div className="md:col-span-2">
-                                    <Label id="member-tiers-label" className="mb-2 dark:text-slate-300">
-                                        Tier Member yang Berhak
-                                    </Label>
-                                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-labelledby="member-tiers-label">
-                                        {tierOptions.map((tier) => {
-                                            const checked = data.eligible_loyalty_tiers.includes(
-                                                tier.value
-                                            );
+                    <QtyBreakSection
+                        data={data}
+                        setData={setData}
+                        errors={errors}
+                        updateArrayRow={updateArrayRow}
+                        addRow={addRow}
+                        removeRow={removeRow}
+                    />
 
-                                            return (
-                                                <label
-                                                    key={tier.value}
-                                                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                                >
-                                                    <Checkbox
-                                                        checked={checked}
-                                                        onChange={(event) => {
-                                                            const next = event.target.checked
-                                                                ? [
-                                                                      ...data.eligible_loyalty_tiers,
-                                                                      tier.value,
-                                                                  ]
-                                                                : data.eligible_loyalty_tiers.filter(
-                                                                      (value) =>
-                                                                          value !== tier.value
-                                                                  );
+                    <BundleSection
+                        data={data}
+                        setData={setData}
+                        updateArrayRow={updateArrayRow}
+                        addRow={addRow}
+                        removeRow={removeRow}
+                        products={products}
+                    />
 
-                                                            setData(
-                                                                "eligible_loyalty_tiers",
-                                                                next
-                                                            );
-                                                        }}
-                                                    />
-                                                    {tier.label}
-                                                </label>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </CardSection>
+                    <BuyGetSection
+                        data={data}
+                        updateArrayRow={updateArrayRow}
+                        addRow={addRow}
+                        removeRow={removeRow}
+                        products={products}
+                    />
 
-                    {(data.kind === "standard_discount" ||
-                        data.kind === "qty_break") && (
-                        <CardSection
-                            title="Diskon Rule"
-                            description="Tentukan tipe diskon yang dipakai rule ini."
-                        >
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <Field label="Tipe Diskon">
-                                    <Select
-                                        value={data.discount_type}
-                                        onChange={(event) =>
-                                            setData("discount_type", event.target.value)
-                                        }
-                                    >
-                                        {discountTypeOptions.map((option) => (
-                                            <option key={option.value} value={option.value}>
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                </Field>
-                                <Field label="Nilai Diskon" error={errors.discount_value}>
-                                    <Input
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        value={data.discount_value}
-                                        onChange={(event) =>
-                                            setData("discount_value", event.target.value)
-                                        }
-                                    />
-                                </Field>
-                            </div>
-                        </CardSection>
-                    )}
-
-                    {data.kind === "qty_break" && (
-                        <CardSection
-                            title="Qty Break / Grosir"
-                            description="Satu rule bisa memiliki beberapa breakpoint quantity."
-                        >
-                            <div className="space-y-3">
-                                {data.qty_breaks.map((row, index) => (
-                                    <div
-                                        key={`qty-break-${index}`}
-                                        className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4 dark:border-slate-700 dark:bg-slate-800"
-                                    >
-                                        <Input
-                                            type="number"
-                                            min="1"
-                                            value={row.min_qty}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "qty_breaks",
-                                                    index,
-                                                    "min_qty",
-                                                    event.target.value
-                                                )
-                                            }
-                                            placeholder="Min qty"
-                                            aria-label="Minimum quantity"
-                                        />
-                                        <Select
-                                            value={row.discount_type}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "qty_breaks",
-                                                    index,
-                                                    "discount_type",
-                                                    event.target.value
-                                                )
-                                            }
-                                            aria-label="Tipe diskon"
-                                        >
-                                            {discountTypeOptions.map((option) => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                        <Input
-                                            type="number"
-                                            min="0.01"
-                                            step="0.01"
-                                            value={row.discount_value}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "qty_breaks",
-                                                    index,
-                                                    "discount_value",
-                                                    event.target.value
-                                                )
-                                            }
-                                            placeholder="Nilai"
-                                            aria-label="Nilai diskon"
-                                        />
-                                        <IconButton
-                                            label="Hapus break"
-                                            variant="secondary"
-                                            onClick={() => removeRow("qty_breaks", index)}
-                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
-                                        >
-                                            <IconTrash size={16} />
-                                        </IconButton>
-                                    </div>
-                                ))}
-                                <FormButton
-                                    variant="secondary"
-                                    onClick={() =>
-                                        addRow("qty_breaks", {
-                                            min_qty: "1",
-                                            discount_type: "fixed_price",
-                                            discount_value: "",
-                                            sort_order: String(data.qty_breaks.length),
-                                        })
-                                    }
-                                >
-                                    <IconPlus size={16} />
-                                    Tambah Break
-                                </FormButton>
-                                <FieldError>{errors.qty_breaks}</FieldError>
-                            </div>
-                        </CardSection>
-                    )}
-
-                    {data.kind === "bundle_price" && (
-                        <CardSection
-                            title="Bundle Price"
-                            description="Pilih kombinasi produk dan harga paket final."
-                        >
-                            <div className="mb-4">
-                                <Field label="Harga Bundle">
-                                    <Input
-                                        type="number"
-                                        min="1"
-                                        value={data.discount_value}
-                                        onChange={(event) =>
-                                            setData("discount_value", event.target.value)
-                                        }
-                                    />
-                                </Field>
-                            </div>
-                            <div className="space-y-3">
-                                {data.bundle_items.map((row, index) => (
-                                    <div
-                                        key={`bundle-item-${index}`}
-                                        className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_160px_48px] dark:border-slate-700 dark:bg-slate-800"
-                                    >
-                                        <Select
-                                            value={row.product_id}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "bundle_items",
-                                                    index,
-                                                    "product_id",
-                                                    event.target.value
-                                                )
-                                            }
-                                            aria-label="Produk bundle"
-                                        >
-                                            <option value="">Pilih produk</option>
-                                            {products.map((product) => (
-                                                <option key={product.id} value={product.id}>
-                                                    {product.title}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                        <Input
-                                            type="number"
-                                            min="1"
-                                            value={row.quantity}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "bundle_items",
-                                                    index,
-                                                    "quantity",
-                                                    event.target.value
-                                                )
-                                            }
-                                            placeholder="Qty"
-                                            aria-label="Jumlah bundle"
-                                        />
-                                        <IconButton
-                                            label="Hapus item bundle"
-                                            variant="secondary"
-                                            onClick={() => removeRow("bundle_items", index)}
-                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
-                                        >
-                                            <IconTrash size={16} />
-                                        </IconButton>
-                                    </div>
-                                ))}
-                                <FormButton
-                                    variant="secondary"
-                                    onClick={() =>
-                                        addRow("bundle_items", {
-                                            product_id: "",
-                                            quantity: "1",
-                                            sort_order: String(data.bundle_items.length),
-                                        })
-                                    }
-                                >
-                                    <IconPlus size={16} />
-                                    Tambah Item Bundle
-                                </FormButton>
-                            </div>
-                        </CardSection>
-                    )}
-
-                    {data.kind === "buy_x_get_y" && (
-                        <CardSection
-                            title="Buy X Get Y"
-                            description="Atur item pembelian (buy) dan item hadiah/diskon (get)."
-                        >
-                            <div className="space-y-3">
-                                {data.buy_get_items.map((row, index) => (
-                                    <div
-                                        key={`buy-get-item-${index}`}
-                                        className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[160px_1fr_140px_48px] dark:border-slate-700 dark:bg-slate-800"
-                                    >
-                                        <Select
-                                            value={row.role}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "buy_get_items",
-                                                    index,
-                                                    "role",
-                                                    event.target.value
-                                                )
-                                            }
-                                            aria-label="Peran item"
-                                        >
-                                            <option value="buy">Buy</option>
-                                            <option value="get">Get</option>
-                                        </Select>
-                                        <Select
-                                            value={row.product_id}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "buy_get_items",
-                                                    index,
-                                                    "product_id",
-                                                    event.target.value
-                                                )
-                                            }
-                                            aria-label="Produk buy get"
-                                        >
-                                            <option value="">Pilih produk</option>
-                                            {products.map((product) => (
-                                                <option key={product.id} value={product.id}>
-                                                    {product.title}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                        <Input
-                                            type="number"
-                                            min="1"
-                                            value={row.quantity}
-                                            onChange={(event) =>
-                                                updateArrayRow(
-                                                    "buy_get_items",
-                                                    index,
-                                                    "quantity",
-                                                    event.target.value
-                                                )
-                                            }
-                                            aria-label="Jumlah buy get"
-                                        />
-                                        <IconButton
-                                            label="Hapus item buy get"
-                                            variant="secondary"
-                                            onClick={() => removeRow("buy_get_items", index)}
-                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
-                                        >
-                                            <IconTrash size={16} />
-                                        </IconButton>
-                                    </div>
-                                ))}
-                                <FormButton
-                                    variant="secondary"
-                                    onClick={() =>
-                                        addRow("buy_get_items", {
-                                            product_id: "",
-                                            role: "buy",
-                                            quantity: "1",
-                                            sort_order: String(data.buy_get_items.length),
-                                        })
-                                    }
-                                >
-                                    <IconPlus size={16} />
-                                    Tambah Item Buy/Get
-                                </FormButton>
-                            </div>
-                        </CardSection>
-                    )}
-
-                    <CardSection
+                    <Card
                         title="Jadwal & Catatan"
                         description="Gunakan jadwal bila promo hanya aktif pada periode tertentu."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
                             <Field label="Mulai">
                                 <DateTimeInput
-                                    
                                     value={data.starts_at}
                                     onChange={(event) =>
                                         setData("starts_at", event.target.value)
@@ -673,7 +198,6 @@ export default function Form({
                             </Field>
                             <Field label="Berakhir">
                                 <DateTimeInput
-                                    
                                     value={data.ends_at}
                                     onChange={(event) =>
                                         setData("ends_at", event.target.value)
@@ -698,90 +222,26 @@ export default function Form({
                                 />
                             </Field>
                         </div>
-                    </CardSection>
+                    </Card>
 
-                    <CardSection
-                        title="Preview Draft"
-                        description="Simulasikan rule ini terhadap contoh produk sebelum disimpan."
-                    >
-                        <div className="mb-4 flex flex-wrap gap-3">
-                            <FormButton
-                                variant="secondary"
-                                onClick={runPreview}
-                                className="border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-900/50 dark:bg-primary-950/40 dark:text-primary-300"
-                            >
-                                <IconChartInfographic size={16} />
-                                {previewState.loading
-                                    ? "Memuat preview..."
-                                    : "Jalankan Preview"}
-                            </FormButton>
-                        </div>
-
-                        {previewState.data && (
-                            <div className="space-y-4">
-                                <div className="grid gap-3 md:grid-cols-3">
-                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                        <p className="text-xs uppercase tracking-wide text-slate-500">
-                                            Base subtotal
-                                        </p>
-                                        <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
-                                            Rp {Number(previewState.data.summary.base_subtotal || 0).toLocaleString("id-ID")}
-                                        </p>
-                                    </div>
-                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                        <p className="text-xs uppercase tracking-wide text-slate-500">
-                                            Promo discount
-                                        </p>
-                                        <p className="mt-1 text-lg font-semibold text-rose-600 dark:text-rose-300">
-                                            Rp {Number(previewState.data.summary.promo_discount_total || 0).toLocaleString("id-ID")}
-                                        </p>
-                                    </div>
-                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                        <p className="text-xs uppercase tracking-wide text-slate-500">
-                                            After promo
-                                        </p>
-                                        <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
-                                            Rp {Number(previewState.data.summary.subtotal_after_promo || 0).toLocaleString("id-ID")}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {previewGroups.length > 0 && (
-                                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                        <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
-                                            Applied Groups
-                                        </h3>
-                                        <div className="space-y-2">
-                                            {previewGroups.map((group) => (
-                                                <div
-                                                    key={group.key}
-                                                    className="flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm dark:bg-slate-900"
-                                                >
-                                                    <span className="font-medium text-slate-700 dark:text-slate-200">
-                                                        {group.label}
-                                                    </span>
-                                                    <span className="text-rose-600 dark:text-rose-300">
-                                                        -Rp {Number(group.discount_total || 0).toLocaleString("id-ID")}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </CardSection>
+                    <PreviewSection
+                        previewState={previewState}
+                        previewGroups={previewGroups}
+                        onPreview={runPreview}
+                    />
 
                     <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
                         <Link
                             href={route("pricing-rules.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Rule"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : "Simpan Rule"}
                         </FormButton>
                     </div>
                 </form>

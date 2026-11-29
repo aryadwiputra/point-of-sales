@@ -1,19 +1,18 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Head, useForm, Link, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import {
-    IconArrowLeft,
-    IconCheck,
-    IconBuildingBank,
-} from "@tabler/icons-react";
+import { IconArrowLeft, IconCheck } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
 import { useAuthorization } from "@/Utils/authorization";
 
 export default function BankAccountForm({ bankAccount = null }) {
+    const { t } = useTranslation();
     const isEdit = !!bankAccount;
     const { flash } = usePage().props;
     const { can } = useAuthorization();
@@ -50,21 +49,19 @@ export default function BankAccountForm({ bankAccount = null }) {
         <>
             <Head title={isEdit ? "Edit Rekening Bank" : "Tambah Rekening Bank"} />
             <div className="max-w-3xl space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{isEdit ? "Edit Rekening Bank" : "Tambah Rekening Bank"}</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Masukkan detail rekening bank untuk pembayaran transfer.
-                        </p>
-                    </div>
-                    <Link
-                        href={route("settings.bank-accounts.index")}
-                        className={buttonStyles({ variant: "secondary", size: "sm" })}
-                    >
-                        <IconArrowLeft size={18} />
-                        Kembali
-                    </Link>
-                </div>
+                <PageHeader
+                    title={isEdit ? "Edit Rekening Bank" : "Tambah Rekening Bank"}
+                    description="Masukkan detail rekening bank untuk pembayaran transfer."
+                    actions={
+                        <Link
+                            href={route("settings.bank-accounts.index")}
+                            className={buttonStyles({ variant: "secondary", size: "sm" })}
+                        >
+                            <IconArrowLeft size={18} />
+                            {t("common.buttons.back")}
+                        </Link>
+                    }
+                />
 
                 <form
                     onSubmit={handleSubmit}
@@ -126,13 +123,13 @@ export default function BankAccountForm({ bankAccount = null }) {
                             loading={processing}
                         >
                             <IconCheck size={18} />
-                            {isEdit ? "Update" : "Simpan"}
+                            {isEdit ? "Update" : t("common.buttons.save")}
                         </Button>
                         <Link
                             href={route("settings.bank-accounts.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                     </div>
                 </form>

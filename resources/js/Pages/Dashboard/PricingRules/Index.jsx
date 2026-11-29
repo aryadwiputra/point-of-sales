@@ -5,6 +5,7 @@ import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
 import Select from "@/Components/UI/Select";
@@ -16,13 +17,7 @@ import {
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
+import { formatCurrency } from "@/Utils/format";
 
 const discountLabel = (rule) => {
     if (rule.kind === "bundle_price") {
@@ -91,27 +86,24 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
             <Head title="Promo Harga" />
 
             <div className="w-full">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Promo Harga
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Atur diskon dan harga otomatis untuk POS.
-                        </p>
-                    </div>
-                    {can("pricing-rules-create") && (
-                        <Link
-                            href={route("pricing-rules.create")}
-                            className={buttonStyles({
-                                className: "shadow-lg shadow-primary-500/30",
-                            })}
-                        >
-                            <IconCirclePlus size={18} />
-                            Buat Rule
-                        </Link>
-                    )}
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="Promo Harga"
+                    description="Atur diskon dan harga otomatis untuk POS."
+                    actions={
+                        can("pricing-rules-create") && (
+                            <Link
+                                href={route("pricing-rules.create")}
+                                className={buttonStyles({
+                                    className: "shadow-lg shadow-primary-500/30",
+                                })}
+                            >
+                                <IconCirclePlus size={18} />
+                                Buat Rule
+                            </Link>
+                        )
+                    }
+                />
 
                 <div className="mb-4 grid gap-3 md:grid-cols-4">
                     {[
@@ -197,7 +189,7 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                 <Table.Card title="Daftar Rule Pricing">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Rule</Table.Th>
                                 <Table.Th>Target</Table.Th>
                                 <Table.Th>Scope</Table.Th>
@@ -206,12 +198,12 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                 <Table.Th>Priority</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th className="w-28 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {hasData ? (
                                 rules.data.map((rule) => (
-                                    <tr
+                                    <Table.Tr
                                         key={rule.id}
                                         className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                     >
@@ -278,7 +270,7 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty

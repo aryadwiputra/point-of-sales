@@ -12,11 +12,14 @@ import Field from "@/Components/UI/Field";
 import Fieldset from "@/Components/UI/Fieldset";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
+import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Edit() {
     const { roles, user, outlets = [] } = usePage().props;
+    const { t } = useTranslation();
 
     const { data, setData, post, errors, processing } = useForm({
         name: user.name,
@@ -56,19 +59,20 @@ export default function Edit() {
         <>
             <Head title="Edit Pengguna" />
 
-            <div className="mb-6">
-                <Link
-                    href={route("users.index")}
-                    className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3"
-                >
-                    <IconArrowLeft size={16} />
-                    Kembali ke Pengguna
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Pengguna</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                    {user.name} • {user.email}
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Edit Pengguna"
+                description={`${user.name} • ${user.email}`}
+                actions={
+                    <Link
+                        href={route("users.index")}
+                        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
+                    >
+                        <IconArrowLeft size={16} />
+                        Kembali ke Pengguna
+                    </Link>
+                }
+            />
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
@@ -267,7 +271,7 @@ export default function Edit() {
                             href={route("users.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <Button
                             type="submit"
@@ -275,7 +279,7 @@ export default function Edit() {
                             loading={processing}
                         >
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Perubahan"}
+                            {processing ? t("common.buttons.saving") : t("common.buttons.saveChanges")}
                         </Button>
                     </div>
                 </div>
