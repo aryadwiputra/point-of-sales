@@ -34,16 +34,28 @@ class SecureHeaders
 
     private function contentSecurityPolicy(): string
     {
+        $scriptSources = ["'self'", "'unsafe-inline'", "'unsafe-eval'"];
+        $connectSources = ["'self'"];
+
+        if (app()->environment('local')) {
+            $viteOrigins = ['http://127.0.0.1:5173', 'http://localhost:5173'];
+            $scriptSources = array_merge($scriptSources, $viteOrigins);
+            $connectSources = array_merge($connectSources, $viteOrigins, [
+                'ws://127.0.0.1:5173',
+                'ws://localhost:5173',
+            ]);
+        }
+
         $directives = [
             "default-src 'self'",
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'none'",
             "img-src 'self' data: blob:",
-            "font-src 'self' data:",
-            "style-src 'self' 'unsafe-inline'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-            "connect-src 'self'",
+            "font-src 'self' data: https://fonts.gstatic.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            'script-src '.implode(' ', $scriptSources),
+            'connect-src '.implode(' ', $connectSources),
         ];
 
         return implode('; ', $directives);

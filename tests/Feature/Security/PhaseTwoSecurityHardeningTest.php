@@ -96,6 +96,10 @@ class PhaseTwoSecurityHardeningTest extends TestCase
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->assertHeader('X-Frame-Options', 'DENY');
         $response->assertHeader('Content-Security-Policy-Report-Only');
+
+        $csp = $response->headers->get('Content-Security-Policy-Report-Only');
+        $this->assertStringContainsString('https://fonts.googleapis.com', $csp);
+        $this->assertStringContainsString('https://fonts.gstatic.com', $csp);
     }
 
     public function test_hsts_header_is_not_sent_outside_production(): void

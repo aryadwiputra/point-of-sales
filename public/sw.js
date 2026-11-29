@@ -1,7 +1,7 @@
 const CACHE_NAME = 'pos-cache-v2';
 const MASTER_API_PATTERNS = ['/products', '/customers', '/pricing', '/categories', '/warehouses'];
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (_event) => {
     self.skipWaiting();
 });
 
