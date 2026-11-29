@@ -1,0 +1,744 @@
+{
+    "meta": {
+        "title": "Dikasir — Open Source POS for Small Business",
+        "description": "Dikasir — open source point of sale (POS) for small businesses. Multi-warehouse, VAT, loyalty & CRM, WhatsApp gateway, offline mode. Free, GNU AGPL-3.0."
+    },
+    "nav": {
+        "features": "Features",
+        "docs": "Docs",
+        "roadmap": "Roadmap",
+        "contribute": "Contribute",
+        "star": "Star",
+        "login": "Sign in",
+        "getSource": "Get Source",
+        "themeToDark": "Dark mode",
+        "themeToLight": "Light mode",
+        "language": "Change language"
+    },
+    "footer": {
+        "tagline": "Open source POS for Indonesian small businesses — multi-warehouse, tax, offline mode, and an API. Self-hosted, your data stays yours.",
+        "github": "View on GitHub",
+        "columnProduct": "Product",
+        "columnResources": "Resources",
+        "columnCommunity": "Community",
+        "linkFeatures": "Features",
+        "linkWorkflow": "How it works",
+        "linkScreens": "App screenshots",
+        "linkInstall": "Installation",
+        "linkDocs": "Documentation",
+        "linkRoadmap": "Roadmap",
+        "linkContribute": "Contribute",
+        "linkLicense": "AGPL-3.0 License",
+        "linkGithub": "GitHub",
+        "linkBugs": "Report a bug",
+        "linkPrs": "Pull requests",
+        "linkReleases": "Latest releases",
+        "copyright": "© {{year}} Dikasir — Built by Arya Dwi Putra",
+        "meta": "AGPL-3.0 · Self-hosted · Laravel + React"
+    },
+    "hero": {
+        "badge": "Open Source · AGPL-3.0",
+        "title": "The Modern Point of Sale",
+        "titleAccent": "Free & Open Source",
+        "desc": "Dikasir is a complete point of sale for shops, warungs, and growing businesses — multi-warehouse stock, tax, loyalty & CRM, a WhatsApp gateway, and offline mode. Self-hosted, so the data is 100% yours.",
+        "ctaStar": "Star on GitHub",
+        "ctaDemo": "Try the Demo"
+    },
+    "stats": {
+        "stars": "GitHub Stars",
+        "features": "Features",
+        "license": "Open Source",
+        "modules": "Integrated Modules"
+    },
+    "screenshots": {
+        "title": "See It in Action",
+        "desc": "From the daily register to management reports — one app that stays fast and tidy.",
+        "gallery": "Browse the full gallery (33 screenshots)",
+        "dashboard": "Dashboard",
+        "checkout": "POS Checkout",
+        "opname": "Stock Opname",
+        "receivables": "Receivables",
+        "report": "Sales Report"
+    },
+    "features": {
+        "title": "Everything a Real Shop Needs",
+        "desc": "44+ integrated modules — from daily sales to deeper analytics, built for how small businesses actually work.",
+        "cta": "Explore all features",
+        "pos": {
+            "title": "Fast, Simple Checkout",
+            "desc": "Find products by barcode or keyboard, scan with the camera (PWA), hold and resume carts, and check out in seconds."
+        },
+        "payment": {
+            "title": "Multiple Payments",
+            "desc": "Cash, bank transfer, QRIS (Midtrans), Xendit, or pay later as credit — all from one register."
+        },
+        "warehouse": {
+            "title": "Multi-Warehouse",
+            "desc": "Separate stock per warehouse or branch, stock transfers, stock opname, and batch/expiry tracking (FEFO)."
+        },
+        "tax": {
+            "title": "Tax & VAT",
+            "desc": "11% VAT support (exclusive or inclusive), customer tax IDs, and clean tax reports."
+        },
+        "reports": {
+            "title": "Reports & Insight",
+            "desc": "Sales reports, profit and margin, cashier performance, peak hours, and repeat customers."
+        },
+        "receivables": {
+            "title": "Receivables & Payables",
+            "desc": "Track customer credit and supplier bills with aging analysis and partial payments."
+        },
+        "crm": {
+            "title": "CRM & Loyalty",
+            "desc": "Member tiers, loyalty points, vouchers, automatic customer segments, and marketing campaigns."
+        },
+        "whatsapp": {
+            "title": "WhatsApp Gateway",
+            "desc": "Send receipts, credit reminders, and promotions over WhatsApp once the Node service and a device are connected."
+        },
+        "rbac": {
+            "title": "Roles & Audit Log",
+            "desc": "Per-role access (admin/cashier), discount approvals, and a before/after audit trail for every change."
+        },
+        "offline": {
+            "title": "Offline Mode",
+            "desc": "Prepared checkouts queue locally and sync automatically when the connection returns."
+        },
+        "dinein": {
+            "title": "Dine-in QR Menu",
+            "desc": "Guests scan a table QR, browse the menu, place an order, and follow its status until staff process it."
+        },
+        "api": {
+            "title": "API & Integrations",
+            "desc": "Authenticated API for master data, POS, checkout, shifts, transactions, and offline sync."
+        }
+    },
+    "workflow": {
+        "title": "How Dikasir Works",
+        "desc": "One flow from setup to reports — check whether it matches how you already operate before you commit.",
+        "resultLabel": "Result",
+        "setup": {
+            "title": "Set up once",
+            "desc": "The /setup wizard creates the admin account, store profile, categories, and main warehouse.",
+            "result": "System ready to use"
+        },
+        "stock": {
+            "title": "Load products & stock",
+            "desc": "Products with barcode/SKU and tax, suppliers, then purchase orders and goods receiving into the warehouse.",
+            "result": "Stock per warehouse filled"
+        },
+        "sell": {
+            "title": "Open a shift & sell",
+            "desc": "The cashier opens a shift with a starting cash amount, scans barcodes or the camera, discounts need approval, payment from cash to QRIS.",
+            "result": "Transactions recorded"
+        },
+        "lock": {
+            "title": "Stock and cash lock in",
+            "desc": "Warehouse stock drops and the global total stays in sync, receipts print or go out on WhatsApp, credit enters aging.",
+            "result": "Stock and cash figures valid"
+        },
+        "report": {
+            "title": "Close the shift & read reports",
+            "desc": "Cash count with variance, sales, profit, cashier performance, CRM, and automatic reorder suggestions.",
+            "result": "Basis for tomorrow's decisions"
+        },
+        "fitsTitle": "A good fit if",
+        "fits": [
+            "You sell physical stock — a warung, shop, or minimarket.",
+            "You need separate stock per branch or warehouse.",
+            "You charge VAT or need invoices and tax reports.",
+            "You want to own the data and can self-host PHP + MySQL."
+        ],
+        "doesNotFitTitle": "Not a fit if",
+        "doesNotFit": [
+            "You want a ready-made SaaS with no server to manage.",
+            "You need full marketplace or accounting integrations.",
+            "You run a service business with no stock and no register.",
+            "You need online payment for dine-in — today only pay at the counter."
+        ],
+        "detailPrefix": "Need technical details?",
+        "detailDocs": "Read the docs",
+        "detailOr": "or",
+        "detailFeatures": "browse every feature"
+    },
+    "tech": {
+        "title": "A Modern Tech Stack",
+        "desc": "Built on proven, fast technology that is easy to extend"
+    },
+    "install": {
+        "title": "Installed in Minutes",
+        "desc": "Clone, install, then open the setup wizard to create the admin account, store profile, categories, and main warehouse.",
+        "docs": "Read the full documentation"
+    },
+    "demo": {
+        "title": "Want to Try It?",
+        "desc": "To try the app, run a local install and finish the setup wizard. The main seeder creates no demo accounts or sample data.",
+        "cta": "Start Setup"
+    },
+    "faq": {
+        "title": "Frequently Asked",
+        "free": {
+            "q": "Is Dikasir really free?",
+            "a": "Yes. Dikasir is released under GNU AGPL-3.0, so you are free to use, modify, and distribute it. Hosting, hardware, payment gateway fees, and third-party services remain your responsibility."
+        },
+        "branches": {
+            "q": "Can it run a multi-branch business?",
+            "a": "Yes. Dikasir supports multiple warehouses with separate stock per warehouse or branch, stock transfers between them, and per-warehouse reports."
+        },
+        "offline": {
+            "q": "What if the internet goes down?",
+            "a": "Prepared checkouts queue locally and sync automatically when the connection returns. Adding new products to the cart while offline still has limits because the cart lives on the server."
+        },
+        "install": {
+            "q": "What is needed to install it?",
+            "a": "PHP 8.3+, MySQL/MariaDB, Composer, Node.js 18+, and npm. For the WhatsApp gateway, have Chrome/Chromium and a separate Node service ready. The getting-started guide covers it all."
+        },
+        "contribute": {
+            "q": "How do I contribute?",
+            "a": "Fork the repository, branch from development (feature/name), then open a pull request against development. Make sure php artisan test passes before submitting."
+        }
+    },
+    "cta": {
+        "title": "Ready to Run Your Business on Dikasir?",
+        "desc": "Free to use and modify under AGPL-3.0, with your data staying on your own infrastructure.",
+        "star": "Star on GitHub",
+        "demo": "Try the Demo"
+    },
+    "pages": {
+        "features": {
+            "seoTitle": "Full Feature Set — Dikasir",
+            "seoDesc": "Cashier, multi-warehouse inventory, purchasing, receivables, CRM, reports, and API — every Dikasir module you can use today.",
+            "badge": "Features",
+            "title": "A Complete Feature Set for Real Businesses",
+            "desc": "Integrated features from daily checkout to advanced analytics — free to use and open source under the AGPL-3.0 license.",
+            "ctaTitle": "Need a feature that isn't here?",
+            "ctaDesc": "Because it's open source, new features can come from anyone — including you.",
+            "ctaButton": "Suggest a feature on GitHub",
+            "modules": [
+                {
+                    "key": "pos",
+                    "title": "POS & Transactions",
+                    "desc": "The heart of Dikasir — a cashier that is fast, flexible, and dependable every day.",
+                    "items": [
+                        "Product search by barcode or keyword",
+                        "Barcode scanning with the camera (PWA)",
+                        "Multi-item cart with hold & resume",
+                        "Multi-method checkout: cash, transfer, Midtrans, Xendit, pay later",
+                        "Multi-unit products (pcs, box, kg, carton) with stock conversion",
+                        "Promotion engine: discounts, qty breaks, bundles, buy-x-get-y",
+                        "Discount approval workflow",
+                        "Thermal receipt printing 58/80mm (WebUSB)",
+                        "Offline checkout — prepared transactions are queued and synced when back online"
+                    ]
+                },
+                {
+                    "key": "inventory",
+                    "title": "Inventory & Multi-Warehouse",
+                    "desc": "Full control over stock in every warehouse and branch.",
+                    "items": [
+                        "Products, categories, and barcodes",
+                        "Separate stock per warehouse/branch",
+                        "Stock transfers between warehouses (draft → send → receive)",
+                        "Stock opname per warehouse",
+                        "Complete stock movement history",
+                        "Batch & expiry date tracking (FEFO)",
+                        "Composite products / kits",
+                        "Reorder point + automatic PO suggestions",
+                        "Low stock notifications"
+                    ]
+                },
+                {
+                    "key": "purchasing",
+                    "title": "Purchasing & Suppliers",
+                    "desc": "A tidy procurement chain from PO to supplier payables.",
+                    "items": [
+                        "Purchase Orders (draft → ordered → partial → completed)",
+                        "Goods receiving with batch input",
+                        "Supplier returns",
+                        "Supplier records",
+                        "Supplier payables with aging analysis"
+                    ]
+                },
+                {
+                    "key": "finance",
+                    "title": "Finance & Receivables",
+                    "desc": "Cash flow under control — receivables, payables, and tax in one place.",
+                    "items": [
+                        "Customer receivables with partial payments",
+                        "Aging analysis + collection notes",
+                        "Supplier payables & payments",
+                        "11% VAT (exclusive/inclusive) & tax ID data",
+                        "Customer portal: customers view invoices & pay online"
+                    ]
+                },
+                {
+                    "key": "crm",
+                    "title": "CRM & Loyalty",
+                    "desc": "Grow the business with customers who come back.",
+                    "items": [
+                        "Customer management with Indonesian regions",
+                        "Member tiers (regular, silver, gold, platinum)",
+                        "Loyalty points (earn & redeem)",
+                        "Customer vouchers",
+                        "Automatic segmentation (manual & rule-based)",
+                        "Campaign automation: reminders & promos",
+                        "WhatsApp gateway: receipts, reminders, and automatic promos"
+                    ]
+                },
+                {
+                    "key": "reports",
+                    "title": "Reports & Insights",
+                    "desc": "Business decisions based on data, not gut feeling.",
+                    "items": [
+                        "Sales reports with filters & summaries",
+                        "Profit & margin analysis reports",
+                        "Advanced insights: peak hours, cashier performance, repeat customers",
+                        "PDF invoices, receipts (80/58mm), shipping labels",
+                        "PDF receivables & payables",
+                        "Excel export (products, customers, transactions)"
+                    ]
+                },
+                {
+                    "key": "admin",
+                    "title": "Admin & Security",
+                    "desc": "Who can access what, and who changed what — always clear.",
+                    "items": [
+                        "Full RBAC: users, roles, permissions",
+                        "Audit log with before/after snapshots",
+                        "Step-up authentication for sensitive actions",
+                        "Product & customer import from Excel",
+                        "Centralized app versioning (APP_VERSION)",
+                        "Cashier shift management"
+                    ]
+                },
+                {
+                    "key": "payments",
+                    "title": "Payments & Settings",
+                    "desc": "Accept whatever payment method your customers use.",
+                    "items": [
+                        "Payment gateways: Midtrans & Xendit",
+                        "Bank accounts for manual transfers",
+                        "Multiple price lists per customer group",
+                        "Sales targets & store profile",
+                        "Printer & tax settings",
+                        "Multi-language: Indonesian & English"
+                    ]
+                },
+                {
+                    "key": "dinein",
+                    "title": "Dine-in QR & Self-Order",
+                    "desc": "Customers open the menu from a table QR, place an order, and follow its status.",
+                    "items": [
+                        "Table areas and floor plans",
+                        "Unique QR code per table",
+                        "Public menu and customer cart",
+                        "Order status with polling",
+                        "Staff can accept or reject orders",
+                        "Payments currently go through the cashier"
+                    ]
+                },
+                {
+                    "key": "api",
+                    "title": "API & Integrations",
+                    "desc": "Authenticated endpoints for app integrations, devices, and POS sync.",
+                    "items": [
+                        "Sanctum-based auth tokens",
+                        "Master data for products, customers, categories, warehouses, and suppliers",
+                        "Cart, shift, checkout, transactions, and offline sync",
+                        "Ability protection matching user permissions",
+                        "API documentation available via Scramble"
+                    ]
+                }
+            ]
+        },
+        "docs": {
+            "seoTitle": "Documentation — Dikasir",
+            "seoDesc": "Installation, configuration, architecture, and per-module Dikasir docs — always in sync with the code on GitHub.",
+            "badge": "Documentation",
+            "title": "Complete Documentation",
+            "desc": "Every guide lives in the GitHub repository — always current and evolving with the code.",
+            "ctaTitle": "Something unclear in the docs?",
+            "ctaDesc": "The docs are open source too — fix them and open a PR, or ask in GitHub Discussions.",
+            "ctaGithub": "See all docs on GitHub",
+            "ctaDiscuss": "Ask in Discussions",
+            "categories": [
+                {
+                    "title": "Getting Started",
+                    "docs": [
+                        {
+                            "file": "getting-started.md",
+                            "title": "Getting Started",
+                            "desc": "A full setup walkthrough, from zero to logging in and opening the dashboard."
+                        },
+                        {
+                            "file": "configuration.md",
+                            "title": "Configuration",
+                            "desc": "Environment, payment gateways, tax, thermal printers, and WhatsApp."
+                        },
+                        {
+                            "file": "architecture-overview.md",
+                            "title": "Architecture",
+                            "desc": "Code structure, service layer, middleware, and the Node service."
+                        },
+                        {
+                            "file": "feature-index.md",
+                            "title": "Feature Index",
+                            "desc": "Every feature, its documentation, and implementation status."
+                        },
+                        {
+                            "file": "CHANGELOG.md",
+                            "title": "Changelog",
+                            "desc": "Release history up to the latest version."
+                        }
+                    ]
+                },
+                {
+                    "title": "POS & Transactions",
+                    "docs": [
+                        {
+                            "file": "features/pos-transactions.md",
+                            "title": "POS Transactions",
+                            "desc": "Cart flow, checkout, hold/resume, and multi-payment."
+                        },
+                        {
+                            "file": "features/cashier-shifts.md",
+                            "title": "Cashier Shifts",
+                            "desc": "Open/close shifts and cash reconciliation per shift."
+                        },
+                        {
+                            "file": "features/sales-returns.md",
+                            "title": "Sales Returns",
+                            "desc": "Returning items from completed transactions."
+                        },
+                        {
+                            "file": "features/mobile-pos.md",
+                            "title": "Mobile POS (PWA)",
+                            "desc": "Run the cashier from a phone — installable and offline-ready."
+                        },
+                        {
+                            "file": "features/offline-mode.md",
+                            "title": "Offline Mode",
+                            "desc": "Limits, transaction queue, and offline sync."
+                        },
+                        {
+                            "file": "features/thermal-printer.md",
+                            "title": "Thermal Printer",
+                            "desc": "Print 58/80mm receipts via WebUSB."
+                        },
+                        {
+                            "file": "features/dine-in.md",
+                            "title": "Dine-in QR Menu",
+                            "desc": "QR menu, self-order, floor plan, and order status."
+                        },
+                        {
+                            "file": "features/api-integration.md",
+                            "title": "API & Integrations",
+                            "desc": "Auth, POS endpoints, master data, and API documentation."
+                        }
+                    ]
+                },
+                {
+                    "title": "Inventory & Warehouse",
+                    "docs": [
+                        {
+                            "file": "features/inventory-stock.md",
+                            "title": "Inventory & Stock",
+                            "desc": "Products, categories, stock opname, and stock movements."
+                        },
+                        {
+                            "file": "features/multi-warehouse.md",
+                            "title": "Multi-Warehouse",
+                            "desc": "Per-warehouse stock and transfers between warehouses."
+                        },
+                        {
+                            "file": "features/unit-conversion.md",
+                            "title": "Multi-Unit",
+                            "desc": "Product unit conversion (pcs, box, kg, carton)."
+                        }
+                    ]
+                },
+                {
+                    "title": "Purchasing & Finance",
+                    "docs": [
+                        {
+                            "file": "features/purchasing-chain.md",
+                            "title": "Purchasing Chain",
+                            "desc": "Purchase orders, goods receiving, and supplier returns."
+                        },
+                        {
+                            "file": "features/payables-suppliers.md",
+                            "title": "Suppliers & Payables",
+                            "desc": "Managing suppliers and what you owe."
+                        },
+                        {
+                            "file": "features/receivables.md",
+                            "title": "Receivables",
+                            "desc": "Customer receivables and partial payments."
+                        },
+                        {
+                            "file": "features/tax-management.md",
+                            "title": "Tax Management",
+                            "desc": "VAT, tax IDs, and business registration numbers."
+                        },
+                        {
+                            "file": "features/customer-portal.md",
+                            "title": "Customer Portal",
+                            "desc": "Self-service portal: view invoices and pay online."
+                        }
+                    ]
+                },
+                {
+                    "title": "CRM & Loyalty",
+                    "docs": [
+                        {
+                            "file": "features/crm-segments.md",
+                            "title": "Segments & Campaigns",
+                            "desc": "Automatic segmentation and marketing campaigns."
+                        },
+                        {
+                            "file": "features/member-management.md",
+                            "title": "Member Management",
+                            "desc": "Member tiers and loyalty points."
+                        },
+                        {
+                            "file": "features/promotions-loyalty.md",
+                            "title": "Promos & Loyalty",
+                            "desc": "Pricing rules, vouchers, and loyalty programs."
+                        }
+                    ]
+                },
+                {
+                    "title": "Admin & Tools",
+                    "docs": [
+                        {
+                            "file": "features/rbac-users-roles.md",
+                            "title": "RBAC",
+                            "desc": "Users, roles, and permissions."
+                        },
+                        {
+                            "file": "features/audit-logs.md",
+                            "title": "Audit Log",
+                            "desc": "Before/after change trails."
+                        },
+                        {
+                            "file": "features/settings-payments.md",
+                            "title": "Payment Settings",
+                            "desc": "Midtrans, Xendit, and bank accounts."
+                        },
+                        {
+                            "file": "features/import-export.md",
+                            "title": "Import/Export",
+                            "desc": "Products & customers via Excel."
+                        },
+                        {
+                            "file": "features/reports-documents.md",
+                            "title": "Reports & Documents",
+                            "desc": "Reports and PDF documents."
+                        },
+                        {
+                            "file": "features/whatsapp-gateway.md",
+                            "title": "WhatsApp Gateway",
+                            "desc": "whatsapp-web.js integration."
+                        },
+                        {
+                            "file": "features/discount-approval.md",
+                            "title": "Discount Approval",
+                            "desc": "Discount approvals, permissions, and audit trails."
+                        },
+                        {
+                            "file": "features/app-versioning.md",
+                            "title": "App Versioning",
+                            "desc": "APP_VERSION, the UI, and the release policy."
+                        }
+                    ]
+                }
+            ]
+        },
+        "roadmap": {
+            "seoTitle": "Roadmap — Dikasir",
+            "seoDesc": "Dikasir release history and where the project is heading next, shaped together with the open source community.",
+            "badge": "Roadmap",
+            "title": "The Dikasir Journey",
+            "desc": "From a simple cashier to a complete POS ecosystem — and still growing with the community.",
+            "directionsTitle": "Where We're Heading",
+            "directionsDesc": "Priorities are shaped with the community — from user and contributor feedback.",
+            "directions": [
+                {
+                    "title": "A deeper mobile experience",
+                    "desc": "Offline refinements: conflict handling, retry queue, observability, and broader master-data support."
+                },
+                {
+                    "title": "Ecosystem integrations",
+                    "desc": "More payment gateways & shipping couriers, accounting connectors, and e-commerce integrations."
+                },
+                {
+                    "title": "Developer ecosystem",
+                    "desc": "Expanding the existing API docs, themes/plugins, and tooling that makes contributing easier."
+                }
+            ],
+            "ctaTitle": "The roadmap is shaped by the community",
+            "ctaDesc": "Have a feature idea? Found a bug? Want to pick up one of the directions above? It all starts on GitHub.",
+            "ctaIssue": "Open an Issue / Idea",
+            "ctaContribute": "Start contributing",
+            "releases": [
+                {
+                    "tag": "Major revamp",
+                    "items": [
+                        "Modern, responsive UI redesign",
+                        "33 screenshots documenting every module",
+                        "Service layer architecture foundation"
+                    ]
+                },
+                {
+                    "tag": "Communication",
+                    "items": [
+                        "WhatsApp gateway via whatsapp-web.js",
+                        "Centralized app versioning (APP_VERSION)",
+                        "Low stock & aging notifications"
+                    ]
+                },
+                {
+                    "tag": "Stack upgrade",
+                    "items": [
+                        "Laravel 12 → 13 upgrade",
+                        "Inertia v3 + React 19",
+                        "Multi-language (Indonesian & English)"
+                    ]
+                },
+                {
+                    "tag": "POS hardening",
+                    "items": [
+                        "Cart and shift handling fixes",
+                        "Per-warehouse stock fallback",
+                        "Complete per-module documentation"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Maintenance and polish release",
+                        "CI/CD pipeline (build + auto-deploy)",
+                        "New landing page and public site",
+                        "Customer portal and invoice PDF fixes"
+                    ]
+                },
+                {
+                    "tag": "Dine-in QR",
+                    "items": [
+                        "QR menu and customer self-order",
+                        "Area and table floor plans",
+                        "Public order status and staff accept/reject flow"
+                    ]
+                },
+                {
+                    "tag": "Onboarding",
+                    "items": [
+                        "First-install setup wizard",
+                        "Unified local development command"
+                    ]
+                },
+                {
+                    "tag": "Guided Tour",
+                    "items": [
+                        "Guided tour for new users"
+                    ]
+                },
+                {
+                    "tag": "Setup Checklist",
+                    "items": [
+                        "Tour replay and app setup checklist"
+                    ]
+                },
+                {
+                    "tag": "Offline & QRIS",
+                    "items": [
+                        "Offline transaction sync and dynamic QRIS"
+                    ]
+                },
+                {
+                    "tag": "Cashier Operations",
+                    "items": [
+                        "Shift cash movements, X/Z reports, and order types"
+                    ]
+                },
+                {
+                    "tag": "Printing",
+                    "items": [
+                        "Auto-print and ESC/POS over WebUSB"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Walk-in checkout and documentation fixes"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Tour and replay behavior fixes"
+                    ]
+                },
+                {
+                    "tag": "Maintenance",
+                    "items": [
+                        "Setup wizard and first-run flow stabilization"
+                    ]
+                },
+                {
+                    "tag": "Current release",
+                    "items": [
+                        "Reuse warehouse seeded by the setup wizard",
+                        "Setup wizard form submission fixes"
+                    ]
+                }
+            ]
+        },
+        "contribute": {
+            "seoTitle": "Contributing — Dikasir",
+            "seoDesc": "How to contribute to Dikasir: git workflow, dev environment setup, testing, and the pull request checklist.",
+            "badge": "Contributing",
+            "title": "Help Dikasir Grow",
+            "desc": "Open source lives on contributors — bug reports, code fixes, documentation, or just ideas. All are welcome!",
+            "gitTitle": "Git Workflow",
+            "tableBranch": "Branch",
+            "tablePurpose": "Purpose",
+            "gitRows": [
+                {
+                    "desc": "Production. Only from release merges"
+                },
+                {
+                    "desc": "Integration. Every feature branch merges here"
+                },
+                {
+                    "desc": "New feature work. Branch from development, PR to development"
+                },
+                {
+                    "desc": "Hotfix. Branch from main, PR to main + development"
+                },
+                {
+                    "desc": "Release candidate. From development, merge to main + tag"
+                }
+            ],
+            "devTitle": "Dev Environment Setup",
+            "setupCommands": "git clone https://github.com/aryadwiputra/point-of-sales\ncd point-of-sales\ncp .env.example .env\ncomposer install && npm install\nphp artisan key:generate\nphp artisan migrate --seed\nphp artisan storage:link\n\n# Run in 2 terminals\nnpm run dev\nphp artisan serve",
+            "setupNote": "Sample data (products, transactions, users) is included via <c>migrate --seed</c>. Default accounts: <c>arya@gmail.com</c> (admin) and <c>cashier@gmail.com</c> (cashier), password: <c>password</c>.",
+            "testTitle": "Testing",
+            "testDesc": "The automated tests run on in-memory SQLite — no MySQL needed to run them.",
+            "pintDesc": "Automatic PHP formatting following Laravel standards.",
+            "testTip": "💡 When writing product tests, set <c>tax_rate=0</c> so VAT does not change the grand total.",
+            "prTitle": "Pull Request Checklist",
+            "checklist": [
+                "Run php artisan test — make sure everything passes",
+                "Run vendor/bin/pint to format the code",
+                "Write a clear PR description (what & why)",
+                "Reference the issue you worked on (fixes #123)",
+                "Include before/after screenshots for UI changes"
+            ],
+            "ctaTitle": "Ready to Contribute?",
+            "ctaDesc": "Start with an issue labeled \"good first issue\" — or read the full guide in CONTRIBUTING.md.",
+            "ctaGood": "Find a Good First Issue",
+            "ctaRead": "Read CONTRIBUTING.md"
+        }
+    }
+}

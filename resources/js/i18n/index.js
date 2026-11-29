@@ -4,10 +4,12 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 
 import id from './locales/id.json';
 import en from './locales/en.json';
+import landingId from './locales/landing-id.json';
+import landingEn from './locales/landing-en.json';
 
 const resources = {
-    id: { translation: id },
-    en: { translation: en },
+    id: { translation: id, landing: landingId },
+    en: { translation: en, landing: landingEn },
 };
 
 i18n
@@ -17,11 +19,14 @@ i18n
         resources,
         fallbackLng: 'id',
         supportedLngs: ['id', 'en'],
+        ns: ['translation', 'landing'],
+        defaultNS: 'translation',
         interpolation: {
             escapeValue: false,
         },
         detection: {
-            order: ['localStorage', 'navigator'],
+            order: ['querystring', 'localStorage', 'navigator'],
+            lookupQuerystring: 'lang',
             caches: ['localStorage'],
         },
     });
