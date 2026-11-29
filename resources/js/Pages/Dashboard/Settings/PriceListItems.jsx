@@ -63,7 +63,7 @@ export default function PriceListItems({ priceList, products }) {
                         inputClassName="h-11"
                     />
                     {search && filtered.filter(p => !existingProductIds.includes(p.id)).slice(0, 10).map(p => (
-                        <Button key={p.id} type="button" variant="ghost" fullWidth onClick={() => addPrice(p)} className="!h-auto justify-between px-4 py-3 hover:bg-slate-50">
+                        <Button key={p.id} type="button" variant="ghost" fullWidth onClick={() => addPrice(p)} className="!h-auto justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800">
                             <span>{p.title} <span className="text-slate-400">({p.sku || "-"})</span></span>
                             <span className="text-primary-500 font-medium">{formatNumber(p.sell_price)}</span>
                         </Button>

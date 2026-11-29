@@ -31,7 +31,7 @@ export default function PosOrderDetails({
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">
                         Bayar Belakangan (Nota Barang)
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                         Tidak perlu bayar sekarang, catat sebagai piutang.
                     </p>
                 </div>

@@ -63,7 +63,7 @@ export default function SplitBillModal({ show, bill, onClose }) {
                                 <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
                                     {item.product?.title ?? "Produk"}
                                 </span>
-                                <span className="block text-xs text-slate-500">
+                                <span className="block text-xs text-slate-500 dark:text-slate-400">
                                     {item.qty} × {formatCurrency(item.price)}
                                 </span>
                             </span>
@@ -76,7 +76,7 @@ export default function SplitBillModal({ show, bill, onClose }) {
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
-                <span className="text-sm text-slate-500">Total pilihan</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">Total pilihan</span>
                 <span className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(total)}</span>
             </div>
 

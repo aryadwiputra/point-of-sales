@@ -134,11 +134,11 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                                         <div className="space-y-3">
                                             {agingData.aging_summary?.map((bucket) => {
                                                 const bucketColors = {
-                                                    current: "bg-success-100 text-success-700",
-                                                    "0-30": "bg-success-100 text-success-700",
-                                                    "31-60": "bg-warning-100 text-warning-700",
-                                                    "61-90": "bg-orange-100 text-orange-700",
-                                                    "90+": "bg-danger-100 text-danger-700",
+                                                    current: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
+                                                    "0-30": "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
+                                                    "31-60": "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-300",
+                                                    "61-90": "bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-300",
+                                                    "90+": "bg-danger-100 text-danger-700 dark:bg-danger-950/30 dark:text-danger-300",
                                                 };
                                                 const bucketLabels = {
                                                     current: "Belum Jatuh Tempo",
@@ -149,7 +149,7 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                                                 };
                                                 return (
                                                     <div key={bucket.bucket} className="flex items-center justify-between">
-                                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${bucketColors[bucket.bucket] || "bg-slate-100 text-slate-700"}`}>
+                                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${bucketColors[bucket.bucket] || "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"}`}>
                                                             {bucketLabels[bucket.bucket] || bucket.bucket}
                                                         </span>
                                                         <div className="text-right">

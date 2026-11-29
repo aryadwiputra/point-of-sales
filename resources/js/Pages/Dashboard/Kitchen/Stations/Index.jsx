@@ -24,18 +24,18 @@ import { useTranslation } from "react-i18next";
 
 function Checklist({ items, selected, onToggle, emptyLabel }) {
     if (items.length === 0) {
-        return <p className="text-sm text-slate-500">{emptyLabel}</p>;
+        return <p className="text-sm text-slate-500 dark:text-slate-400">{emptyLabel}</p>;
     }
 
     return (
-        <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
+        <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-700">
             {items.map((item) => (
-                <label key={item.id} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-slate-50">
+                <label key={item.id} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">
                     <Checkbox
                         checked={selected.includes(item.id)}
                         onChange={() => onToggle(item.id)}
                     />
-                    <span className="text-slate-700">{item.label}</span>
+                    <span className="text-slate-700 dark:text-slate-300">{item.label}</span>
                 </label>
             ))}
         </div>
@@ -203,8 +203,8 @@ export default function Index({
                                 onClick={toggleKitchen}
                                 className={`font-semibold ${
                                     kitchenEnabled
-                                        ? "border-success-300 bg-success-50 text-success-800"
-                                        : "bg-slate-100 text-slate-700"
+                                        ? "border-success-300 bg-success-50 text-success-800 dark:border-success-800 dark:bg-success-950/40 dark:text-success-300"
+                                        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                 }`}
                             >
                                 Kitchen display: {kitchenEnabled ? "Aktif" : "Nonaktif"}
@@ -217,7 +217,7 @@ export default function Index({
                     }
                 />
 
-                <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <Field label="Outlet" className="w-64">
                         <Select
                             value={defaultOutletId ?? ""}
@@ -236,17 +236,17 @@ export default function Index({
                 </div>
 
                 {unmappedCategories.length > 0 ? (
-                    <div className="rounded-xl border border-warning-200 bg-warning-50 p-4">
+                    <div className="rounded-xl border border-warning-200 bg-warning-50 p-4 dark:border-warning-900 dark:bg-warning-950/30">
                         <div className="flex items-start gap-2">
-                            <IconAlertTriangle size={18} strokeWidth={1.8} className="mt-0.5 text-warning-700" />
+                            <IconAlertTriangle size={18} strokeWidth={1.8} className="mt-0.5 text-warning-700 dark:text-warning-400" />
                             <div>
-                                <p className="text-sm font-semibold text-warning-900">
+                                <p className="text-sm font-semibold text-warning-900 dark:text-warning-200">
                                     Kategori belum dipetakan di outlet ini
                                 </p>
-                                <p className="mt-1 text-sm text-warning-800">
+                                <p className="mt-1 text-sm text-warning-800 dark:text-warning-300">
                                     {unmappedCategories.map((category) => category.name).join(", ")}
                                 </p>
-                                <p className="mt-1 text-xs text-warning-700">
+                                <p className="mt-1 text-xs text-warning-700 dark:text-warning-400">
                                     Produk aktif pada kategori ini tidak akan muncul di KDS sampai dipetakan.
                                 </p>
                             </div>
@@ -273,21 +273,21 @@ export default function Index({
                             stations.map((station) => (
                                 <Table.Tr key={station.id}>
                                     <Table.Td>
-                                        <div className="flex items-center gap-2 font-semibold text-slate-900">
+                                        <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
                                             <IconToolsKitchen2 size={16} strokeWidth={1.8} className="text-primary-600" />
                                             {station.name}
                                         </div>
-                                        <p className="mt-0.5 text-xs text-slate-500">Urutan {station.sort_order}</p>
+                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Urutan {station.sort_order}</p>
                                     </Table.Td>
-                                    <Table.Td className="text-slate-700">{station.category_ids?.length ?? 0}</Table.Td>
-                                    <Table.Td className="text-slate-700">{station.user_ids?.length ?? 0}</Table.Td>
-                                    <Table.Td className="text-slate-700">{station.product_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td className="text-slate-700 dark:text-slate-300">{station.category_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td className="text-slate-700 dark:text-slate-300">{station.user_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td className="text-slate-700 dark:text-slate-300">{station.product_ids?.length ?? 0}</Table.Td>
                                     <Table.Td>
                                         <span
                                             className={`rounded-full px-2 py-1 text-xs font-semibold ${
                                                 station.is_active
-                                                    ? "bg-success-50 text-success-700"
-                                                    : "bg-slate-100 text-slate-600"
+                                                    ? "bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-400"
+                                                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                                             }`}
                                         >
                                             {station.is_active ? "Aktif" : "Nonaktif"}
@@ -424,7 +424,7 @@ export default function Index({
                         </p>
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
                         <Button variant="secondary" onClick={closeModal}>
                             {t("common.buttons.cancel")}
                         </Button>

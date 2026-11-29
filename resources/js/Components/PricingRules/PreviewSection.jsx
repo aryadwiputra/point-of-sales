@@ -25,7 +25,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                 <div className="space-y-4">
                     <div className="grid gap-3 md:grid-cols-3">
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Base subtotal
                             </p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
@@ -33,7 +33,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Promo discount
                             </p>
                             <p className="mt-1 text-lg font-semibold text-rose-600 dark:text-rose-300">
@@ -41,7 +41,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 After promo
                             </p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">

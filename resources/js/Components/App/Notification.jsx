@@ -19,15 +19,15 @@ const mapItems = (items) =>
         type: item.type || "stock",
         icon:
             item.type === "receivable" ? (
-                <span className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300 flex items-center justify-center">
                     <IconReceipt size={18} />
                 </span>
             ) : item.type === "payable" ? (
-                <span className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 flex items-center justify-center">
                     <IconCurrencyDollar size={18} />
                 </span>
             ) : (
-                <span className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300 flex items-center justify-center">
                     <IconPackage size={18} />
                 </span>
             ),
@@ -162,7 +162,7 @@ export default function Notification() {
                             <div className="font-semibold text-sm md:text-base text-gray-700 dark:text-gray-200">
                                 {item.title}
                             </div>
-                            <div className="text-gray-500 text-xs md:text-sm">
+                            <div className="text-gray-500 dark:text-gray-400 text-xs md:text-sm">
                                 {item.subtitle} {item.time && `• ${item.time}`}
                             </div>
                         </div>

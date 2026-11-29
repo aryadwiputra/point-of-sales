@@ -209,7 +209,7 @@ export default function ProductPricingSection({
                         </label>
                     </div>
                     {errors.tax_type && (
-                        <p className="text-xs text-danger-500 mt-1">
+                        <p className="text-xs text-danger-500 dark:text-danger-400 mt-1">
                             {errors.tax_type}
                         </p>
                     )}

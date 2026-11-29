@@ -179,38 +179,38 @@ export default function Index({
                 <StationTabs stations={stations} selectedStationId={stationId} onSelect={setStationId} />
 
                 {!boardEnabled ? (
-                    <div className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800">
+                    <div className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/30 dark:text-warning-300">
                         Kitchen display sedang dinonaktifkan. Tiket baru tidak dibuat sampai admin mengaktifkannya kembali.
                     </div>
                 ) : null}
 
                 {error ? (
-                    <div className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
+                    <div className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800 dark:border-danger-900 dark:bg-danger-950/30 dark:text-danger-300">
                         {error}
                     </div>
                 ) : null}
 
                 {stations.length === 0 ? (
-                    <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-                        <IconToolsKitchen2 size={36} strokeWidth={1.5} className="mx-auto text-slate-400" />
-                        <p className="mt-3 font-semibold text-slate-800">Belum ada station dapur.</p>
-                        <p className="text-sm text-slate-600">
+                    <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
+                        <IconToolsKitchen2 size={36} strokeWidth={1.5} className="mx-auto text-slate-400 dark:text-slate-500" />
+                        <p className="mt-3 font-semibold text-slate-800 dark:text-slate-200">Belum ada station dapur.</p>
+                        <p className="text-sm text-slate-600 dark:text-slate-400">
                             Hubungi admin untuk memetakan kategori menu ke station dapur.
                         </p>
                     </div>
                 ) : (
                     <div className="grid gap-4 lg:grid-cols-3">
                         {COLUMNS.map((column) => (
-                            <section key={column.key} className="rounded-xl bg-slate-100 p-3">
-                                <h2 className="flex items-center justify-between text-sm font-bold uppercase tracking-wide text-slate-700">
+                            <section key={column.key} className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800/60">
+                                <h2 className="flex items-center justify-between text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
                                     {column.title}
-                                    <span className="rounded-full bg-white px-2 py-0.5 text-xs text-slate-600">
+                                    <span className="rounded-full bg-white px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">
                                         {grouped[column.key].length}
                                     </span>
                                 </h2>
                                 <div className="mt-3 space-y-3">
                                     {loading && grouped[column.key].length === 0 ? (
-                                        <p className="text-sm text-slate-500">Memuat...</p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Memuat...</p>
                                     ) : null}
                                     {grouped[column.key].map((ticket) => (
                                         <TicketCard

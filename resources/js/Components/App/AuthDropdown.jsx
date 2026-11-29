@@ -41,7 +41,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                                 className="w-10 h-10 rounded-full object-cover"
                             />
                         ) : (
-                            <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold">
+                            <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300 flex items-center justify-center font-semibold">
                                 {userInitial}
                             </div>
                         )}
@@ -98,7 +98,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                                 className="w-10 h-10 rounded-full object-cover"
                             />
                         ) : (
-                            <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold">
+                            <div className="w-10 h-10 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300 flex items-center justify-center font-semibold">
                                 {userInitial}
                             </div>
                         )}

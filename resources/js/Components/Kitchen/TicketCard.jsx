@@ -101,18 +101,18 @@ export default function TicketCard({
     const orderLabel = ticket.table_label || ORDER_TYPE_LABELS[ticket.order_type] || ticket.order_type;
 
     return (
-        <article className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <article className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <header className="flex items-start justify-between gap-2">
                 <div>
-                    <p className="text-lg font-bold text-slate-900">#{ticket.id}</p>
-                    <p className="text-sm font-medium text-slate-700">{orderLabel}</p>
+                    <p className="text-lg font-bold text-slate-900 dark:text-white">#{ticket.id}</p>
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{orderLabel}</p>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
+                <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     {ticket.station?.name}
                 </span>
             </header>
 
-            <div className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+            <div className="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                 <IconClock size={14} strokeWidth={1.8} />
                 <span>{elapsedLabel(ticket.placed_at, now)}</span>
             </div>
@@ -123,22 +123,22 @@ export default function TicketCard({
                         key={item.id}
                         className={`rounded-lg border p-2 ${
                             item.status === "ready"
-                                ? "border-success-200 bg-success-50"
+                                ? "border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/30"
                                 : item.status === "cooking"
-                                  ? "border-warning-200 bg-warning-50"
-                                  : "border-slate-200 bg-slate-50"
+                                  ? "border-warning-200 bg-warning-50 dark:border-warning-900 dark:bg-warning-950/30"
+                                  : "border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
                         }`}
                     >
                         <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900">
-                                    <span className="text-primary-700">{item.qty}x</span> {item.product_name}
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                    <span className="text-primary-700 dark:text-primary-300">{item.qty}x</span> {item.product_name}
                                 </p>
                                 {item.modifiers_text ? (
-                                    <p className="text-xs text-slate-600">{item.modifiers_text}</p>
+                                    <p className="text-xs text-slate-600 dark:text-slate-400">{item.modifiers_text}</p>
                                 ) : null}
                                 {item.note ? (
-                                    <p className="text-xs italic text-slate-600">Catatan: {item.note}</p>
+                                    <p className="text-xs italic text-slate-600 dark:text-slate-400">Catatan: {item.note}</p>
                                 ) : null}
                             </div>
                             <ItemActions item={item} busy={busy} onItemStatus={onItemStatus} />

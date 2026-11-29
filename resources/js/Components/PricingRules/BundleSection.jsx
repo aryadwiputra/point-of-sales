@@ -78,7 +78,7 @@ export default function BundleSection({
                             label="Hapus item bundle"
                             variant="secondary"
                             onClick={() => removeRow("bundle_items", index)}
-                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
+                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
                         >
                             <IconTrash size={16} />
                         </IconButton>
