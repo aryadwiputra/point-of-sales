@@ -1,3 +1,5 @@
+import { twMerge } from 'tailwind-merge';
+
 export function cn(...values) {
-    return values.flat().filter(Boolean).join(' ');
+    return twMerge(values.flat().filter(Boolean).join(' '));
 }
