@@ -28,4 +28,29 @@ describe("format utilities", () => {
         expect(formatDateTime("2026-11-29T14:30:00")).toContain("2026");
         expect(formatTime("2026-11-29T14:30:00")).toMatch(/14[.:]30/);
     });
+
+    it("supports dateStyle without conflicting date components", () => {
+        expect(formatDate("2026-11-29", { dateStyle: "medium" })).toContain(
+            "2026"
+        );
+        expect(
+            formatDateTime("2026-11-29T14:30:00", {
+                dateStyle: "medium",
+                timeStyle: "short",
+            })
+        ).toContain("2026");
+    });
+
+    it("supports explicit components without conflicting style options", () => {
+        expect(
+            formatDateTime("2026-11-29T14:30:00", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+            })
+        ).toContain("2026");
+        expect(formatTime("2026-11-29T14:30:00", { hour: "2-digit" })).toMatch(
+            /14/
+        );
+    });
 });
