@@ -2,11 +2,14 @@ import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Card from "@/Components/UI/Card";
 import Checkbox from "@/Components/UI/Checkbox";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Input from "@/Components/UI/Input";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
+import EmptyState from "@/Components/UI/EmptyState";
 import Pagination from "@/Components/App/Pagination";
 import { getProductImageUrl } from "@/Utils/imageUrl";
 import BarcodePrintModal from "@/Components/Barcode/BarcodePrintModal";
@@ -26,13 +29,7 @@ import {
     IconUpload,
     IconDownload,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
+import { formatCurrency } from "@/Utils/format";
 
 // Product Card for Grid View
 function ProductCard({
@@ -48,12 +45,13 @@ function ProductCard({
     const isComposite = product.is_composite;
 
     return (
-        <div
-            className={`group bg-white dark:bg-slate-900 rounded-2xl border overflow-hidden hover:shadow-lg transition-all duration-200 ${
+        <Card
+            className={`group overflow-hidden hover:shadow-lg transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 ${
                 isSelected
-                    ? "border-primary-500 ring-2 ring-primary-500/20"
-                    : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                    ? "!border-primary-500 ring-2 ring-primary-500/20"
+                    : "hover:border-slate-300 dark:hover:border-slate-700"
             }`}
+            bodyClassName="!p-0"
         >
             {/* Product Image */}
             <div className="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -185,7 +183,7 @@ function ProductCard({
                     </div>
                 </div>
             </div>
-        </div>
+        </Card>
     );
 }
 
@@ -252,19 +250,14 @@ export default function Index({ products }) {
 
             {/* Header */}
             <div data-tour="products-header" className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Produk
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {products.total} produk terdaftar
-                        </p>
-                    </div>
-                    <div
-                        data-tour="products-actions"
-                        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto"
-                    >
+                <PageHeader
+                    title="Produk"
+                    description={`${products.total} produk terdaftar`}
+                    actions={
+                        <div
+                            data-tour="products-actions"
+                            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto"
+                        >
                         <Button
                             variant="secondary"
                             onClick={handlePrintAllBarcodes}
@@ -331,8 +324,9 @@ export default function Index({ products }) {
                                 Tambah Produk
                             </Link>
                         )}
-                    </div>
-                </div>
+                        </div>
+                    }
+                />
             </div>
 
             {/* Toolbar */}
@@ -413,7 +407,7 @@ export default function Index({ products }) {
                         <Table.Card title={"Data Produk"}>
                             <Table>
                                 <Table.Thead>
-                                    <tr>
+                                    <Table.Tr>
                                         <Table.Th className="w-10">No</Table.Th>
                                         <Table.Th>Produk</Table.Th>
                                         <Table.Th>Kategori</Table.Th>
@@ -421,11 +415,11 @@ export default function Index({ products }) {
                                         <Table.Th>Harga Jual</Table.Th>
                                         <Table.Th>Stok</Table.Th>
                                         <Table.Th></Table.Th>
-                                    </tr>
+                                    </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>
                                     {products.data.map((product, i) => (
-                                        <tr
+                                        <Table.Tr
                                             className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                             key={product.id}
                                         >
@@ -558,7 +552,7 @@ export default function Index({ products }) {
                                                     )}
                                                 </div>
                                             </Table.Td>
-                                        </tr>
+                                        </Table.Tr>
                                     ))}
                                 </Table.Tbody>
                             </Table>
@@ -566,30 +560,23 @@ export default function Index({ products }) {
                     )
                 ) : (
                     /* Empty State */
-                    <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                            <IconDatabaseOff
-                                size={32}
-                                className="text-slate-400"
-                                strokeWidth={1.5}
-                            />
-                        </div>
-                        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                            Belum Ada Produk
-                        </h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                            Tambahkan produk pertama Anda untuk memulai.
-                        </p>
-                        {canCreateProducts && (
-                            <Link
-                                href={route("products.create")}
-                                className={buttonStyles()}
-                            >
-                                <IconCirclePlus size={18} />
-                                Tambah Produk
-                            </Link>
-                        )}
-                    </div>
+                    <EmptyState
+                        icon={IconDatabaseOff}
+                        title="Belum Ada Produk"
+                        description="Tambahkan produk pertama Anda untuk memulai."
+                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                        action={
+                            canCreateProducts && (
+                                <Link
+                                    href={route("products.create")}
+                                    className={buttonStyles()}
+                                >
+                                    <IconCirclePlus size={18} />
+                                    Tambah Produk
+                                </Link>
+                            )
+                        }
+                    />
                 )}
             </div>
 
