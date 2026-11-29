@@ -10,14 +10,19 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 
 ## Decision
 
-- `resources/js/Components/UI` contains presentational primitives only.
+- `resources/js/Components/UI` contains presentational primitives only: layout, typography, form controls, overlays, data display, and input helpers.
+- Current primitives: `Button`/`IconButton`, `Input`, `Textarea`, `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch`, `Field`, `Fieldset`, `Label`, `FieldError`, `SearchInput`, `DateInput`, `DateTimeInput`, `Modal`, `Drawer`, `ConfirmDialog`, `PromptDialog`, `Card`, `StatCard`, `EmptyState`, `PageHeader`, `Table`, `Repeater`. Pagination chrome lives in `Components/App/Pagination`.
 - `resources/js/Components/App` contains dashboard chrome.
 - Domain folders (`POS`, `DineIn`, `Kitchen`, `Receipt`, `Barcode`, `Brand`) contain domain composition.
 - `resources/js/Layouts` contains page shells only.
 - `resources/js/Pages` contains route screens and page-local composition.
 - UI components never import Inertia, axios, services, or pages.
-- Forms use `Field` plus `Input`, `Textarea`, `Select`, or `Checkbox`.
+- Forms use `Field` plus `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `DateInput`, or `DateTimeInput`. Date and datetime controls never use native `<input type="date">` outside `DateInput`/`DateTimeInput`.
+- Repeated form rows use `Fieldset` and `Repeater`; searchable selects use `Combobox`; binary settings use `Switch`.
 - Standard modals use `UI/Modal`; destructive confirmations use `UI/ConfirmDialog`.
+- Side panels use `UI/Drawer`; text-input confirmations use `UI/PromptDialog`.
+- Tables use `UI/Table`; page headers, cards, empty states, and stat tiles use `PageHeader`, `Card`, `EmptyState`, and `StatCard`.
+- Page headings are text-only. Icons belong in actions, cards, stats, and empty states, never inside an `<h1>`.
 - Currency, date, and number formatting live in `Utils/format.js`.
 - Colors use slate, primary, success, warning, and danger only.
 

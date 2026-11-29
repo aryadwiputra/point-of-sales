@@ -35,8 +35,11 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 - `app/Services/Payments/` — MidtransGateway, XenditGateway
 - `resources/js/Pages/Dashboard/` — Inertia page components (~115 file di 39 direktori)
 - `resources/js/Pages/Public/` — public Inertia pages (customer portal)
-- `resources/js/Layouts/` — 5 layout: POSLayout, DashboardLayout, AuthenticatedLayout, GuestLayout, PublicLayout
-- `resources/js/Utils/` — escpos (WebUSB), offlineDb (IndexedDB), tours (driver.js), authorization
+- `resources/js/Components/UI/` — presentational primitives (form controls, overlay, table, card, feedback)
+- `resources/js/Components/App/` — dashboard chrome (sidebar, navbar, outlet/language switcher, notification)
+- `resources/js/Components/{POS,DineIn,Kitchen,Receipt,Barcode,Brand}/` — domain composition
+- `resources/js/Layouts/` — page shell: POSLayout, DashboardLayout, PublicLayout
+- `resources/js/Utils/` — escpos (WebUSB), offlineDb (IndexedDB), tours (driver.js), authorization, format (currency/date/number)
 - `database/migrations/` — 97 migration
 - `database/seeders/` — seeder inti (PermissionSeeder, RoleSeeder, PaymentSettingSeeder, DineInSettingsSeeder) dan seeder demo/coverage (DemoOutletSeeder, UserSeeder, SampleDataSeeder, OperationalCoreSeeder, FeatureCoverageSeeder, FeatureDemoSeeder) yang dijalankan secara eksplisit
 
