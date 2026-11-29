@@ -5,18 +5,23 @@ import DateTimeInput from './DateTimeInput';
 import Radio from './Radio';
 
 describe('date and radio controls', () => {
-    it('renders a native date input and forwards changes', () => {
+    it('selects a date from the calendar and forwards the value', () => {
         const onChange = vi.fn();
-        render(<DateInput aria-label="Tanggal" onChange={onChange} />);
-        const input = screen.getByLabelText('Tanggal');
-        expect(input).toHaveAttribute('type', 'date');
-        fireEvent.change(input, { target: { value: '2026-11-29' } });
-        expect(onChange).toHaveBeenCalled();
+        render(<DateInput aria-label="Tanggal" value="2026-11-15" onChange={onChange} />);
+
+        fireEvent.click(screen.getByLabelText('Tanggal'));
+        fireEvent.click(screen.getByRole('button', { name: '20' }));
+
+        expect(onChange).toHaveBeenCalledWith(
+            expect.objectContaining({ target: expect.objectContaining({ value: '2026-11-20' }) }),
+        );
     });
 
-    it('renders a native datetime-local input', () => {
-        render(<DateTimeInput aria-label="Waktu" />);
-        expect(screen.getByLabelText('Waktu')).toHaveAttribute('type', 'datetime-local');
+    it('shows the date and time for a datetime value', () => {
+        render(<DateTimeInput aria-label="Waktu" value="2026-11-29T14:30" />);
+
+        expect(screen.getByLabelText('Waktu')).toHaveTextContent('29 Nov 2026');
+        expect(screen.getByLabelText('Waktu')).toHaveTextContent('14:30');
     });
 
     it('renders an accessible radio input', () => {

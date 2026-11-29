@@ -4,7 +4,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "lint": "eslint resources/js --ext .js,.jsx",
+        "lint": "eslint resources/js public/sw.js --ext .js,.jsx --max-warnings=0",
         "format": "prettier --write resources/js",
         "test": "vitest run --passWithNoTests"
     },

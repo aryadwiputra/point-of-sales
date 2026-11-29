@@ -49,7 +49,7 @@ describe('Field', () => {
             </Field>,
         );
 
-        expect(screen.getByLabelText('Tipe')).toHaveValue('cash');
+        expect(screen.getByLabelText('Tipe')).toHaveTextContent('Tunai');
     });
 
     it('passes invalid state to a checkbox without leaking the prop', () => {

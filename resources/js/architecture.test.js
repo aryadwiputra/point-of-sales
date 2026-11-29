@@ -85,6 +85,73 @@ describe('frontend architecture', () => {
         expect(violations).toEqual([]);
     });
 
+    it('uses PageHeader or a documented heading exception', () => {
+        const allowed = new Set([
+            'Components/App/Navbar.jsx',
+            'Components/UI/PageHeader.jsx',
+            'Pages/Error.jsx',
+            'Pages/Welcome.jsx',
+            'Pages/Public/Contributing.jsx',
+            'Pages/Public/Documentation.jsx',
+            'Pages/Public/Features.jsx',
+            'Pages/Public/Roadmap.jsx',
+        ]);
+        const violations = sourceFiles
+            .filter((file) => /<h1\b/.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file))
+            .filter((file) => !allowed.has(file));
+
+        expect(violations).toEqual([]);
+    });
+
+    it('does not define local formatters or status badges outside shared utilities', () => {
+        const allowed = new Set(['Utils/format.js', 'Utils/status.js']);
+        const pattern = /(?:function|const)\s+(formatCurrency|formatDate|formatDateTime|formatTime|formatNumber|formatPrice|formatPercentage|statusBadge)\b/;
+        const violations = sourceFiles
+            .filter((file) => !allowed.has(relative(sourceRoot, file)))
+            .filter((file) => pattern.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file));
+
+        expect(violations).toEqual([]);
+    });
+
+    it('does not use raw textarea elements outside the UI layer', () => {
+        const violations = sourceFiles
+            .filter((file) => !file.includes(join('Components', 'UI') + '/'))
+            .filter((file) => /<textarea\b/.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file));
+
+        expect(violations).toEqual([]);
+    });
+
+    it('keeps translation locales key-for-key aligned', () => {
+        const flatten = (value, prefix = '') =>
+            Object.entries(value).flatMap(([key, child]) => {
+                const path = prefix ? `${prefix}.${key}` : key;
+                return child && typeof child === 'object' && !Array.isArray(child)
+                    ? flatten(child, path)
+                    : [path];
+            });
+        const id = JSON.parse(readFileSync(join(sourceRoot, 'i18n/locales/id.json'), 'utf8'));
+        const en = JSON.parse(readFileSync(join(sourceRoot, 'i18n/locales/en.json'), 'utf8'));
+
+        expect(flatten(id).sort()).toEqual(flatten(en).sort());
+    });
+
+    it('does not use raw tables outside the UI layer and documented exceptions', () => {
+        const allowed = new Set([
+            'Components/UI/Table.jsx',
+            'Components/Receipt/PrintInvoiceView.jsx',
+            'Pages/Public/Contributing.jsx',
+        ]);
+        const violations = sourceFiles
+            .filter((file) => /<table\b/.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file))
+            .filter((file) => !allowed.has(file));
+
+        expect(violations).toEqual([]);
+    });
+
     it('does not use raw select elements in route pages', () => {
         const violations = walk(join(sourceRoot, 'Pages'))
             .filter((file) => /\.(js|jsx)$/.test(file) && !/\.test\.(js|jsx)$/.test(file))
