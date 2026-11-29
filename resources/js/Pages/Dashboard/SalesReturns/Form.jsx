@@ -8,23 +8,12 @@ import Input from "@/Components/UI/Input";
 import Table from "@/Components/UI/Table";
 import Textarea from "@/Components/UI/Textarea";
 import Select from "@/Components/UI/Select";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconCheck, IconDeviceFloppy } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
+import Badge from "@/Components/UI/Badge";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
+import { salesReturnStatus } from "@/Utils/status";
 
 export default function SalesReturnForm({
     title,
@@ -56,9 +45,10 @@ export default function SalesReturnForm({
         notes: salesReturn?.notes ?? "",
         items: itemDefaults,
     });
+    const { setData } = form;
 
     useEffect(() => {
-        form.setData({
+        setData({
             return_type:
                 salesReturn?.return_type && transaction.customer
                     ? salesReturn.return_type
@@ -66,7 +56,7 @@ export default function SalesReturnForm({
             notes: salesReturn?.notes ?? "",
             items: itemDefaults,
         });
-    }, [salesReturn, itemDefaults]);
+    }, [salesReturn, itemDefaults, setData, transaction.customer]);
 
     const itemStates = useMemo(() => {
         const itemMap = new Map(
@@ -194,50 +184,44 @@ export default function SalesReturnForm({
             <Head title={title} />
 
             <div className="space-y-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <Link
-                            href={
-                                salesReturn
-                                    ? route("sales-returns.index")
-                                    : route("transactions.history")
-                            }
-                            className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
-                        >
-                            <IconArrowLeft size={16} />
-                            {salesReturn
-                                ? "Kembali ke daftar retur"
-                                : "Kembali ke riwayat transaksi"}
-                        </Link>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            {title}
-                        </h1>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Invoice {transaction.invoice} •{" "}
-                            {formatDateTime(transaction.created_at)}
-                        </p>
-                    </div>
-
-                    {salesReturn && (
-                        <div className="flex items-center gap-2">
-                            <span
-                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                                    salesReturn.status === "completed"
-                                        ? "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400"
-                                        : "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400"
-                                }`}
-                            >
-                                {salesReturn.status === "completed"
-                                    ? "Completed"
-                                    : "Draft"}
-                            </span>
-                            {salesReturn.completed_at && (
-                                <span className="text-xs text-slate-500 dark:text-slate-400">
-                                    {formatDateTime(salesReturn.completed_at)}
-                                </span>
-                            )}
-                        </div>
-                    )}
+                <div>
+                    <Link
+                        href={
+                            salesReturn
+                                ? route("sales-returns.index")
+                                : route("transactions.history")
+                        }
+                        className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
+                    >
+                        <IconArrowLeft size={16} />
+                        {salesReturn
+                            ? "Kembali ke daftar retur"
+                            : "Kembali ke riwayat transaksi"}
+                    </Link>
+                    <PageHeader
+                        title={title}
+                        description={`Invoice ${transaction.invoice} • ${formatDateTime(transaction.created_at, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                        })}`}
+                        actions={
+                            salesReturn && (
+                                <div className="flex items-center gap-2">
+                                    <Badge tone={salesReturnStatus[salesReturn.status]?.tone}>
+                                        {salesReturnStatus[salesReturn.status]?.label ?? salesReturn.status}
+                                    </Badge>
+                                    {salesReturn.completed_at && (
+                                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                                            {formatDateTime(salesReturn.completed_at, {
+                                                dateStyle: "medium",
+                                                timeStyle: "short",
+                                            })}
+                                        </span>
+                                    )}
+                                </div>
+                            )
+                        }
+                    />
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -281,9 +265,9 @@ export default function SalesReturnForm({
                             )}
                         </div>
 
-                        <Table>
+                        <Table className="mt-4">
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th>Produk</Table.Th>
                                     <Table.Th>Qty Beli</Table.Th>
                                     <Table.Th>Sudah Retur</Table.Th>
@@ -292,11 +276,11 @@ export default function SalesReturnForm({
                                     <Table.Th>Alasan</Table.Th>
                                     <Table.Th>Restock</Table.Th>
                                     <Table.Th>Subtotal</Table.Th>
-                                </tr>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {itemStates.map((item) => (
-                                    <tr key={item.id}>
+                                    <Table.Tr key={item.id}>
                                         <Table.Td>
                                             <div>
                                                 <p className="font-medium text-slate-800 dark:text-slate-100">
@@ -365,7 +349,7 @@ export default function SalesReturnForm({
                                         <Table.Td>
                                             {formatCurrency(item.subtotal)}
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))}
                             </Table.Tbody>
                         </Table>

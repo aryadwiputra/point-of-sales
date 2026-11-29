@@ -6,22 +6,12 @@ import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDate = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-          }).format(new Date(value))
-        : "-";
+import Badge from "@/Components/UI/Badge";
+import { formatCurrency, formatDate } from "@/Utils/format";
+import { salesReturnStatus, salesReturnType } from "@/Utils/status";
 
 export default function Index({ salesReturns, filters }) {
     const [form, setForm] = useState({
@@ -57,14 +47,10 @@ export default function Index({ salesReturns, filters }) {
             <Head title="Retur Penjualan" />
 
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Retur Penjualan
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Histori retur penjualan berdasarkan transaksi asal.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Retur Penjualan"
+                    description="Histori retur penjualan berdasarkan transaksi asal."
+                />
 
                 <form
                     onSubmit={submit}
@@ -143,9 +129,10 @@ export default function Index({ salesReturns, filters }) {
                     </Field>
                 </form>
 
-                <Table>
-                    <Table.Thead>
-                        <tr>
+                <Table.Card title="Daftar Retur">
+                    <Table>
+                        <Table.Thead>
+                        <Table.Tr>
                             <Table.Th>Kode</Table.Th>
                             <Table.Th>Invoice</Table.Th>
                             <Table.Th>Tanggal</Table.Th>
@@ -154,7 +141,7 @@ export default function Index({ salesReturns, filters }) {
                             <Table.Th className="text-right">Nominal</Table.Th>
                             <Table.Th className="text-center">Status</Table.Th>
                             <Table.Th className="text-center">Aksi</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {rows.length > 0 ? (
@@ -167,15 +154,17 @@ export default function Index({ salesReturns, filters }) {
                                         {item.transaction?.invoice || "-"}
                                     </Table.Td>
                                     <Table.Td>
-                                        {formatDate(item.created_at)}
+                                        {formatDate(item.created_at, {
+                                            dateStyle: "medium",
+                                        })}
                                     </Table.Td>
                                     <Table.Td>
                                         {item.customer?.name || "Umum"}
                                     </Table.Td>
                                     <Table.Td>
-                                        {item.return_type === "store_credit"
-                                            ? "Saldo Toko"
-                                            : "Refund Tunai"}
+                                        <Badge tone={salesReturnType[item.return_type]?.tone}>
+                                            {salesReturnType[item.return_type]?.label ?? item.return_type}
+                                        </Badge>
                                     </Table.Td>
                                     <Table.Td className="text-right font-medium text-slate-900 dark:text-white">
                                         {formatCurrency(
@@ -183,17 +172,9 @@ export default function Index({ salesReturns, filters }) {
                                         )}
                                     </Table.Td>
                                     <Table.Td className="text-center">
-                                        <span
-                                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                                                item.status === "completed"
-                                                    ? "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400"
-                                                    : "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400"
-                                            }`}
-                                        >
-                                            {item.status === "completed"
-                                                ? "Completed"
-                                                : "Draft"}
-                                        </span>
+                                        <Badge tone={salesReturnStatus[item.status]?.tone}>
+                                            {salesReturnStatus[item.status]?.label ?? item.status}
+                                        </Badge>
                                     </Table.Td>
                                     <Table.Td className="text-center">
                                         <Link
@@ -215,7 +196,8 @@ export default function Index({ salesReturns, filters }) {
                             />
                         )}
                     </Table.Tbody>
-                </Table>
+                    </Table>
+                </Table.Card>
 
                 {salesReturns.links?.length > 3 && (
                     <Pagination links={salesReturns.links} />
