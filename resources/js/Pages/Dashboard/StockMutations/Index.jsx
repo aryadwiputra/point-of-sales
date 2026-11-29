@@ -2,20 +2,13 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router } from "@inertiajs/react";
 import Field from "@/Components/UI/Field";
-import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import Select from "@/Components/UI/Select";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
+import { formatDateTime } from "@/Utils/format";
 import { IconHistory } from "@tabler/icons-react";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
 
 export default function Index({ stockMutations, products, warehouses = [], filters }) {
     const updateFilter = (key, value) => {
@@ -36,14 +29,11 @@ export default function Index({ stockMutations, products, warehouses = [], filte
         <>
             <Head title="Mutasi Stok" />
 
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                    Mutasi Stok
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Histori perubahan stok dari stock opname dan initial stock produk.
-                </p>
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Mutasi Stok"
+                description="Histori perubahan stok dari stock opname dan initial stock produk."
+            />
 
             <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
                 <Field label="Produk">
@@ -117,7 +107,7 @@ export default function Index({ stockMutations, products, warehouses = [], filte
             <Table.Card title="Histori Mutasi Stok">
                 <Table>
                     <Table.Thead>
-                        <tr>
+                        <Table.Tr>
                             <Table.Th>Produk</Table.Th>
                             <Table.Th>Tipe</Table.Th>
                             <Table.Th>Qty</Table.Th>
@@ -126,12 +116,12 @@ export default function Index({ stockMutations, products, warehouses = [], filte
                             <Table.Th>Referensi</Table.Th>
                             <Table.Th>Dibuat Oleh</Table.Th>
                             <Table.Th>Waktu</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {stockMutations.data.length > 0 ? (
                             stockMutations.data.map((mutation) => (
-                                <tr
+                                <Table.Tr
                                     key={mutation.id}
                                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                 >
@@ -166,8 +156,8 @@ export default function Index({ stockMutations, products, warehouses = [], filte
                                         </div>
                                     </Table.Td>
                                     <Table.Td>{mutation.creator?.name || "-"}</Table.Td>
-                                    <Table.Td>{formatDateTime(mutation.created_at)}</Table.Td>
-                                </tr>
+                                    <Table.Td>{formatDateTime(mutation.created_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
+                                </Table.Tr>
                             ))
                         ) : (
                                 <Table.Empty

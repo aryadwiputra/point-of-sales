@@ -5,6 +5,7 @@ import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconClipboardCheck } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -35,7 +36,7 @@ export default function Create({ warehouses = [] }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar stock opname
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Buat Sesi Stock Opname</h1>
+                <PageHeader title="Buat Sesi Stock Opname" />
             </div>
 
             <form onSubmit={submit} className="max-w-3xl">

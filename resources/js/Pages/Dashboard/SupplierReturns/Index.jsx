@@ -6,36 +6,17 @@ import Field from "@/Components/UI/Field";
 import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
+import Badge from "@/Components/UI/Badge";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatDateTime } from "@/Utils/format";
+import { statusMeta, supplierReturnStatus } from "@/Utils/status";
 import {
     IconCirclePlus,
     IconEye,
     IconTruckReturn,
 } from "@tabler/icons-react";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
-
-const statusBadge = (status) => {
-    const base = "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold";
-    const map = {
-        draft: "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400",
-        completed: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
-        cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400",
-    };
-    const labels = {
-        draft: "Draft",
-        completed: "Selesai",
-        cancelled: "Dibatalkan",
-    };
-    return <span className={`${base} ${map[status] || map.draft}`}>{labels[status] || status}</span>;
-};
 
 export default function Index({ returns, filters, suppliers }) {
     const { can } = useAuthorization();
@@ -51,25 +32,22 @@ export default function Index({ returns, filters, suppliers }) {
     return (
         <>
             <Head title="Retur Supplier" />
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Retur Supplier
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Kelola retur barang ke supplier.
-                    </p>
-                </div>
-                {can("supplier-returns-create") && (
-                    <Link
-                        href={route("supplier-returns.create")}
-                        className={buttonStyles()}
-                    >
-                        <IconCirclePlus size={18} />
-                        Buat Retur
-                    </Link>
-                )}
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Retur Supplier"
+                description="Kelola retur barang ke supplier."
+                actions={
+                    can("supplier-returns-create") && (
+                        <Link
+                            href={route("supplier-returns.create")}
+                            className={buttonStyles()}
+                        >
+                            <IconCirclePlus size={18} />
+                            Buat Retur
+                        </Link>
+                    )
+                }
+            />
 
             <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
                 <SearchInput
@@ -109,7 +87,7 @@ export default function Index({ returns, filters, suppliers }) {
             <Table.Card title="Daftar Retur Supplier">
                 <Table>
                     <Table.Thead>
-                        <tr>
+                        <Table.Tr>
                             <Table.Th>Dokumen</Table.Th>
                             <Table.Th>Supplier</Table.Th>
                             <Table.Th>Status</Table.Th>
@@ -117,20 +95,22 @@ export default function Index({ returns, filters, suppliers }) {
                             <Table.Th>Tanggal</Table.Th>
                             <Table.Th>Dibuat Oleh</Table.Th>
                             <Table.Th className="w-24 text-center">Aksi</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {returns.data.length > 0 ? (
-                            returns.data.map((ret) => (
-                                <tr key={ret.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            returns.data.map((ret) => {
+                                const status = statusMeta(supplierReturnStatus, ret.status);
+                                return (
+                                <Table.Tr key={ret.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <Table.Td>
                                         <p className="font-semibold text-slate-800 dark:text-slate-200">{ret.document_number}</p>
                                         <p className="text-xs text-slate-500">{ret.created_at?.split("T")[0]}</p>
                                     </Table.Td>
                                     <Table.Td>{ret.supplier?.name || "-"}</Table.Td>
-                                    <Table.Td>{statusBadge(ret.status)}</Table.Td>
+                                    <Table.Td><Badge tone={status.tone}>{status.label}</Badge></Table.Td>
                                     <Table.Td>{ret.items_count}</Table.Td>
-                                    <Table.Td>{formatDateTime(ret.returned_at || ret.created_at)}</Table.Td>
+                                    <Table.Td>{formatDateTime(ret.returned_at || ret.created_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                     <Table.Td>{ret.creator?.name || "-"}</Table.Td>
                                     <Table.Td className="text-center">
                                         <Link
@@ -141,8 +121,9 @@ export default function Index({ returns, filters, suppliers }) {
                                             <IconEye size={18} />
                                         </Link>
                                     </Table.Td>
-                                </tr>
-                            ))
+                                </Table.Tr>
+                                );
+                            })
                         ) : (
                             <Table.Empty colSpan={7} message={
                                 <div className="text-slate-500 dark:text-slate-400">

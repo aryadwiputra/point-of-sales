@@ -6,6 +6,8 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
+import Table from "@/Components/UI/Table";
 import {
     IconArrowLeft,
     IconTruckDelivery,
@@ -86,7 +88,7 @@ export default function Create({ orders }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar penerimaan
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Terima Barang</h1>
+                <PageHeader title="Terima Barang" />
             </div>
 
             <form onSubmit={submit} className="max-w-4xl">
@@ -114,58 +116,56 @@ export default function Create({ orders }) {
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Item Diterima
                             </h2>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b border-slate-200 dark:border-slate-700">
-                                            <th className="px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200">Produk</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Qty PO</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Sudah Diterima</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Sisa</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Qty Diterima</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Catatan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {data.items.map((item, index) => (
-                                            <tr key={item.purchase_order_item_id} className="border-b border-slate-100 dark:border-slate-800">
-                                                <td className="px-3 py-3">
-                                                    <p className="font-medium text-slate-800 dark:text-slate-200">{item.product_title}</p>
-                                                    <p className="text-xs text-slate-500">{item.product_sku}</p>
-                                                </td>
-                                                <td className="px-3 py-3 text-right">{item.qty_ordered}</td>
-                                                <td className="px-3 py-3 text-right text-slate-500">{item.qty_received_already}</td>
-                                                <td className="px-3 py-3 text-right font-semibold text-warning-600">{item.outstanding}</td>
-                                                <td className="px-3 py-3 text-right">
-                                                    <Input
-                                                        type="number"
-                                                        min="0"
-                                                        max={item.outstanding}
-                                                        aria-label={`Qty diterima ${item.product_title}`}
-                                                        value={item.qty_received}
-                                                        onChange={(e) => updateItem(index, e.target.value)}
-                                                        className="h-10 w-24 text-right"
-                                                    />
-                                                </td>
-                                                <td className="px-3 py-3 text-right">
-                                                    <Input
-                                                        type="text"
-                                                        value={item.notes || ""}
-                                                        onChange={(e) => {
-                                                            const items = [...data.items];
-                                                            items[index] = { ...items[index], notes: e.target.value };
-                                                            setData("items", items);
-                                                        }}
-                                                        aria-label={`Catatan ${item.product_title}`}
-                                                        placeholder="-"
-                                                        className="h-10 w-32"
-                                                    />
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <Table className="mt-4">
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>Produk</Table.Th>
+                                        <Table.Th align="right">Qty PO</Table.Th>
+                                        <Table.Th align="right">Sudah Diterima</Table.Th>
+                                        <Table.Th align="right">Sisa</Table.Th>
+                                        <Table.Th align="right">Qty Diterima</Table.Th>
+                                        <Table.Th align="right">Catatan</Table.Th>
+                                    </Table.Tr>
+                                </Table.Thead>
+                                <Table.Tbody>
+                                    {data.items.map((item, index) => (
+                                        <Table.Tr key={item.purchase_order_item_id}>
+                                            <Table.Td>
+                                                <p className="font-medium text-slate-800 dark:text-slate-200">{item.product_title}</p>
+                                                <p className="text-xs text-slate-500">{item.product_sku}</p>
+                                            </Table.Td>
+                                            <Table.Td align="right">{item.qty_ordered}</Table.Td>
+                                            <Table.Td align="right" className="text-slate-500">{item.qty_received_already}</Table.Td>
+                                            <Table.Td align="right" className="font-semibold text-warning-600">{item.outstanding}</Table.Td>
+                                            <Table.Td align="right">
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    max={item.outstanding}
+                                                    aria-label={`Qty diterima ${item.product_title}`}
+                                                    value={item.qty_received}
+                                                    onChange={(e) => updateItem(index, e.target.value)}
+                                                    className="h-10 w-24 text-right"
+                                                />
+                                            </Table.Td>
+                                            <Table.Td align="right">
+                                                <Input
+                                                    type="text"
+                                                    value={item.notes || ""}
+                                                    onChange={(e) => {
+                                                        const items = [...data.items];
+                                                        items[index] = { ...items[index], notes: e.target.value };
+                                                        setData("items", items);
+                                                    }}
+                                                    aria-label={`Catatan ${item.product_title}`}
+                                                    placeholder="-"
+                                                    className="h-10 w-32"
+                                                />
+                                            </Table.Td>
+                                        </Table.Tr>
+                                    ))}
+                                </Table.Tbody>
+                            </Table>
                         </div>
                     )}
 

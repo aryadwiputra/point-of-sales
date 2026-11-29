@@ -5,28 +5,17 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Table from "@/Components/UI/Table";
-import { IconArrowLeft, IconArrowsLeftRight, IconSend, IconCheck, IconX } from "@tabler/icons-react";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
+import { IconArrowLeft, IconSend, IconCheck, IconX } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
-
-const formatDateTime = (value) => {
-    if (!value) return "-";
-    return new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeStyle: "short" }).format(new Date(value));
-};
-
-const statusBadge = (status) => {
-    const styles = {
-        draft: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-        in_transit: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-        completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-        cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400",
-    };
-    const labels = { draft: "Draft", in_transit: "In Transit", completed: "Selesai", cancelled: "Batal" };
-    return <span className={`inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ${styles[status] || styles.draft}`}>{labels[status] || status}</span>;
-};
+import { formatDateTime } from "@/Utils/format";
+import { statusMeta, stockTransferStatus } from "@/Utils/status";
 
 export default function Show({ transfer }) {
     const { can } = useAuthorization();
     const [pendingAction, setPendingAction] = useState(null);
+    const transferStatus = statusMeta(stockTransferStatus, transfer.status);
 
     const confirmAction = (action, label) => {
         setPendingAction({ action, label });
@@ -43,14 +32,14 @@ export default function Show({ transfer }) {
             <Head title={`Transfer ${transfer.document_number}`} />
 
             <div className="space-y-6">
-                <div className="flex items-start justify-between">
-                    <div>
-                        <Link href={route("stock-transfers.index")} className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600">
-                            <IconArrowLeft size={16} /> Kembali ke daftar transfer
-                        </Link>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{transfer.document_number}</h1>
-                    </div>
-                    {statusBadge(transfer.status)}
+                <div>
+                    <Link href={route("stock-transfers.index")} className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600">
+                        <IconArrowLeft size={16} /> Kembali ke daftar transfer
+                    </Link>
+                    <PageHeader
+                        title={transfer.document_number}
+                        actions={<Badge tone={transferStatus.tone} className="px-3 py-1.5 text-sm">{transferStatus.label}</Badge>}
+                    />
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
@@ -86,27 +75,25 @@ export default function Show({ transfer }) {
                         </div>
 
                         <h3 className="mt-6 text-base font-semibold text-slate-900 dark:text-white">Item Transfer</h3>
-                        <div className="mt-3">
-                            <Table>
+                        <Table className="mt-3">
                                 <Table.Thead>
-                                    <tr>
+                                    <Table.Tr>
                                         <Table.Th>Produk</Table.Th>
-                                        <Table.Th className="text-right">Qty</Table.Th>
-                                    </tr>
+                                        <Table.Th align="right">Qty</Table.Th>
+                                    </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>
                                     {transfer.items.map((item) => (
-                                        <tr key={item.id}>
+                                        <Table.Tr key={item.id}>
                                             <Table.Td>
                                                 <p className="font-medium text-slate-800 dark:text-slate-200">{item.product?.title || "-"}</p>
                                                 <p className="text-xs text-slate-500">{item.product?.sku || "-"}</p>
                                             </Table.Td>
-                                            <Table.Td className="text-right font-medium">{item.qty}</Table.Td>
-                                        </tr>
+                                            <Table.Td align="right" className="font-medium">{item.qty}</Table.Td>
+                                        </Table.Tr>
                                     ))}
                                 </Table.Tbody>
                             </Table>
-                        </div>
                     </div>
 
                     <div className="space-y-4">

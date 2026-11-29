@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import Button, { IconButton } from "@/Components/UI/Button";
@@ -8,6 +8,10 @@ import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import Table from "@/Components/UI/Table";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
+import Card from "@/Components/UI/Card";
+import { statusMeta, stockOpnameStatus } from "@/Utils/status";
 import {
     IconArrowLeft,
     IconCheck,
@@ -18,32 +22,25 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
+import { formatDateTime } from "@/Utils/format";
 
 function SummaryCard({ label, value, tone = "default" }) {
     const toneClasses = {
         default:
-            "border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white",
+            "!border-slate-200 !bg-white !text-slate-900 dark:!border-slate-800 dark:!bg-slate-900 dark:!text-white",
         success:
-            "border-success-200 bg-success-50 text-success-700 dark:border-success-900 dark:bg-success-950/30 dark:text-success-400",
+            "!border-success-200 !bg-success-50 !text-success-700 dark:!border-success-900 dark:!bg-success-950/30 dark:!text-success-400",
         warning:
-            "border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-900 dark:bg-warning-950/30 dark:text-warning-400",
+            "!border-warning-200 !bg-warning-50 !text-warning-700 dark:!border-warning-900 dark:!bg-warning-950/30 dark:!text-warning-400",
     };
 
     return (
-        <div className={`rounded-2xl border p-4 ${toneClasses[tone]}`}>
+        <Card className={toneClasses[tone]} bodyClassName="!p-4">
             <p className="text-xs font-medium uppercase tracking-wide opacity-80">
                 {label}
             </p>
             <p className="mt-2 text-2xl font-bold">{value}</p>
-        </div>
+        </Card>
     );
 }
 
@@ -69,11 +66,12 @@ export default function Show({
     const notesForm = useForm({
         notes: stockOpname.notes || "",
     });
+    const { setData: setNotesData } = notesForm;
 
     useEffect(() => {
         setLocalItems(stockOpname.items);
-        notesForm.setData("notes", stockOpname.notes || "");
-    }, [stockOpname.items, stockOpname.notes]);
+        setNotesData("notes", stockOpname.notes || "");
+    }, [stockOpname.items, stockOpname.notes, setNotesData]);
 
     useEffect(() => {
         setProductSearchInput(productFilters.search || "");
@@ -85,6 +83,25 @@ export default function Show({
         }),
         [productFilters]
     );
+
+    const updateFilter = useCallback(
+        (key, value) => {
+            router.get(
+                route("stock-opnames.show", stockOpname.id),
+                {
+                    ...filters,
+                    [key]: value,
+                },
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                }
+            );
+        },
+        [filters, stockOpname.id]
+    );
+
     const isWaitingSearch =
         showProductModal &&
         productSearchInput.trim() !== (filters.product_search || "").trim();
@@ -130,22 +147,12 @@ export default function Show({
         }, 1200);
 
         return () => clearTimeout(timeoutId);
-    }, [productSearchInput, showProductModal, filters.product_search]);
-
-    const updateFilter = (key, value) => {
-        router.get(
-            route("stock-opnames.show", stockOpname.id),
-            {
-                ...filters,
-                [key]: value,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            }
-        );
-    };
+    }, [
+        productSearchInput,
+        showProductModal,
+        filters.product_search,
+        updateFilter,
+    ]);
 
     const saveNotes = (event) => {
         event.preventDefault();
@@ -256,47 +263,37 @@ export default function Show({
                     Kembali ke daftar stock opname
                 </Link>
 
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <div className="mb-2 flex items-center gap-2">
-                            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                {stockOpname.code}
-                            </h1>
-                            <span
-                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                    isDraft
-                                        ? "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400"
-                                        : "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400"
-                                }`}
+                <PageHeader
+                    title={
+                        <span className="inline-flex items-center gap-2">
+                            {stockOpname.code}
+                            <Badge tone={statusMeta(stockOpnameStatus, stockOpname.status).tone}>
+                                {statusMeta(stockOpnameStatus, stockOpname.status).label}
+                            </Badge>
+                        </span>
+                    }
+                    description={`Dibuat oleh ${stockOpname.creator?.name || "-"} • ${formatDateTime(stockOpname.created_at, { dateStyle: "medium", timeStyle: "short" })}`}
+                    actions={
+                        isDraft && canFinalizeStockOpname && (
+                            <Button
+                                type="button"
+                                onClick={() => setConfirmingFinalize(true)}
+                                disabled={
+                                    localItems.length === 0 || summary.hasMissingReasons
+                                }
                             >
-                                {isDraft ? "Draft" : "Finalized"}
-                            </span>
-                        </div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Dibuat oleh {stockOpname.creator?.name || "-"} •{" "}
-                            {formatDateTime(stockOpname.created_at)}
+                                <IconCheck size={18} />
+                                Finalize Stock Opname
+                            </Button>
+                        )
+                    }
+                >
+                    {!isDraft && (
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Difinalisasi oleh {stockOpname.finalizer?.name || "-"} • {formatDateTime(stockOpname.finalized_at, { dateStyle: "medium", timeStyle: "short" })}
                         </p>
-                        {!isDraft && (
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                Difinalisasi oleh {stockOpname.finalizer?.name || "-"} •{" "}
-                                {formatDateTime(stockOpname.finalized_at)}
-                            </p>
-                        )}
-                    </div>
-
-                    {isDraft && canFinalizeStockOpname && (
-                        <Button
-                            type="button"
-                            onClick={() => setConfirmingFinalize(true)}
-                            disabled={
-                                localItems.length === 0 || summary.hasMissingReasons
-                            }
-                        >
-                            <IconCheck size={18} />
-                            Finalize Stock Opname
-                        </Button>
                     )}
-                </div>
+                </PageHeader>
             </div>
 
             <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -324,12 +321,10 @@ export default function Show({
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                 <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <div className="mb-4 flex items-center justify-between">
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                Item Stock Opname
-                            </h2>
-                            {canManageDraft && (
+                    <Table.Card
+                        title="Item Stock Opname"
+                        actions={
+                            canManageDraft && (
                                 <Button
                                     type="button"
                                     onClick={() => setShowProductModal(true)}
@@ -337,19 +332,19 @@ export default function Show({
                                     <IconPlus size={18} />
                                     Tambah Produk
                                 </Button>
-                            )}
-                        </div>
-
+                            )
+                        }
+                    >
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th>Produk</Table.Th>
                                     <Table.Th>Stok Sistem</Table.Th>
                                     <Table.Th>Stok Fisik</Table.Th>
                                     <Table.Th>Selisih</Table.Th>
                                     <Table.Th>Alasan</Table.Th>
-                                    <Table.Th className="w-24 text-center">Simpan</Table.Th>
-                                </tr>
+                                    <Table.Th align="center" className="w-24">Simpan</Table.Th>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {localItems.length > 0 ? (
@@ -359,10 +354,7 @@ export default function Show({
                                             item.physical_stock !== null && difference !== 0;
 
                                         return (
-                                            <tr
-                                                key={item.id}
-                                                className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                                            >
+                                            <Table.Tr key={item.id}>
                                                 <Table.Td>
                                                     <div>
                                                         <p className="font-medium text-slate-800 dark:text-slate-200">
@@ -432,7 +424,7 @@ export default function Show({
                                                         className="h-10 w-full min-w-48"
                                                     />
                                                 </Table.Td>
-                                                <Table.Td className="text-center">
+                                                <Table.Td align="center">
                                                     {canManageDraft ? (
                                                         <IconButton
                                                             type="button"
@@ -448,7 +440,7 @@ export default function Show({
                                                         "-"
                                                     )}
                                                 </Table.Td>
-                                            </tr>
+                                            </Table.Tr>
                                         );
                                     })
                                 ) : (
@@ -467,7 +459,7 @@ export default function Show({
                                 )}
                             </Table.Tbody>
                         </Table>
-                    </div>
+                    </Table.Card>
                 </div>
 
                 <div className="space-y-6">

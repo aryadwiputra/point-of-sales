@@ -6,7 +6,9 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
-import { IconArrowLeft, IconArrowsLeftRight, IconPlus, IconTrash, IconPackage } from "@tabler/icons-react";
+import PageHeader from "@/Components/UI/PageHeader";
+import Table from "@/Components/UI/Table";
+import { IconArrowLeft, IconPlus, IconTrash, IconPackage } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
 export default function Create({ warehouses, products }) {
@@ -62,7 +64,7 @@ export default function Create({ warehouses, products }) {
                 <Link href={route("stock-transfers.index")} className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600">
                     <IconArrowLeft size={16} /> Kembali ke daftar transfer
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Transfer Stok Baru</h1>
+                <PageHeader title="Transfer Stok Baru" />
             </div>
 
             <form onSubmit={submit} className="max-w-5xl">
@@ -137,49 +139,47 @@ export default function Create({ warehouses, products }) {
                             </div>
                         )}
                         {data.items.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b border-slate-200 dark:border-slate-700">
-                                            <th className="px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200">Produk</th>
-                                            <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Qty</th>
-                                            <th className="w-16 px-3 py-2"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {data.items.map((item, index) => (
-                                            <tr key={index} className="border-b border-slate-100 dark:border-slate-800">
-                                                <td className="px-3 py-3">
-                                                    <p className="font-medium text-slate-800 dark:text-slate-200">{item.product_title}</p>
-                                                    <p className="text-xs text-slate-500">{item.product_sku}</p>
-                                                </td>
-                                                <td className="px-3 py-3 text-right">
-                                                    <Input
-                                                        type="number"
-                                                        min="1"
-                                                        aria-label={`Qty ${item.product_title}`}
-                                                        value={item.qty}
-                                                        onChange={(e) => updateItem(index, e.target.value)}
-                                                        className="h-10 w-20 text-right"
-                                                    />
-                                                </td>
-                                                <td className="px-3 py-3 text-center">
-                                                    <IconButton
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        label={`Hapus ${item.product_title}`}
-                                                        onClick={() => removeItem(index)}
-                                                        className="text-slate-400 hover:text-danger-600"
-                                                    >
-                                                        <IconTrash size={16} />
-                                                    </IconButton>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <Table className="mt-4">
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>Produk</Table.Th>
+                                        <Table.Th align="right">Qty</Table.Th>
+                                        <Table.Th className="w-16" />
+                                    </Table.Tr>
+                                </Table.Thead>
+                                <Table.Tbody>
+                                    {data.items.map((item, index) => (
+                                        <Table.Tr key={index}>
+                                            <Table.Td>
+                                                <p className="font-medium text-slate-800 dark:text-slate-200">{item.product_title}</p>
+                                                <p className="text-xs text-slate-500">{item.product_sku}</p>
+                                            </Table.Td>
+                                            <Table.Td align="right">
+                                                <Input
+                                                    type="number"
+                                                    min="1"
+                                                    aria-label={`Qty ${item.product_title}`}
+                                                    value={item.qty}
+                                                    onChange={(e) => updateItem(index, e.target.value)}
+                                                    className="h-10 w-20 text-right"
+                                                />
+                                            </Table.Td>
+                                            <Table.Td align="center">
+                                                <IconButton
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    label={`Hapus ${item.product_title}`}
+                                                    onClick={() => removeItem(index)}
+                                                    className="text-slate-400 hover:text-danger-600"
+                                                >
+                                                    <IconTrash size={16} />
+                                                </IconButton>
+                                            </Table.Td>
+                                        </Table.Tr>
+                                    ))}
+                                </Table.Tbody>
+                            </Table>
                         ) : (
                             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center dark:border-slate-700">
                                 <IconPackage size={40} className="mx-auto text-slate-300 dark:text-slate-600" />

@@ -2,25 +2,12 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link } from "@inertiajs/react";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import {
     IconArrowLeft,
     IconPackage,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
 
 export default function Show({ receiving }) {
     return (
@@ -34,46 +21,43 @@ export default function Show({ receiving }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar penerimaan
                 </Link>
-                <div className="flex items-center gap-2">
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {receiving.document_number}
-                    </h1>
-                </div>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    PO Referensi: {" "}
-                    <Link
-                        href={route("purchase-orders.show", receiving.purchase_order_id)}
-                        className="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
-                    >
-                        {receiving.purchase_order?.document_number || "-"}
-                    </Link>
-                    {" "}&bull; Supplier: {receiving.supplier?.name || "-"}
-                    {" "}&bull; Diterima oleh {receiving.receiver?.name || "-"}
-                    {" "}&bull; {formatDateTime(receiving.received_at)}
-                </p>
+                <PageHeader
+                    title={receiving.document_number}
+                    description={
+                        <>
+                            PO Referensi: {" "}
+                            <Link
+                                href={route("purchase-orders.show", receiving.purchase_order_id)}
+                                className="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                            >
+                                {receiving.purchase_order?.document_number || "-"}
+                            </Link>
+                            {" "}&bull; Supplier: {receiving.supplier?.name || "-"}
+                            {" "}&bull; Diterima oleh {receiving.receiver?.name || "-"}
+                            {" "}&bull; {formatDateTime(receiving.received_at, { dateStyle: "medium", timeStyle: "short" })}
+                        </>
+                    }
+                />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                    <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                        Item Diterima
-                    </h2>
+                <Table.Card title="Item Diterima">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Produk</Table.Th>
                                 <Table.Th>Qty Diterima</Table.Th>
                                 <Table.Th>Harga Satuan</Table.Th>
                                 <Table.Th>Subtotal</Table.Th>
                                 <Table.Th>Catatan</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {receiving.items.length > 0 ? (
                                 receiving.items.map((item) => {
                                     const unitPrice = item.purchase_order_item?.unit_price || 0;
                                     return (
-                                        <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                        <Table.Tr key={item.id}>
                                             <Table.Td>
                                                 <p className="font-medium text-slate-800 dark:text-slate-200">
                                                     {item.product?.title || "Produk #" + item.product_id}
@@ -84,7 +68,7 @@ export default function Show({ receiving }) {
                                             <Table.Td>{formatCurrency(unitPrice)}</Table.Td>
                                             <Table.Td className="font-semibold">{formatCurrency(item.qty_received * unitPrice)}</Table.Td>
                                             <Table.Td className="text-xs text-slate-500">{item.notes || "-"}</Table.Td>
-                                        </tr>
+                                        </Table.Tr>
                                     );
                                 })
                             ) : (
@@ -98,7 +82,7 @@ export default function Show({ receiving }) {
                             )}
                         </Table.Tbody>
                     </Table>
-                </div>
+                </Table.Card>
 
                 <div className="space-y-6">
                     {receiving.notes && (
@@ -125,7 +109,7 @@ export default function Show({ receiving }) {
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-slate-500">Tanggal Terima</span>
-                                <span className="font-medium text-slate-800 dark:text-slate-200">{formatDateTime(receiving.received_at)}</span>
+                                <span className="font-medium text-slate-800 dark:text-slate-200">{formatDateTime(receiving.received_at, { dateStyle: "medium", timeStyle: "short" })}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-slate-500">Diterima Oleh</span>

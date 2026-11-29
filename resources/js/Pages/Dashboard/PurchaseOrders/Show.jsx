@@ -4,7 +4,11 @@ import { Head, Link, router } from "@inertiajs/react";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
+import Badge from "@/Components/UI/Badge";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
+import { purchaseOrderStatus, statusMeta } from "@/Utils/status";
 import {
     IconArrowLeft,
     IconCheck,
@@ -14,45 +18,12 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
-
-const statusBadge = (status) => {
-    const base = "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold";
-    const map = {
-        draft: "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-400",
-        ordered: "bg-primary-100 text-primary-700 dark:bg-primary-950/30 dark:text-primary-400",
-        partial_received: "bg-accent-100 text-accent-700 dark:bg-accent-950/30 dark:text-accent-400",
-        completed: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
-        cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400",
-    };
-    const labels = {
-        draft: "Draft",
-        ordered: "Dipesan",
-        partial_received: "Sebagian Diterima",
-        completed: "Selesai",
-        cancelled: "Dibatalkan",
-    };
-    return <span className={`${base} ${map[status] || map.draft}`}>{labels[status] || status}</span>;
-};
-
 export default function Show({ order }) {
     const { can } = useAuthorization();
     const [confirmingCancel, setConfirmingCancel] = useState(false);
     const canEdit = can("purchase-orders-update");
     const canCreateReceiving = can("goods-receivings-create");
+    const orderStatus = statusMeta(purchaseOrderStatus, order.status);
 
     const placeOrder = () => {
         router.post(route("purchase-orders.place", order.id), {}, {
@@ -84,77 +55,77 @@ export default function Show({ order }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar PO
                 </Link>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <div className="mb-2 flex items-center gap-2">
-                            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                {order.document_number}
-                            </h1>
-                            {statusBadge(order.status)}
-                        </div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Supplier: {order.supplier?.name || "-"} &bull; Dibuat oleh {order.creator?.name || "-"} &bull; {formatDateTime(order.created_at)}
-                        </p>
-                        {order.ordered_at && (
-                            <p className="text-sm text-slate-500">Dipesan: {formatDateTime(order.ordered_at)}</p>
-                        )}
-                    </div>
-                    <div className="flex gap-2">
-                        {canPlace && (
-                            <Button
-                                type="button"
-                                onClick={placeOrder}
-                            >
-                                <IconCheck size={18} />
-                                Pesan ke Supplier
-                            </Button>
-                        )}
-                        {canCancel && (
-                            <Button
-                                type="button"
-                                variant="danger"
-                                onClick={() => setConfirmingCancel(true)}
-                            >
-                                <IconCircleX size={18} />
-                                Batalkan PO
-                            </Button>
-                        )}
-                        {canCreateReceiving && ["ordered", "partial_received"].includes(order.status) && (
-                            <Link
-                                href={route("goods-receivings.create", { purchase_order_id: order.id })}
-                                className={buttonStyles()}
-                            >
-                                <IconTruckDelivery size={18} />
-                                Terima Barang
-                            </Link>
-                        )}
-                    </div>
-                </div>
+                <PageHeader
+                    title={
+                        <span className="inline-flex items-center gap-2">
+                            {order.document_number}
+                            <Badge tone={orderStatus.tone}>{orderStatus.label}</Badge>
+                        </span>
+                    }
+                    description={
+                        <>
+                            Supplier: {order.supplier?.name || "-"} &bull; Dibuat oleh {order.creator?.name || "-"} &bull; {formatDateTime(order.created_at, { dateStyle: "medium", timeStyle: "short" })}
+                        </>
+                    }
+                    actions={
+                        <>
+                            {canPlace && (
+                                <Button
+                                    type="button"
+                                    onClick={placeOrder}
+                                >
+                                    <IconCheck size={18} />
+                                    Pesan ke Supplier
+                                </Button>
+                            )}
+                            {canCancel && (
+                                <Button
+                                    type="button"
+                                    variant="danger"
+                                    onClick={() => setConfirmingCancel(true)}
+                                >
+                                    <IconCircleX size={18} />
+                                    Batalkan PO
+                                </Button>
+                            )}
+                            {canCreateReceiving && ["ordered", "partial_received"].includes(order.status) && (
+                                <Link
+                                    href={route("goods-receivings.create", { purchase_order_id: order.id })}
+                                    className={buttonStyles()}
+                                >
+                                    <IconTruckDelivery size={18} />
+                                    Terima Barang
+                                </Link>
+                            )}
+                        </>
+                    }
+                >
+                    {order.ordered_at && (
+                        <p className="text-sm text-slate-500">Dipesan: {formatDateTime(order.ordered_at, { dateStyle: "medium", timeStyle: "short" })}</p>
+                    )}
+                </PageHeader>
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                 <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                            Item Purchase Order
-                        </h2>
+                    <Table.Card title="Item Purchase Order">
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th>Produk</Table.Th>
                                     <Table.Th>Qty Dipesan</Table.Th>
                                     <Table.Th>Qty Diterima</Table.Th>
                                     <Table.Th>Sisa</Table.Th>
                                     <Table.Th>Harga Satuan</Table.Th>
                                     <Table.Th>Subtotal</Table.Th>
-                                </tr>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {order.items.length > 0 ? (
                                     order.items.map((item) => {
                                         const remaining = item.qty_ordered - item.qty_received;
                                         return (
-                                            <tr key={item.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                            <Table.Tr key={item.id}>
                                                 <Table.Td>
                                                     <p className="font-medium text-slate-800 dark:text-slate-200">
                                                         {item.product?.title || "Produk #" + item.product_id}
@@ -170,7 +141,7 @@ export default function Show({ order }) {
                                                 </Table.Td>
                                                 <Table.Td>{formatCurrency(item.unit_price)}</Table.Td>
                                                 <Table.Td className="font-semibold">{formatCurrency(item.qty_ordered * item.unit_price)}</Table.Td>
-                                            </tr>
+                                            </Table.Tr>
                                         );
                                     })
                                 ) : (
@@ -184,27 +155,24 @@ export default function Show({ order }) {
                                 )}
                             </Table.Tbody>
                         </Table>
-                    </div>
+                    </Table.Card>
 
                     {order.goods_receivings?.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Riwayat Penerimaan Barang
-                            </h2>
+                        <Table.Card title="Riwayat Penerimaan Barang">
                             <Table>
                                 <Table.Thead>
-                                    <tr>
+                                    <Table.Tr>
                                         <Table.Th>Dokumen</Table.Th>
                                         <Table.Th>Tanggal Terima</Table.Th>
                                         <Table.Th>Item</Table.Th>
                                         <Table.Th>Aksi</Table.Th>
-                                    </tr>
+                                    </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>
                                     {order.goods_receivings.map((gr) => (
-                                        <tr key={gr.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                        <Table.Tr key={gr.id}>
                                             <Table.Td className="font-medium">{gr.document_number}</Table.Td>
-                                            <Table.Td>{formatDateTime(gr.received_at)}</Table.Td>
+                                            <Table.Td>{formatDateTime(gr.received_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                             <Table.Td>{gr.items?.length || 0}</Table.Td>
                                             <Table.Td>
                                                 <Link
@@ -214,11 +182,11 @@ export default function Show({ order }) {
                                                     Detail
                                                 </Link>
                                             </Table.Td>
-                                        </tr>
+                                        </Table.Tr>
                                     ))}
                                 </Table.Tbody>
                             </Table>
-                        </div>
+                        </Table.Card>
                     )}
                 </div>
 

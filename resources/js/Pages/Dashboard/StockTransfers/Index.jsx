@@ -3,29 +3,13 @@ import { Head, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { buttonStyles } from "@/Components/UI/Button";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
-import { IconArrowsLeftRight, IconEye, IconPlus } from "@tabler/icons-react";
+import Badge from "@/Components/UI/Badge";
+import { IconEye, IconPlus } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
-
-const formatDateTime = (value) => {
-    if (!value) return "-";
-    return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-};
-
-const statusBadge = (status) => {
-    const styles = {
-        draft: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-        in_transit: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-        completed: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-        cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400",
-    };
-    const labels = { draft: "Draft", in_transit: "In Transit", completed: "Selesai", cancelled: "Batal" };
-    return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] || styles.draft}`}>
-            {labels[status] || status}
-        </span>
-    );
-};
+import { formatDateTime } from "@/Utils/format";
+import { statusMeta, stockTransferStatus } from "@/Utils/status";
 
 export default function Index({ transfers }) {
     const { can } = useAuthorization();
@@ -35,28 +19,26 @@ export default function Index({ transfers }) {
             <Head title="Transfer Stok" />
 
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Transfer Stok</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Kelola transfer stok antar gudang / cabang
-                        </p>
-                    </div>
-                    {can("stock-transfers-create") && (
-                        <Link
-                            href={route("stock-transfers.create")}
-                            className={buttonStyles()}
-                        >
-                            <IconPlus size={18} />
-                            Transfer Baru
-                        </Link>
-                    )}
-                </div>
+                <PageHeader
+                    title="Transfer Stok"
+                    description="Kelola transfer stok antar gudang / cabang"
+                    actions={
+                        can("stock-transfers-create") && (
+                            <Link
+                                href={route("stock-transfers.create")}
+                                className={buttonStyles()}
+                            >
+                                <IconPlus size={18} />
+                                Transfer Baru
+                            </Link>
+                        )
+                    }
+                />
 
                 <Table.Card title="Daftar Transfer Stok">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Dokumen</Table.Th>
                                 <Table.Th>Asal</Table.Th>
                                 <Table.Th>Tujuan</Table.Th>
@@ -64,20 +46,22 @@ export default function Index({ transfers }) {
                                 <Table.Th>Item</Table.Th>
                                 <Table.Th>Dibuat</Table.Th>
                                 <Table.Th className="w-24 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {transfers.data.length > 0 ? (
-                                transfers.data.map((t) => (
-                                    <tr key={t.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                transfers.data.map((t) => {
+                                    const status = statusMeta(stockTransferStatus, t.status);
+                                    return (
+                                    <Table.Tr key={t.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                         <Table.Td>
                                             <p className="font-semibold text-slate-800 dark:text-slate-200">{t.document_number}</p>
                                         </Table.Td>
                                         <Table.Td>{t.source_warehouse?.name || "-"}</Table.Td>
                                         <Table.Td>{t.destination_warehouse?.name || "-"}</Table.Td>
-                                        <Table.Td>{statusBadge(t.status)}</Table.Td>
+                                        <Table.Td><Badge tone={status.tone}>{status.label}</Badge></Table.Td>
                                         <Table.Td>{t.items_count}</Table.Td>
-                                        <Table.Td>{formatDateTime(t.created_at)}</Table.Td>
+                                        <Table.Td>{formatDateTime(t.created_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                         <Table.Td className="text-center">
                                             <Link
                                                 href={route("stock-transfers.show", t.id)}
@@ -87,8 +71,9 @@ export default function Index({ transfers }) {
                                                 <IconEye size={18} />
                                             </Link>
                                         </Table.Td>
-                                    </tr>
-                                ))
+                                    </Table.Tr>
+                                    );
+                                })
                             ) : (
                                 <Table.Empty colSpan={7} message={<div className="text-slate-500 dark:text-slate-400">Belum ada transfer stok.</div>} />
                             )}

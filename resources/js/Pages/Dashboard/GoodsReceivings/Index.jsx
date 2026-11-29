@@ -4,21 +4,15 @@ import { Head, Link, router } from "@inertiajs/react";
 import { buttonStyles } from "@/Components/UI/Button";
 import SearchInput from "@/Components/UI/SearchInput";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatDateTime } from "@/Utils/format";
 import {
     IconCirclePlus,
     IconEye,
     IconTruckDelivery,
 } from "@tabler/icons-react";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
 
 export default function Index({ receivings, filters }) {
     const { can } = useAuthorization();
@@ -34,25 +28,22 @@ export default function Index({ receivings, filters }) {
     return (
         <>
             <Head title="Penerimaan Barang" />
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Penerimaan Barang
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Catat penerimaan barang dari supplier.
-                    </p>
-                </div>
-                {can("goods-receivings-create") && (
-                    <Link
-                        href={route("goods-receivings.create")}
-                        className={buttonStyles()}
-                    >
-                        <IconCirclePlus size={18} />
-                        Terima Barang
-                    </Link>
-                )}
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Penerimaan Barang"
+                description="Catat penerimaan barang dari supplier."
+                actions={
+                    can("goods-receivings-create") && (
+                        <Link
+                            href={route("goods-receivings.create")}
+                            className={buttonStyles()}
+                        >
+                            <IconCirclePlus size={18} />
+                            Terima Barang
+                        </Link>
+                    )
+                }
+            />
 
             <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <SearchInput
@@ -67,19 +58,19 @@ export default function Index({ receivings, filters }) {
             <Table.Card title="Daftar Penerimaan Barang">
                 <Table>
                     <Table.Thead>
-                        <tr>
+                        <Table.Tr>
                             <Table.Th>Dokumen</Table.Th>
                             <Table.Th>PO Referensi</Table.Th>
                             <Table.Th>Supplier</Table.Th>
                             <Table.Th>Tanggal Terima</Table.Th>
                             <Table.Th>Diterima Oleh</Table.Th>
                             <Table.Th className="w-24 text-center">Aksi</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {receivings.data.length > 0 ? (
                             receivings.data.map((gr) => (
-                                <tr key={gr.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                <Table.Tr key={gr.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <Table.Td>
                                         <p className="font-semibold text-slate-800 dark:text-slate-200">
                                             {gr.document_number}
@@ -94,7 +85,7 @@ export default function Index({ receivings, filters }) {
                                         </Link>
                                     </Table.Td>
                                     <Table.Td>{gr.supplier?.name || "-"}</Table.Td>
-                                    <Table.Td>{formatDateTime(gr.received_at)}</Table.Td>
+                                    <Table.Td>{formatDateTime(gr.received_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>
                                     <Table.Td>{gr.receiver?.name || "-"}</Table.Td>
                                     <Table.Td className="text-center">
                                         <Link
@@ -105,7 +96,7 @@ export default function Index({ receivings, filters }) {
                                             <IconEye size={18} />
                                         </Link>
                                     </Table.Td>
-                                </tr>
+                                </Table.Tr>
                             ))
                         ) : (
                             <Table.Empty colSpan={6} message={

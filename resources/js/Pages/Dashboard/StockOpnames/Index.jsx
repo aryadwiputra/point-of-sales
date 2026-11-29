@@ -3,27 +3,21 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
-import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
+import Badge from "@/Components/UI/Badge";
+import { statusMeta, stockOpnameStatus } from "@/Utils/status";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatDateTime } from "@/Utils/format";
 import {
     IconCirclePlus,
     IconClipboardCheck,
     IconEye,
 } from "@tabler/icons-react";
-
-function formatDateTime(value) {
-    if (!value) return "-";
-
-    return new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "medium",
-        timeStyle: "short",
-    }).format(new Date(value));
-}
 
 export default function Index({ stockOpnames, filters, warehouses = [] }) {
     const { can } = useAuthorization();
@@ -47,25 +41,22 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
         <>
             <Head title="Stock Opname" />
 
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Stock Opname
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Kelola sesi audit stok fisik dan finalisasi adjustment stok.
-                    </p>
-                </div>
-                {canCreateStockOpnames && (
-                    <Link
-                        href={route("stock-opnames.create")}
-                        className={buttonStyles()}
-                    >
-                        <IconCirclePlus size={18} strokeWidth={1.5} />
-                        Buat Sesi Opname
-                    </Link>
-                )}
-            </div>
+            <PageHeader
+                className="mb-6"
+                title="Stock Opname"
+                description="Kelola sesi audit stok fisik dan finalisasi adjustment stok."
+                actions={
+                    canCreateStockOpnames && (
+                        <Link
+                            href={route("stock-opnames.create")}
+                            className={buttonStyles()}
+                        >
+                            <IconCirclePlus size={18} strokeWidth={1.5} />
+                            Buat Sesi Opname
+                        </Link>
+                    )
+                }
+            />
 
             <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
                 <SearchInput
@@ -130,19 +121,19 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
             <Table.Card title="Daftar Sesi Stock Opname">
                 <Table>
                     <Table.Thead>
-                        <tr>
+                        <Table.Tr>
                             <Table.Th>Kode</Table.Th>
                             <Table.Th>Status</Table.Th>
                             <Table.Th>Jumlah Item</Table.Th>
                             <Table.Th>Dibuat Oleh</Table.Th>
                             <Table.Th>Finalized</Table.Th>
                             <Table.Th className="w-24 text-center">Aksi</Table.Th>
-                        </tr>
+                        </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {stockOpnames.data.length > 0 ? (
                             stockOpnames.data.map((stockOpname) => (
-                                <tr
+                                <Table.Tr
                                     key={stockOpname.id}
                                     className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                 >
@@ -157,23 +148,15 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                                         </div>
                                     </Table.Td>
                                     <Table.Td>
-                                        <span
-                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                                stockOpname.status === "finalized"
-                                                    ? "bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-400"
-                                                    : "bg-warning-100 text-warning-700 dark:bg-warning-950/40 dark:text-warning-400"
-                                            }`}
-                                        >
-                                            {stockOpname.status === "finalized"
-                                                ? "Finalized"
-                                                : "Draft"}
-                                        </span>
+                                        <Badge tone={statusMeta(stockOpnameStatus, stockOpname.status).tone}>
+                                            {statusMeta(stockOpnameStatus, stockOpname.status).label}
+                                        </Badge>
                                     </Table.Td>
                                     <Table.Td>{stockOpname.items_count}</Table.Td>
                                     <Table.Td>{stockOpname.creator?.name || "-"}</Table.Td>
                                     <Table.Td>
                                         {stockOpname.finalized_at
-                                            ? `${stockOpname.finalizer?.name || "-"} • ${formatDateTime(stockOpname.finalized_at)}`
+                                            ? `${stockOpname.finalizer?.name || "-"} • ${formatDateTime(stockOpname.finalized_at, { dateStyle: "medium", timeStyle: "short" })}`
                                             : "-"}
                                     </Table.Td>
                                     <Table.Td className="text-center">
@@ -185,7 +168,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                                             <IconEye size={18} />
                                         </Link>
                                     </Table.Td>
-                                </tr>
+                                </Table.Tr>
                             ))
                         ) : (
                             <Table.Empty
