@@ -5,6 +5,7 @@ import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
@@ -30,25 +31,24 @@ export default function Index({ segments, filters }) {
             <Head title="Customer Segments" />
 
             <div className="w-full">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Customer Segments</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Kelola tag manual dan auto segment untuk CRM dan automation.
-                        </p>
-                    </div>
-                    {can("customer-segments-create") && (
-                        <Link
-                            href={route("customer-segments.create")}
-                            className={buttonStyles({
-                                className: "shadow-lg shadow-primary-500/30",
-                            })}
-                        >
-                            <IconCirclePlus size={18} />
-                            Buat Segment
-                        </Link>
-                    )}
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="Customer Segments"
+                    description="Kelola tag manual dan auto segment untuk CRM dan automation."
+                    actions={
+                        can("customer-segments-create") && (
+                            <Link
+                                href={route("customer-segments.create")}
+                                className={buttonStyles({
+                                    className: "shadow-lg shadow-primary-500/30",
+                                })}
+                            >
+                                <IconCirclePlus size={18} />
+                                Buat Segment
+                            </Link>
+                        )
+                    }
+                />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-3">
@@ -78,18 +78,18 @@ export default function Index({ segments, filters }) {
                 <Table.Card title="Daftar Segment">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Segment</Table.Th>
                                 <Table.Th>Tipe</Table.Th>
                                 <Table.Th>Anggota</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th className="w-36 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {segments.data.length > 0 ? (
                                 segments.data.map((segment) => (
-                                    <tr key={segment.id}>
+                                    <Table.Tr key={segment.id}>
                                         <Table.Td>
                                             <Link
                                                 href={route("customer-segments.show", segment.id)}
@@ -134,7 +134,7 @@ export default function Index({ segments, filters }) {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty colSpan={5} message="Belum ada segment customer.">

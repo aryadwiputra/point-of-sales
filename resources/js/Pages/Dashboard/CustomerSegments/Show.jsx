@@ -6,13 +6,10 @@ import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconDatabaseOff, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
-        : "-";
+import { formatDateTime } from "@/Utils/format";
 
 export default function Show({ segment, customers = [] }) {
     const { data, setData, post, processing } = useForm({
@@ -47,51 +44,49 @@ export default function Show({ segment, customers = [] }) {
                     Kembali ke segment customer
                 </Link>
 
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <div className="mb-2 flex items-center gap-2">
-                            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{segment.name}</h1>
-                            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                {segment.type}
-                            </span>
+                <PageHeader
+                    title={segment.name}
+                    description={segment.description || "Segment CRM customer"}
+                    actions={
+                        <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                                <p className="text-xs uppercase tracking-wide text-slate-500">Total</p>
+                                <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.total_members}</p>
+                            </div>
+                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                                <p className="text-xs uppercase tracking-wide text-slate-500">Manual</p>
+                                <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.manual_members}</p>
+                            </div>
+                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                                <p className="text-xs uppercase tracking-wide text-slate-500">Auto</p>
+                                <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.auto_members}</p>
+                            </div>
                         </div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {segment.description || "Segment CRM customer"}
-                        </p>
+                    }
+                >
+                    <div className="mt-2">
+                        <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                            {segment.type}
+                        </span>
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">Total</p>
-                            <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.total_members}</p>
-                        </div>
-                        <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">Manual</p>
-                            <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.manual_members}</p>
-                        </div>
-                        <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500">Auto</p>
-                            <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.auto_members}</p>
-                        </div>
-                    </div>
-                </div>
+                </PageHeader>
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                    <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Anggota Segment</h2>
+                <Table.Card title="Anggota Segment">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Customer</Table.Th>
                                 <Table.Th>Source</Table.Th>
                                 <Table.Th>Matched</Table.Th>
-                                <Table.Th className="w-28 text-center">Aksi</Table.Th>
-                            </tr>
+                                <Table.Th align="center" className="w-28">Aksi</Table.Th>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {segment.memberships.length > 0 ? (
                                 segment.memberships.map((membership) => (
-                                    <tr key={membership.id}>
+                                    <Table.Tr key={membership.id}>
                                         <Table.Td>
                                             <Link href={route("customers.show", membership.customer?.id)} className="font-semibold text-slate-800 hover:text-primary-600 dark:text-slate-100">
                                                 {membership.customer?.name || "-"}
@@ -101,8 +96,11 @@ export default function Show({ segment, customers = [] }) {
                                             </p>
                                         </Table.Td>
                                         <Table.Td>{membership.source}</Table.Td>
-                                        <Table.Td>{formatDateTime(membership.matched_at)}</Table.Td>
-                                        <Table.Td className="text-center">
+                                        <Table.Td>{formatDateTime(membership.matched_at, {
+                                            dateStyle: "medium",
+                                            timeStyle: "short",
+                                        })}</Table.Td>
+                                        <Table.Td align="center">
                                             {isManual && membership.customer ? (
                                                 <IconButton
                                                     label={`Hapus ${membership.customer.name}`}
@@ -116,7 +114,7 @@ export default function Show({ segment, customers = [] }) {
                                                 <span className="text-xs text-slate-400">-</span>
                                             )}
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty colSpan={4} message="Belum ada anggota segment.">
@@ -127,7 +125,7 @@ export default function Show({ segment, customers = [] }) {
                             )}
                         </Table.Tbody>
                     </Table>
-                </div>
+                </Table.Card>
 
                 <div className="space-y-6">
                     {isManual && (

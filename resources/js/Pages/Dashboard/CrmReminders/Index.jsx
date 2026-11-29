@@ -1,6 +1,7 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import Pagination from "@/Components/App/Pagination";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
 import Field from "@/Components/UI/Field";
@@ -15,12 +16,11 @@ export default function Index({ campaigns, filters }) {
         <>
             <Head title="CRM Reminders" />
             <div className="w-full">
-                <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">CRM Reminders</h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Queue reminder internal untuk piutang, repeat order, invoice share, dan promo broadcast.
-                    </p>
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="CRM Reminders"
+                    description="Queue reminder internal untuk piutang, repeat order, invoice share, dan promo broadcast."
+                />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2">
@@ -58,17 +58,17 @@ export default function Index({ campaigns, filters }) {
                 <Table.Card title="Reminder & Campaign Queue">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Campaign</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th>Target</Table.Th>
                                 <Table.Th>Aksi Cepat</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {campaigns.data.length > 0 ? (
                                 campaigns.data.map((campaign) => (
-                                    <tr key={campaign.id}>
+                                    <Table.Tr key={campaign.id}>
                                         <Table.Td>
                                             <Link href={route("crm-campaigns.show", campaign.id)} className="font-semibold text-slate-800 hover:text-primary-600 dark:text-slate-100">
                                                 {campaign.name}
@@ -95,7 +95,7 @@ export default function Index({ campaigns, filters }) {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty colSpan={4} message="Belum ada reminder atau campaign queue.">

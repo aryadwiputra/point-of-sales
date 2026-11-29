@@ -6,13 +6,16 @@ import Input from "@/Components/UI/Input";
 import DateTimeInput from "@/Components/UI/DateTimeInput";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconArrowLeft,
     IconCreditCard,
     IconDeviceFloppy,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Form({ mode = "create", voucher = null, customers = [] }) {
+    const { t } = useTranslation();
     const isEdit = mode === "edit";
     const { data, setData, post, put, processing, errors } = useForm({
         customer_id: voucher?.customer_id ? String(voucher.customer_id) : "",
@@ -66,14 +69,14 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                         <IconArrowLeft size={18} />
                         Kembali ke voucher customer
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {isEdit
-                            ? "Edit Voucher Customer"
-                            : "Buat Voucher Customer"}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Distribusikan voucher promosi untuk pelanggan tertentu.
-                    </p>
+                    <PageHeader
+                        title={
+                            isEdit
+                                ? "Edit Voucher Customer"
+                                : "Buat Voucher Customer"
+                        }
+                        description="Distribusikan voucher promosi untuk pelanggan tertentu."
+                    />
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
@@ -234,11 +237,13 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                             href={route("customer-vouchers.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : t("common.buttons.save")}
                         </FormButton>
                     </div>
                 </form>

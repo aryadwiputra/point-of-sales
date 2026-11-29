@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
@@ -6,6 +6,7 @@ import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
 import Checkbox from "@/Components/UI/Checkbox";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconArrowLeft,
     IconCrown,
@@ -14,8 +15,10 @@ import {
 } from "@tabler/icons-react";
 import { get } from "@/Services/http";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Form({ mode = "create", member = null }) {
+    const { t } = useTranslation();
     const isEdit = mode === "edit";
     const {
         errors,
@@ -102,7 +105,7 @@ export default function Form({ mode = "create", member = null }) {
         }
 
         prevProvince.current = data.province_id;
-    }, [data.province_id]);
+    }, [data.province_id, setData]);
 
     useEffect(() => {
         if (data.regency_id) {
@@ -118,7 +121,7 @@ export default function Form({ mode = "create", member = null }) {
         }
 
         prevRegency.current = data.regency_id;
-    }, [data.regency_id]);
+    }, [data.regency_id, setData]);
 
     useEffect(() => {
         if (data.district_id) {
@@ -134,7 +137,7 @@ export default function Form({ mode = "create", member = null }) {
         }
 
         prevDistrict.current = data.district_id;
-    }, [data.district_id]);
+    }, [data.district_id, setData]);
 
     const submit = (event) => {
         event.preventDefault();
@@ -171,14 +174,14 @@ export default function Form({ mode = "create", member = null }) {
                         <IconArrowLeft size={16} />
                         Kembali ke Member
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {isEdit ? "Edit Member" : "Daftarkan Member Baru"}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {isEdit
-                            ? "Kelola status, tier, dan data dasar member tanpa memutus histori transaksi maupun reward."
-                            : "Daftarkan pelanggan sebagai member agar langsung mendapatkan poin, benefit harga member, dan voucher personal."}
-                    </p>
+                    <PageHeader
+                        title={isEdit ? "Edit Member" : "Daftarkan Member Baru"}
+                        description={
+                            isEdit
+                                ? "Kelola status, tier, dan data dasar member tanpa memutus histori transaksi maupun reward."
+                                : "Daftarkan pelanggan sebagai member agar langsung mendapatkan poin, benefit harga member, dan voucher personal."
+                        }
+                    />
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
@@ -392,7 +395,7 @@ export default function Form({ mode = "create", member = null }) {
                                 className: "rounded-xl px-5",
                             })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <Button
                             type="submit"
@@ -401,9 +404,9 @@ export default function Form({ mode = "create", member = null }) {
                         >
                             <IconDeviceFloppy size={18} />
                             {processing
-                                ? "Menyimpan..."
+                                ? t("common.buttons.saving")
                                 : isEdit
-                                ? "Simpan Perubahan"
+                                ? t("common.buttons.saveChanges")
                                 : "Daftarkan Member"}
                         </Button>
                     </div>

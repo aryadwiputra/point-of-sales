@@ -7,9 +7,12 @@ import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconBroadcast, IconDeviceFloppy } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Form({ mode = "create", campaign = null, audienceOptions }) {
+    const { t } = useTranslation();
     const isEdit = mode === "edit";
     const { data, setData, post, put, processing, errors } = useForm({
         name: campaign?.name ?? "",
@@ -55,12 +58,10 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                         <IconArrowLeft size={18} />
                         Kembali ke CRM campaigns
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {isEdit ? "Edit CRM Campaign" : "Buat CRM Campaign"}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Bangun audience dari segment dan siapkan campaign WhatsApp/manual follow-up.
-                    </p>
+                    <PageHeader
+                        title={isEdit ? "Edit CRM Campaign" : "Buat CRM Campaign"}
+                        description="Bangun audience dari segment dan siapkan campaign WhatsApp/manual follow-up."
+                    />
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
@@ -194,11 +195,13 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                             href={route("crm-campaigns.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Campaign"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : "Simpan Campaign"}
                         </FormButton>
                     </div>
                 </form>

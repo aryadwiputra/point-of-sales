@@ -5,6 +5,7 @@ import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Field from "@/Components/UI/Field";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
 import Select from "@/Components/UI/Select";
@@ -17,57 +18,9 @@ import {
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
-
-const statusBadge = (voucher) => {
-    if (voucher.is_used) {
-        return {
-            label: "Sudah Dipakai",
-            className:
-                "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-        };
-    }
-
-    const startsAt = voucher.starts_at ? new Date(voucher.starts_at) : null;
-    const expiresAt = voucher.expires_at ? new Date(voucher.expires_at) : null;
-    const now = new Date();
-
-    if (!voucher.is_active) {
-        return {
-            label: "Nonaktif",
-            className:
-                "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300",
-        };
-    }
-
-    if (startsAt && startsAt > now) {
-        return {
-            label: "Terjadwal",
-            className:
-                "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
-        };
-    }
-
-    if (expiresAt && expiresAt < now) {
-        return {
-            label: "Expired",
-            className:
-                "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-        };
-    }
-
-    return {
-        label: "Aktif",
-        className:
-            "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-    };
-};
+import Badge from "@/Components/UI/Badge";
+import { formatCurrency } from "@/Utils/format";
+import { voucherStatus } from "@/Utils/status";
 
 export default function Index({ vouchers, filters = {} }) {
     const { can } = useAuthorization();
@@ -93,27 +46,24 @@ export default function Index({ vouchers, filters = {} }) {
             <Head title="Voucher Customer" />
 
             <div className="w-full">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Voucher Customer
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Voucher personal untuk promosi retensi dan reward pelanggan.
-                        </p>
-                    </div>
-                    {can("customer-vouchers-create") && (
-                        <Link
-                            href={route("customer-vouchers.create")}
-                            className={buttonStyles({
-                                className: "shadow-lg shadow-primary-500/30",
-                            })}
-                        >
-                            <IconCirclePlus size={18} />
-                            Buat Voucher
-                        </Link>
-                    )}
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="Voucher Customer"
+                    description="Voucher personal untuk promosi retensi dan reward pelanggan."
+                    actions={
+                        can("customer-vouchers-create") && (
+                            <Link
+                                href={route("customer-vouchers.create")}
+                                className={buttonStyles({
+                                    className: "shadow-lg shadow-primary-500/30",
+                                })}
+                            >
+                                <IconCirclePlus size={18} />
+                                Buat Voucher
+                            </Link>
+                        )
+                    }
+                />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
@@ -148,19 +98,19 @@ export default function Index({ vouchers, filters = {} }) {
                 <Table.Card title="Daftar Voucher">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Kode</Table.Th>
                                 <Table.Th>Pelanggan</Table.Th>
                                 <Table.Th>Benefit</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th>Kedaluwarsa</Table.Th>
                                 <Table.Th className="w-28 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {hasData ? (
                                 vouchers.data.map((voucher) => (
-                                    <tr
+                                    <Table.Tr
                                         key={voucher.id}
                                         className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                     >
@@ -193,24 +143,16 @@ export default function Index({ vouchers, filters = {} }) {
                                             <p className="text-sm text-slate-700 dark:text-slate-300">
                                                 {voucher.discount_type === "percentage"
                                                     ? `${voucher.discount_value}%`
-                                                    : formatPrice(voucher.discount_value)}
+                                                    : formatCurrency(voucher.discount_value)}
                                             </p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Min. {formatPrice(voucher.minimum_order)}
+                                                Min. {formatCurrency(voucher.minimum_order)}
                                             </p>
                                         </Table.Td>
                                         <Table.Td>
-                                            {(() => {
-                                                const badge = statusBadge(voucher);
-
-                                                return (
-                                            <span
-                                                className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${badge.className}`}
-                                            >
-                                                {badge.label}
-                                            </span>
-                                                );
-                                            })()}
+                                            <Badge tone={voucherStatus(voucher).tone}>
+                                                {voucherStatus(voucher).label}
+                                            </Badge>
                                         </Table.Td>
                                         <Table.Td>
                                             <span className="text-sm text-slate-600 dark:text-slate-400">
@@ -243,7 +185,7 @@ export default function Index({ vouchers, filters = {} }) {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty colSpan={6} message="Belum ada voucher customer.">

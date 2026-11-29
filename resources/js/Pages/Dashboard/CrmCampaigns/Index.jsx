@@ -4,23 +4,15 @@ import { Head, Link, router } from "@inertiajs/react";
 import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Pagination from "@/Components/App/Pagination";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
 import Field from "@/Components/UI/Field";
 import { IconBroadcast, IconCirclePlus, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
-
-const statusBadge = (status) => {
-    const classes = {
-        draft: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-        ready: "bg-primary-100 text-primary-700 dark:bg-primary-950/30 dark:text-primary-300",
-        processed: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
-        cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300",
-    };
-
-    return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${classes[status] || classes.draft}`}>{status}</span>;
-};
+import Badge from "@/Components/UI/Badge";
+import { crmCampaignStatus } from "@/Utils/status";
 
 export default function Index({ campaigns, filters }) {
     const { can } = useAuthorization();
@@ -39,25 +31,24 @@ export default function Index({ campaigns, filters }) {
         <>
             <Head title="CRM Campaigns" />
             <div className="w-full">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">CRM Campaigns</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Kelola promo broadcast, reminder, dan share invoice berbasis audience CRM.
-                        </p>
-                    </div>
-                    {can("crm-campaigns-create") && (
-                        <Link
-                            href={route("crm-campaigns.create")}
-                            className={buttonStyles({
-                                className: "shadow-lg shadow-primary-500/30",
-                            })}
-                        >
-                            <IconCirclePlus size={18} />
-                            Buat Campaign
-                        </Link>
-                    )}
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="CRM Campaigns"
+                    description="Kelola promo broadcast, reminder, dan share invoice berbasis audience CRM."
+                    actions={
+                        can("crm-campaigns-create") && (
+                            <Link
+                                href={route("crm-campaigns.create")}
+                                className={buttonStyles({
+                                    className: "shadow-lg shadow-primary-500/30",
+                                })}
+                            >
+                                <IconCirclePlus size={18} />
+                                Buat Campaign
+                            </Link>
+                        )
+                    }
+                />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2">
@@ -95,18 +86,18 @@ export default function Index({ campaigns, filters }) {
                 <Table.Card title="Daftar CRM Campaign">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Campaign</Table.Th>
                                 <Table.Th>Tipe</Table.Th>
                                 <Table.Th>Status</Table.Th>
                                 <Table.Th>Log</Table.Th>
                                 <Table.Th className="w-36 text-center">Aksi</Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {campaigns.data.length > 0 ? (
                                 campaigns.data.map((campaign) => (
-                                    <tr key={campaign.id}>
+                                    <Table.Tr key={campaign.id}>
                                         <Table.Td>
                                             <Link href={route("crm-campaigns.show", campaign.id)} className="font-semibold text-slate-800 hover:text-primary-600 dark:text-slate-100">
                                                 {campaign.name}
@@ -116,7 +107,11 @@ export default function Index({ campaigns, filters }) {
                                             </p>
                                         </Table.Td>
                                         <Table.Td>{campaign.type}</Table.Td>
-                                        <Table.Td>{statusBadge(campaign.status)}</Table.Td>
+                                        <Table.Td>
+                                            <Badge tone={crmCampaignStatus[campaign.status]?.tone}>
+                                                {crmCampaignStatus[campaign.status]?.label ?? campaign.status}
+                                            </Badge>
+                                        </Table.Td>
                                         <Table.Td>{campaign.logs_count}</Table.Td>
                                         <Table.Td className="text-center">
                                             <div className="flex items-center justify-center gap-2">
@@ -140,7 +135,7 @@ export default function Index({ campaigns, filters }) {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty colSpan={5} message="Belum ada campaign CRM.">

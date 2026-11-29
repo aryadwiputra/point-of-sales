@@ -2,13 +2,10 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
 import Table from "@/Components/UI/Table";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconBrandWhatsapp, IconChecks, IconPlayerPlay, IconPlayerStop } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
-        : "-";
+import { formatDateTime } from "@/Utils/format";
 
 export default function Show({ campaign }) {
     const processCampaign = () => {
@@ -35,47 +32,44 @@ export default function Show({ campaign }) {
                     <IconArrowLeft size={16} />
                     Kembali ke CRM campaigns
                 </Link>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{campaign.name}</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {campaign.type} • status {campaign.status} • diproses {formatDateTime(campaign.processed_at)}
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        {campaign.status === "draft" && (
-                            <Button onClick={processCampaign}>
-                                <IconPlayerPlay size={16} />
-                                Proses Audience
-                            </Button>
-                        )}
-                        {campaign.status !== "cancelled" && campaign.status !== "processed" && (
-                            <Button variant="danger" onClick={cancelCampaign}>
-                                <IconPlayerStop size={16} />
-                                Batalkan
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                <PageHeader
+                    title={campaign.name}
+                    description={`${campaign.type} • status ${campaign.status} • diproses ${formatDateTime(campaign.processed_at, { dateStyle: "medium", timeStyle: "short" })}`}
+                    actions={
+                        <div className="flex gap-2">
+                            {campaign.status === "draft" && (
+                                <Button onClick={processCampaign}>
+                                    <IconPlayerPlay size={16} />
+                                    Proses Audience
+                                </Button>
+                            )}
+                            {campaign.status !== "cancelled" && campaign.status !== "processed" && (
+                                <Button variant="danger" onClick={cancelCampaign}>
+                                    <IconPlayerStop size={16} />
+                                    Batalkan
+                                </Button>
+                            )}
+                        </div>
+                    }
+                />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                 <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Delivery Logs</h2>
+                    <Table.Card title="Delivery Logs">
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th>Customer</Table.Th>
                                     <Table.Th>Status</Table.Th>
                                     <Table.Th>Payload</Table.Th>
-                                    <Table.Th className="w-36 text-center">Aksi</Table.Th>
-                                </tr>
+                                    <Table.Th align="center" className="w-36">Aksi</Table.Th>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {campaign.logs.length > 0 ? (
                                     campaign.logs.map((log) => (
-                                        <tr key={log.id}>
+                                        <Table.Tr key={log.id}>
                                             <Table.Td>
                                                 <Link href={log.customer ? route("customers.show", log.customer.id) : "#"} className="font-semibold text-slate-800 hover:text-primary-600 dark:text-slate-100">
                                                     {log.customer?.name || "Tanpa customer"}
@@ -86,7 +80,7 @@ export default function Show({ campaign }) {
                                             <Table.Td>
                                                 <p className="line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{log.payload?.message || "-"}</p>
                                             </Table.Td>
-                                            <Table.Td className="text-center">
+                                            <Table.Td align="center">
                                                 <div className="flex items-center justify-center gap-2">
                                                     {log.payload?.whatsapp_url && (
                                                         <a
@@ -117,14 +111,14 @@ export default function Show({ campaign }) {
                                                     )}
                                                 </div>
                                             </Table.Td>
-                                        </tr>
+                                        </Table.Tr>
                                     ))
                                 ) : (
                                     <Table.Empty colSpan={4} message="Belum ada delivery log untuk campaign ini." />
                                 )}
                             </Table.Tbody>
                         </Table>
-                    </div>
+                    </Table.Card>
                 </div>
 
                 <div className="space-y-6">

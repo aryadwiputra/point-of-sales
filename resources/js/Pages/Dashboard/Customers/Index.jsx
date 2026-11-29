@@ -2,10 +2,13 @@ import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
 import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Card from "@/Components/UI/Card";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Input from "@/Components/UI/Input";
 import SearchInput from "@/Components/UI/SearchInput";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
+import EmptyState from "@/Components/UI/EmptyState";
 import Pagination from "@/Components/App/Pagination";
 import {
     IconCirclePlus,
@@ -21,11 +24,16 @@ import {
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 // Customer Card for Grid View
 function CustomerCard({ customer, canUpdate, canDelete, onDelete }) {
+    const { t } = useTranslation();
     return (
-        <div className="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200">
+        <Card
+            className="group hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900"
+            bodyClassName="!p-5"
+        >
             {/* Avatar & Name */}
             <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -105,12 +113,12 @@ function CustomerCard({ customer, canUpdate, canDelete, onDelete }) {
                             className="flex-1 border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:bg-danger-950/30"
                         >
                             <IconTrash size={16} />
-                            <span>Hapus</span>
+                            <span>{t("common.buttons.delete")}</span>
                         </Button>
                     )}
                 </div>
             )}
-        </div>
+        </Card>
     );
 }
 
@@ -140,55 +148,50 @@ export default function Index({ customers }) {
 
             {/* Header */}
             <div className="mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Pelanggan
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {customers.total || customers.data?.length || 0}{" "}
-                            pelanggan terdaftar
-                        </p>
-                    </div>
-                    {canCreateCustomers && (
-                        <div className="flex items-center gap-2">
-                            <Link
-                                href={route("export.customers")}
-                                className={buttonStyles({ variant: "secondary" })}
-                            >
-                                <IconDownload size={18} />
-                                Export
-                            </Link>
-                            <Button
-                                variant="secondary"
-                                onClick={() =>
-                                    document
-                                        .getElementById("import-customers-input")
-                                        ?.click()
-                                }
-                            >
-                                <IconUpload size={18} />
-                                Import
-                            </Button>
-                            <Input id="import-customers-input" type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label="Import pelanggan"
-                                onChange={function(e) {
-                                    const file = e.target.files && e.target.files[0];
-                                    if (file) router.post(route("import.customers"), { file });
-                                }}
-                            />
-                            <Link
-                                href={route("customers.create")}
-                                className={buttonStyles({
-                                    className:
-                                        "shadow-lg shadow-primary-500/30",
-                                })}
-                            >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Pelanggan
-                            </Link>
-                        </div>
-                    )}
-                </div>
+                <PageHeader
+                    title="Pelanggan"
+                    description={`${customers.total || customers.data?.length || 0} pelanggan terdaftar`}
+                    actions={
+                        canCreateCustomers && (
+                            <div className="flex items-center gap-2">
+                                <Link
+                                    href={route("export.customers")}
+                                    className={buttonStyles({ variant: "secondary" })}
+                                >
+                                    <IconDownload size={18} />
+                                    Export
+                                </Link>
+                                <Button
+                                    variant="secondary"
+                                    onClick={() =>
+                                        document
+                                            .getElementById("import-customers-input")
+                                            ?.click()
+                                    }
+                                >
+                                    <IconUpload size={18} />
+                                    Import
+                                </Button>
+                                <Input id="import-customers-input" type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label="Import pelanggan"
+                                    onChange={function(e) {
+                                        const file = e.target.files && e.target.files[0];
+                                        if (file) router.post(route("import.customers"), { file });
+                                    }}
+                                />
+                                <Link
+                                    href={route("customers.create")}
+                                    className={buttonStyles({
+                                        className:
+                                            "shadow-lg shadow-primary-500/30",
+                                    })}
+                                >
+                                    <IconCirclePlus size={18} strokeWidth={1.5} />
+                                    Tambah Pelanggan
+                                </Link>
+                            </div>
+                        )
+                    }
+                />
             </div>
 
             {/* Toolbar */}
@@ -239,18 +242,18 @@ export default function Index({ customers }) {
                     <Table.Card title={"Data Pelanggan"}>
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th className="w-10">No</Table.Th>
                                     <Table.Th>Pelanggan</Table.Th>
                                     <Table.Th>Loyalty</Table.Th>
                                     <Table.Th>No. Telepon</Table.Th>
                                     <Table.Th>Alamat</Table.Th>
                                     <Table.Th></Table.Th>
-                                </tr>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {customers.data.map((customer, i) => (
-                                    <tr
+                                    <Table.Tr
                                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                         key={customer.id}
                                     >
@@ -349,7 +352,7 @@ export default function Index({ customers }) {
                                                 )}
                                             </div>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))}
                             </Table.Tbody>
                         </Table>
@@ -357,28 +360,21 @@ export default function Index({ customers }) {
                 )
             ) : (
                 /* Empty State */
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                        <IconDatabaseOff
-                            size={32}
-                            className="text-slate-400"
-                            strokeWidth={1.5}
-                        />
-                    </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Pelanggan
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan pelanggan pertama Anda.
-                    </p>
-                    <Link
-                        href={route("customers.create")}
-                        className={buttonStyles()}
-                    >
-                        <IconCirclePlus size={18} />
-                        Tambah Pelanggan
-                    </Link>
-                </div>
+                <EmptyState
+                    icon={IconDatabaseOff}
+                    title="Belum Ada Pelanggan"
+                    description="Tambahkan pelanggan pertama Anda."
+                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    action={
+                        <Link
+                            href={route("customers.create")}
+                            className={buttonStyles()}
+                        >
+                            <IconCirclePlus size={18} />
+                            Tambah Pelanggan
+                        </Link>
+                    }
+                />
             )}
 
             {customers.last_page !== 1 && (

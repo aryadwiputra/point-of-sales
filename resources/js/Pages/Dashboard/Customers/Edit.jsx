@@ -7,11 +7,14 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import toast from "react-hot-toast";
-import { IconUsers, IconDeviceFloppy, IconArrowLeft } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconArrowLeft } from "@tabler/icons-react";
 import { get } from "@/Services/http";
+import { useTranslation } from "react-i18next";
 
 export default function Edit({ customer }) {
+    const { t } = useTranslation();
     const {
         errors,
         provinces = [],
@@ -90,7 +93,7 @@ export default function Edit({ customer }) {
             setData("village_id", "");
         }
         prevProvince.current = data.province_id;
-    }, [data.province_id]);
+    }, [data.province_id, setData]);
 
     useEffect(() => {
         if (data.regency_id) {
@@ -107,7 +110,7 @@ export default function Edit({ customer }) {
             setData("village_id", "");
         }
         prevRegency.current = data.regency_id;
-    }, [data.regency_id]);
+    }, [data.regency_id, setData]);
 
     useEffect(() => {
         if (data.district_id) {
@@ -123,7 +126,7 @@ export default function Edit({ customer }) {
             setData("village_id", "");
         }
         prevDistrict.current = data.district_id;
-    }, [data.district_id]);
+    }, [data.district_id, setData]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -145,8 +148,7 @@ export default function Edit({ customer }) {
                     <IconArrowLeft size={16} />
                     Kembali ke Pelanggan
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Pelanggan</h1>
-                <p className="text-sm text-slate-500 mt-1">{customer.name}</p>
+                <PageHeader title="Edit Pelanggan" description={customer.name} />
             </div>
 
             <form onSubmit={submit}>
@@ -313,11 +315,13 @@ export default function Edit({ customer }) {
                                 className: "rounded-xl px-5",
                             })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <Button type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Perubahan"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : t("common.buttons.saveChanges")}
                         </Button>
                     </div>
                 </div>

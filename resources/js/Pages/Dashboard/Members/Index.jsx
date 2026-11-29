@@ -1,5 +1,6 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Pagination from "@/Components/App/Pagination";
+import PageHeader from "@/Components/UI/PageHeader";
 import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
 import SearchInput from "@/Components/UI/SearchInput";
@@ -13,20 +14,7 @@ import {
     IconPencil,
     IconUsers,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
-
-const formatDate = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-          }).format(new Date(value))
-        : "-";
+import { formatCurrency, formatDate } from "@/Utils/format";
 
 export default function Index({ members, filters, tierOptions, summary }) {
     const handleFilterChange = (key, value) => {
@@ -68,25 +56,22 @@ export default function Index({ members, filters, tierOptions, summary }) {
             <Head title="Member" />
 
             <div className="w-full">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Member
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Kelola pendaftaran, status, dan performa member tanpa memisahkan data dari customer inti.
-                        </p>
-                    </div>
-                    <Link
-                        href={route("members.create")}
-                        className={buttonStyles({
-                            className: "shadow-lg shadow-primary-500/30",
-                        })}
-                    >
-                        <IconCirclePlus size={18} />
-                        Daftarkan Member
-                    </Link>
-                </div>
+                <PageHeader
+                    className="mb-6"
+                    title="Member"
+                    description="Kelola pendaftaran, status, dan performa member tanpa memisahkan data dari customer inti."
+                    actions={
+                        <Link
+                            href={route("members.create")}
+                            className={buttonStyles({
+                                className: "shadow-lg shadow-primary-500/30",
+                            })}
+                        >
+                            <IconCirclePlus size={18} />
+                            Daftarkan Member
+                        </Link>
+                    }
+                />
 
                 <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     {summaryCards.map((card) => (
@@ -158,7 +143,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                 <Table.Card title="Daftar Member">
                     <Table>
                         <Table.Thead>
-                            <tr>
+                            <Table.Tr>
                                 <Table.Th>Member</Table.Th>
                                 <Table.Th>Tier</Table.Th>
                                 <Table.Th>Poin</Table.Th>
@@ -168,12 +153,12 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 <Table.Th className="w-28 text-center">
                                     Aksi
                                 </Table.Th>
-                            </tr>
+                            </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {members.data.length > 0 ? (
                                 members.data.map((member) => (
-                                    <tr key={member.id}>
+                                    <Table.Tr key={member.id}>
                                         <Table.Td>
                                             <Link
                                                 href={route("members.show", member.id)}
@@ -208,7 +193,9 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                             {member.loyalty_transaction_count || 0}
                                         </Table.Td>
                                         <Table.Td>
-                                            {formatDate(member.last_purchase_at)}
+                                            {formatDate(member.last_purchase_at, {
+                                                dateStyle: "medium",
+                                            })}
                                         </Table.Td>
                                         <Table.Td className="text-center">
                                             <Link
@@ -218,7 +205,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                                 <IconPencil size={16} />
                                             </Link>
                                         </Table.Td>
-                                    </tr>
+                                    </Table.Tr>
                                 ))
                             ) : (
                                 <Table.Empty

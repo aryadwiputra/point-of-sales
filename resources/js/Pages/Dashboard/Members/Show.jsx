@@ -1,6 +1,6 @@
-import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link } from "@inertiajs/react";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconArrowLeft,
     IconCoins,
@@ -11,21 +11,7 @@ import {
     IconReceipt,
     IconTags,
 } from "@tabler/icons-react";
-
-const formatPrice = (value = 0) =>
-    Number(value || 0).toLocaleString("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    });
-
-const formatDateTime = (value) =>
-    value
-        ? new Intl.DateTimeFormat("id-ID", {
-              dateStyle: "medium",
-              timeStyle: "short",
-          }).format(new Date(value))
-        : "-";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 
 export default function Show({
     member,
@@ -56,51 +42,51 @@ export default function Show({
                         Kembali ke Member
                     </Link>
 
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div>
-                            <div className="mb-2 flex items-center gap-2">
-                                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                                    {member.name}
-                                </h1>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                    <IconCrown size={14} />
-                                    {member.loyalty_tier || "regular"}
-                                </span>
-                                <span
-                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                                        member.is_loyalty_member
-                                            ? "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400"
-                                            : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                                    }`}
-                                >
-                                    {member.is_loyalty_member
-                                        ? "Aktif"
-                                        : "Nonaktif"}
-                                </span>
-                            </div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <PageHeader
+                        title={member.name}
+                        description={
+                            <>
                                 {member.no_telp || "-"}{" "}
                                 {member.address ? `• ${member.address}` : ""}
-                            </p>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                Nomor Anggota: {member.member_code || "-"}
-                            </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-950/40 dark:text-primary-300">
-                                <IconCoins size={14} />
-                                {member.loyalty_points || 0} poin
+                            </>
+                        }
+                        actions={
+                            <div className="flex items-center gap-2">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-950/40 dark:text-primary-300">
+                                    <IconCoins size={14} />
+                                    {member.loyalty_points || 0} poin
+                                </span>
+                                <Link
+                                    href={route("members.edit", member.id)}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary-200 hover:text-primary-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-primary-800 dark:hover:text-primary-300"
+                                >
+                                    <IconPencil size={16} />
+                                    Edit Member
+                                </Link>
+                            </div>
+                        }
+                    >
+                        <div className="mt-2 flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                                <IconCrown size={14} />
+                                {member.loyalty_tier || "regular"}
                             </span>
-                            <Link
-                                href={route("members.edit", member.id)}
-                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary-200 hover:text-primary-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-primary-800 dark:hover:text-primary-300"
+                            <span
+                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                    member.is_loyalty_member
+                                        ? "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400"
+                                        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                }`}
                             >
-                                <IconPencil size={16} />
-                                Edit Member
-                            </Link>
+                                {member.is_loyalty_member
+                                    ? "Aktif"
+                                    : "Nonaktif"}
+                            </span>
                         </div>
-                    </div>
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Nomor Anggota: {member.member_code || "-"}
+                        </p>
+                    </PageHeader>
                 </div>
 
                 <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
@@ -123,7 +109,7 @@ export default function Show({
                                         Total Belanja
                                     </p>
                                     <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
-                                        {formatPrice(stats?.total_spent || 0)}
+                                        {formatCurrency(stats?.total_spent || 0)}
                                     </p>
                                 </div>
                                 <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
@@ -172,11 +158,14 @@ export default function Show({
                                                     {transaction.invoice}
                                                 </p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                    {formatDateTime(transaction.date)}
+                                                    {formatDateTime(transaction.date, {
+                                                        dateStyle: "medium",
+                                                        timeStyle: "short",
+                                                    })}
                                                 </p>
                                             </div>
                                             <p className="text-sm font-bold text-primary-600 dark:text-primary-300">
-                                                {formatPrice(transaction.total)}
+                                                {formatCurrency(transaction.total)}
                                             </p>
                                         </div>
                                     ))}
@@ -228,7 +217,10 @@ export default function Show({
                                                         {history.points_delta} poin
                                                     </p>
                                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {formatDateTime(history.created_at)}
+                                                        {formatDateTime(history.created_at, {
+                                                            dateStyle: "medium",
+                                                            timeStyle: "short",
+                                                        })}
                                                     </p>
                                                 </div>
                                             </div>
@@ -273,7 +265,7 @@ export default function Show({
                                         Total Nilai Transaksi
                                     </p>
                                     <p className="mt-1 font-semibold text-slate-900 dark:text-white">
-                                        {formatPrice(stats?.total_spent || 0)}
+                                        {formatCurrency(stats?.total_spent || 0)}
                                     </p>
                                 </div>
                             </div>
@@ -362,7 +354,7 @@ export default function Show({
                                                 <span className="text-xs font-medium text-primary-600 dark:text-primary-300">
                                                     {voucher.discount_type === "percentage"
                                                         ? `${voucher.discount_value}%`
-                                                        : formatPrice(voucher.discount_value)}
+                                                        : formatCurrency(voucher.discount_value)}
                                                 </span>
                                             </div>
                                         </div>

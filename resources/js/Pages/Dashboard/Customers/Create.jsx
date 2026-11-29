@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
 import Button, { buttonStyles } from "@/Components/UI/Button";
@@ -7,15 +7,17 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import toast from "react-hot-toast";
 import {
-    IconUsers,
     IconDeviceFloppy,
     IconArrowLeft,
 } from "@tabler/icons-react";
 import { get } from "@/Services/http";
+import { useTranslation } from "react-i18next";
 
 export default function Create() {
+    const { t } = useTranslation();
     const { errors, provinces = [], tierOptions = [] } = usePage().props;
 
     const { data, setData, post, processing } = useForm({
@@ -75,19 +77,19 @@ export default function Create() {
         setDistricts([]);
         setVillages([]);
         fetchRegencies(data.province_id);
-    }, [data.province_id]);
+    }, [data.province_id, setData]);
 
     useEffect(() => {
         setData("district_id", "");
         setData("village_id", "");
         setVillages([]);
         fetchDistricts(data.regency_id);
-    }, [data.regency_id]);
+    }, [data.regency_id, setData]);
 
     useEffect(() => {
         setData("village_id", "");
         fetchVillages(data.district_id);
-    }, [data.district_id]);
+    }, [data.district_id, setData]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -109,7 +111,7 @@ export default function Create() {
                     <IconArrowLeft size={16} />
                     Kembali ke Pelanggan
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Tambah Pelanggan Baru</h1>
+                <PageHeader title="Tambah Pelanggan Baru" />
             </div>
 
             <form onSubmit={submit}>
@@ -276,11 +278,13 @@ export default function Create() {
                                 className: "rounded-xl px-5",
                             })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <Button type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : t("common.buttons.save")}
                         </Button>
                     </div>
                 </div>

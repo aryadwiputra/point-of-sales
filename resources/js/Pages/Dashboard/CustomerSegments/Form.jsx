@@ -5,9 +5,12 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconDeviceFloppy, IconUsersGroup } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Form({ mode = "create", segment = null }) {
+    const { t } = useTranslation();
     const isEdit = mode === "edit";
     const { data, setData, post, put, processing, errors } = useForm({
         name: segment?.name ?? "",
@@ -59,12 +62,10 @@ export default function Form({ mode = "create", segment = null }) {
                         <IconArrowLeft size={18} />
                         Kembali ke segment customer
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        {isEdit ? "Edit Segment Customer" : "Buat Segment Customer"}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Kelompokkan customer secara manual atau otomatis berdasarkan perilaku bisnis.
-                    </p>
+                    <PageHeader
+                        title={isEdit ? "Edit Segment Customer" : "Buat Segment Customer"}
+                        description="Kelompokkan customer secara manual atau otomatis berdasarkan perilaku bisnis."
+                    />
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
@@ -201,11 +202,13 @@ export default function Form({ mode = "create", segment = null }) {
                             href={route("customer-segments.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            Batal
+                            {t("common.buttons.cancel")}
                         </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? "Menyimpan..." : "Simpan Segment"}
+                            {processing
+                                ? t("common.buttons.saving")
+                                : "Simpan Segment"}
                         </FormButton>
                     </div>
                 </form>
