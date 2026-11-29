@@ -1,50 +1,27 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Combobox from "@/Components/UI/Combobox";
 import EmptyState from "@/Components/UI/EmptyState";
+import SummaryCard from "@/Components/Reports/SummaryCard";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
+import { formatCurrency } from "@/Utils/format";
 import {
     IconCoin,
     IconDatabaseOff,
     IconDiscount2,
     IconReceipt2,
     IconShoppingBag,
-    IconTrendingUp,
     IconFilter,
     IconX,
     IconSearch,
 } from "@tabler/icons-react";
-
-// Summary Card Component
-const SummaryCard = ({ icon, title, value, description, gradient }) => (
-    <div
-        className={`relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br ${gradient} text-white shadow-lg`}
-    >
-        <div className="absolute top-0 right-0 w-24 h-24 opacity-20">
-            {React.cloneElement(icon, {
-                size: 96,
-                strokeWidth: 0.5,
-                className: "transform translate-x-4 -translate-y-4",
-            })}
-        </div>
-        <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-                <div className="p-2 rounded-xl bg-white/20">
-                    {React.cloneElement(icon, { size: 18 })}
-                </div>
-                <span className="text-sm font-medium opacity-90">{title}</span>
-            </div>
-            <p className="text-2xl font-bold">{value}</p>
-            <p className="text-sm opacity-80 mt-1">{description}</p>
-        </div>
-    </div>
-);
 
 const defaultFilterState = {
     start_date: "",
@@ -54,13 +31,6 @@ const defaultFilterState = {
     customer_id: "",
     warehouse_id: "",
 };
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
 
 const castFilterString = (value) =>
     typeof value === "number" ? String(value) : value ?? "";
@@ -210,37 +180,34 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div
-                    data-tour="reports-header"
-                    className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
-                >
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Laporan Penjualan</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Analisis dan ringkasan penjualan
-                        </p>
-                    </div>
-                    <Button
-                        variant="secondary"
-                        onClick={() => setShowFilters(!showFilters)}
-                        className={
-                            showFilters || hasActiveFilters
-                                ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
-                                : ""
+                <div data-tour="reports-header">
+                    <PageHeader
+                        title="Laporan Penjualan"
+                        description="Analisis dan ringkasan penjualan"
+                        actions={
+                            <Button
+                                variant="secondary"
+                                onClick={() => setShowFilters(!showFilters)}
+                                className={
+                                    showFilters || hasActiveFilters
+                                        ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
+                                        : ""
+                                }
+                            >
+                                <IconFilter size={18} />
+                                <span>Filter</span>
+                                {hasActiveFilters && (
+                                    <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                                )}
+                            </Button>
                         }
-                    >
-                        <IconFilter size={18} />
-                        <span>Filter</span>
-                        {hasActiveFilters && (
-                            <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                        )}
-                    </Button>
+                    />
                 </div>
 
                 {/* Summary Cards */}
                 <div data-tour="reports-summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {summaryCards.map((card) => (
-                        <SummaryCard key={card.title} {...card} />
+                        <SummaryCard key={card.title} {...card} watermark />
                     ))}
                 </div>
 
@@ -332,13 +299,11 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
 
                 {/* Table */}
                 {rows.length > 0 ? (
-                    <div
-                        data-tour="reports-table"
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
-                    >
+                    <div data-tour="reports-table">
+                        <Table.Card>
                         <Table>
                             <Table.Thead>
-                                <tr>
+                                <Table.Tr>
                                     <Table.Th>No</Table.Th>
                                     <Table.Th>Invoice</Table.Th>
                                     <Table.Th>Tanggal</Table.Th>
@@ -347,7 +312,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                     <Table.Th className="text-center">Item</Table.Th>
                                     <Table.Th className="text-right">Total</Table.Th>
                                     <Table.Th className="text-right">Profit</Table.Th>
-                                </tr>
+                                </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
                                 {rows.map((trx, i) => (
@@ -382,6 +347,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                 ))}
                             </Table.Tbody>
                         </Table>
+                        </Table.Card>
                     </div>
                 ) : (
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
