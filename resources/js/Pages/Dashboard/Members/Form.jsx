@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
@@ -386,14 +387,17 @@ export default function Form({ mode = "create", member = null }) {
                     <div className="flex justify-end gap-3 border-t border-slate-100 pt-6 dark:border-slate-800">
                         <Link
                             href={route("members.index")}
-                            className="rounded-xl border border-slate-200 px-5 py-2.5 font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                            className={buttonStyles({
+                                variant: "secondary",
+                                className: "rounded-xl px-5",
+                            })}
                         >
                             Batal
                         </Link>
-                        <button
+                        <Button
                             type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-600 disabled:opacity-50"
+                            loading={processing}
+                            className="rounded-xl px-5"
                         >
                             <IconDeviceFloppy size={18} />
                             {processing
@@ -401,7 +405,7 @@ export default function Form({ mode = "create", member = null }) {
                                 : isEdit
                                 ? "Simpan Perubahan"
                                 : "Daftarkan Member"}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>

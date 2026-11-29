@@ -1,10 +1,13 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, Link, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
 import { IconArrowLeft, IconDatabaseOff, IconTrash, IconUsersGroup } from "@tabler/icons-react";
+import toast from "react-hot-toast";
 
 const formatDateTime = (value) =>
     value
@@ -15,11 +18,23 @@ export default function Show({ segment, customers = [] }) {
     const { data, setData, post, processing } = useForm({
         customer_id: "",
     });
+    const [confirming, setConfirming] = useState(null);
     const isManual = segment.type === "manual";
 
     const submit = (event) => {
         event.preventDefault();
         post(route("customer-segments.members.store", segment.id));
+    };
+
+    const handleDelete = () => {
+        router.delete(
+            route("customer-segments.members.destroy", [
+                segment.id,
+                confirming.customer.id,
+            ])
+        );
+        toast.success("Anggota segment berhasil dihapus!");
+        setConfirming(null);
     };
 
     return (
@@ -89,12 +104,14 @@ export default function Show({ segment, customers = [] }) {
                                         <Table.Td>{formatDateTime(membership.matched_at)}</Table.Td>
                                         <Table.Td className="text-center">
                                             {isManual && membership.customer ? (
-                                                <Button
-                                                    type="delete"
-                                                    url={route("customer-segments.members.destroy", [segment.id, membership.customer.id])}
-                                                    icon={<IconTrash size={16} />}
-                                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
-                                                />
+                                                <IconButton
+                                                    label={`Hapus ${membership.customer.name}`}
+                                                    variant="secondary"
+                                                    onClick={() => setConfirming(membership)}
+                                                    className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                >
+                                                    <IconTrash size={16} />
+                                                </IconButton>
                                             ) : (
                                                 <span className="text-xs text-slate-400">-</span>
                                             )}
@@ -117,25 +134,23 @@ export default function Show({ segment, customers = [] }) {
                         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Tambah Anggota Manual</h2>
                             <form onSubmit={submit} className="space-y-4">
-                                <Select
-                                    value={data.customer_id}
-                                    onChange={(event) => setData("customer_id", event.target.value)}
-                                    className="h-11"
-                                >
-                                    <option value="">Pilih customer</option>
-                                    {customers.map((customer) => (
-                                        <option key={customer.id} value={customer.id}>
-                                            {customer.name} | {customer.no_telp || "-"} | {customer.is_loyalty_member ? customer.loyalty_tier : "non-member"}
-                                        </option>
-                                    ))}
-                                </Select>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-600 disabled:opacity-50"
-                                >
+                                <Field label="Customer">
+                                    <Select
+                                        value={data.customer_id}
+                                        onChange={(event) => setData("customer_id", event.target.value)}
+                                        className="h-11"
+                                    >
+                                        <option value="">Pilih customer</option>
+                                        {customers.map((customer) => (
+                                            <option key={customer.id} value={customer.id}>
+                                                {customer.name} | {customer.no_telp || "-"} | {customer.is_loyalty_member ? customer.loyalty_tier : "non-member"}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </Field>
+                                <Button type="submit" fullWidth disabled={processing}>
                                     Tambahkan ke Segment
-                                </button>
+                                </Button>
                             </form>
                         </div>
                     )}
@@ -162,6 +177,14 @@ export default function Show({ segment, customers = [] }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={handleDelete}
+                title="Hapus Anggota Segment"
+                description={`Hapus "${confirming?.customer?.name}" dari segment ini?`}
+            />
         </>
     );
 }

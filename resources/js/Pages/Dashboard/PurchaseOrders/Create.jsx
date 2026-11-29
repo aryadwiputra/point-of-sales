@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
 import {
     IconArrowLeft,
@@ -90,10 +92,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar PO
                 </Link>
-                <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                    <IconShoppingCart size={28} className="text-primary-500" />
-                    Buat Purchase Order
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Buat Purchase Order</h1>
             </div>
 
             <form onSubmit={submit} className="max-w-5xl">
@@ -101,8 +100,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Informasi PO</h2>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Supplier</label>
+                            <Field label="Supplier">
                                 <Select
                                     value={data.supplier_id}
                                     onChange={(e) => setData("supplier_id", e.target.value)}
@@ -113,9 +111,8 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                         <option key={s.id} value={s.id}>{s.name}</option>
                                     ))}
                                 </Select>
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Tujuan Gudang</label>
+                            </Field>
+                            <Field label="Tujuan Gudang">
                                 <Select
                                     value={data.warehouse_id}
                                     onChange={(e) => setData("warehouse_id", e.target.value)}
@@ -126,50 +123,52 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                         <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                                     ))}
                                 </Select>
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Nomor Dokumen</label>
-                                <input
+                            </Field>
+                            <Field label="Nomor Dokumen">
+                                <Input
                                     type="text"
                                     value={data.document_number}
                                     onChange={(e) => setData("document_number", e.target.value)}
                                     placeholder="Kosongkan untuk auto-generate"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-11"
                                 />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Catatan</label>
-                                <input
+                            </Field>
+                            <Field label="Catatan" error={errors.notes}>
+                                <Input
                                     type="text"
                                     value={data.notes}
                                     onChange={(e) => setData("notes", e.target.value)}
                                     placeholder="Catatan PO"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-11"
                                 />
-                                {errors.notes && <p className="mt-1 text-xs text-danger-500">{errors.notes}</p>}
-                            </div>
+                            </Field>
                         </div>
                     </div>
 
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Item Pembelian</h2>
                         <div className="mb-4 flex gap-3">
-                            <input
-                                type="text"
-                                value={searchProduct}
-                                onChange={(e) => setSearchProduct(e.target.value)}
-                                placeholder="Cari produk untuk ditambahkan..."
-                                className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                            />
+                            <Field label="Cari Produk" className="flex-1">
+                                <SearchInput
+                                    value={searchProduct}
+                                    onChange={(e) => setSearchProduct(e.target.value)}
+                                    label="Cari produk untuk ditambahkan"
+                                    placeholder="Cari produk untuk ditambahkan..."
+                                    className="flex-1"
+                                    inputClassName="h-11"
+                                />
+                            </Field>
                         </div>
                         {searchProduct && filteredProducts.length > 0 && (
                             <div className="mb-4 max-h-48 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                                 {filteredProducts.map((product) => (
-                                    <button
+                                    <Button
                                         key={product.id}
                                         type="button"
+                                        variant="ghost"
+                                        fullWidth
                                         onClick={() => addItem(product)}
-                                        className="flex w-full items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-left text-sm transition hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
+                                        className="!h-auto justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-left hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
                                     >
                                         <div>
                                             <p className="font-medium text-slate-800 dark:text-slate-200">{product.title}</p>
@@ -178,7 +177,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                         <span className="text-xs text-slate-500 dark:text-slate-400">
                                             {formatCurrency(product.buy_price)}
                                         </span>
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         )}
@@ -202,35 +201,40 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                                     <p className="text-xs text-slate-500">{item.product_sku}</p>
                                                 </td>
                                                 <td className="px-3 py-3 text-right">
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         min="1"
+                                                        aria-label={`Qty ${item.product_title}`}
                                                         value={item.qty_ordered}
                                                         onChange={(e) => updateItem(index, "qty_ordered", e.target.value)}
-                                                        className="h-10 w-20 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-20 text-right"
                                                     />
                                                 </td>
                                                 <td className="px-3 py-3 text-right">
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         min="0"
                                                         step="100"
+                                                        aria-label={`Harga ${item.product_title}`}
                                                         value={item.unit_price}
                                                         onChange={(e) => updateItem(index, "unit_price", e.target.value)}
-                                                        className="h-10 w-28 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-28 text-right"
                                                     />
                                                 </td>
                                                 <td className="px-3 py-3 text-right font-medium text-slate-800 dark:text-slate-200">
                                                     {formatCurrency(item.qty_ordered * item.unit_price)}
                                                 </td>
                                                 <td className="px-3 py-3 text-center">
-                                                    <button
+                                                    <IconButton
                                                         type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        label={`Hapus ${item.product_title}`}
                                                         onClick={() => removeItem(index)}
-                                                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-danger-50 hover:text-danger-500"
+                                                        className="text-slate-400 hover:text-danger-600"
                                                     >
                                                         <IconTrash size={16} />
-                                                    </button>
+                                                    </IconButton>
                                                 </td>
                                             </tr>
                                         ))}
@@ -255,17 +259,21 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                     <div className="flex justify-end gap-3">
                         <Link
                             href={route("purchase-orders.index")}
-                            className="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                            className={buttonStyles({
+                                variant: "secondary",
+                                className: "rounded-xl px-6",
+                            })}
                         >
                             Batal
                         </Link>
                         <Button
                             type="submit"
-                            icon={<IconPlus size={18} />}
-                            className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                            label={processing ? "Menyimpan..." : "Simpan PO"}
+                            loading={processing}
                             disabled={processing}
-                        />
+                        >
+                            <IconPlus size={18} />
+                            {processing ? "Menyimpan..." : "Simpan PO"}
+                        </Button>
                     </div>
                 </div>
             </form>

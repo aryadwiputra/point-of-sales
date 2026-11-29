@@ -1,6 +1,8 @@
 import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
 import {
     IconArrowLeft,
     IconCoins,
@@ -103,7 +105,11 @@ export default function Show({
                                     )}
                                     method="post"
                                     as="button"
-                                    className="inline-flex items-center gap-2 rounded-full bg-primary-500 px-3 py-1 text-xs font-semibold text-white transition hover:bg-primary-600"
+                                    className={buttonStyles({
+                                        size: "sm",
+                                        className:
+                                            "rounded-full px-3 font-semibold",
+                                    })}
                                 >
                                     <IconCrown size={14} />
                                     Jadikan Member
@@ -354,8 +360,7 @@ export default function Show({
                                                 key={segment.value}
                                                 className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800"
                                             >
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     checked={segmentForm.data.segment_ids.includes(
                                                         segment.value
                                                     )}
@@ -396,15 +401,15 @@ export default function Show({
                                             {segmentForm.errors.segment_ids}
                                         </p>
                                     )}
-                                    <button
+                                    <Button
                                         type="submit"
-                                        disabled={segmentForm.processing}
-                                        className="inline-flex items-center justify-center rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                        loading={segmentForm.processing}
+                                        className="rounded-xl"
                                     >
                                         {segmentForm.processing
                                             ? "Menyimpan..."
                                             : "Simpan Segment"}
-                                    </button>
+                                    </Button>
                                 </form>
                             ) : (
                                 <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">

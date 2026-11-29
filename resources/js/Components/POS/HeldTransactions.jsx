@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { router } from "@inertiajs/react";
 import {
     IconClock,
@@ -8,6 +8,9 @@ import {
     IconChevronUp,
     IconX,
 } from "@tabler/icons-react";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Input from "@/Components/UI/Input";
 import toast from "react-hot-toast";
 
 const formatPrice = (value = 0) =>
@@ -28,6 +31,7 @@ export default function HeldTransactions({
     const [isExpanded, setIsExpanded] = useState(false);
     const [resumingId, setResumingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
+    const [confirmingHold, setConfirmingHold] = useState(null);
 
     if (!heldCarts || heldCarts.length === 0) {
         return null;
@@ -63,20 +67,26 @@ export default function HeldTransactions({
         );
     };
 
-    const handleDelete = (holdId) => {
-        if (!confirm("Hapus transaksi yang ditahan ini?")) return;
+    const handleDelete = (hold) => {
+        setConfirmingHold(hold);
+    };
 
-        setDeletingId(holdId);
+    const confirmDelete = () => {
+        if (!confirmingHold) return;
 
-        router.delete(route("transactions.clearHold", holdId), {
+        setDeletingId(confirmingHold.hold_id);
+
+        router.delete(route("transactions.clearHold", confirmingHold.hold_id), {
             preserveScroll: true,
             onSuccess: () => {
                 toast.success("Transaksi dihapus");
                 setDeletingId(null);
+                setConfirmingHold(null);
             },
             onError: () => {
                 toast.error("Gagal menghapus transaksi");
                 setDeletingId(null);
+                setConfirmingHold(null);
             },
         });
     };
@@ -86,12 +96,15 @@ export default function HeldTransactions({
         0
     );
 
-    // Collapsed view - compact clickable badge (minimal space)
+    let content;
+
     if (!isExpanded) {
-        return (
-            <button
+        content = (
+            <Button
+                variant="ghost"
+                fullWidth
                 onClick={() => setIsExpanded(true)}
-                className="w-full px-3 py-2 flex items-center justify-between bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
+                className="justify-between rounded-none border-b border-amber-200 bg-amber-50 px-3 py-2 hover:bg-amber-100 dark:border-amber-800/50 dark:bg-amber-950/30 dark:hover:bg-amber-900/40"
             >
                 <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded-md bg-amber-500 flex items-center justify-center text-white text-xs font-bold">
@@ -105,78 +118,98 @@ export default function HeldTransactions({
                     </span>
                 </div>
                 <IconChevronDown size={16} className="text-amber-600" />
-            </button>
+            </Button>
+        );
+    } else {
+        content = (
+            <div className="border-b border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30">
+                {/* Header */}
+                <div className="flex items-center justify-between px-3 py-2 border-b border-amber-200/50 dark:border-amber-800/30">
+                    <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-md bg-amber-500 flex items-center justify-center text-white text-xs font-bold">
+                            {heldCarts.length}
+                        </div>
+                        <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                            Transaksi Ditahan
+                        </span>
+                    </div>
+                    <IconButton
+                        label="Tutup daftar transaksi ditahan"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsExpanded(false)}
+                        className="text-amber-600 hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                    >
+                        <IconChevronUp size={16} />
+                    </IconButton>
+                </div>
+
+                {/* List with max height - won't take over cart space */}
+                <div className="max-h-[140px] overflow-y-auto">
+                    {heldCarts.map((hold) => (
+                        <div
+                            key={hold.hold_id}
+                            className="px-3 py-2 border-b border-amber-100/50 dark:border-amber-900/30 last:border-0 flex items-center justify-between gap-2"
+                        >
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-amber-800 dark:text-amber-200 truncate">
+                                    {hold.label}
+                                </p>
+                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                    {hold.items_count} item •{" "}
+                                    {formatPrice(hold.total)}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => handleResume(hold.hold_id)}
+                                    disabled={
+                                        resumingId === hold.hold_id || hasActiveCart
+                                    }
+                                    className="bg-amber-500 text-white hover:bg-amber-600"
+                                    title={
+                                        hasActiveCart
+                                            ? "Kosongkan keranjang dulu"
+                                            : "Lanjutkan"
+                                    }
+                                >
+                                    {resumingId === hold.hold_id ? (
+                                        <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    ) : (
+                                        <IconPlayerPlay size={12} />
+                                    )}
+                                </Button>
+                                <IconButton
+                                    label={`Hapus ${hold.label ?? "transaksi"}`}
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDelete(hold)}
+                                    disabled={deletingId === hold.hold_id}
+                                    className="text-amber-600 hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                                >
+                                    <IconTrash size={12} />
+                                </IconButton>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
         );
     }
 
-    // Expanded view - list with max height and scroll
     return (
-        <div className="border-b border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30">
-            {/* Header */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-amber-200/50 dark:border-amber-800/30">
-                <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-md bg-amber-500 flex items-center justify-center text-white text-xs font-bold">
-                        {heldCarts.length}
-                    </div>
-                    <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
-                        Transaksi Ditahan
-                    </span>
-                </div>
-                <button
-                    onClick={() => setIsExpanded(false)}
-                    className="w-6 h-6 rounded flex items-center justify-center hover:bg-amber-200 dark:hover:bg-amber-900/50"
-                >
-                    <IconChevronUp size={16} className="text-amber-600" />
-                </button>
-            </div>
-
-            {/* List with max height - won't take over cart space */}
-            <div className="max-h-[140px] overflow-y-auto">
-                {heldCarts.map((hold) => (
-                    <div
-                        key={hold.hold_id}
-                        className="px-3 py-2 border-b border-amber-100/50 dark:border-amber-900/30 last:border-0 flex items-center justify-between gap-2"
-                    >
-                        <div className="flex-1 min-w-0">
-                            <p className="text-xs font-medium text-amber-800 dark:text-amber-200 truncate">
-                                {hold.label}
-                            </p>
-                            <p className="text-xs text-amber-600 dark:text-amber-400">
-                                {hold.items_count} item •{" "}
-                                {formatPrice(hold.total)}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <button
-                                onClick={() => handleResume(hold.hold_id)}
-                                disabled={
-                                    resumingId === hold.hold_id || hasActiveCart
-                                }
-                                className="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1"
-                                title={
-                                    hasActiveCart
-                                        ? "Kosongkan keranjang dulu"
-                                        : "Lanjutkan"
-                                }
-                            >
-                                {resumingId === hold.hold_id ? (
-                                    <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                ) : (
-                                    <IconPlayerPlay size={12} />
-                                )}
-                            </button>
-                            <button
-                                onClick={() => handleDelete(hold.hold_id)}
-                                disabled={deletingId === hold.hold_id}
-                                className="p-1 rounded hover:bg-amber-200 dark:hover:bg-amber-900/50 text-amber-600 disabled:opacity-50"
-                            >
-                                <IconTrash size={12} />
-                            </button>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+        <>
+            {content}
+            <ConfirmDialog
+                open={Boolean(confirmingHold)}
+                onClose={() => setConfirmingHold(null)}
+                onConfirm={confirmDelete}
+                title="Hapus Transaksi Ditahan"
+                description="Hapus transaksi yang ditahan ini?"
+            />
+        </>
     );
 }
 
@@ -198,42 +231,48 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
     if (showLabelInput) {
         return (
             <div className="flex gap-2">
-                <input
+                <Input
                     type="text"
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     placeholder="Label (opsional)"
-                    className="flex-1 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+                    aria-label="Label transaksi ditahan"
+                    className="h-8 flex-1 px-3"
                     autoFocus
                     onKeyDown={(e) => {
                         if (e.key === "Enter") handleHold();
                         if (e.key === "Escape") setShowLabelInput(false);
                     }}
                 />
-                <button
+                <Button
+                    size="sm"
                     onClick={handleHold}
                     disabled={isHolding}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold disabled:opacity-50"
+                    className="bg-amber-500 text-white hover:bg-amber-600"
                 >
                     {isHolding ? "..." : "OK"}
-                </button>
-                <button
+                </Button>
+                <IconButton
+                    label="Batal tahan transaksi"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowLabelInput(false)}
-                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                     <IconX size={14} className="text-slate-500" />
-                </button>
+                </IconButton>
             </div>
         );
     }
 
     return (
-        <button
+        <Button
+            variant="secondary"
+            fullWidth
             onClick={() => setShowLabelInput(true)}
-            className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg border border-dashed border-amber-400 dark:border-amber-700 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-xs font-medium transition-colors"
+            className="border border-dashed border-amber-400 py-2 text-xs text-amber-600 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/30"
         >
             <IconClock size={14} />
             Tahan
-        </button>
+        </Button>
     );
 }

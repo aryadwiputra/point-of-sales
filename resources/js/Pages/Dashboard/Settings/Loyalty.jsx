@@ -1,5 +1,11 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Fieldset from "@/Components/UI/Fieldset";
+import Input from "@/Components/UI/Input";
+import Repeater from "@/Components/UI/Repeater";
+import Switch from "@/Components/UI/Switch";
 import { IconDeviceFloppy, IconGift, IconMedal } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -61,25 +67,17 @@ export default function Loyalty({ settings }) {
                             </div>
 
                             <div className="space-y-4">
-                                <label className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800">
-                                    <span className="font-medium text-slate-700 dark:text-slate-200">
-                                        Aktifkan earn points
-                                    </span>
-                                    <input
-                                        type="checkbox"
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+                                    <Switch
                                         checked={data.enable_earn}
                                         onChange={(event) =>
                                             setData("enable_earn", event.target.checked)
                                         }
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-500"
+                                        label="Aktifkan earn points"
                                     />
-                                </label>
-                                <label className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800">
-                                    <span className="font-medium text-slate-700 dark:text-slate-200">
-                                        Aktifkan redeem points
-                                    </span>
-                                    <input
-                                        type="checkbox"
+                                </div>
+                                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+                                    <Switch
                                         checked={data.enable_redeem}
                                         onChange={(event) =>
                                             setData(
@@ -87,15 +85,15 @@ export default function Loyalty({ settings }) {
                                                 event.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-500"
+                                        label="Aktifkan redeem points"
                                     />
-                                </label>
+                                </div>
 
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Nominal belanja untuk 1 poin
-                                    </label>
-                                    <input
+                                <Field
+                                    label="Nominal belanja untuk 1 poin"
+                                    error={errors.earn_rate_amount}
+                                >
+                                    <Input
                                         type="number"
                                         min="1"
                                         value={data.earn_rate_amount}
@@ -105,20 +103,15 @@ export default function Loyalty({ settings }) {
                                                 event.target.value
                                             )
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        className="h-11"
                                     />
-                                    {errors.earn_rate_amount && (
-                                        <p className="mt-1 text-xs text-rose-500">
-                                            {errors.earn_rate_amount}
-                                        </p>
-                                    )}
-                                </div>
+                                </Field>
 
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Nilai rupiah per 1 poin redeem
-                                    </label>
-                                    <input
+                                <Field
+                                    label="Nilai rupiah per 1 poin redeem"
+                                    error={errors.redeem_point_value}
+                                >
+                                    <Input
                                         type="number"
                                         min="1"
                                         value={data.redeem_point_value}
@@ -128,14 +121,9 @@ export default function Loyalty({ settings }) {
                                                 event.target.value
                                             )
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        className="h-11"
                                     />
-                                    {errors.redeem_point_value && (
-                                        <p className="mt-1 text-xs text-rose-500">
-                                            {errors.redeem_point_value}
-                                        </p>
-                                    )}
-                                </div>
+                                </Field>
                             </div>
                         </section>
 
@@ -154,42 +142,36 @@ export default function Loyalty({ settings }) {
                                 </div>
                             </div>
 
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                {settings.tiers.map((tier) => (
-                                    <div key={tier.key}>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            {tier.label}
-                                        </label>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            value={data.tiers[tier.key] || ""}
-                                            onChange={(event) =>
-                                                setData("tiers", {
-                                                    ...data.tiers,
-                                                    [tier.key]: event.target.value,
-                                                })
-                                            }
-                                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                            {errors.tiers && (
-                                <p className="mt-3 text-xs text-rose-500">{errors.tiers}</p>
-                            )}
+                            <Fieldset error={errors.tiers}>
+                                <Repeater
+                                    items={settings.tiers}
+                                    getKey={(tier) => tier.key}
+                                    renderItem={(tier) => (
+                                        <Field label={tier.label}>
+                                            <Input
+                                                type="number"
+                                                min="0"
+                                                value={data.tiers[tier.key] || ""}
+                                                onChange={(event) =>
+                                                    setData("tiers", {
+                                                        ...data.tiers,
+                                                        [tier.key]: event.target.value,
+                                                    })
+                                                }
+                                                className="h-11"
+                                            />
+                                        </Field>
+                                    )}
+                                />
+                            </Fieldset>
                         </section>
                     </div>
 
                     <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-600 disabled:opacity-50"
-                        >
+                        <Button type="submit" disabled={processing} loading={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Pengaturan"}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>

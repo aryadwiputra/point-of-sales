@@ -1,11 +1,10 @@
-import React from "react";
-import { Head, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import FormButton from "@/Components/UI/Button";
+import { Head, Link, useForm } from "@inertiajs/react";
+import FormButton, { buttonStyles } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
+import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
 import { IconArrowLeft, IconBroadcast, IconDeviceFloppy } from "@tabler/icons-react";
@@ -46,13 +45,16 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
             <Head title={isEdit ? "Edit CRM Campaign" : "Buat CRM Campaign"} />
             <div className="w-full">
                 <div className="mb-6">
-                    <Button
-                        type="link"
+                    <Link
                         href={route("crm-campaigns.index")}
-                        icon={<IconArrowLeft size={18} />}
-                        className="mb-3 border-none bg-transparent px-0 text-slate-500 shadow-none hover:bg-transparent hover:text-primary-600 dark:text-slate-400"
-                        label="Kembali ke CRM campaigns"
-                    />
+                        className={buttonStyles({
+                            variant: "ghost",
+                            className: "mb-3 px-0",
+                        })}
+                    >
+                        <IconArrowLeft size={18} />
+                        Kembali ke CRM campaigns
+                    </Link>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         {isEdit ? "Edit CRM Campaign" : "Buat CRM Campaign"}
                     </h1>
@@ -112,8 +114,8 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Audience Builder</h2>
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="md:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Segment Customer</label>
-                                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                <Label id="segment-label" className="mb-2 dark:text-slate-300">Segment Customer</Label>
+                                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-labelledby="segment-label">
                                     {audienceOptions.segment_options.map((segment) => {
                                         const checked = data.audience_filters.segment_ids.includes(segment.value);
                                         return (
@@ -188,12 +190,12 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                     </div>
 
                     <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-                        <Button
-                            type="link"
+                        <Link
                             href={route("crm-campaigns.index")}
-                            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                            label="Batal"
-                        />
+                            className={buttonStyles({ variant: "secondary" })}
+                        >
+                            Batal
+                        </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Campaign"}

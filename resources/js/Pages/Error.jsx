@@ -9,6 +9,7 @@ import {
     IconServerOff,
 } from "@tabler/icons-react";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 
 const errorContent = {
     401: {
@@ -76,14 +77,15 @@ export default function Error({ status, homeUrl, homeLabel }) {
                             </div>
                         </Link>
 
-                        <button
+                        <Button
                             type="button"
+                            variant="secondary"
                             onClick={themeSwitcher}
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-4 py-2 text-sm font-medium text-slate-600 backdrop-blur transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
+                            className="rounded-xl border-slate-200 bg-white/80 px-4 text-slate-600 backdrop-blur hover:border-primary-300 hover:text-primary-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                         >
                             <span className="h-2.5 w-2.5 rounded-full bg-primary-500" />
                             {darkMode ? "Mode Terang" : "Mode Gelap"}
-                        </button>
+                        </Button>
                     </div>
 
                     <div className="flex flex-1 items-center justify-center py-10">
@@ -106,20 +108,24 @@ export default function Error({ status, homeUrl, homeLabel }) {
                                     <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                         <Link
                                             href={homeUrl}
-                                            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:from-primary-600 hover:to-primary-700"
+                                            className={buttonStyles({
+                                                size: "lg",
+                                                className: "rounded-2xl px-6",
+                                            })}
                                         >
                                             <IconHome2 size={18} />
                                             {homeLabel}
                                         </Link>
 
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="secondary"
                                             onClick={() => window.history.back()}
-                                            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-primary-700 dark:hover:text-primary-400"
+                                            className="rounded-2xl px-6"
                                         >
                                             <IconArrowLeft size={18} />
                                             Kembali
-                                        </button>
+                                        </Button>
                                     </div>
                                 </div>
 

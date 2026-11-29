@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
-import Sidebar from "@/Components/Dashboard/Sidebar";
-import Navbar from "@/Components/Dashboard/Navbar";
+import Sidebar from "@/Components/App/Sidebar";
+import Navbar from "@/Components/App/Navbar";
 import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 

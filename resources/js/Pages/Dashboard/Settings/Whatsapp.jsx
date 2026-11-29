@@ -2,7 +2,11 @@ import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm } from "@inertiajs/react";
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import { get, post } from "@/Services/http";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Switch from "@/Components/UI/Switch";
+import { get } from "@/Services/http";
 import { IconBrandWhatsapp, IconPlugConnected, IconPlugConnectedX } from "@tabler/icons-react";
 
 export default function Whatsapp({ settings, waStatus }) {
@@ -32,7 +36,9 @@ export default function Whatsapp({ settings, waStatus }) {
             const res = await get(route("settings.whatsapp.status"));
             setStatus(res.data);
             if (res.data.connected) setPolling(false);
-        } catch (e) {}
+        } catch {
+            return;
+        }
     };
 
     const handleConnect = async () => {
@@ -79,10 +85,7 @@ export default function Whatsapp({ settings, waStatus }) {
             <Head title="Pengaturan WhatsApp" />
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <IconBrandWhatsapp size={28} className="text-emerald-500" />
-                        WhatsApp Gateway
-                    </h1>
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">WhatsApp Gateway</h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                         Hubungkan WhatsApp untuk kirim pesan otomatis via campaign CRM
                     </p>
@@ -111,56 +114,60 @@ export default function Whatsapp({ settings, waStatus }) {
                     )}
 
                     {!status.connected && (
-                        <button onClick={handleConnect} disabled={processing || status.starting}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition-colors disabled:opacity-50">
+                        <Button onClick={handleConnect} disabled={processing || status.starting}>
                             <IconPlugConnected size={18} />
                             {status.starting ? "Menghubungkan..." : "Hubungkan WhatsApp"}
-                        </button>
+                        </Button>
                     )}
                     {status.connected && (
-                        <button onClick={handleDisconnect} disabled={processing}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium transition-colors disabled:opacity-50">
+                        <Button variant="danger" onClick={handleDisconnect} disabled={processing}>
                             <IconPlugConnectedX size={18} />
                             Putuskan Koneksi
-                        </button>
+                        </Button>
                     )}
                 </div>
 
                 {/* Settings Form */}
                 <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
-                    <div>
-                        <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">URL Service WhatsApp</label>
-                        <input type="text" value={data.wa_service_url} onChange={(e) => setData("wa_service_url", e.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm"
-                            placeholder="http://localhost:3001" />
-                        <p className="text-xs text-slate-400 mt-1">Alamat Node.js service whatsapp-web.js</p>
-                    </div>
+                    <Field
+                        label="URL Service WhatsApp"
+                        hint="Alamat Node.js service whatsapp-web.js"
+                    >
+                        <Input
+                            type="text"
+                            value={data.wa_service_url}
+                            onChange={(e) => setData("wa_service_url", e.target.value)}
+                            className="h-11"
+                            placeholder="http://localhost:3001"
+                        />
+                    </Field>
 
-                    <label className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-                        <input type="checkbox" checked={data.wa_enabled} onChange={(e) => setData("wa_enabled", e.target.checked)}
-                            className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                        Aktifkan WhatsApp Gateway
-                    </label>
+                    <Switch
+                        checked={data.wa_enabled}
+                        onChange={(e) => setData("wa_enabled", e.target.checked)}
+                        label="Aktifkan WhatsApp Gateway"
+                    />
 
                     <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Kirim Otomatis</h3>
-                        <label className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300 cursor-pointer mb-2">
-                            <input type="checkbox" checked={data.wa_auto_reminder} onChange={(e) => setData("wa_auto_reminder", e.target.checked)}
-                                className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                            Kirim reminder piutang otomatis
-                        </label>
-                        <label className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
-                            <input type="checkbox" checked={data.wa_auto_invoice} onChange={(e) => setData("wa_auto_invoice", e.target.checked)}
-                                className="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-                            Kirim invoice setelah transaksi
-                        </label>
+                        <div className="space-y-2">
+                            <Switch
+                                checked={data.wa_auto_reminder}
+                                onChange={(e) => setData("wa_auto_reminder", e.target.checked)}
+                                label="Kirim reminder piutang otomatis"
+                            />
+                            <Switch
+                                checked={data.wa_auto_invoice}
+                                onChange={(e) => setData("wa_auto_invoice", e.target.checked)}
+                                label="Kirim invoice setelah transaksi"
+                            />
+                        </div>
                     </div>
 
                     <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                        <button type="submit" disabled={processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50">
+                        <Button type="submit" disabled={processing} loading={processing}>
                             Simpan Pengaturan
-                        </button>
+                        </Button>
                     </div>
                 </form>
 
@@ -168,14 +175,19 @@ export default function Whatsapp({ settings, waStatus }) {
                 {status.connected && (
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Test Kirim Pesan</h3>
-                        <div className="flex gap-2">
-                            <input type="text" value={testNumber} onChange={(e) => setTestNumber(e.target.value)}
-                                placeholder="0812xxxxxxx"
-                                className="flex-1 h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm" />
-                            <button onClick={handleTest} disabled={processing}
-                                className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium transition-colors disabled:opacity-50">
+                        <div className="flex items-end gap-2">
+                            <Field label="Nomor Tujuan" className="flex-1">
+                                <Input
+                                    type="text"
+                                    value={testNumber}
+                                    onChange={(e) => setTestNumber(e.target.value)}
+                                    placeholder="0812xxxxxxx"
+                                    className="h-11"
+                                />
+                            </Field>
+                            <Button onClick={handleTest} disabled={processing}>
                                 Kirim
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

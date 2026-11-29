@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Head, router, useForm, usePage } from "@inertiajs/react";
 import toast from "react-hot-toast";
 import {
@@ -11,11 +11,14 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Button from "@/Components/Dashboard/Button";
-import Input from "@/Components/Dashboard/Input";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Select from "@/Components/UI/Select";
+import Table from "@/Components/UI/Table";
 
 function Checklist({ items, selected, onToggle, emptyLabel }) {
     if (items.length === 0) {
@@ -26,11 +29,9 @@ function Checklist({ items, selected, onToggle, emptyLabel }) {
         <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
             {items.map((item) => (
                 <label key={item.id} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-slate-50">
-                    <input
-                        type="checkbox"
+                    <Checkbox
                         checked={selected.includes(item.id)}
                         onChange={() => onToggle(item.id)}
-                        className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                     />
                     <span className="text-slate-700">{item.label}</span>
                 </label>
@@ -198,35 +199,31 @@ export default function Index({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
+                        <Button
+                            variant="secondary"
                             onClick={toggleKitchen}
-                            className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
+                            className={`font-semibold ${
                                 kitchenEnabled
                                     ? "border-success-300 bg-success-50 text-success-800"
-                                    : "border-slate-300 bg-slate-100 text-slate-700"
+                                    : "bg-slate-100 text-slate-700"
                             }`}
                         >
                             Kitchen display: {kitchenEnabled ? "Aktif" : "Nonaktif"}
-                        </button>
-                        <Button
-                            type="button"
-                            onClick={openCreate}
-                            icon={<IconPlus size={16} strokeWidth={2} />}
-                            label="Tambah station"
-                            className="inline-flex items-center gap-1.5"
-                        />
+                        </Button>
+                        <Button onClick={openCreate}>
+                            <IconPlus size={16} strokeWidth={2} />
+                            Tambah station
+                        </Button>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                    <label className="text-sm font-medium text-slate-700">
-                        Outlet
+                    <Field label="Outlet" className="w-64">
                         <Select
                             value={defaultOutletId ?? ""}
                             onChange={changeOutlet}
                             fullWidth={false}
-                            className="mt-1 block w-64"
+                            className="block w-64"
                         >
                             <option value="">Tanpa outlet (legacy)</option>
                             {outlets.map((outlet) => (
@@ -235,7 +232,7 @@ export default function Index({
                                 </option>
                             ))}
                         </Select>
-                    </label>
+                    </Field>
                 </div>
 
                 {unmappedCategories.length > 0 ? (
@@ -257,124 +254,108 @@ export default function Index({
                     </div>
                 ) : null}
 
-                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="min-w-full divide-y divide-slate-200 text-sm">
-                        <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                            <tr>
-                                <th className="px-4 py-3">Station</th>
-                                <th className="px-4 py-3">Kategori</th>
-                                <th className="px-4 py-3">Pengguna</th>
-                                <th className="px-4 py-3">Override produk</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {stations.length === 0 ? (
-                                <tr>
-                                    <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                                        Belum ada station untuk outlet ini.
-                                    </td>
-                                </tr>
-                            ) : (
-                                stations.map((station) => (
-                                    <tr key={station.id}>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center gap-2 font-semibold text-slate-900">
-                                                <IconToolsKitchen2 size={16} strokeWidth={1.8} className="text-primary-600" />
-                                                {station.name}
-                                            </div>
-                                            <p className="mt-0.5 text-xs text-slate-500">Urutan {station.sort_order}</p>
-                                        </td>
-                                        <td className="px-4 py-3 text-slate-700">{station.category_ids?.length ?? 0}</td>
-                                        <td className="px-4 py-3 text-slate-700">{station.user_ids?.length ?? 0}</td>
-                                        <td className="px-4 py-3 text-slate-700">{station.product_ids?.length ?? 0}</td>
-                                        <td className="px-4 py-3">
-                                            <span
-                                                className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                                                    station.is_active
-                                                        ? "bg-success-50 text-success-700"
-                                                        : "bg-slate-100 text-slate-600"
-                                                }`}
+                <Table>
+                    <Table.Thead>
+                        <Table.Tr>
+                            <Table.Th>Station</Table.Th>
+                            <Table.Th>Kategori</Table.Th>
+                            <Table.Th>Pengguna</Table.Th>
+                            <Table.Th>Override produk</Table.Th>
+                            <Table.Th>Status</Table.Th>
+                            <Table.Th className="text-right">Aksi</Table.Th>
+                        </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                        {stations.length === 0 ? (
+                            <Table.Empty colSpan={6} message="Belum ada station untuk outlet ini." />
+                        ) : (
+                            stations.map((station) => (
+                                <Table.Tr key={station.id}>
+                                    <Table.Td>
+                                        <div className="flex items-center gap-2 font-semibold text-slate-900">
+                                            <IconToolsKitchen2 size={16} strokeWidth={1.8} className="text-primary-600" />
+                                            {station.name}
+                                        </div>
+                                        <p className="mt-0.5 text-xs text-slate-500">Urutan {station.sort_order}</p>
+                                    </Table.Td>
+                                    <Table.Td className="text-slate-700">{station.category_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td className="text-slate-700">{station.user_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td className="text-slate-700">{station.product_ids?.length ?? 0}</Table.Td>
+                                    <Table.Td>
+                                        <span
+                                            className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                                                station.is_active
+                                                    ? "bg-success-50 text-success-700"
+                                                    : "bg-slate-100 text-slate-600"
+                                            }`}
+                                        >
+                                            {station.is_active ? "Aktif" : "Nonaktif"}
+                                        </span>
+                                    </Table.Td>
+                                    <Table.Td>
+                                        <div className="flex justify-end gap-2">
+                                            <IconButton
+                                                label={`Ubah ${station.name}`}
+                                                variant="secondary"
+                                                onClick={() => openEdit(station)}
                                             >
-                                                {station.is_active ? "Aktif" : "Nonaktif"}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex justify-end gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEdit(station)}
-                                                    className="rounded-lg border border-slate-300 p-2 text-slate-700 hover:bg-slate-50"
-                                                    aria-label={`Ubah ${station.name}`}
-                                                >
-                                                    <IconPencil size={16} strokeWidth={1.8} />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setConfirmingStation(station)}
-                                                    className="rounded-lg border border-danger-200 p-2 text-danger-600 hover:bg-danger-50"
-                                                    aria-label={`Hapus ${station.name}`}
-                                                >
-                                                    <IconTrash size={16} strokeWidth={1.8} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                                <IconPencil size={16} strokeWidth={1.8} />
+                                            </IconButton>
+                                            <IconButton
+                                                label={`Hapus ${station.name}`}
+                                                variant="secondary"
+                                                onClick={() => setConfirmingStation(station)}
+                                                className="border-danger-200 text-danger-600 hover:bg-danger-50"
+                                            >
+                                                <IconTrash size={16} strokeWidth={1.8} />
+                                            </IconButton>
+                                        </div>
+                                    </Table.Td>
+                                </Table.Tr>
+                            ))
+                        )}
+                    </Table.Tbody>
+                </Table>
             </div>
 
             <Modal open={modalOpen} onClose={closeModal} title={editing ? "Ubah station" : "Tambah station"} size="2xl">
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                        <div>
-                            <label className="text-sm font-medium text-slate-700">
-                                Outlet
-                                <Select
-                                    value={form.data.outlet_id ?? ""}
-                                    onChange={(event) => form.setData("outlet_id", event.target.value)}
-                                    className="mt-1 block"
-                                >
-                                    <option value="">Tanpa outlet (legacy)</option>
-                                    {outlets.map((outlet) => (
-                                        <option key={outlet.id} value={outlet.id}>
-                                            {outlet.name} ({outlet.code})
-                                        </option>
-                                    ))}
-                                </Select>
-                            </label>
-                            {form.errors.outlet_id ? (
-                                <p className="mt-1 text-xs text-danger-600">{form.errors.outlet_id}</p>
-                            ) : null}
-                        </div>
+                        <Field label="Outlet" error={form.errors.outlet_id}>
+                            <Select
+                                value={form.data.outlet_id ?? ""}
+                                onChange={(event) => form.setData("outlet_id", event.target.value)}
+                            >
+                                <option value="">Tanpa outlet (legacy)</option>
+                                {outlets.map((outlet) => (
+                                    <option key={outlet.id} value={outlet.id}>
+                                        {outlet.name} ({outlet.code})
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
 
-                        <Input
-                            type="text"
-                            label="Nama station"
-                            value={form.data.name}
-                            onChange={(event) => form.setData("name", event.target.value)}
-                            errors={form.errors.name}
-                            placeholder="Hot Kitchen"
-                        />
+                        <Field label="Nama station" error={form.errors.name}>
+                            <Input
+                                type="text"
+                                value={form.data.name}
+                                onChange={(event) => form.setData("name", event.target.value)}
+                                placeholder="Hot Kitchen"
+                            />
+                        </Field>
 
-                        <Input
-                            type="number"
-                            label="Urutan"
-                            value={form.data.sort_order}
-                            onChange={(event) => form.setData("sort_order", event.target.value)}
-                            errors={form.errors.sort_order}
-                        />
+                        <Field label="Urutan" error={form.errors.sort_order}>
+                            <Input
+                                type="number"
+                                value={form.data.sort_order}
+                                onChange={(event) => form.setData("sort_order", event.target.value)}
+                            />
+                        </Field>
 
                         <label className="flex items-center gap-2 pt-7 text-sm text-slate-700">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={Boolean(form.data.is_active)}
                                 onChange={(event) => form.setData("is_active", event.target.checked)}
-                                className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                             />
                             Station aktif
                         </label>
@@ -417,12 +398,13 @@ export default function Index({
                                     strokeWidth={1.8}
                                     className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-slate-400"
                                 />
-                                <input
+                                <Input
                                     type="search"
+                                    aria-label="Cari produk"
                                     value={productSearch}
                                     onChange={(event) => setProductSearch(event.target.value)}
                                     placeholder="Cari produk..."
-                                    className="w-56 rounded-lg border border-slate-300 py-1.5 pl-7 pr-2 text-sm"
+                                    className="w-56 pl-7"
                                 />
                             </div>
                         </div>
@@ -441,20 +423,13 @@ export default function Index({
                     </div>
 
                     <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
-                        <button
-                            type="button"
-                            onClick={closeModal}
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700"
-                        >
+                        <Button variant="secondary" onClick={closeModal}>
                             Batal
-                        </button>
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                            icon={<IconDeviceFloppy size={16} strokeWidth={1.8} />}
-                            label="Simpan"
-                            className="inline-flex items-center gap-1.5"
-                        />
+                        </Button>
+                        <Button type="submit" loading={form.processing}>
+                            <IconDeviceFloppy size={16} strokeWidth={1.8} />
+                            Simpan
+                        </Button>
                     </div>
                 </form>
             </Modal>

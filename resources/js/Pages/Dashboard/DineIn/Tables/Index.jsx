@@ -1,22 +1,23 @@
-import React, { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import Button, { IconButton } from "@/Components/UI/Button";
 import {
     IconCirclePlus,
     IconDatabaseOff,
     IconPencilCog,
     IconTrash,
     IconDownload,
-    IconPlus,
     IconQrcode,
     IconArmchair,
 } from "@tabler/icons-react";
-import Table from "@/Components/Dashboard/Table";
+import Table from "@/Components/UI/Table";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Select from "@/Components/UI/Select";
-import Input from "@/Components/Dashboard/Input";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import OpenTableModal from "@/Components/DineIn/OpenTableModal";
 import BillDrawer from "@/Components/DineIn/BillDrawer";
 import { useAuthorization } from "@/Utils/authorization";
@@ -165,7 +166,7 @@ export default function Index({
             });
             dragItem.current = null;
         },
-        [canUpdate]
+        [canUpdate, patch]
     );
 
     const handleDragOver = (e) => {
@@ -280,23 +281,19 @@ export default function Index({
                     </div>
                     <div className="flex w-full sm:w-auto flex-wrap gap-2">
                         <Button
-                            type={"button"}
-                            label={activeView === "grid" ? "Daftar" : "Peta"}
+                            variant="secondary"
                             onClick={() => setActiveView(activeView === "grid" ? "list" : "grid")}
-                            className={
-                                "border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                            }
-                        />
+                        >
+                            {activeView === "grid" ? "Daftar" : "Peta"}
+                        </Button>
                         {canCreate && (
                             <Button
-                                type={"link"}
-                                icon={<IconCirclePlus size={18} strokeWidth={1.5} />}
-                                className={
-                                    "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                                }
-                                label={"Tambah Meja"}
+                                className="shadow-lg shadow-primary-500/30"
                                 onClick={openCreate}
-                            />
+                            >
+                                <IconCirclePlus size={18} strokeWidth={1.5} />
+                                Tambah Meja
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -305,56 +302,64 @@ export default function Index({
             {canAccess && (
                 <div className="mb-4 flex flex-col gap-3">
                     <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter area meja">
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             aria-pressed={!filterArea}
                             onClick={() => handleFilterArea("")}
-                            className={`min-h-11 px-3 py-1.5 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                            className={`min-h-11 px-3 ${
                                 !filterArea
                                     ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
                                     : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                             }`}
                         >
                             Semua
-                        </button>
+                        </Button>
                         {areas.map((area) => (
-                            <button
+                            <Button
                                 key={area.id}
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 aria-pressed={filterArea == area.id}
                                 onClick={() => handleFilterArea(area.id)}
-                                className={`min-h-11 px-3 py-1.5 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                                className={`min-h-11 px-3 ${
                                     filterArea == area.id
                                         ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
                                         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                                 }`}
                             >
                                 {area.name}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                     <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter status meja">
                         {[['all', 'Semua status'], ['active', 'Aktif'], ['inactive', 'Nonaktif']].map(([status, label]) => (
-                            <button
+                            <Button
                                 key={status}
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 aria-pressed={filterStatus === status}
                                 onClick={() => handleFilterStatus(status)}
-                                className={`min-h-11 px-3 py-1.5 rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                                className={`min-h-11 px-3 ${
                                     filterStatus === status
                                         ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
                                         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                                 }`}
                             >
                                 {label}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                     <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter okupansi meja">
                         {[["all", "Semua okupansi"], ["available", "Tersedia"], ["occupied", "Terisi"]].map(([value, label]) => (
-                            <button
+                            <Button
                                 key={value}
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 aria-pressed={(filters?.occupancy ?? "all") === value}
                                 onClick={() =>
                                     router.get(
@@ -367,14 +372,14 @@ export default function Index({
                                         { preserveScroll: true, preserveState: true }
                                     )
                                 }
-                                className={`min-h-11 px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                                className={`min-h-11 px-3 ${
                                     (filters?.occupancy ?? "all") === value
                                         ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
                                         : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                                 }`}
                             >
                                 {label}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                 </div>
@@ -392,13 +397,10 @@ export default function Index({
                         {filterArea || filterStatus !== "all" ? "Coba ubah filter area atau status." : "Tambahkan meja dine-in pertama Anda."}
                     </p>
                     {canCreate && !filterArea && filterStatus === "all" && (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                            label={"Tambah Meja"}
-                            onClick={openCreate}
-                        />
+                        <Button onClick={openCreate}>
+                            <IconCirclePlus size={18} />
+                            Tambah Meja
+                        </Button>
                     )}
                 </div>
             ) : activeView === "grid" ? (
@@ -458,18 +460,33 @@ export default function Index({
                             <div className="flex gap-2">
                                 {canProcessBills && !selectedTable.occupancy && selectedTable.is_active && (
                                     <Button
-                                        type="button"
-                                        icon={<IconArmchair size={16} />}
-                                        label="Buka Meja"
+                                        variant="secondary"
                                         onClick={() => setOpenTableTarget(selectedTable)}
-                                        className="min-h-11 border bg-success-100 border-success-200 text-success-700 dark:bg-success-900/50 dark:border-success-800 dark:text-success-300"
-                                    />
+                                        className="min-h-11 border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-900/50 dark:text-success-300"
+                                    >
+                                        <IconArmchair size={16} />
+                                        Buka Meja
+                                    </Button>
                                 )}
                                 {canAccess && (
-                                    <Button type={"button"} icon={<IconQrcode size={16} />} label="QR Meja" onClick={() => downloadQr(selectedTable)} className="min-h-11 border bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300" />
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => downloadQr(selectedTable)}
+                                        className="min-h-11 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                                    >
+                                        <IconQrcode size={16} />
+                                        QR Meja
+                                    </Button>
                                 )}
                                 {canUpdate && (
-                                    <Button type={"button"} icon={<IconPencilCog size={16} />} label="Edit" onClick={() => openEdit(selectedTable)} className="min-h-11 border bg-warning-100 border-warning-200 text-warning-700 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-300" />
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => openEdit(selectedTable)}
+                                        className="min-h-11 border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-300"
+                                    >
+                                        <IconPencilCog size={16} />
+                                        Edit
+                                    </Button>
                                 )}
                             </div>
                         </div>
@@ -526,37 +543,34 @@ export default function Index({
                                     <Table.Td>
                                         <div className="flex gap-2 justify-end">
                                             {canAccess && (
-                                                <Button
-                                                    type={"button"}
-                                                    icon={<IconDownload size={16} strokeWidth={1.5} />}
-                                                    aria-label={`Buka QR ${table.name}`}
+                                                <IconButton
+                                                    label={`Buka QR ${table.name}`}
+                                                    variant="secondary"
                                                     onClick={() => downloadQr(table)}
-                                                    className={
-                                                        "border bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400"
-                                                    }
-                                                />
+                                                    className="bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
+                                                >
+                                                    <IconDownload size={16} strokeWidth={1.5} />
+                                                </IconButton>
                                             )}
                                             {canUpdate && (
-                                                <Button
-                                                    type={"button"}
-                                                    icon={<IconPencilCog size={16} strokeWidth={1.5} />}
-                                                    aria-label={`Edit ${table.name}`}
-                                                    className={
-                                                        "border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
-                                                    }
+                                                <IconButton
+                                                    label={`Edit ${table.name}`}
+                                                    variant="secondary"
                                                     onClick={() => openEdit(table)}
-                                                />
+                                                    className="bg-warning-100 text-warning-600 hover:bg-warning-200 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-400"
+                                                >
+                                                    <IconPencilCog size={16} strokeWidth={1.5} />
+                                                </IconButton>
                                             )}
                                             {canDelete && (
-                                                <Button
-                                                    type={"button"}
-                                                    icon={<IconTrash size={16} strokeWidth={1.5} />}
-                                                    aria-label={`Hapus ${table.name}`}
-                                                    className={
-                                                        "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
-                                                    }
+                                                <IconButton
+                                                    label={`Hapus ${table.name}`}
+                                                    variant="secondary"
                                                     onClick={() => setConfirmingTable(table)}
-                                                />
+                                                    className="bg-danger-100 text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
+                                                >
+                                                    <IconTrash size={16} strokeWidth={1.5} />
+                                                </IconButton>
                                             )}
                                         </div>
                                     </Table.Td>
@@ -577,13 +591,10 @@ export default function Index({
                         Tambahkan meja dine-in pertama Anda.
                     </p>
                     {canCreate && (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                            label={"Tambah Meja"}
-                            onClick={openCreate}
-                        />
+                        <Button onClick={openCreate}>
+                            <IconCirclePlus size={18} />
+                            Tambah Meja
+                        </Button>
                     )}
                 </div>
             )}
@@ -595,16 +606,15 @@ export default function Index({
                 size="2xl"
             >
                 <form onSubmit={submit} className="space-y-4">
-                    <Input
-                        label="Nama Meja"
-                        value={data.name}
-                        onChange={(e) => setData("name", e.target.value)}
-                        error={errors.name}
-                        placeholder="Contoh: M1, Outdoor-1"
-                        required
-                    />
-                    <div>
-                        <label className="text-sm text-slate-600 dark:text-slate-400 mb-1 block">Area</label>
+                    <Field label="Nama Meja" error={errors.name} required>
+                        <Input
+                            value={data.name}
+                            onChange={(e) => setData("name", e.target.value)}
+                            placeholder="Contoh: M1, Outdoor-1"
+                            required
+                        />
+                    </Field>
+                    <Field label="Area" error={errors.dine_area_id}>
                         <Select
                             value={data.dine_area_id}
                             onChange={(e) => setData("dine_area_id", e.target.value)}
@@ -616,19 +626,17 @@ export default function Index({
                                 </option>
                             ))}
                         </Select>
-                        {errors.dine_area_id && <p className="text-xs text-danger-500 mt-1">{errors.dine_area_id}</p>}
-                    </div>
+                    </Field>
                     <div className="grid grid-cols-2 gap-4">
-                        <Input
-                            label="Kapasitas (org)"
-                            type="number"
-                            min="1"
-                            value={data.capacity}
-                            onChange={(e) => setData("capacity", parseInt(e.target.value) || 1)}
-                            error={errors.capacity}
-                        />
-                        <div>
-                            <label className="text-sm text-slate-600 dark:text-slate-400 mb-1 block">Bentuk</label>
+                        <Field label="Kapasitas (org)" error={errors.capacity}>
+                            <Input
+                                type="number"
+                                min="1"
+                                value={data.capacity}
+                                onChange={(e) => setData("capacity", parseInt(e.target.value) || 1)}
+                            />
+                        </Field>
+                        <Field label="Bentuk">
                             <Select
                                 value={data.shape}
                                 onChange={(e) => setData("shape", e.target.value)}
@@ -636,47 +644,44 @@ export default function Index({
                                 <option value="square">Kotak</option>
                                 <option value="circle">Bulat</option>
                             </Select>
-                        </div>
+                        </Field>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <Input
-                            label="Posisi X"
-                            type="number"
-                            min="0"
-                            max={gridWidth - 1}
-                            value={data.pos_x}
-                            onChange={(e) => setData("pos_x", parseInt(e.target.value) || 0)}
-                            error={errors.pos_x}
-                        />
-                        <Input
-                            label="Posisi Y"
-                            type="number"
-                            min="0"
-                            max={gridHeight - 1}
-                            value={data.pos_y}
-                            onChange={(e) => setData("pos_y", parseInt(e.target.value) || 0)}
-                            error={errors.pos_y}
-                        />
+                        <Field label="Posisi X" error={errors.pos_x}>
+                            <Input
+                                type="number"
+                                min="0"
+                                max={gridWidth - 1}
+                                value={data.pos_x}
+                                onChange={(e) => setData("pos_x", parseInt(e.target.value) || 0)}
+                            />
+                        </Field>
+                        <Field label="Posisi Y" error={errors.pos_y}>
+                            <Input
+                                type="number"
+                                min="0"
+                                max={gridHeight - 1}
+                                value={data.pos_y}
+                                onChange={(e) => setData("pos_y", parseInt(e.target.value) || 0)}
+                            />
+                        </Field>
                     </div>
                     <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={data.is_active}
                             onChange={(e) => setData("is_active", e.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         />
                         <span className="text-sm text-slate-700 dark:text-slate-300">
                             Meja aktif
                         </span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type={"button"} label={"Batal"} onClick={() => setModalOpen(false)} />
-                        <Button
-                            type={"submit"}
-                            label={editingTable ? "Perbarui" : "Simpan"}
-                            processing={processing}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                        />
+                        <Button variant="secondary" onClick={() => setModalOpen(false)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" loading={processing}>
+                            {editingTable ? "Perbarui" : "Simpan"}
+                        </Button>
                     </div>
                 </form>
             </Modal>

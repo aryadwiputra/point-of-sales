@@ -1,5 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { IconX } from "@tabler/icons-react";
+import { useEffect, useMemo, useState } from "react";
+import Button from "@/Components/UI/Button";
+import Radio from "@/Components/UI/Radio";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Modal from "@/Components/UI/Modal";
+import Textarea from "@/Components/UI/Textarea";
 
 const formatPrice = (value) =>
     new Intl.NumberFormat("id-ID", {
@@ -102,121 +107,21 @@ export default function ModifierModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-            <div className="absolute inset-0 bg-slate-900/60" onClick={onClose} />
-
-            <div className="relative w-full sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl p-5">
-                <div className="flex items-start justify-between gap-4">
-                    <div>
-                        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                            {product.title}
-                        </h2>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            {formatPrice(basePrice)}
-                            {unit?.code ? ` · ${unit.code}` : ""}
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        aria-label="Tutup"
-                    >
-                        <IconX size={20} strokeWidth={1.5} />
-                    </button>
-                </div>
-
-                <div className="mt-5 space-y-5">
-                    {groups.map((group) => {
-                        const options = group.options ?? group.modifiers ?? [];
-                        const max = group.selection_type === "single" ? 1 : group.max_select;
-
-                        return (
-                            <div key={group.id}>
-                                <div className="flex items-center gap-2 mb-2">
-                                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                        {group.name}
-                                    </h3>
-                                    {Number(group.min_select) > 0 && (
-                                        <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-300">
-                                            Wajib
-                                        </span>
-                                    )}
-                                    {group.selection_type === "multiple" && max ? (
-                                        <span className="text-xs text-slate-400">
-                                            maks {max}
-                                        </span>
-                                    ) : null}
-                                </div>
-
-                                <div className="space-y-2">
-                                    {options.map((option) => {
-                                        const checked = (selected[group.id] || []).includes(option.id);
-                                        const atLimit =
-                                            group.selection_type === "multiple" &&
-                                            max !== null &&
-                                            max !== undefined &&
-                                            (selected[group.id] || []).length >= Number(max) &&
-                                            !checked;
-
-                                        return (
-                                            <label
-                                                key={option.id}
-                                                className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 cursor-pointer ${
-                                                    checked
-                                                        ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
-                                                        : "border-slate-200 dark:border-slate-800"
-                                                } ${atLimit ? "opacity-50 cursor-not-allowed" : ""}`}
-                                            >
-                                                <span className="flex items-center gap-2">
-                                                    <input
-                                                        type={group.selection_type === "single" ? "radio" : "checkbox"}
-                                                        name={`group-${group.id}`}
-                                                        checked={checked}
-                                                        disabled={atLimit}
-                                                        onChange={() => toggle(group, option.id)}
-                                                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-                                                    />
-                                                    <span className="text-sm text-slate-800 dark:text-slate-200">
-                                                        {option.name}
-                                                    </span>
-                                                </span>
-                                                <span className="text-sm text-slate-500 dark:text-slate-400">
-                                                    {Number(option.price_delta) === 0
-                                                        ? ""
-                                                        : `${Number(option.price_delta) > 0 ? "+" : "-"}${formatPrice(Math.abs(Number(option.price_delta)))}`}
-                                                </span>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        );
-                    })}
-
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Catatan
-                        </label>
-                        <textarea
-                            value={note}
-                            onChange={(event) => setNote(event.target.value)}
-                            rows={2}
-                            maxLength={255}
-                            placeholder="Contoh: tanpa es, gula setengah"
-                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
-                        />
-                    </div>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between gap-3">
+        <Modal
+            open={show}
+            onClose={onClose}
+            title={product.title}
+            description={`${formatPrice(basePrice)}${unit?.code ? ` · ${unit.code}` : ""}`}
+            size="lg"
+            footer={
+                <div className="flex w-full items-center justify-between gap-3">
                     <div>
                         <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
                         <p className="text-lg font-semibold text-slate-900 dark:text-white">
                             {formatPrice(basePrice + delta)}
                         </p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         disabled={!isValid}
                         onClick={() =>
@@ -227,12 +132,98 @@ export default function ModifierModal({
                                 note: note.trim() === "" ? null : note.trim(),
                             })
                         }
-                        className="rounded-xl bg-primary-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Tambah ke Keranjang
-                    </button>
+                    </Button>
                 </div>
+            }
+        >
+            <div className="space-y-5">
+                {groups.map((group) => {
+                    const options = group.options ?? group.modifiers ?? [];
+                    const max = group.selection_type === "single" ? 1 : group.max_select;
+
+                    return (
+                        <div key={group.id}>
+                            <div className="flex items-center gap-2 mb-2">
+                                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                    {group.name}
+                                </h3>
+                                {Number(group.min_select) > 0 && (
+                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-300">
+                                        Wajib
+                                    </span>
+                                )}
+                                {group.selection_type === "multiple" && max ? (
+                                    <span className="text-xs text-slate-400">
+                                        maks {max}
+                                    </span>
+                                ) : null}
+                            </div>
+
+                            <div className="space-y-2">
+                                {options.map((option) => {
+                                    const checked = (selected[group.id] || []).includes(option.id);
+                                    const atLimit =
+                                        group.selection_type === "multiple" &&
+                                        max !== null &&
+                                        max !== undefined &&
+                                        (selected[group.id] || []).length >= Number(max) &&
+                                        !checked;
+
+                                    return (
+                                        <label
+                                            key={option.id}
+                                            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 cursor-pointer ${
+                                                checked
+                                                    ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
+                                                    : "border-slate-200 dark:border-slate-800"
+                                            } ${atLimit ? "opacity-50 cursor-not-allowed" : ""}`}
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                {group.selection_type === "single" ? (
+                                                    <Radio
+                                                        
+                                                        name={`group-${group.id}`}
+                                                        checked={checked}
+                                                        disabled={atLimit}
+                                                        onChange={() => toggle(group, option.id)}
+                                                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
+                                                    />
+                                                ) : (
+                                                    <Checkbox
+                                                        checked={checked}
+                                                        disabled={atLimit}
+                                                        onChange={() => toggle(group, option.id)}
+                                                    />
+                                                )}
+                                                <span className="text-sm text-slate-800 dark:text-slate-200">
+                                                    {option.name}
+                                                </span>
+                                            </span>
+                                            <span className="text-sm text-slate-500 dark:text-slate-400">
+                                                {Number(option.price_delta) === 0
+                                                    ? ""
+                                                    : `${Number(option.price_delta) > 0 ? "+" : "-"}${formatPrice(Math.abs(Number(option.price_delta)))}`}
+                                            </span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    );
+                })}
+
+                <Field label="Catatan">
+                    <Textarea
+                        value={note}
+                        onChange={(event) => setNote(event.target.value)}
+                        rows={2}
+                        maxLength={255}
+                        placeholder="Contoh: tanpa es, gula setengah"
+                    />
+                </Field>
             </div>
-        </div>
+        </Modal>
     );
 }

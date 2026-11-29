@@ -1,12 +1,15 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Pagination from "@/Components/Dashboard/Pagination";
-import Table from "@/Components/Dashboard/Table";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Pagination from "@/Components/App/Pagination";
+import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
+import Field from "@/Components/UI/Field";
 import { IconBroadcast, IconCirclePlus, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
+import toast from "react-hot-toast";
 
 const statusBadge = (status) => {
     const classes = {
@@ -21,8 +24,15 @@ const statusBadge = (status) => {
 
 export default function Index({ campaigns, filters }) {
     const { can } = useAuthorization();
+    const [confirming, setConfirming] = useState(null);
     const handleFilterChange = (key, value) => {
         router.get(route("crm-campaigns.index"), { ...filters, [key]: value }, { preserveState: true, replace: true });
+    };
+
+    const handleDelete = () => {
+        router.delete(route("crm-campaigns.destroy", confirming.id));
+        toast.success("Data berhasil dihapus!");
+        setConfirming(null);
     };
 
     return (
@@ -37,42 +47,48 @@ export default function Index({ campaigns, filters }) {
                         </p>
                     </div>
                     {can("crm-campaigns-create") && (
-                        <Button
-                            type="link"
+                        <Link
                             href={route("crm-campaigns.create")}
-                            icon={<IconCirclePlus size={18} />}
-                            className="bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-500/30"
-                            label="Buat Campaign"
-                        />
+                            className={buttonStyles({
+                                className: "shadow-lg shadow-primary-500/30",
+                            })}
+                        >
+                            <IconCirclePlus size={18} />
+                            Buat Campaign
+                        </Link>
                     )}
                 </div>
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2">
-                        <Select
-                            value={filters.type || ""}
-                            onChange={(event) => handleFilterChange("type", event.target.value)}
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Tipe</option>
-                            <option value="promo_broadcast">Promo Broadcast</option>
-                            <option value="invoice_share">Invoice Share</option>
-                            <option value="due_date_reminder">Due Date Reminder</option>
-                            <option value="repeat_order_reminder">Repeat Order Reminder</option>
-                        </Select>
-                        <Select
-                            value={filters.status || ""}
-                            onChange={(event) => handleFilterChange("status", event.target.value)}
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="draft">Draft</option>
-                            <option value="ready">Ready</option>
-                            <option value="processed">Processed</option>
-                            <option value="cancelled">Cancelled</option>
-                        </Select>
+                        <Field label="Tipe">
+                            <Select
+                                value={filters.type || ""}
+                                onChange={(event) => handleFilterChange("type", event.target.value)}
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Tipe</option>
+                                <option value="promo_broadcast">Promo Broadcast</option>
+                                <option value="invoice_share">Invoice Share</option>
+                                <option value="due_date_reminder">Due Date Reminder</option>
+                                <option value="repeat_order_reminder">Repeat Order Reminder</option>
+                            </Select>
+                        </Field>
+                        <Field label="Status">
+                            <Select
+                                value={filters.status || ""}
+                                onChange={(event) => handleFilterChange("status", event.target.value)}
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="draft">Draft</option>
+                                <option value="ready">Ready</option>
+                                <option value="processed">Processed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 
@@ -113,12 +129,14 @@ export default function Index({ campaigns, filters }) {
                                                     </Link>
                                                 )}
                                                 {can("crm-campaigns-delete") && (
-                                                    <Button
-                                                        type="delete"
-                                                        url={route("crm-campaigns.destroy", campaign.id)}
-                                                        icon={<IconTrash size={16} />}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
-                                                    />
+                                                    <IconButton
+                                                        label={`Hapus ${campaign.name}`}
+                                                        variant="secondary"
+                                                        onClick={() => setConfirming(campaign)}
+                                                        className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                    >
+                                                        <IconTrash size={16} />
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </Table.Td>
@@ -137,6 +155,14 @@ export default function Index({ campaigns, filters }) {
 
                 {campaigns.last_page > 1 && <Pagination links={campaigns.links} />}
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={handleDelete}
+                title="Hapus CRM Campaign"
+                description={`Hapus campaign "${confirming?.name}"?`}
+            />
         </>
     );
 }

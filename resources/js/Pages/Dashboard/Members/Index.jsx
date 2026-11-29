@@ -1,15 +1,16 @@
-import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Pagination from "@/Components/Dashboard/Pagination";
-import Table from "@/Components/Dashboard/Table";
+import Pagination from "@/Components/App/Pagination";
+import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
+import SearchInput from "@/Components/UI/SearchInput";
+import Field from "@/Components/UI/Field";
+import { buttonStyles } from "@/Components/UI/Button";
 import { Head, Link, router } from "@inertiajs/react";
 import {
     IconCirclePlus,
     IconCrown,
     IconFileSearch,
     IconPencil,
-    IconSearch,
     IconUsers,
 } from "@tabler/icons-react";
 
@@ -78,7 +79,9 @@ export default function Index({ members, filters, tierOptions, summary }) {
                     </div>
                     <Link
                         href={route("members.create")}
-                        className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:bg-primary-600"
+                        className={buttonStyles({
+                            className: "shadow-lg shadow-primary-500/30",
+                        })}
                     >
                         <IconCirclePlus size={18} />
                         Daftarkan Member
@@ -106,49 +109,49 @@ export default function Index({ members, filters, tierOptions, summary }) {
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-4">
-                        <div className="relative md:col-span-2">
-                            <input
-                                type="text"
+                        <div className="md:col-span-2">
+                            <SearchInput
                                 value={filters.search || ""}
                                 onChange={(event) =>
                                     handleFilterChange("search", event.target.value)
                                 }
+                                label="Cari member"
                                 placeholder="Cari nama member atau nomor anggota..."
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                             />
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                                <IconSearch size={18} />
-                            </div>
                         </div>
 
-                        <Select
-                            value={filters.tier || ""}
-                            onChange={(event) =>
-                                handleFilterChange("tier", event.target.value)
-                            }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Tier</option>
-                            {tierOptions.map((tier) => (
-                                <option key={tier.value} value={tier.value}>
-                                    {tier.label}
-                                </option>
-                            ))}
-                        </Select>
+                        <Field label="Tier">
+                            <Select
+                                value={filters.tier || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("tier", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Tier</option>
+                                {tierOptions.map((tier) => (
+                                    <option key={tier.value} value={tier.value}>
+                                        {tier.label}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
 
-                        <Select
-                            value={filters.status || "active"}
-                            onChange={(event) =>
-                                handleFilterChange("status", event.target.value)
-                            }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="active">Member Aktif</option>
-                            <option value="inactive">Member Nonaktif</option>
-                            <option value="all">Semua Status</option>
-                        </Select>
+                        <Field label="Status">
+                            <Select
+                                value={filters.status || "active"}
+                                onChange={(event) =>
+                                    handleFilterChange("status", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="active">Member Aktif</option>
+                                <option value="inactive">Member Nonaktif</option>
+                                <option value="all">Semua Status</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 

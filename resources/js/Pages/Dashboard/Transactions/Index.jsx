@@ -13,12 +13,19 @@ import {
 import toast from "react-hot-toast";
 import POSLayout from "@/Layouts/POSLayout";
 import ProductGrid from "@/Components/POS/ProductGrid";
-import CartPanel from "@/Components/POS/CartPanel";
+
 import ModifierModal from "@/Components/POS/ModifierModal";
 import CustomerSelect from "@/Components/POS/CustomerSelect";
 import NumpadModal from "@/Components/POS/NumpadModal";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import Label from "@/Components/UI/Label";
+import Switch from "@/Components/UI/Switch";
+import Textarea from "@/Components/UI/Textarea";
 import TableSelector from "@/Components/POS/TableSelector";
 import HeldTransactions, {
     HoldButton,
@@ -34,16 +41,13 @@ import {
     removePendingTransaction,
 } from "@/Utils/offlineDb";
 import {
-    IconUser,
     IconShoppingCart,
     IconReceipt,
     IconKeyboard,
-    IconBarcode,
     IconTrash,
     IconCash,
     IconCreditCard,
     IconBuildingBank,
-    IconAlertTriangle,
     IconWallet,
 } from "@tabler/icons-react";
 import {
@@ -956,11 +960,8 @@ export default function Index({
                         </p>
 
                         <div className="mt-6 grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Modal Awal
-                                </label>
-                                <input
+                            <Field label="Modal Awal" error={errors?.opening_cash}>
+                                <Input
                                     type="number"
                                     min="0"
                                     value={openingCashInput}
@@ -968,29 +969,24 @@ export default function Index({
                                     className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder="0"
                                 />
-                                {errors?.opening_cash && (
-                                    <p className="mt-2 text-xs text-rose-500">{errors.opening_cash}</p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Catatan
-                                </label>
-                                <input
+                            </Field>
+                            <Field label="Catatan">
+                                <Input
                                     type="text"
                                     value={shiftNotesInput}
                                     onChange={(event) => setShiftNotesInput(event.target.value)}
                                     className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder="Opsional"
                                 />
-                            </div>
+                            </Field>
                         </div>
 
                         {warehouses.length > 1 && (
-                            <div className="mt-4">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Gudang
-                                </label>
+                            <Field
+                                className="mt-4"
+                                label="Gudang"
+                                error={errors?.warehouse_id}
+                            >
                                 <Select
                                     value={shiftWarehouseId}
                                     onChange={(event) =>
@@ -1004,32 +1000,30 @@ export default function Index({
                                         </option>
                                     ))}
                                 </Select>
-                                {errors?.warehouse_id && (
-                                    <p className="mt-2 text-xs text-rose-500">
-                                        {errors.warehouse_id}
-                                    </p>
-                                )}
-                            </div>
+                            </Field>
                         )}
 
                         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                             {canOpenShift && (
-                                <button
+                                <Button
                                     type="button"
+                                    size="lg"
                                     onClick={handleOpenShift}
-                                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary-500 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-600"
+                                    className="rounded-2xl px-5"
                                 >
                                     <IconWallet size={18} />
                                     <span>Buka Shift Sekarang</span>
-                                </button>
+                                </Button>
                             )}
-                            <button
+                            <Button
                                 type="button"
+                                size="lg"
+                                variant="secondary"
                                 onClick={() => router.visit(route("cashier-shifts.index"))}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="rounded-2xl px-5"
                             >
                                 <span>Lihat Histori Shift</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -1044,9 +1038,11 @@ export default function Index({
             <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
                 {/* Mobile Tab Switcher */}
                 <div className="lg:hidden flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <button
+                    <Button
+                        type="button"
+                        variant="ghost"
                         onClick={() => setMobileView("products")}
-                        className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${
+                        className={`flex-1 !h-auto !rounded-none py-3 text-sm font-medium transition-colors ${
                             mobileView === "products"
                                 ? "text-primary-600 border-b-2 border-primary-500"
                                 : "text-slate-500"
@@ -1054,10 +1050,12 @@ export default function Index({
                     >
                         <IconShoppingCart size={18} />
                         <span>Produk</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
                         onClick={() => setMobileView("cart")}
-                        className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors relative ${
+                        className={`flex-1 !h-auto !rounded-none py-3 text-sm font-medium transition-colors relative ${
                             mobileView === "cart"
                                 ? "text-primary-600 border-b-2 border-primary-500"
                                 : "text-slate-500"
@@ -1072,7 +1070,7 @@ export default function Index({
                                 </span>
                             )}
                         </span>
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Left Panel - Products */}
@@ -1270,17 +1268,19 @@ export default function Index({
                                                 )}
                                                 {(item.modifiers || []).length >
                                                     0 && (
-                                                    <button
+                                                    <Button
                                                         type="button"
+                                                        variant="ghost"
+                                                        size="sm"
                                                         onClick={() =>
                                                             handleEditModifiers(
                                                                 item
                                                             )
                                                         }
-                                                        className="text-[10px] font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                                                        className="!h-auto !px-0 text-[10px] font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                                     >
                                                         Ubah
-                                                    </button>
+                                                    </Button>
                                                 )}
                                                 <div className="text-xs text-slate-500">
                                                     {pricingRule &&
@@ -1307,7 +1307,11 @@ export default function Index({
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-1">
-                                                <button
+                                                <IconButton
+                                                    label="Kurangi jumlah"
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
                                                     onClick={() =>
                                                         handleUpdateQty(
                                                             item.id,
@@ -1318,34 +1322,42 @@ export default function Index({
                                                         )
                                                     }
                                                     disabled={item.qty <= 1}
-                                                    className="w-6 h-6 rounded flex items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 disabled:opacity-50 text-xs"
+                                                    className="!h-6 !w-6 !rounded bg-slate-200 text-slate-600 hover:!bg-slate-300 dark:bg-slate-700 dark:text-slate-300 disabled:opacity-50 text-xs"
                                                 >
                                                     -
-                                                </button>
+                                                </IconButton>
                                                 <span className="w-6 text-center text-xs font-medium">
                                                     {item.qty}
                                                 </span>
-                                                <button
+                                                <IconButton
+                                                    label="Tambah jumlah"
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
                                                     onClick={() =>
                                                         handleUpdateQty(
                                                             item.id,
                                                             item.qty + 1
                                                         )
                                                     }
-                                                    className="w-6 h-6 rounded flex items-center justify-center bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 text-xs"
+                                                    className="!h-6 !w-6 !rounded bg-slate-200 text-slate-600 hover:!bg-slate-300 dark:bg-slate-700 dark:text-slate-300 text-xs"
                                                 >
                                                     +
-                                                </button>
-                                                <button
+                                                </IconButton>
+                                                <IconButton
+                                                    label="Hapus item"
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
                                                     onClick={() =>
                                                         handleRemoveFromCart(
                                                             item.id
                                                         )
                                                     }
-                                                    className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-950/50 ml-1"
+                                                    className="!h-6 !w-6 !rounded ml-1 text-slate-400 hover:!text-danger-500 hover:!bg-danger-50 dark:hover:!bg-danger-950/50"
                                                 >
                                                     <IconTrash size={12} />
-                                                </button>
+                                                </IconButton>
                                             </div>
                                             <p className="text-xs font-semibold text-primary-600 dark:text-primary-400 w-16 text-right">
                                                 {formatPrice(
@@ -1385,45 +1397,26 @@ export default function Index({
                                         Tidak perlu bayar sekarang, catat sebagai piutang.
                                     </p>
                                 </div>
-                                <label className="inline-flex items-center cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        className="sr-only"
-                                        checked={payLater}
-                                        onChange={(e) => {
-                                            setPayLater(e.target.checked);
-                                            if (e.target.checked) {
-                                                setSelectedBankAccount(null);
-                                                setPaymentMethod("cash");
-                                            }
-                                        }}
-                                    />
-                                    <span
-                                        className={`w-11 h-6 flex items-center bg-slate-300 rounded-full p-1 transition ${
-                                            payLater ? "bg-primary-500" : ""
-                                        }`}
-                                    >
-                                        <span
-                                            className={`bg-white w-4 h-4 rounded-full shadow transform transition ${
-                                                payLater ? "translate-x-5" : ""
-                                            }`}
-                                        />
-                                    </span>
-                                </label>
+                                <Switch
+                                    checked={payLater}
+                                    onChange={(e) => {
+                                        setPayLater(e.target.checked);
+                                        if (e.target.checked) {
+                                            setSelectedBankAccount(null);
+                                            setPaymentMethod("cash");
+                                        }
+                                    }}
+                                />
                             </div>
 
                             {payLater && (
-                                <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                                        Tanggal Jatuh Tempo
-                                    </label>
-                                    <input
-                                        type="date"
+                                <Field label="Tanggal Jatuh Tempo">
+                                    <DateInput
                                         value={dueDate}
                                         onChange={(e) => setDueDate(e.target.value)}
                                         className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                     />
-                                </div>
+                                </Field>
                             )}
 
                             {/* Order details */}
@@ -1433,96 +1426,93 @@ export default function Index({
                                 </p>
 
                                 <div>
-                                    <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                                    <Label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
                                         Tipe Pesanan
-                                    </label>
+                                    </Label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {[
                                             { value: "in_store", label: "Di Tempat" },
                                             { value: "takeaway", label: "Bawa Pulang" },
                                             { value: "delivery", label: "Diantar" },
                                         ].map((type) => (
-                                            <button
+                                            <Button
                                                 key={type.value}
                                                 type="button"
+                                                variant="ghost"
                                                 onClick={() => handleOrderTypeChange(type.value)}
-                                                className={`min-h-10 rounded-lg px-1 py-2 text-xs font-semibold transition-all ${
+                                                className={`min-h-10 !h-auto !rounded-lg px-1 py-2 text-xs font-semibold transition-all ${
                                                     orderType === type.value
-                                                        ? "bg-primary-500 text-white"
+                                                        ? "!bg-primary-500 !text-white"
                                                         : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
                                                 }`}
                                             >
                                                 {type.label}
-                                            </button>
+                                            </Button>
                                         ))}
                                     </div>
                                 </div>
 
                                 {isDelivery && (
                                     <div>
-                                        <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                                            Ongkos Kirim
-                                        </label>
                                         <div className="relative">
-                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                                            <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
                                                 Rp
                                             </span>
-                                            <input
-                                                type="text"
-                                                inputMode="numeric"
-                                                value={shippingInput}
-                                                onChange={(e) =>
-                                                    setShippingInput(e.target.value.replace(/[^\d]/g, ""))
-                                                }
-                                                placeholder="0"
-                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                                            />
+                                            <Field label="Ongkos Kirim">
+                                                <Input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={shippingInput}
+                                                    onChange={(e) =>
+                                                        setShippingInput(e.target.value.replace(/[^\d]/g, ""))
+                                                    }
+                                                    placeholder="0"
+                                                    className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                                />
+                                            </Field>
                                         </div>
                                         <div className="mt-2 grid grid-cols-4 gap-2">
                                             {[10000, 15000, 20000, 25000].map((amt) => (
-                                                <button
+                                                <Button
                                                     key={amt}
                                                     type="button"
+                                                    variant="ghost"
                                                     onClick={() => setShippingInput(String(amt))}
-                                                    className={`min-h-9 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-all ${
+                                                    className={`min-h-9 !h-auto !rounded-lg px-1 py-1.5 text-[11px] font-medium transition-all ${
                                                         Number(shippingInput) === amt
-                                                            ? "bg-primary-500 text-white"
+                                                            ? "!bg-primary-500 !text-white"
                                                             : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
                                                     }`}
                                                 >
                                                     {formatPrice(amt)}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
                                 )}
 
                                 <div>
-                                    <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                                        Diskon Manual (Rp)
-                                    </label>
                                     <div className="relative">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                                        <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
                                             Rp
                                         </span>
-                                        <input
-                                            type="text"
-                                            inputMode="numeric"
-                                            value={discountInput}
-                                            onChange={(e) =>
-                                                setDiscountInput(e.target.value.replace(/[^\d]/g, ""))
-                                            }
-                                            placeholder="0"
-                                            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                                        />
+                                        <Field label="Diskon Manual (Rp)">
+                                            <Input
+                                                type="text"
+                                                inputMode="numeric"
+                                                value={discountInput}
+                                                onChange={(e) =>
+                                                    setDiscountInput(e.target.value.replace(/[^\d]/g, ""))
+                                                }
+                                                placeholder="0"
+                                                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            />
+                                        </Field>
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                                        Catatan
-                                    </label>
-                                    <textarea
+                                <Field label="Catatan">
+                                    <Textarea
                                         value={orderNote}
                                         onChange={(e) => setOrderNote(e.target.value)}
                                         rows={2}
@@ -1530,26 +1520,28 @@ export default function Index({
                                         placeholder="Catatan pesanan (opsional)"
                                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                     />
-                                </div>
+                                </Field>
                             </div>
 
                             {/* Payment Method Selection */}
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+                                <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
                                     Metode Pembayaran
-                                </label>
+                                </Label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {paymentOptions.map((method) => (
-                                        <button
+                                        <Button
                                             key={method.value}
+                                            type="button"
+                                            variant="ghost"
                                             onClick={() =>
                                                 !payLater &&
                                                 setPaymentMethod(method.value)
                                             }
                                             disabled={payLater}
-                                            className={`p-3 rounded-xl border-2 transition-all flex items-center gap-2 ${
+                                            className={`p-3 !h-auto !rounded-xl !justify-start border-2 transition-all flex items-center gap-2 ${
                                                 paymentMethod === method.value && !payLater
-                                                    ? "border-primary-500 bg-primary-50 dark:bg-primary-950/30"
+                                                    ? "!border-primary-500 bg-primary-50 dark:bg-primary-950/30"
                                                     : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
                                             } ${payLater ? "opacity-50 cursor-not-allowed" : ""}`}
                                         >
@@ -1585,12 +1577,13 @@ export default function Index({
                                                     {method.label}
                                                 </p>
                                             </div>
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                                 {!payLater && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
                                         onClick={() => {
                                             if (splitMode) {
                                                 resetSplitTenders();
@@ -1602,16 +1595,16 @@ export default function Index({
                                                 ]);
                                             }
                                         }}
-                                        className={`mt-2 w-full rounded-xl border-2 border-dashed p-2 text-xs font-semibold transition-colors ${
+                                        className={`mt-2 w-full !h-auto !rounded-xl border-2 border-dashed p-2 text-xs font-semibold transition-colors ${
                                             splitMode
-                                                ? "border-primary-400 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-950/30 dark:text-primary-300"
+                                                ? "!border-primary-400 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-950/30 dark:text-primary-300"
                                                 : "border-slate-300 text-slate-500 hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:text-slate-400"
                                         }`}
                                     >
                                         {splitMode
                                             ? "Batalkan Split Pembayaran"
                                             : "Split Pembayaran (2 metode)"}
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
 
@@ -1640,6 +1633,7 @@ export default function Index({
                                             className="space-y-2 rounded-xl bg-white p-3 dark:bg-slate-900"
                                         >
                                             <Select
+                                                aria-label="Metode pembayaran"
                                                 value={tender.method}
                                                 onChange={(e) =>
                                                     updateSplitTender(index, {
@@ -1667,9 +1661,10 @@ export default function Index({
                                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                                                         Rp
                                                     </span>
-                                                    <input
+                                                    <Input
                                                         type="text"
                                                         inputMode="numeric"
+                                                        aria-label="Nominal pembayaran"
                                                         value={tender.amount}
                                                         onChange={(e) =>
                                                             updateSplitTender(
@@ -1689,9 +1684,10 @@ export default function Index({
                                                 </div>
                                             )}
                                             {tender.method === "cash" && (
-                                                <input
+                                                <Input
                                                     type="text"
                                                     inputMode="numeric"
+                                                    aria-label="Uang diterima"
                                                     value={tender.cash_received}
                                                     onChange={(e) =>
                                                         updateSplitTender(index, {
@@ -1709,6 +1705,7 @@ export default function Index({
                                             {tender.method === "bank_transfer" &&
                                                 bankAccounts.length > 0 && (
                                                     <Select
+                                                        aria-label="Rekening tujuan"
                                                         value={
                                                             tender.bank_account_id ?? ""
                                                         }
@@ -1754,25 +1751,27 @@ export default function Index({
                                 bankAccounts.length > 0 &&
                                 !payLater && (
                                     <div>
-                                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+                                        <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
                                             Rekening Tujuan
-                                        </label>
+                                        </Label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                             {bankAccounts.map((bank) => {
                                                 const isActive =
                                                     selectedBankAccount?.id ===
                                                     bank.id;
                                                 return (
-                                                    <button
+                                                    <Button
                                                         key={bank.id}
+                                                        type="button"
+                                                        variant="ghost"
                                                         onClick={() =>
                                                             setSelectedBankAccount(
                                                                 bank
                                                             )
                                                         }
-                                                        className={`p-3 rounded-xl border-2 transition-colors flex items-center gap-3 text-left ${
+                                                        className={`p-3 !h-auto !rounded-xl !justify-start border-2 transition-colors flex items-center gap-3 text-left ${
                                                             isActive
-                                                                ? "border-primary-500 bg-primary-50 dark:bg-primary-950/30"
+                                                                ? "!border-primary-500 bg-primary-50 dark:bg-primary-950/30"
                                                                 : "border-slate-200 dark:border-slate-700 hover:border-primary-200 dark:hover:border-primary-800"
                                                         }`}
                                                     >
@@ -1817,7 +1816,7 @@ export default function Index({
                                                                 Dipilih
                                                             </span>
                                                         )}
-                                                    </button>
+                                                    </Button>
                                                 );
                                             })}
                                         </div>
@@ -1844,53 +1843,55 @@ export default function Index({
                                     </div>
 
                                     <div>
-                                        <label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                                            Jumlah Bayar
-                                        </label>
                                         <div className="relative">
-                                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">
+                                            <span className="absolute left-3 top-[3.125rem] -translate-y-1/2 text-sm text-slate-400">
                                                 Rp
                                             </span>
-                                            <input
-                                                type="text"
-                                                inputMode="numeric"
-                                                value={cashInput}
-                                                onChange={(e) =>
-                                                    setCashInput(e.target.value.replace(/[^\d]/g, ""))
-                                                }
-                                                placeholder="0"
-                                                className="h-12 w-full rounded-xl border border-primary-200 bg-white pl-10 pr-4 text-lg font-semibold text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-primary-800 dark:bg-slate-900 dark:text-slate-200"
-                                            />
+                                            <Field label="Jumlah Bayar">
+                                                <Input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    value={cashInput}
+                                                    onChange={(e) =>
+                                                        setCashInput(e.target.value.replace(/[^\d]/g, ""))
+                                                    }
+                                                    placeholder="0"
+                                                    className="h-12 w-full rounded-xl border border-primary-200 bg-white pl-10 pr-4 text-lg font-semibold text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-primary-800 dark:bg-slate-900 dark:text-slate-200"
+                                                />
+                                            </Field>
                                         </div>
                                     </div>
 
                                     <div>
                                         <div className="mb-2 flex items-center justify-between">
-                                            <label className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                                            <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">
                                                 Nominal Cepat
-                                            </label>
-                                            <button
+                                            </Label>
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() => setCashInput(String(payable))}
-                                                className="text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                                                className="!h-auto !px-0 text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                             >
                                                 Uang pas
-                                            </button>
+                                            </Button>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                             {quickCashAmounts.map((amount) => (
-                                                <button
+                                                <Button
                                                     key={amount}
                                                     type="button"
+                                                    variant="ghost"
                                                     onClick={() => setCashInput(String(amount))}
-                                                    className={`min-h-10 rounded-lg px-1 py-2 text-xs font-semibold transition-all ${
+                                                    className={`min-h-10 !h-auto !rounded-lg px-1 py-2 text-xs font-semibold transition-all ${
                                                         Number(cashInput) === amount
-                                                            ? "bg-primary-500 text-white"
+                                                            ? "!bg-primary-500 !text-white"
                                                             : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
                                                     }`}
                                                 >
                                                     {formatPrice(amount)}
-                                                </button>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -1953,11 +1954,8 @@ export default function Index({
                             )}
 
                             {selectedCustomer?.is_loyalty_member && (
-                                <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                                        Redeem Poin
-                                    </label>
-                                    <input
+                                <Field label="Redeem Poin">
+                                    <Input
                                         type="text"
                                         inputMode="numeric"
                                         value={redeemPointsInput}
@@ -1975,16 +1973,13 @@ export default function Index({
                                         } poin`}
                                         className="w-full h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                     />
-                                </div>
+                                </Field>
                             )}
 
                             {selectedCustomer?.is_loyalty_member &&
                                 (pricingPreview?.eligible_vouchers || [])
                                     .length > 0 && (
-                                    <div>
-                                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                                            Voucher Customer
-                                        </label>
+                                    <Field label="Voucher Customer">
                                         <Select
                                             value={selectedVoucherId}
                                             onChange={(e) =>
@@ -2010,7 +2005,7 @@ export default function Index({
                                                 </option>
                                             ))}
                                         </Select>
-                                    </div>
+                                    </Field>
                                 )}
 
                         </div>
@@ -2125,7 +2120,8 @@ export default function Index({
                             )}
 
                         {/* Submit Button - Always visible */}
-                        <button
+                        <Button
+                            type="button"
                             onClick={handleSubmitTransaction}
                             disabled={
                                 !carts.length ||
@@ -2136,13 +2132,13 @@ export default function Index({
                                 isLoadingPricing ||
                                 isSubmitting
                             }
-                            className={`w-full h-12 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                            className={`w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
                                 carts.length &&
                                 selectedCustomer &&
                                 (paymentMethod !== "cash" || cash >= payable)
                                     && !isLoadingPricing
-                                    ? "bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white shadow-lg shadow-primary-500/30"
-                                    : "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                                    ? "!bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white shadow-lg shadow-primary-500/30"
+                                    : "!bg-slate-200 dark:!bg-slate-800 !text-slate-400 cursor-not-allowed"
                             }`}
                         >
                             {isSubmitting || isLoadingPricing ? (
@@ -2166,19 +2162,19 @@ export default function Index({
                                     </span>
                                 </>
                             )}
-                        </button>
+                        </Button>
                     </div>
 
                         {selectedDineTable && (
                             <div className="border-t border-slate-200 dark:border-slate-800 flex-shrink-0 p-3">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={handleSendToTable}
                                     disabled={!carts.length || !selectedDineBillId || isSubmitting}
-                                    className={`w-full h-12 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                                    className={`w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
                                         carts.length && selectedDineBillId && !isSubmitting
-                                            ? "bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/30"
-                                            : "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                                            ? "!bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/30"
+                                            : "!bg-slate-200 dark:!bg-slate-800 !text-slate-400 cursor-not-allowed"
                                     }`}
                                 >
                                     {isSubmitting ? (
@@ -2189,7 +2185,7 @@ export default function Index({
                                             <span>Kirim ke Meja</span>
                                         </>
                                     )}
-                                </button>
+                                </Button>
                             </div>
                         )}
                 </div>
@@ -2227,13 +2223,13 @@ export default function Index({
                 }
                 size="sm"
                 footer={
-                    <button
+                    <Button
                         type="button"
                         onClick={() => setShowShortcuts(false)}
-                        className="w-full py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl font-medium"
+                        className="w-full py-2.5 !h-auto !rounded-xl font-medium"
                     >
                         Tutup
-                    </button>
+                    </Button>
                 }
             >
                 <div className="space-y-3">

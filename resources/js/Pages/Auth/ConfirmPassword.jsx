@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import {
     IconShieldLock,
     IconLock,
@@ -61,44 +64,38 @@ export default function ConfirmPassword({ challenge = null }) {
                         </div>
 
                         <form onSubmit={submit} className="space-y-5">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Password
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconLock size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconLock size={20} />
+                                </div>
+                                <Field label="Password" error={errors.password}>
+                                    <Input
                                         id="password"
                                         type={showPassword ? "text" : "password"}
                                         value={data.password}
                                         onChange={(e) => setData("password", e.target.value)}
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
-                                            errors.password
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                         autoFocus
                                         placeholder="Masukkan password Anda"
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword((value) => !value)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                    >
-                                        {showPassword ? <IconEyeOff size={20} /> : <IconEye size={20} />}
-                                    </button>
-                                </div>
-                                {errors.password && (
-                                    <p className="mt-1.5 text-sm text-danger-500">{errors.password}</p>
-                                )}
+                                </Field>
+                                <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    onClick={() => setShowPassword((value) => !value)}
+                                    className="absolute right-3 top-[3.125rem] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    {showPassword ? <IconEyeOff size={20} /> : <IconEye size={20} />}
+                                </IconButton>
                             </div>
 
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                                fullWidth
+                                className="h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
                             >
                                 {processing ? (
                                     <>
@@ -108,7 +105,7 @@ export default function ConfirmPassword({ challenge = null }) {
                                 ) : (
                                     "Lanjutkan"
                                 )}
-                            </button>
+                            </Button>
                         </form>
                     </div>
                 </div>

@@ -67,10 +67,7 @@ export default function Show({ auditLog }) {
             <div className="space-y-6">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                            <IconHistory size={28} className="text-primary-500" />
-                            Detail Audit Log
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Detail Audit Log</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             Event {auditLog.event} pada modul {auditLog.module}.
                         </p>

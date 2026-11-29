@@ -1,6 +1,11 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import InputSelect from "@/Components/Dashboard/InputSelect";
-import Table from "@/Components/Dashboard/Table";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Combobox from "@/Components/UI/Combobox";
+import EmptyState from "@/Components/UI/EmptyState";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import Table from "@/Components/UI/Table";
 import { Head, router } from "@inertiajs/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadChart } from "@/Utils/charts";
@@ -8,12 +13,10 @@ import {
     IconChartBar,
     IconClock,
     IconCoin,
-    IconDatabaseOff,
     IconFilter,
     IconPackage,
     IconReceipt2,
     IconSearch,
-    IconTrendingDown,
     IconTrendingUp,
     IconUsers,
     IconX,
@@ -129,21 +132,6 @@ function SummaryCard({ title, value, description, icon: Icon, gradient }) {
     );
 }
 
-function EmptyState({ message }) {
-    return (
-        <div className="flex h-40 items-center justify-center">
-            <div className="text-center">
-                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-                    <IconDatabaseOff size={24} className="text-slate-400" />
-                </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                    {message}
-                </p>
-            </div>
-        </div>
-    );
-}
-
 function ChartCard({ title, subtitle, chartRef, hasData }) {
     return (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -160,7 +148,7 @@ function ChartCard({ title, subtitle, chartRef, hasData }) {
                     <canvas ref={chartRef} />
                 </div>
             ) : (
-                <EmptyState message="Belum ada data untuk periode ini." />
+                <EmptyState description="Belum ada data untuk periode ini." />
             )}
         </div>
     );
@@ -383,29 +371,24 @@ export default function Insights({
                     className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                            <IconChartBar
-                                size={28}
-                                className="text-primary-500"
-                            />
-                            Advanced Sales Insights
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Advanced Sales Insights</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             Insight operasional penjualan, margin, produk, dan
                             performa kasir dalam satu dashboard.
                         </p>
                     </div>
-                    <button
+                    <Button
+                        variant="secondary"
                         onClick={() => setShowFilters((value) => !value)}
-                        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${
+                        className={
                             showFilters || hasActiveFilters
                                 ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
-                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                        }`}
+                                : ""
+                        }
                     >
                         <IconFilter size={18} />
                         Filter
-                    </button>
+                    </Button>
                 </div>
 
                 <div data-tour="reports-summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -446,83 +429,77 @@ export default function Insights({
                     >
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Tanggal Mulai
-                                    </label>
-                                    <input
-                                        type="date"
+                                <Field label="Tanggal Mulai">
+                                    <DateInput
+                                        
                                         value={filterData.start_date}
                                         onChange={(event) =>
                                             handleChange("start_date", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Tanggal Akhir
-                                    </label>
-                                    <input
-                                        type="date"
+                                </Field>
+                                <Field label="Tanggal Akhir">
+                                    <DateInput
+                                        
                                         value={filterData.end_date}
                                         onChange={(event) =>
                                             handleChange("end_date", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        className="h-11"
                                     />
-                                </div>
-                                <InputSelect
+                                </Field>
+                                <Combobox
                                     label="Kasir"
-                                    data={cashiers}
-                                    selected={selectedCashier}
-                                    setSelected={(value) => {
+                                    options={cashiers}
+                                    value={selectedCashier}
+                                    onChange={(value) => {
                                         setSelectedCashier(value);
                                         handleChange("cashier_id", value ? String(value.id) : "");
                                     }}
+                                    displayValue={(option) => option?.name ?? ""}
+                                    getKey={(option) => option.id}
                                     placeholder="Semua kasir"
-                                    searchable
                                 />
-                                <InputSelect
+                                <Combobox
                                     label="Pelanggan"
-                                    data={customers}
-                                    selected={selectedCustomer}
-                                    setSelected={(value) => {
+                                    options={customers}
+                                    value={selectedCustomer}
+                                    onChange={(value) => {
                                         setSelectedCustomer(value);
                                         handleChange("customer_id", value ? String(value.id) : "");
                                     }}
+                                    displayValue={(option) => option?.name ?? ""}
+                                    getKey={(option) => option.id}
                                     placeholder="Semua pelanggan"
-                                    searchable
                                 />
-                                <InputSelect
+                                <Combobox
                                     label="Kategori"
-                                    data={categories}
-                                    selected={selectedCategory}
-                                    setSelected={(value) => {
+                                    options={categories}
+                                    value={selectedCategory}
+                                    onChange={(value) => {
                                         setSelectedCategory(value);
                                         handleChange("category_id", value ? String(value.id) : "");
                                     }}
+                                    displayValue={(option) => option.name ?? ""}
+                                    getKey={(option) => option.id}
                                     placeholder="Semua kategori"
-                                    searchable
                                 />
                             </div>
                             <div className="mt-4 flex justify-end gap-2">
                                 {hasActiveFilters && (
-                                    <button
-                                        type="button"
+                                    <IconButton
+                                        label="Reset filter"
+                                        variant="secondary"
                                         onClick={resetFilters}
-                                        className="rounded-xl border border-slate-200 px-4 py-2.5 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                                     >
                                         <IconX size={18} />
-                                    </button>
+                                    </IconButton>
                                 )}
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-6 py-2.5 font-medium text-white transition-colors hover:bg-primary-600"
-                                >
+                                <Button type="submit">
                                     <IconSearch size={18} />
                                     Terapkan
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
@@ -666,20 +643,24 @@ export default function Insights({
                             </p>
                         </div>
                         <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => setMarginView("product")}
-                                className={`rounded-lg px-3 py-2 text-sm font-medium ${marginView === "product" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
+                                className={`h-auto px-3 py-2 text-sm ${marginView === "product" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
                             >
                                 Per Produk
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => setMarginView("category")}
-                                className={`rounded-lg px-3 py-2 text-sm font-medium ${marginView === "category" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
+                                className={`h-auto px-3 py-2 text-sm ${marginView === "category" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
                             >
                                 Per Kategori
-                            </button>
+                            </Button>
                         </div>
                     </div>
                     <Table>

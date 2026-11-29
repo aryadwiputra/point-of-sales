@@ -1,17 +1,16 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, usePage, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import { Head, Link, router } from "@inertiajs/react";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 import {
     IconClock,
     IconCheck,
     IconX,
-    IconEye,
     IconDatabaseOff,
-    IconRefresh,
     IconArmchair,
 } from "@tabler/icons-react";
-import Table from "@/Components/Dashboard/Table";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import PromptDialog from "@/Components/UI/PromptDialog";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 
@@ -28,31 +27,36 @@ const PAY_CONFIG = {
 };
 
 export default function Index({ orders }) {
-    const { auth } = usePage().props;
     const { can } = useAuthorization();
     const canProcess = can("dine-orders-process");
+    const [confirmingOrder, setConfirmingOrder] = useState(null);
+    const [rejectingOrder, setRejectingOrder] = useState(null);
 
-    const handleAccept = (order) => {
-        if (!confirm("Terima pesanan ini dan lanjutkan ke kasir?")) return;
+    const handleAccept = (order) => setConfirmingOrder(order);
+    const handleReject = (order) => setRejectingOrder(order);
+
+    const confirmAccept = () => {
+        if (!confirmingOrder) return;
         router.post(
-            route("dine-orders.accept", order.id),
+            route("dine-orders.accept", confirmingOrder.id),
             {},
             {
                 onSuccess: () => toast.success("Pesanan diterima."),
                 onError: () => toast.error("Gagal menerima pesanan."),
+                onFinish: () => setConfirmingOrder(null),
             }
         );
     };
 
-    const handleReject = (order) => {
-        const reason = prompt("Alasan penolakan (opsional):");
-        if (reason === null) return;
+    const confirmReject = (reason) => {
+        if (!rejectingOrder) return;
         router.post(
-            route("dine-orders.reject", order.id),
+            route("dine-orders.reject", rejectingOrder.id),
             { reason },
             {
                 onSuccess: () => toast.success("Pesanan ditolak."),
                 onError: () => toast.error("Gagal menolak pesanan."),
+                onFinish: () => setRejectingOrder(null),
             }
         );
     };
@@ -108,33 +112,34 @@ export default function Index({ orders }) {
                                             {canProcess && order.status === "submitted" && (
                                                 <>
                                                     <Button
-                                                        type={"button"}
-                                                        label={"Terima"}
-                                                        icon={<IconCheck size={16} strokeWidth={1.5} />}
-                                                        className={
-                                                            "bg-success-500 hover:bg-success-600 text-white"
-                                                        }
                                                         onClick={() => handleAccept(order)}
-                                                    />
+                                                        className="bg-success-500 text-white hover:bg-success-600"
+                                                    >
+                                                        <IconCheck size={16} strokeWidth={1.5} />
+                                                        Terima
+                                                    </Button>
                                                     <Button
-                                                        type={"button"}
-                                                        label={"Tolak"}
-                                                        icon={<IconX size={16} strokeWidth={1.5} />}
-                                                        className={
-                                                            "border border-danger-200 text-danger-600 hover:bg-danger-50 dark:border-danger-800 dark:text-danger-400"
-                                                        }
+                                                        variant="secondary"
                                                         onClick={() => handleReject(order)}
-                                                    />
+                                                        className="border-danger-200 text-danger-600 hover:bg-danger-50 dark:border-danger-800 dark:text-danger-400"
+                                                    >
+                                                        <IconX size={16} strokeWidth={1.5} />
+                                                        Tolak
+                                                    </Button>
                                                 </>
                                             )}
                                             {order.dine_session_id && ["accepted", "completed"].includes(order.status) && (
-                                                <Button
-                                                    type="link"
+                                                <Link
                                                     href={route("dine-tables.index")}
-                                                    label="Lihat Meja & Bill"
-                                                    icon={<IconArmchair size={16} strokeWidth={1.5} />}
-                                                    className="border border-primary-200 text-primary-600 hover:bg-primary-50 dark:border-primary-800 dark:text-primary-400"
-                                                />
+                                                    className={buttonStyles({
+                                                        variant: "secondary",
+                                                        className:
+                                                            "border-primary-200 text-primary-600 hover:bg-primary-50 dark:border-primary-800 dark:text-primary-400",
+                                                    })}
+                                                >
+                                                    <IconArmchair size={16} strokeWidth={1.5} />
+                                                    Lihat Meja & Bill
+                                                </Link>
                                             )}
                                         </div>
                                     </div>
@@ -200,6 +205,27 @@ export default function Index({ orders }) {
                     </p>
                 </div>
             )}
+
+            <ConfirmDialog
+                open={Boolean(confirmingOrder)}
+                onClose={() => setConfirmingOrder(null)}
+                onConfirm={confirmAccept}
+                title="Terima Pesanan"
+                description="Terima pesanan ini dan lanjutkan ke kasir?"
+                confirmLabel="Terima"
+                variant="primary"
+            />
+
+            <PromptDialog
+                open={Boolean(rejectingOrder)}
+                onClose={() => setRejectingOrder(null)}
+                onSubmit={confirmReject}
+                title="Tolak Pesanan"
+                description="Alasan penolakan (opsional)."
+                label="Alasan"
+                placeholder="Opsional"
+                confirmLabel="Tolak"
+            />
         </>
     );
 }

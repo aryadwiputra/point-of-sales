@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Head } from "@inertiajs/react";
+import Button from "@/Components/UI/Button";
 import { IconCheck, IconClock, IconX, IconRefresh } from "@tabler/icons-react";
 
 const fmt = (v) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
@@ -93,13 +94,15 @@ export default function DineOrderStatus({ order, table, storeName }) {
                         <div className="mt-4 flex flex-col gap-2">
                             <div className="flex items-center justify-between text-xs text-slate-400">
                                 <span>No. Pesanan: {currentOrder.id}</span>
-                                <button
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => window.location.reload()}
-                                    className="flex items-center gap-1 hover:text-slate-600 transition-colors"
+                                    className="h-auto px-1 py-0 text-xs text-slate-400 hover:text-slate-600"
                                 >
                                     <IconRefresh size={12} className={refreshing ? "animate-spin" : ""} />
                                     Refresh
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     </div>

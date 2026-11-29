@@ -1,5 +1,7 @@
 import React from "react";
-import { IconShoppingBag, IconMinus, IconPlus } from "@tabler/icons-react";
+import { IconShoppingBag } from "@tabler/icons-react";
+import Button from "@/Components/UI/Button";
+import Input from "@/Components/UI/Input";
 import { getProductImageUrl } from "@/Utils/imageUrl";
 
 const formatPrice = (value = 0) =>
@@ -45,8 +47,8 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
             `}
         >
             {/* Product Image — click adds base unit */}
-            <button
-                type="button"
+            <Button
+                variant="ghost"
                 onClick={() => {
                     if (!hasStock || isAdding) return;
                     if (product.has_modifiers && onSelectModifiers) {
@@ -56,12 +58,12 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                     onAddToCart(product, selectedUnit);
                 }}
                 disabled={!hasStock || isAdding}
-                className={`block text-left ${
+                className={`w-full rounded-none p-0 text-left hover:bg-transparent ${
                     hasStock ? "cursor-pointer" : "cursor-not-allowed"
                 }`}
             >
             {/* Product Image */}
-            <div className="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <img
                     src={getProductImageUrl(product.image)}
                     alt={product.title}
@@ -104,7 +106,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                     </div>
                 )}
             </div>
-            </button>
+            </Button>
 
             {/* Product Info */}
             <div className="flex-1 p-3 flex flex-col justify-between min-h-[80px]">
@@ -132,30 +134,32 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                     )}
                     {multiUnits.length > 0 && (
                         <div className="mt-1.5 flex flex-wrap gap-1">
-                            <button
-                                type="button"
+                            <Button
+                                variant="secondary"
+                                size="sm"
                                 onClick={() => setSelectedUnitId(null)}
-                                className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium border transition-colors ${
+                                className={`!h-auto px-1.5 py-0.5 text-[10px] ${
                                     selectedUnit === null
-                                        ? "bg-primary-500 text-white border-primary-500"
-                                        : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        ? "border-primary-500 bg-primary-500 text-white"
+                                        : "text-slate-500 dark:text-slate-400"
                                 }`}
                             >
                                 Dasar
-                            </button>
+                            </Button>
                             {multiUnits.map((u) => (
-                                <button
+                                <Button
                                     key={u.unit_id}
-                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => setSelectedUnitId(u.unit_id)}
-                                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium border transition-colors ${
+                                    className={`!h-auto px-1.5 py-0.5 text-[10px] ${
                                         selectedUnitId === u.unit_id
-                                            ? "bg-primary-500 text-white border-primary-500"
-                                            : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                            ? "border-primary-500 bg-primary-500 text-white"
+                                            : "text-slate-500 dark:text-slate-400"
                                     }`}
                                 >
                                     {u.code}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     )}
@@ -169,20 +173,17 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
 // Category Tab Button
 function CategoryTab({ category, isActive, onClick }) {
     return (
-        <button
+        <Button
+            variant={isActive ? "primary" : "secondary"}
             onClick={onClick}
-            className={`
-                px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap
-                transition-all duration-200 min-h-touch
-                ${
-                    isActive
-                        ? "bg-primary-500 text-white shadow-md shadow-primary-500/30"
-                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700"
-                }
-            `}
+            className={`min-h-11 whitespace-nowrap rounded-xl ${
+                isActive
+                    ? "shadow-md shadow-primary-500/30"
+                    : "dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
+            }`}
         >
             {category.name}
-        </button>
+        </Button>
     );
 }
 
@@ -197,12 +198,13 @@ function SearchInput({
 }) {
     return (
         <div className="relative">
-            <input
+            <Input
                 ref={inputRef}
                 type="text"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
+                aria-label="Cari produk atau scan barcode"
                 placeholder={
                     placeholder ||
                     "Cari produk atau scan barcode... (/ untuk fokus)"

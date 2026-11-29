@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { Head, useForm, usePage, router } from "@inertiajs/react";
+import { useEffect, useState } from "react";
+import { Head, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { IconBuildingStore, IconPencil, IconTrash, IconPlus } from "@tabler/icons-react";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Textarea from "@/Components/UI/Textarea";
+import {
+    IconBuildingStore,
+    IconPencil,
+    IconTrash,
+    IconPlus,
+} from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 
@@ -9,8 +19,17 @@ export default function SuppliersIndex({ suppliers = [] }) {
     const { flash } = usePage().props;
     const { can } = useAuthorization();
     const [editing, setEditing] = useState(null);
+    const [confirming, setConfirming] = useState(null);
     const canManageSuppliers = can("suppliers-access");
-    const { data, setData, post, put, delete: destroy, processing, reset } = useForm({
+    const {
+        data,
+        setData,
+        post,
+        put,
+        delete: destroy,
+        processing,
+        reset,
+    } = useForm({
         name: "",
         phone: "",
         email: "",
@@ -50,9 +69,9 @@ export default function SuppliersIndex({ suppliers = [] }) {
         }
     };
 
-    const remove = (id) => {
-        if (!confirm("Hapus supplier ini?")) return;
-        destroy(route("suppliers.destroy", id));
+    const remove = () => {
+        destroy(route("suppliers.destroy", confirming.id));
+        setConfirming(null);
     };
 
     return (
@@ -61,22 +80,16 @@ export default function SuppliersIndex({ suppliers = [] }) {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconBuildingStore size={26} className="text-primary-500" />
-                            Supplier
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Supplier</h1>
                         <p className="text-sm text-slate-500">
                             Data pemasok untuk pencatatan hutang.
                         </p>
                     </div>
                     {canManageSuppliers && (
-                        <button
-                            onClick={cancel}
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-500 text-white text-sm font-semibold"
-                        >
+                        <Button onClick={cancel}>
                             <IconPlus size={16} />
                             Tambah Supplier
-                        </button>
+                        </Button>
                     )}
                 </div>
 
@@ -85,67 +98,51 @@ export default function SuppliersIndex({ suppliers = [] }) {
                         onSubmit={submit}
                         className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
                     >
-                    <div className="md:col-span-1">
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Nama
-                        </label>
-                        <input
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
-                            value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
-                            required
-                        />
-                    </div>
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Telepon
-                        </label>
-                        <input
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
-                            value={data.phone}
-                            onChange={(e) => setData("phone", e.target.value)}
-                        />
-                    </div>
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Email
-                        </label>
-                        <input
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            type="email"
-                        />
-                    </div>
-                    <div className="md:col-span-1">
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Alamat
-                        </label>
-                        <textarea
-                            rows={1}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
-                            value={data.address}
-                            onChange={(e) => setData("address", e.target.value)}
-                        />
-                    </div>
-                    <div className="md:col-span-4 flex gap-2">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="px-4 py-2 rounded-xl bg-primary-500 text-white text-sm font-semibold"
-                        >
-                            {editing ? "Update" : "Simpan"}
-                        </button>
-                        {editing && (
-                            <button
-                                type="button"
-                                onClick={cancel}
-                                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold"
-                            >
-                                Batal
-                            </button>
-                        )}
-                    </div>
+                        <Field label="Nama" className="md:col-span-1">
+                            <Input
+                                value={data.name}
+                                onChange={(e) =>
+                                    setData("name", e.target.value)
+                                }
+                                required
+                            />
+                        </Field>
+                        <Field label="Telepon">
+                            <Input
+                                value={data.phone}
+                                onChange={(e) =>
+                                    setData("phone", e.target.value)
+                                }
+                            />
+                        </Field>
+                        <Field label="Email">
+                            <Input
+                                type="email"
+                                value={data.email}
+                                onChange={(e) =>
+                                    setData("email", e.target.value)
+                                }
+                            />
+                        </Field>
+                        <Field label="Alamat" className="md:col-span-1">
+                            <Textarea
+                                rows={1}
+                                value={data.address}
+                                onChange={(e) =>
+                                    setData("address", e.target.value)
+                                }
+                            />
+                        </Field>
+                        <div className="md:col-span-4 flex gap-2">
+                            <Button type="submit" disabled={processing}>
+                                {editing ? "Update" : "Simpan"}
+                            </Button>
+                            {editing && (
+                                <Button variant="secondary" onClick={cancel}>
+                                    Batal
+                                </Button>
+                            )}
+                        </div>
                     </form>
                 )}
 
@@ -172,18 +169,23 @@ export default function SuppliersIndex({ suppliers = [] }) {
                                 <div className="flex items-center gap-2">
                                     {canManageSuppliers && (
                                         <>
-                                            <button
+                                            <IconButton
+                                                label={`Edit ${sup.name}`}
+                                                variant="ghost"
                                                 onClick={() => startEdit(sup)}
-                                                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                                             >
                                                 <IconPencil size={16} />
-                                            </button>
-                                            <button
-                                                onClick={() => remove(sup.id)}
-                                                className="p-2 rounded-lg text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/30"
+                                            </IconButton>
+                                            <IconButton
+                                                label={`Hapus ${sup.name}`}
+                                                variant="ghost"
+                                                onClick={() =>
+                                                    setConfirming(sup)
+                                                }
+                                                className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/30"
                                             >
                                                 <IconTrash size={16} />
-                                            </button>
+                                            </IconButton>
                                         </>
                                     )}
                                 </div>
@@ -195,6 +197,14 @@ export default function SuppliersIndex({ suppliers = [] }) {
                         </div>
                     )}
                 </div>
+
+                <ConfirmDialog
+                    open={Boolean(confirming)}
+                    onClose={() => setConfirming(null)}
+                    onConfirm={remove}
+                    title="Hapus Supplier"
+                    description={`Hapus supplier "${confirming?.name}"?`}
+                />
             </div>
         </>
     );

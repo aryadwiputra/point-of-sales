@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
 import {
     IconArrowLeft,
@@ -122,10 +125,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar retur
                 </Link>
-                <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                    <IconTruckReturn size={28} className="text-primary-500" />
-                    Buat Retur Supplier
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Buat Retur Supplier</h1>
             </div>
 
             <form onSubmit={submit} className="max-w-5xl">
@@ -133,8 +133,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Informasi Retur</h2>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Supplier</label>
+                            <Field label="Supplier" error={errors.supplier_id}>
                                 <Select
                                     value={data.supplier_id}
                                     onChange={(e) => {
@@ -148,11 +147,8 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                         <option key={s.id} value={s.id}>{s.name}</option>
                                     ))}
                                 </Select>
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                    Penerimaan Barang (Opsional)
-                                </label>
+                            </Field>
+                            <Field label="Penerimaan Barang (Opsional)">
                                 <Select
                                     value={selectedGrId}
                                     onChange={(e) => {
@@ -169,17 +165,16 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                         </option>
                                     ))}
                                 </Select>
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Catatan</label>
-                                <input
+                            </Field>
+                            <Field label="Catatan">
+                                <Input
                                     type="text"
                                     value={data.notes}
                                     onChange={(e) => setData("notes", e.target.value)}
                                     placeholder="Catatan retur"
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    className="h-11"
                                 />
-                            </div>
+                            </Field>
                         </div>
                     </div>
 
@@ -195,11 +190,13 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                     {selectedGr.items?.map((grItem) => {
                                         const outstanding = grItem.qty_received || 0;
                                         return outstanding > 0 ? (
-                                            <button
+                                            <Button
                                                 key={grItem.id}
                                                 type="button"
+                                                variant="ghost"
+                                                fullWidth
                                                 onClick={() => addItemFromGr(grItem)}
-                                                className="flex w-full items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-2 text-left text-sm transition hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
+                                                className="!h-auto justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-2 text-left text-sm hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
                                             >
                                                 <div>
                                                     <p className="font-medium text-slate-800 dark:text-slate-200">
@@ -210,7 +207,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                     </p>
                                                 </div>
                                                 <span className="text-xs text-primary-600">+ Tambah</span>
-                                            </button>
+                                            </Button>
                                         ) : null;
                                     })}
                                 </div>
@@ -218,29 +215,34 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                         )}
 
                         <div className="mb-4 flex gap-3">
-                            <input
-                                type="text"
-                                value={searchProduct}
-                                onChange={(e) => setSearchProduct(e.target.value)}
-                                placeholder="Cari produk untuk ditambahkan..."
-                                className="h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                            />
+                            <Field label="Cari Produk" className="flex-1">
+                                <SearchInput
+                                    value={searchProduct}
+                                    onChange={(e) => setSearchProduct(e.target.value)}
+                                    label="Cari produk untuk ditambahkan"
+                                    placeholder="Cari produk untuk ditambahkan..."
+                                    className="flex-1"
+                                    inputClassName="h-11"
+                                />
+                            </Field>
                         </div>
                         {searchProduct && filteredProducts.length > 0 && (
                             <div className="mb-4 max-h-48 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                                 {filteredProducts.map((product) => (
-                                    <button
+                                    <Button
                                         key={product.id}
                                         type="button"
+                                        variant="ghost"
+                                        fullWidth
                                         onClick={() => addItemFromProduct(product)}
-                                        className="flex w-full items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-left text-sm transition hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
+                                        className="!h-auto justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-left text-sm hover:border-primary-200 hover:bg-primary-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
                                     >
                                         <div>
                                             <p className="font-medium text-slate-800 dark:text-slate-200">{product.title}</p>
                                             <p className="text-xs text-slate-500">{product.sku || "-"} &bull; Stok: {product.stock}</p>
                                         </div>
                                         <span className="text-xs text-slate-500">{formatCurrency(product.buy_price)}</span>
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         )}
@@ -266,44 +268,50 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                     <p className="text-xs text-slate-500">{item.product_sku}</p>
                                                 </td>
                                                 <td className="px-3 py-3 text-right">
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         min="1"
+                                                        aria-label={`Qty retur ${item.product_title}`}
                                                         value={item.qty_returned}
                                                         onChange={(e) => updateItem(index, "qty_returned", e.target.value)}
-                                                        className="h-10 w-20 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-20 text-right"
                                                     />
                                                 </td>
                                                 <td className="px-3 py-3 text-right">
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         min="0"
                                                         step="100"
+                                                        aria-label={`Harga ${item.product_title}`}
                                                         value={item.unit_price}
                                                         onChange={(e) => updateItem(index, "unit_price", e.target.value)}
-                                                        className="h-10 w-28 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-28 text-right"
                                                     />
                                                 </td>
                                                 <td className="px-3 py-3 text-right font-semibold text-slate-800 dark:text-slate-200">
                                                     {formatCurrency(item.qty_returned * item.unit_price)}
                                                 </td>
                                                 <td className="px-3 py-3">
-                                                    <input
+                                                    <Input
                                                         type="text"
                                                         value={item.reason || ""}
                                                         onChange={(e) => updateItem(index, "reason", e.target.value)}
+                                                        aria-label={`Alasan retur ${item.product_title}`}
                                                         placeholder="Alasan retur"
-                                                        className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-full"
                                                     />
                                                 </td>
                                                 <td className="px-3 py-3 text-center">
-                                                    <button
+                                                    <IconButton
                                                         type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        label={`Hapus ${item.product_title}`}
                                                         onClick={() => removeItem(index)}
-                                                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-danger-50 hover:text-danger-500"
+                                                        className="text-slate-400 hover:text-danger-600"
                                                     >
                                                         <IconTrash size={16} />
-                                                    </button>
+                                                    </IconButton>
                                                 </td>
                                             </tr>
                                         ))}
@@ -329,17 +337,18 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                     <div className="flex justify-end gap-3">
                         <Link
                             href={route("supplier-returns.index")}
-                            className="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                            className={buttonStyles({ variant: "secondary" })}
                         >
                             Batal
                         </Link>
                         <Button
                             type="submit"
-                            icon={<IconPlus size={18} />}
-                            className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                            label={processing ? "Menyimpan..." : "Simpan Retur"}
+                            loading={processing}
                             disabled={processing}
-                        />
+                        >
+                            <IconPlus size={18} />
+                            {processing ? "Menyimpan..." : "Simpan Retur"}
+                        </Button>
                     </div>
                 </div>
             </form>

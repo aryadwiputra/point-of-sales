@@ -1,8 +1,7 @@
-import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Table from "@/Components/UI/Table";
 import { IconArrowLeft, IconBrandWhatsapp, IconChecks, IconPlayerPlay, IconPlayerStop } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -45,24 +44,16 @@ export default function Show({ campaign }) {
                     </div>
                     <div className="flex gap-2">
                         {campaign.status === "draft" && (
-                            <button
-                                type="button"
-                                onClick={processCampaign}
-                                className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-600"
-                            >
+                            <Button onClick={processCampaign}>
                                 <IconPlayerPlay size={16} />
                                 Proses Audience
-                            </button>
+                            </Button>
                         )}
                         {campaign.status !== "cancelled" && campaign.status !== "processed" && (
-                            <button
-                                type="button"
-                                onClick={cancelCampaign}
-                                className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-rose-600"
-                            >
+                            <Button variant="danger" onClick={cancelCampaign}>
                                 <IconPlayerStop size={16} />
                                 Batalkan
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -102,19 +93,27 @@ export default function Show({ campaign }) {
                                                             href={log.payload.whatsapp_url}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:text-green-300"
+                                                            aria-label="Buka WhatsApp"
+                                                            className={buttonStyles({
+                                                                size: "sm",
+                                                                iconOnly: true,
+                                                                variant: "secondary",
+                                                                className:
+                                                                    "border-success-200 bg-success-50 text-success-600 hover:bg-success-100",
+                                                            })}
                                                         >
                                                             <IconBrandWhatsapp size={16} />
                                                         </a>
                                                     )}
                                                     {log.status !== "sent" && (
-                                                        <button
-                                                            type="button"
+                                                        <IconButton
+                                                            label="Tandai terkirim"
+                                                            variant="secondary"
                                                             onClick={() => router.post(route("crm-campaign-logs.mark-sent", log.id))}
-                                                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600 hover:bg-primary-100 dark:bg-primary-950/30 dark:text-primary-300"
+                                                            className="border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100"
                                                         >
                                                             <IconChecks size={16} />
-                                                        </button>
+                                                        </IconButton>
                                                     )}
                                                 </div>
                                             </Table.Td>

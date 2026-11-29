@@ -1,6 +1,6 @@
 import React from "react";
 import { Head } from "@inertiajs/react";
-import GuestLayout from "@/Layouts/GuestLayout";
+import PublicLayout from "@/Layouts/PublicLayout";
 
 const formatPrice = (v = 0) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
 const formatDate = (v) => v ? new Date(v).toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" }) : "-";
@@ -93,4 +93,4 @@ export default function TransactionDetail({ transaction, token }) {
     );
 }
 
-TransactionDetail.layout = (page) => <GuestLayout children={page} />;
+TransactionDetail.layout = (page) => <PublicLayout children={page} />;

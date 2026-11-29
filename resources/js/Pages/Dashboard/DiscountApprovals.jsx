@@ -1,17 +1,25 @@
-import React from "react";
-import { Head, Link, router, usePage } from "@inertiajs/react";
+import { useState } from "react";
+import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import { IconCheck, IconX, IconAlertCircle, IconEye } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
 const formatCurrency = (v = 0) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
 
 export default function DiscountApprovals({ pendingTransactions }) {
-    const confirm = (action, tx) => {
-        if (!window.confirm(`${action === "approve" ? "Setujui" : "Tolak"} diskon transaksi ${tx.invoice}?`)) return;
+    const [pendingAction, setPendingAction] = useState(null);
+
+    const requestConfirmation = (action, tx) => setPendingAction({ action, tx });
+
+    const confirm = () => {
+        if (!pendingAction) return;
+        const { action, tx } = pendingAction;
         router.post(route(`discount-approvals.${action}`, tx.id), {}, {
             onSuccess: () => toast.success(action === "approve" ? "Diskon disetujui" : "Diskon ditolak"),
             onError: () => toast.error("Gagal"),
+            onFinish: () => setPendingAction(null),
         });
     };
 
@@ -20,10 +28,7 @@ export default function DiscountApprovals({ pendingTransactions }) {
             <Head title="Approval Diskon" />
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <IconAlertCircle size={28} className="text-amber-500" />
-                        Approval Diskon
-                    </h1>
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Approval Diskon</h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                         {pendingTransactions.length} transaksi menunggu persetujuan diskon
                     </p>
@@ -48,12 +53,19 @@ export default function DiscountApprovals({ pendingTransactions }) {
                                     <span className="text-slate-500">Total: <strong>{formatCurrency(tx.grand_total)}</strong></span>
                                 </div>
                                 <div className="mt-4 flex gap-3">
-                                    <button onClick={() => confirm("approve", tx)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-success-500 hover:bg-success-600 text-white text-sm font-medium transition-colors">
+                                    <Button
+                                        onClick={() => requestConfirmation("approve", tx)}
+                                        className="bg-success-500 hover:bg-success-600"
+                                    >
                                         <IconCheck size={18} /> Setujui
-                                    </button>
-                                    <button onClick={() => confirm("deny", tx)} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-danger-200 text-danger-600 hover:bg-danger-50 text-sm font-medium transition-colors dark:border-danger-800 dark:text-danger-400">
+                                    </Button>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => requestConfirmation("deny", tx)}
+                                        className="border-danger-200 text-danger-600 hover:bg-danger-50 dark:border-danger-800 dark:text-danger-400"
+                                    >
                                         <IconX size={18} /> Tolak
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                         ))}
@@ -65,6 +77,20 @@ export default function DiscountApprovals({ pendingTransactions }) {
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={Boolean(pendingAction)}
+                onClose={() => setPendingAction(null)}
+                onConfirm={confirm}
+                title={pendingAction?.action === "approve" ? "Setujui Diskon" : "Tolak Diskon"}
+                description={
+                    pendingAction
+                        ? `${pendingAction.action === "approve" ? "Setujui" : "Tolak"} diskon transaksi ${pendingAction.tx.invoice}?`
+                        : ""
+                }
+                confirmLabel={pendingAction?.action === "approve" ? "Setujui" : "Tolak"}
+                variant={pendingAction?.action === "approve" ? "primary" : "danger"}
+            />
         </>
     );
 }

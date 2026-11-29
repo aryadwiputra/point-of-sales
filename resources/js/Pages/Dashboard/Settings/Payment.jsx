@@ -1,9 +1,11 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Input from "@/Components/Dashboard/Input";
-import Checkbox from "@/Components/Dashboard/Checkbox";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
+import Switch from "@/Components/UI/Switch";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCreditCard,
@@ -86,10 +88,7 @@ export default function Payment({
             <Head title="Pengaturan Payment" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconCreditCard size={28} className="text-primary-500" />
-                    Pengaturan Payment Gateway
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Pengaturan Payment Gateway</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     Konfigurasi metode pembayaran dan gateway
                 </p>
@@ -111,10 +110,7 @@ export default function Payment({
                             Anda hanya memiliki akses lihat. Perubahan payment settings memerlukan permission update dan konfirmasi password ulang.
                         </div>
                     )}
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                            Pilih Gateway
-                        </label>
+                    <Field label="Pilih Gateway" error={errors?.default_gateway}>
                         <Select
                             value={data.default_gateway}
                             onChange={(e) =>
@@ -135,12 +131,7 @@ export default function Payment({
                                 </option>
                             ))}
                         </Select>
-                        {errors?.default_gateway && (
-                            <small className="text-xs text-danger-500 mt-1">
-                                {errors.default_gateway}
-                            </small>
-                        )}
-                    </div>
+                    </Field>
                 </div>
 
                 {/* Bank Transfer */}
@@ -149,33 +140,29 @@ export default function Payment({
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                             🏦 Transfer Bank
                         </h3>
-                        <label
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
+                        <Switch
+                            checked={data.bank_transfer_enabled}
+                            onChange={(e) =>
+                                setData(
+                                    "bank_transfer_enabled",
+                                    e.target.checked
+                                )
+                            }
+                            disabled={!canUpdatePaymentSettings}
+                            label={
                                 data.bank_transfer_enabled
-                                    ? "bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400"
-                                    : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                            }`}
-                        >
-                            <Checkbox
-                                checked={data.bank_transfer_enabled}
-                                onChange={(e) =>
-                                    setData(
-                                        "bank_transfer_enabled",
-                                        e.target.checked
-                                    )
-                                }
-                                disabled={!canUpdatePaymentSettings}
-                            />
-                            {data.bank_transfer_enabled ? "Aktif" : "Nonaktif"}
-                        </label>
+                                    ? "Aktif"
+                                    : "Nonaktif"
+                            }
+                        />
                     </div>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
                         Pembayaran manual via transfer bank. Kasir akan
                         memasukkan transaksi dengan status pending, kemudian
                         admin mengkonfirmasi setelah dana diterima.
                     </p>
-                        <a
-                            href={route("settings.bank-accounts.index")}
+                    <a
+                        href={route("settings.bank-accounts.index")}
                         className="inline-flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 font-medium"
                     >
                         Kelola Rekening Bank →
@@ -189,25 +176,16 @@ export default function Payment({
                             <IconBrandStripe size={18} />
                             Midtrans Snap
                         </h3>
-                        <label
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
-                                data.midtrans_enabled
-                                    ? "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-500"
-                            }`}
-                        >
-                            <Checkbox
-                                checked={data.midtrans_enabled}
-                                onChange={(e) =>
-                                    setData(
-                                        "midtrans_enabled",
-                                        e.target.checked
-                                    )
-                                }
-                                disabled={!canUpdatePaymentSettings}
-                            />
-                            {data.midtrans_enabled ? "Aktif" : "Nonaktif"}
-                        </label>
+                        <Switch
+                            checked={data.midtrans_enabled}
+                            onChange={(e) =>
+                                setData("midtrans_enabled", e.target.checked)
+                            }
+                            disabled={!canUpdatePaymentSettings}
+                            label={
+                                data.midtrans_enabled ? "Aktif" : "Nonaktif"
+                            }
+                        />
                     </div>
                     <div
                         className={`space-y-4 ${
@@ -217,61 +195,63 @@ export default function Payment({
                         }`}
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Input
+                            <Field
                                 label="Server Key"
-                                type="password"
-                                value={data.midtrans_server_key}
-                                onChange={(e) =>
-                                    setData(
-                                        "midtrans_server_key",
-                                        e.target.value
-                                    )
-                                }
-                                errors={errors?.midtrans_server_key}
-                                placeholder={
-                                    paymentSettingSources?.midtrans_server_key?.configured
-                                        ? "Kosongkan untuk mempertahankan nilai saat ini"
-                                        : "SB-Mid-server-xxx"
-                                }
-                                disabled={
-                                    !canUpdatePaymentSettings ||
-                                    paymentSettingSources?.midtrans_server_key?.managed_by_environment
-                                }
-                            />
-                            <Input
+                                error={errors?.midtrans_server_key}
+                            >
+                                <Input
+                                    type="password"
+                                    value={data.midtrans_server_key}
+                                    onChange={(e) =>
+                                        setData(
+                                            "midtrans_server_key",
+                                            e.target.value
+                                        )
+                                    }
+                                    placeholder={
+                                        paymentSettingSources?.midtrans_server_key?.configured
+                                            ? "Kosongkan untuk mempertahankan nilai saat ini"
+                                            : "SB-Mid-server-xxx"
+                                    }
+                                    disabled={
+                                        !canUpdatePaymentSettings ||
+                                        paymentSettingSources?.midtrans_server_key?.managed_by_environment
+                                    }
+                                />
+                            </Field>
+                            <Field
                                 label="Client Key"
-                                type="text"
-                                value={data.midtrans_client_key}
-                                onChange={(e) =>
-                                    setData(
-                                        "midtrans_client_key",
-                                        e.target.value
-                                    )
-                                }
-                                errors={errors?.midtrans_client_key}
-                                placeholder="SB-Mid-client-xxx"
-                                disabled={!canUpdatePaymentSettings}
-                            />
+                                error={errors?.midtrans_client_key}
+                            >
+                                <Input
+                                    type="text"
+                                    value={data.midtrans_client_key}
+                                    onChange={(e) =>
+                                        setData(
+                                            "midtrans_client_key",
+                                            e.target.value
+                                        )
+                                    }
+                                    placeholder="SB-Mid-client-xxx"
+                                    disabled={!canUpdatePaymentSettings}
+                                />
+                            </Field>
                         </div>
                         {renderSecretHint(
                             "midtrans_server_key",
                             "Isi ulang hanya jika ingin mengganti secret."
                         )}
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <Checkbox
-                                checked={data.midtrans_production}
-                                onChange={(e) =>
-                                    setData(
-                                        "midtrans_production",
-                                        e.target.checked
-                                    )
-                                }
-                                disabled={!canUpdatePaymentSettings}
-                            />
-                            <span className="text-sm text-slate-600 dark:text-slate-400">
-                                Mode Produksi
-                            </span>
-                        </label>
+                        <Switch
+                            checked={data.midtrans_production}
+                            onChange={(e) =>
+                                setData(
+                                    "midtrans_production",
+                                    e.target.checked
+                                )
+                            }
+                            disabled={!canUpdatePaymentSettings}
+                            label="Mode Produksi"
+                        />
                     </div>
                 </div>
 
@@ -282,22 +262,16 @@ export default function Payment({
                             <IconCreditCard size={18} />
                             Xendit Invoice
                         </h3>
-                        <label
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
-                                data.xendit_enabled
-                                    ? "bg-success-100 dark:bg-success-900/50 text-success-700 dark:text-success-400"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-500"
-                            }`}
-                        >
-                            <Checkbox
-                                checked={data.xendit_enabled}
-                                onChange={(e) =>
-                                    setData("xendit_enabled", e.target.checked)
-                                }
-                                disabled={!canUpdatePaymentSettings}
-                            />
-                            {data.xendit_enabled ? "Aktif" : "Nonaktif"}
-                        </label>
+                        <Switch
+                            checked={data.xendit_enabled}
+                            onChange={(e) =>
+                                setData("xendit_enabled", e.target.checked)
+                            }
+                            disabled={!canUpdatePaymentSettings}
+                            label={
+                                data.xendit_enabled ? "Aktif" : "Nonaktif"
+                            }
+                        />
                     </div>
                     <div
                         className={`space-y-4 ${
@@ -307,77 +281,82 @@ export default function Payment({
                         }`}
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Input
+                            <Field
                                 label="Secret Key"
-                                type="password"
-                                value={data.xendit_secret_key}
-                                onChange={(e) =>
-                                    setData("xendit_secret_key", e.target.value)
-                                }
-                                errors={errors?.xendit_secret_key}
-                                placeholder={
-                                    paymentSettingSources?.xendit_secret_key?.configured
-                                        ? "Kosongkan untuk mempertahankan nilai saat ini"
-                                        : "xnd_development_xxx"
-                                }
-                                disabled={
-                                    !canUpdatePaymentSettings ||
-                                    paymentSettingSources?.xendit_secret_key?.managed_by_environment
-                                }
-                            />
-                            <Input
+                                error={errors?.xendit_secret_key}
+                            >
+                                <Input
+                                    type="password"
+                                    value={data.xendit_secret_key}
+                                    onChange={(e) =>
+                                        setData("xendit_secret_key", e.target.value)
+                                    }
+                                    placeholder={
+                                        paymentSettingSources?.xendit_secret_key?.configured
+                                            ? "Kosongkan untuk mempertahankan nilai saat ini"
+                                            : "xnd_development_xxx"
+                                    }
+                                    disabled={
+                                        !canUpdatePaymentSettings ||
+                                        paymentSettingSources?.xendit_secret_key?.managed_by_environment
+                                    }
+                                />
+                            </Field>
+                            <Field
                                 label="Public Key"
-                                type="text"
-                                value={data.xendit_public_key}
-                                onChange={(e) =>
-                                    setData("xendit_public_key", e.target.value)
-                                }
-                                errors={errors?.xendit_public_key}
-                                placeholder="xnd_public_development_xxx"
-                                disabled={!canUpdatePaymentSettings}
-                            />
+                                error={errors?.xendit_public_key}
+                            >
+                                <Input
+                                    type="text"
+                                    value={data.xendit_public_key}
+                                    onChange={(e) =>
+                                        setData("xendit_public_key", e.target.value)
+                                    }
+                                    placeholder="xnd_public_development_xxx"
+                                    disabled={!canUpdatePaymentSettings}
+                                />
+                            </Field>
                         </div>
                         {renderSecretHint(
                             "xendit_secret_key",
                             "Isi ulang hanya jika ingin mengganti secret."
                         )}
-                        <Input
+                        <Field
                             label="Callback Token"
-                            type="password"
-                            value={data.xendit_callback_token}
-                            onChange={(e) =>
-                                setData("xendit_callback_token", e.target.value)
-                            }
-                            errors={errors?.xendit_callback_token}
-                            placeholder={
-                                paymentSettingSources?.xendit_callback_token?.configured
-                                    ? "Kosongkan untuk mempertahankan nilai saat ini"
-                                    : "xendit-callback-token"
-                            }
-                            disabled={
-                                !canUpdatePaymentSettings ||
-                                paymentSettingSources?.xendit_callback_token?.managed_by_environment
-                            }
-                        />
+                            error={errors?.xendit_callback_token}
+                        >
+                            <Input
+                                type="password"
+                                value={data.xendit_callback_token}
+                                onChange={(e) =>
+                                    setData("xendit_callback_token", e.target.value)
+                                }
+                                placeholder={
+                                    paymentSettingSources?.xendit_callback_token?.configured
+                                        ? "Kosongkan untuk mempertahankan nilai saat ini"
+                                        : "xendit-callback-token"
+                                }
+                                disabled={
+                                    !canUpdatePaymentSettings ||
+                                    paymentSettingSources?.xendit_callback_token?.managed_by_environment
+                                }
+                            />
+                        </Field>
                         {renderSecretHint(
                             "xendit_callback_token",
                             "Isi ulang hanya jika ingin mengganti token."
                         )}
-                        <label className="flex items-center gap-2 cursor-pointer">
-                            <Checkbox
-                                checked={data.xendit_production}
-                                onChange={(e) =>
-                                    setData(
-                                        "xendit_production",
-                                        e.target.checked
-                                    )
-                                }
-                                disabled={!canUpdatePaymentSettings}
-                            />
-                            <span className="text-sm text-slate-600 dark:text-slate-400">
-                                Mode Produksi
-                            </span>
-                        </label>
+                        <Switch
+                            checked={data.xendit_production}
+                            onChange={(e) =>
+                                setData(
+                                    "xendit_production",
+                                    e.target.checked
+                                )
+                            }
+                            disabled={!canUpdatePaymentSettings}
+                            label="Mode Produksi"
+                        />
                     </div>
                 </div>
 
@@ -403,69 +382,65 @@ export default function Payment({
                         </div>
                     )}
                     <div className="space-y-3">
-                        <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                Midtrans Notification URL
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <input
+                        <div className="flex items-end gap-2">
+                            <Field
+                                label="Midtrans Notification URL"
+                                className="flex-1"
+                            >
+                                <Input
                                     type="text"
                                     readOnly
                                     value={webhookUrls.midtrans || ""}
-                                    className="flex-1 h-10 px-3 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400"
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(
-                                            webhookUrls.midtrans || ""
-                                        );
-                                        toast.success("URL disalin!");
-                                    }}
-                                    className="px-3 h-10 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                >
-                                    Salin
-                                </button>
-                            </div>
+                            </Field>
+                            <Button
+                                variant="secondary"
+                                onClick={() => {
+                                    navigator.clipboard.writeText(
+                                        webhookUrls.midtrans || ""
+                                    );
+                                    toast.success("URL disalin!");
+                                }}
+                            >
+                                Salin
+                            </Button>
                         </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                Xendit Callback URL
-                            </label>
-                            <div className="flex items-center gap-2">
-                                <input
+                        <div className="flex items-end gap-2">
+                            <Field
+                                label="Xendit Callback URL"
+                                className="flex-1"
+                            >
+                                <Input
                                     type="text"
                                     readOnly
                                     value={webhookUrls.xendit || ""}
-                                    className="flex-1 h-10 px-3 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400"
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(
-                                            webhookUrls.xendit || ""
-                                        );
-                                        toast.success("URL disalin!");
-                                    }}
-                                    className="px-3 h-10 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                >
-                                    Salin
-                                </button>
-                            </div>
+                            </Field>
+                            <Button
+                                variant="secondary"
+                                onClick={() => {
+                                    navigator.clipboard.writeText(
+                                        webhookUrls.xendit || ""
+                                    );
+                                    toast.success("URL disalin!");
+                                }}
+                            >
+                                Salin
+                            </Button>
                         </div>
                     </div>
                 </div>
 
                 {/* Submit */}
                 <div className="flex justify-end">
-                    <button
+                    <Button
                         type="submit"
                         disabled={processing || !canUpdatePaymentSettings}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                        loading={processing}
                     >
                         <IconDeviceFloppy size={18} />
                         {processing ? "Menyimpan..." : "Simpan Konfigurasi"}
-                    </button>
+                    </Button>
                 </div>
             </form>
         </>

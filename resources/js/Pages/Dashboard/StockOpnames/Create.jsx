@@ -1,9 +1,10 @@
-import React from "react";
+
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import Textarea from "@/Components/Dashboard/TextArea";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
 import Select from "@/Components/UI/Select";
-import Button from "@/Components/Dashboard/Button";
+import Textarea from "@/Components/UI/Textarea";
 import { IconArrowLeft, IconClipboardCheck } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
@@ -34,48 +35,45 @@ export default function Create({ warehouses = [] }) {
                     <IconArrowLeft size={16} />
                     Kembali ke daftar stock opname
                 </Link>
-                <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                    <IconClipboardCheck size={28} className="text-primary-500" />
-                    Buat Sesi Stock Opname
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Buat Sesi Stock Opname</h1>
             </div>
 
             <form onSubmit={submit} className="max-w-3xl">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4">
-                        <label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Gudang / Cabang
-                        </label>
-                        <Select
-                            value={data.warehouse_id}
-                            onChange={(e) => setData("warehouse_id", e.target.value)}
-                            className="h-11"
-                        >
-                            {warehouses.map((w) => (
-                                <option key={w.id} value={w.id}>
-                                    {w.code} — {w.name}
-                                </option>
-                            ))}
-                        </Select>
+                        <Field label="Gudang / Cabang">
+                            <Select
+                                value={data.warehouse_id}
+                                onChange={(e) => setData("warehouse_id", e.target.value)}
+                                className="h-11"
+                            >
+                                {warehouses.map((w) => (
+                                    <option key={w.id} value={w.id}>
+                                        {w.code} — {w.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
                     </div>
 
-                    <Textarea
-                        label="Catatan Sesi"
-                        placeholder="Contoh: opname bulanan gudang depan"
-                        value={data.notes}
-                        onChange={(event) => setData("notes", event.target.value)}
-                        errors={errors.notes}
-                        rows={5}
-                    />
+                    <Field label="Catatan Sesi" error={errors.notes}>
+                        <Textarea
+                            placeholder="Contoh: opname bulanan gudang depan"
+                            value={data.notes}
+                            onChange={(event) => setData("notes", event.target.value)}
+                            rows={5}
+                        />
+                    </Field>
 
                     <div className="mt-5 flex justify-end">
                         <Button
                             type="submit"
-                            icon={<IconClipboardCheck size={18} />}
-                            className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                            label={processing ? "Menyimpan..." : "Buat Sesi"}
+                            loading={processing}
                             disabled={processing}
-                        />
+                        >
+                            <IconClipboardCheck size={18} />
+                            {processing ? "Menyimpan..." : "Buat Sesi"}
+                        </Button>
                     </div>
                 </div>
             </form>

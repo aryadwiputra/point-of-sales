@@ -1,5 +1,7 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { IconArmchair, IconX } from "@tabler/icons-react";
+import Button from "@/Components/UI/Button";
+import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 
 const formatPrice = (value = 0) =>
@@ -28,17 +30,16 @@ export default function TableSelector({
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Mode Meja (Dine-In)
-                </label>
+                <Label>Mode Meja (Dine-In)</Label>
                 {selectedTable && (
-                    <button
-                        type="button"
+                    <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={onClear}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500"
+                        className="text-xs text-slate-500"
                     >
                         <IconX size={14} /> Lepas meja
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -49,6 +50,7 @@ export default function TableSelector({
                     onSelectTable(table ?? null);
                 }}
                 className="w-full"
+                aria-label="Mode Meja (Dine-In)"
             >
                 <option value="">Transaksi biasa (tanpa meja)</option>
                 {tables.map((table) => {
@@ -75,13 +77,14 @@ export default function TableSelector({
 
             {selectedTable && (
                 <div>
-                    <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    <Label className="mb-1 text-xs text-slate-600 dark:text-slate-400">
                         Kirim ke Bill
-                    </label>
+                    </Label>
                     <Select
                         value={selectedBillId ?? ""}
                         onChange={(event) => onSelectBill(Number(event.target.value) || null)}
                         className="w-full"
+                        aria-label="Kirim ke Bill"
                     >
                         <option value="">Pilih bill</option>
                         {openBills.map((bill) => (

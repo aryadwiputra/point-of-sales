@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Head, Link } from "@inertiajs/react";
 import { get, patch, post } from "@/Services/http";
 import toast from "react-hot-toast";
 import { IconRefresh, IconSettings, IconToolsKitchen2 } from "@tabler/icons-react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 import StationTabs from "@/Components/Kitchen/StationTabs";
 import TicketCard from "@/Components/Kitchen/TicketCard";
 
@@ -159,18 +160,14 @@ export default function Index({
                                 {newCount} tiket baru
                             </span>
                         ) : null}
-                        <button
-                            type="button"
-                            onClick={fetchBoard}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                        >
+                        <Button variant="secondary" onClick={fetchBoard}>
                             <IconRefresh size={16} strokeWidth={1.8} />
                             Segarkan
-                        </button>
+                        </Button>
                         {canManage ? (
                             <Link
                                 href={route("kitchen.stations.index")}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                                className={buttonStyles({ variant: "secondary" })}
                             >
                                 <IconSettings size={16} strokeWidth={1.8} />
                                 Kelola station

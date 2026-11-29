@@ -1,18 +1,19 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, usePage, router, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import { Head, router, useForm } from "@inertiajs/react";
+import Button, { IconButton } from "@/Components/UI/Button";
 import {
     IconCirclePlus,
     IconDatabaseOff,
     IconPencilCog,
     IconTrash,
-    IconLayoutGrid,
 } from "@tabler/icons-react";
-import Table from "@/Components/Dashboard/Table";
+import Table from "@/Components/UI/Table";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
-import Input from "@/Components/Dashboard/Input";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 
@@ -87,14 +88,12 @@ export default function Index({ areas }) {
                     </div>
                     {canCreate && (
                         <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} strokeWidth={1.5} />}
-                            className={
-                                "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                            }
-                            label={"Tambah Area"}
+                            className="shadow-lg shadow-primary-500/30"
                             onClick={openCreate}
-                        />
+                        >
+                            <IconCirclePlus size={18} strokeWidth={1.5} />
+                            Tambah Area
+                        </Button>
                     )}
                 </div>
             </div>
@@ -142,24 +141,24 @@ export default function Index({ areas }) {
                                     <Table.Td>
                                         <div className="flex gap-2 justify-end">
                                             {canUpdate && (
-                                                <Button
-                                                    type={"edit"}
-                                                    icon={<IconPencilCog size={16} strokeWidth={1.5} />}
-                                                    className={
-                                                        "border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
-                                                    }
+                                                <IconButton
+                                                    label={`Edit ${area.name}`}
+                                                    variant="secondary"
+                                                    className="text-warning-600 hover:bg-warning-200 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-400"
                                                     onClick={() => openEdit(area)}
-                                                />
+                                                >
+                                                    <IconPencilCog size={16} strokeWidth={1.5} />
+                                                </IconButton>
                                             )}
                                             {canDelete && (
-                                                <Button
-                                                    type={"delete"}
-                                                    icon={<IconTrash size={16} strokeWidth={1.5} />}
-                                                    className={
-                                                        "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
-                                                    }
+                                                <IconButton
+                                                    label={`Hapus ${area.name}`}
+                                                    variant="secondary"
+                                                    className="text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
                                                     onClick={() => setConfirmingArea(area)}
-                                                />
+                                                >
+                                                    <IconTrash size={16} strokeWidth={1.5} />
+                                                </IconButton>
                                             )}
                                         </div>
                                     </Table.Td>
@@ -180,13 +179,10 @@ export default function Index({ areas }) {
                         Tambahkan area dine-in pertama Anda.
                     </p>
                     {canCreate && (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                            label={"Tambah Area"}
-                            onClick={openCreate}
-                        />
+                        <Button onClick={openCreate}>
+                            <IconCirclePlus size={18} />
+                            Tambah Area
+                        </Button>
                     )}
                 </div>
             )}
@@ -198,28 +194,26 @@ export default function Index({ areas }) {
                 size="2xl"
             >
                 <form onSubmit={submit} className="space-y-4">
-                    <Input
-                        label="Nama Area"
-                        value={data.name}
-                        onChange={(e) => setData("name", e.target.value)}
-                        error={errors.name}
-                        placeholder="Contoh: Indoor, Outdoor, VIP"
-                        required
-                    />
-                    <Input
-                        label="Urutan"
-                        type="number"
-                        min="0"
-                        value={data.sort_order}
-                        onChange={(e) => setData("sort_order", parseInt(e.target.value) || 0)}
-                        error={errors.sort_order}
-                    />
+                    <Field label="Nama Area" error={errors.name} required>
+                        <Input
+                            value={data.name}
+                            onChange={(e) => setData("name", e.target.value)}
+                            placeholder="Contoh: Indoor, Outdoor, VIP"
+                            required
+                        />
+                    </Field>
+                    <Field label="Urutan" error={errors.sort_order}>
+                        <Input
+                            type="number"
+                            min="0"
+                            value={data.sort_order}
+                            onChange={(e) => setData("sort_order", parseInt(e.target.value) || 0)}
+                        />
+                    </Field>
                     <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={data.is_active}
                             onChange={(e) => setData("is_active", e.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         />
                         <span className="text-sm text-slate-700 dark:text-slate-300">
                             Area aktif
@@ -227,16 +221,14 @@ export default function Index({ areas }) {
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button
-                            type={"button"}
-                            label={"Batal"}
+                            variant="secondary"
                             onClick={() => setModalOpen(false)}
-                        />
-                        <Button
-                            type={"submit"}
-                            label={editingArea ? "Perbarui" : "Simpan"}
-                            processing={processing}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                        />
+                        >
+                            Batal
+                        </Button>
+                        <Button type="submit" loading={processing}>
+                            {editingArea ? "Perbarui" : "Simpan"}
+                        </Button>
                     </div>
                 </form>
             </Modal>

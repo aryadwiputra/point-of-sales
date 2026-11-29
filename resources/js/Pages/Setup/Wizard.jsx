@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
@@ -10,7 +11,6 @@ import {
     IconTags,
     IconUserShield,
     IconBuilding,
-    IconLoader2,
     IconPlus,
     IconX,
     IconCheck,
@@ -240,18 +240,20 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
 
                     <div className="flex justify-center gap-1 mb-4">
                         {["id", "en"].map((locale) => (
-                            <button
+                            <Button
                                 key={locale}
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => changeLanguage(locale)}
-                                className={`px-3 py-1 rounded-full text-xs font-medium transition ${
+                                className={`rounded-full ${
                                     i18n.language.startsWith(locale)
                                         ? "bg-primary-100 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                                         : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                                 }`}
                             >
                                 {locale === "id" ? "Indonesia" : "English"}
-                            </button>
+                            </Button>
                         ))}
                     </div>
 
@@ -395,9 +397,10 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                     </p>
                                     <div className="grid sm:grid-cols-2 gap-3">
                                         {businessTypes?.map((type) => (
-                                            <button
+                                            <Button
                                                 key={type.key}
                                                 type="button"
+                                                variant="ghost"
                                                 onClick={() => {
                                                     setData(
                                                         "business_type",
@@ -407,7 +410,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         "business_type",
                                                     );
                                                 }}
-                                                className={`p-4 rounded-xl border text-left transition ${
+                                                className={`!h-auto flex-col items-start justify-start p-4 rounded-xl border text-left transition ${
                                                     data.business_type ===
                                                     type.key
                                                         ? "border-primary-500 bg-primary-50 dark:bg-primary-950/40"
@@ -424,7 +427,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         ))
                                                         .join(", ")}
                                                 </span>
-                                            </button>
+                                            </Button>
                                         ))}
                                     </div>
                                     {errors.business_type && (
@@ -520,14 +523,14 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                 "setup.categories.placeholder",
                                             )}
                                         />
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={addCustomCategory}
-                                            className="shrink-0 inline-flex items-center gap-1 px-4 rounded-xl bg-primary-500 text-white text-sm font-medium hover:bg-primary-600"
+                                            className="shrink-0 rounded-xl"
                                         >
                                             <IconPlus size={16} />
                                             {t("setup.categories.add")}
-                                        </button>
+                                        </Button>
                                     </div>
                                     {errors.categories && (
                                         <p className="text-sm text-danger-600">
@@ -558,22 +561,24 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                     </span>
                                                     {data.branches.length >
                                                         1 && (
-                                                        <button
+                                                        <IconButton
                                                             type="button"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            label={t(
+                                                                "setup.branches.remove",
+                                                            )}
                                                             onClick={() =>
                                                                 removeBranch(
                                                                     index,
                                                                 )
                                                             }
                                                             className="text-slate-400 hover:text-danger-500"
-                                                            aria-label={t(
-                                                                "setup.branches.remove",
-                                                            )}
                                                         >
                                                             <IconTrash
                                                                 size={16}
                                                             />
-                                                        </button>
+                                                        </IconButton>
                                                     )}
                                                 </div>
                                                 <div className="grid sm:grid-cols-2 gap-3">
@@ -735,14 +740,15 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             </div>
                                         ))}
                                     </div>
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="secondary"
                                         onClick={addBranch}
-                                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 hover:border-primary-400"
+                                        className="rounded-xl border-dashed border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 hover:border-primary-400"
                                     >
                                         <IconPlus size={16} />
                                         {t("setup.branches.add")}
-                                    </button>
+                                    </Button>
                                 </>
                             )}
 
@@ -850,42 +856,37 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
 
                             {/* Nav buttons */}
                             <div className="flex items-center justify-between pt-4">
-                                <button
+                                <Button
                                     type="button"
-                                     onClick={() =>
-                                         setStep((currentStep) => currentStep - 1)
-                                     }
+                                    variant="ghost"
+                                    onClick={() =>
+                                        setStep((currentStep) => currentStep - 1)
+                                    }
                                     disabled={step === 0}
-                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                    className="rounded-xl px-4 text-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
                                 >
                                     <IconArrowLeft size={16} />
                                     {t("setup.back")}
-                                </button>
+                                </Button>
 
                                 {step < STEPS.length - 1 ? (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={next}
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 text-white text-sm font-medium hover:bg-primary-600"
+                                        className="rounded-xl px-5"
                                     >
                                         {t("setup.next")}
                                         <IconArrowRight size={16} />
-                                    </button>
+                                    </Button>
                                 ) : (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={submit}
-                                        disabled={processing}
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 text-white text-sm font-medium hover:bg-primary-600 disabled:opacity-60"
+                                        loading={processing}
+                                        className="rounded-xl px-5"
                                     >
-                                        {processing && (
-                                            <IconLoader2
-                                                size={16}
-                                                className="animate-spin"
-                                            />
-                                        )}
                                         {t("setup.finish")}
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
                         </div>
@@ -898,19 +899,21 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
 
 function CategoryChip({ name, active, onClick }) {
     return (
-        <button
+        <Button
             type="button"
+            variant={active ? "primary" : "ghost"}
+            size="sm"
             onClick={onClick}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-medium border transition ${
+            className={`rounded-full border px-3.5 ${
                 active
-                    ? "bg-primary-500 border-primary-500 text-white"
+                    ? "border-primary-500"
                     : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary-300"
             }`}
         >
             {active && <IconCheck size={14} />}
             {name}
             {active && <IconX size={14} className="opacity-60" />}
-        </button>
+        </Button>
     );
 }
 

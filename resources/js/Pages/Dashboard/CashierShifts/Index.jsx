@@ -1,8 +1,12 @@
-import React, { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
@@ -10,7 +14,6 @@ import {
     IconCashBanknote,
     IconClockHour4,
     IconEye,
-    IconHistory,
     IconPrinter,
     IconUser,
 } from "@tabler/icons-react";
@@ -117,10 +120,7 @@ export default function Index({
                     className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
                 >
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                            <IconHistory size={28} className="text-primary-500" />
-                            Shift Kasir
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Shift Kasir</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             Buka shift, pantau shift aktif, dan review cash closing.
                         </p>
@@ -128,7 +128,7 @@ export default function Index({
                     {activeShift && (
                         <Link
                             href={route("cashier-shifts.show", activeShift.id)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-primary-500/30 transition-colors hover:bg-primary-600"
+                            className={buttonStyles({ variant: "primary" })}
                         >
                             <IconEye size={18} />
                             <span>Lihat Shift Aktif</span>
@@ -151,30 +151,19 @@ export default function Index({
                         </div>
 
                         <form onSubmit={handleOpenShift} className="grid gap-4 md:grid-cols-4">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Modal Awal
-                                </label>
-                                <input
+                            <Field label="Modal Awal" error={errors?.opening_cash}>
+                                <Input
                                     type="number"
                                     min="0"
                                     value={openingCash}
                                     onChange={(event) => setOpeningCash(event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder="0"
                                 />
-                                {errors?.opening_cash && (
-                                    <p className="mt-2 text-xs text-rose-500">{errors.opening_cash}</p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Gudang / Cabang
-                                </label>
+                            </Field>
+                            <Field label="Gudang / Cabang">
                                 <Select
                                     value={warehouseId}
                                     onChange={(event) => setWarehouseId(event.target.value)}
-                                    className="h-11 w-full"
                                 >
                                     {warehouses.map((w) => (
                                         <option key={w.id} value={w.id}>
@@ -182,27 +171,20 @@ export default function Index({
                                         </option>
                                     ))}
                                 </Select>
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Catatan
-                                </label>
-                                <input
+                            </Field>
+                            <Field label="Catatan" className="md:col-span-2">
+                                <Input
                                     type="text"
                                     value={notes}
                                     onChange={(event) => setNotes(event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder="Opsional"
                                 />
-                            </div>
+                            </Field>
                             <div className="md:col-span-4">
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-600"
-                                >
+                                <Button type="submit">
                                     <IconCashBanknote size={18} />
                                     <span>Buka Shift</span>
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
@@ -251,8 +233,8 @@ export default function Index({
                             </p>
                         </div>
                         <div className="flex items-center justify-end gap-2 md:col-span-4">
-                            <button
-                                type="button"
+                            <Button
+                                variant="secondary"
                                 onClick={() =>
                                     window.open(
                                         route("cashier-shifts.report", {
@@ -262,27 +244,26 @@ export default function Index({
                                         "_blank"
                                     )
                                 }
-                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
                                 <IconPrinter size={18} />
                                 <span>Cetak Laporan X</span>
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="secondary"
                                 onClick={() => setCashModal("in")}
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 dark:border-emerald-900/50 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
+                                className="border-success-200 text-success-700 hover:bg-success-50 dark:border-success-900/50 dark:text-success-300 dark:hover:bg-success-950/30"
                             >
                                 <IconCashBanknote size={18} />
                                 <span>Kas Masuk</span>
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="secondary"
                                 onClick={() => setCashModal("out")}
-                                className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                                className="border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-300 dark:hover:bg-rose-950/30"
                             >
                                 <IconCashBanknote size={18} />
                                 <span>Kas Keluar</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
@@ -296,30 +277,22 @@ export default function Index({
                         initialFocus={cashAmountRef}
                     >
                         <form onSubmit={handleCashMovement} className="space-y-3">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Nominal
-                                </label>
-                                <input
+                            <Field label="Nominal" required>
+                                <Input
                                     type="number"
                                     min="1"
                                     value={cashAmount}
                                     onChange={(event) => setCashAmount(event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder="0"
                                     required
                                     ref={cashAmountRef}
                                 />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Keterangan (opsional)
-                                </label>
-                                <input
+                            </Field>
+                            <Field label="Keterangan (opsional)">
+                                <Input
                                     type="text"
                                     value={cashNote}
                                     onChange={(event) => setCashNote(event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     placeholder={
                                         cashModal === "in"
                                             ? "Misal: setoran tambahan modal"
@@ -327,25 +300,27 @@ export default function Index({
                                     }
                                     maxLength={255}
                                 />
-                            </div>
+                            </Field>
                             <div className="mt-6 flex gap-2">
-                                <button
+                                <Button
                                     type="button"
+                                    variant="secondary"
+                                    fullWidth
                                     onClick={() => setCashModal(null)}
-                                    className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
-                                    className={`flex-1 rounded-xl py-2.5 text-sm font-medium text-white transition-colors ${
+                                    fullWidth
+                                    className={
                                         cashModal === "in"
-                                            ? "bg-emerald-500 hover:bg-emerald-600"
-                                            : "bg-rose-500 hover:bg-rose-600"
-                                    }`}
+                                            ? "bg-success-500 hover:bg-success-600"
+                                            : "bg-danger-500 hover:bg-danger-600"
+                                    }
                                 >
                                     Simpan
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </Modal>
@@ -356,46 +331,50 @@ export default function Index({
                     className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
                 >
                     {cashiers.length > 1 ? (
-                        <Select
-                            value={currentFilters.cashier_id}
-                            onChange={(event) => handleFilterChange("cashier_id", event.target.value)}
-                            className="h-11"
-                        >
-                            <option value="">Semua Kasir</option>
-                            {cashiers.map((cashier) => (
-                                <option key={cashier.id} value={cashier.id}>
-                                    {cashier.name}
-                                </option>
-                            ))}
-                        </Select>
+                        <Field label="Kasir">
+                            <Select
+                                value={currentFilters.cashier_id}
+                                onChange={(event) => handleFilterChange("cashier_id", event.target.value)}
+                                className="h-11"
+                            >
+                                <option value="">Semua Kasir</option>
+                                {cashiers.map((cashier) => (
+                                    <option key={cashier.id} value={cashier.id}>
+                                        {cashier.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
                     ) : (
                         <div className="flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             <IconUser size={18} className="mr-2" />
                             {cashiers[0]?.name || auth?.user?.name}
                         </div>
                     )}
-                    <Select
-                        value={currentFilters.status}
-                        onChange={(event) => handleFilterChange("status", event.target.value)}
-                        className="h-11"
-                    >
-                        <option value="">Semua Status</option>
-                        <option value="open">Open</option>
-                        <option value="closed">Closed</option>
-                        <option value="force_closed">Force Closed</option>
-                    </Select>
-                    <input
-                        type="date"
-                        value={currentFilters.opened_from}
-                        onChange={(event) => handleFilterChange("opened_from", event.target.value)}
-                        className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    />
-                    <input
-                        type="date"
-                        value={currentFilters.opened_to}
-                        onChange={(event) => handleFilterChange("opened_to", event.target.value)}
-                        className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    />
+                    <Field label="Status">
+                        <Select
+                            value={currentFilters.status}
+                            onChange={(event) => handleFilterChange("status", event.target.value)}
+                            className="h-11"
+                        >
+                            <option value="">Semua Status</option>
+                            <option value="open">Open</option>
+                            <option value="closed">Closed</option>
+                            <option value="force_closed">Force Closed</option>
+                        </Select>
+                    </Field>
+                    <Field label="Dari Tanggal">
+                        <DateInput
+                            value={currentFilters.opened_from}
+                            onChange={(event) => handleFilterChange("opened_from", event.target.value)}
+                        />
+                    </Field>
+                    <Field label="Sampai Tanggal">
+                        <DateInput
+                            value={currentFilters.opened_to}
+                            onChange={(event) => handleFilterChange("opened_to", event.target.value)}
+                        />
+                    </Field>
                 </div>
 
                 <div data-tour="shifts-history">
@@ -454,7 +433,12 @@ export default function Index({
                                         <Table.Td className="text-center">
                                             <Link
                                                 href={route("cashier-shifts.show", shift.id)}
-                                                className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
+                                                aria-label="Lihat shift"
+                                                className={buttonStyles({
+                                                    variant: "secondary",
+                                                    size: "sm",
+                                                    iconOnly: true,
+                                                })}
                                             >
                                                 <IconEye size={18} />
                                             </Link>

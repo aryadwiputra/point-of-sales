@@ -1,7 +1,12 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { router } from "@inertiajs/react";
-import Modal from "@/Components/Dashboard/Modal";
-import Button from "@/Components/Dashboard/Button";
+import Modal from "@/Components/UI/Modal";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import NumpadModal from "@/Components/POS/NumpadModal";
 import toast from "react-hot-toast";
@@ -116,7 +121,7 @@ export default function SettleBillModal({
 
     return (
         <>
-            <Modal show={show} onClose={onClose} title={`Bayar Bill ${bill?.sequence ?? ""}`} maxWidth="lg">
+            <Modal open={show} onClose={onClose} title={`Bayar Bill ${bill?.sequence ?? ""}`} size="lg">
                 <div className="space-y-4">
                     <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
                         <div className="flex justify-between">
@@ -133,8 +138,7 @@ export default function SettleBillModal({
                         </div>
                     </div>
 
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">Pelanggan</label>
+                    <Field label="Pelanggan">
                         <Select
                             value={customerId}
                             onChange={(event) => {
@@ -142,7 +146,6 @@ export default function SettleBillModal({
                                 setVoucherId("");
                                 setRedeemPoints("");
                             }}
-                            className="w-full"
                         >
                             <option value="">Umum</option>
                             {customers.map((candidate) => (
@@ -151,26 +154,22 @@ export default function SettleBillModal({
                                 </option>
                             ))}
                         </Select>
-                    </div>
+                    </Field>
 
                     {customer?.is_loyalty_member && (
                         <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <label className="mb-1 block text-sm font-medium">Poin ({customer.loyalty_points ?? 0})</label>
-                                <input
+                            <Field label={`Poin (${customer.loyalty_points ?? 0})`}>
+                                <Input
                                     type="number"
                                     min="0"
                                     value={redeemPoints}
                                     onChange={(event) => setRedeemPoints(event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
                                 />
-                            </div>
-                            <div>
-                                <label className="mb-1 block text-sm font-medium">Voucher</label>
+                            </Field>
+                            <Field label="Voucher">
                                 <Select
                                     value={voucherId}
                                     onChange={(event) => setVoucherId(event.target.value)}
-                                    className="w-full"
                                 >
                                     <option value="">Tanpa voucher</option>
                                     {vouchers.map((voucher) => (
@@ -179,24 +178,21 @@ export default function SettleBillModal({
                                         </option>
                                     ))}
                                 </Select>
-                            </div>
+                            </Field>
                         </div>
                     )}
 
-                    <div>
-                        <label className="mb-1 block text-sm font-medium">Diskon Manual (Rp)</label>
-                        <input
+                    <Field label="Diskon Manual (Rp)">
+                        <Input
                             type="number"
                             min="0"
                             value={discount}
                             onChange={(event) => setDiscount(event.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
                         />
-                    </div>
+                    </Field>
 
                     <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={payLater}
                             onChange={(event) => setPayLater(event.target.checked)}
                         />
@@ -204,22 +200,19 @@ export default function SettleBillModal({
                     </label>
 
                     {payLater && (
-                        <div>
-                            <label className="mb-1 block text-sm font-medium">Jatuh Tempo</label>
-                            <input
-                                type="date"
+                        <Field label="Jatuh Tempo">
+                            <DateInput
+                                
                                 value={dueDate}
                                 onChange={(event) => setDueDate(event.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
                             />
-                        </div>
+                        </Field>
                     )}
 
                     {!payLater && (
                         <>
                             <label className="flex items-center gap-2 text-sm">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     checked={splitMode}
                                     onChange={(event) => setSplitMode(event.target.checked)}
                                 />
@@ -228,12 +221,10 @@ export default function SettleBillModal({
 
                             {!splitMode ? (
                                 <>
-                                    <div>
-                                        <label className="mb-1 block text-sm font-medium">Metode</label>
+                                    <Field label="Metode">
                                         <Select
                                             value={paymentMethod}
                                             onChange={(event) => setPaymentMethod(event.target.value)}
-                                            className="w-full"
                                         >
                                             {paymentOptions.map((option) => (
                                                 <option key={option.value} value={option.value}>
@@ -241,29 +232,28 @@ export default function SettleBillModal({
                                                 </option>
                                             ))}
                                         </Select>
-                                    </div>
+                                    </Field>
 
                                     {paymentMethod === "cash" ? (
                                         <div>
-                                            <label className="mb-1 block text-sm font-medium">Uang Tunai</label>
-                                            <button
-                                                type="button"
+                                            <Label>Uang Tunai</Label>
+                                            <Button
+                                                variant="secondary"
+                                                fullWidth
                                                 onClick={() => setNumpadOpen(true)}
-                                                className="w-full rounded-xl border border-slate-200 px-3 py-3 text-left text-lg font-semibold dark:border-slate-700 dark:bg-slate-900"
+                                                className="mt-1 !h-auto justify-start px-3 py-3 text-lg font-semibold"
                                             >
                                                 {formatPrice(cashValue)}
-                                            </button>
+                                            </Button>
                                             <p className="mt-1 text-xs text-slate-500">
                                                 Kembalian: {formatPrice(change)}
                                             </p>
                                         </div>
                                     ) : paymentMethod === "bank_transfer" ? (
-                                        <div>
-                                            <label className="mb-1 block text-sm font-medium">Rekening Tujuan</label>
+                                        <Field label="Rekening Tujuan">
                                             <Select
                                                 value={bankAccountId}
                                                 onChange={(event) => setBankAccountId(event.target.value)}
-                                                className="w-full"
                                             >
                                                 <option value="">Pilih rekening</option>
                                                 {bankAccounts.map((bank) => (
@@ -272,7 +262,7 @@ export default function SettleBillModal({
                                                     </option>
                                                 ))}
                                             </Select>
-                                        </div>
+                                        </Field>
                                     ) : null}
                                 </>
                             ) : (
@@ -285,6 +275,7 @@ export default function SettleBillModal({
                                             <Select
                                                 value={tender.method}
                                                 onChange={(event) => updateTender(index, { method: event.target.value })}
+                                                aria-label="Metode pembayaran"
                                             >
                                                 {paymentOptions.map((option) => (
                                                     <option key={option.value} value={option.value}>
@@ -292,12 +283,12 @@ export default function SettleBillModal({
                                                     </option>
                                                 ))}
                                             </Select>
-                                            <input
+                                            <Input
                                                 type="number"
                                                 placeholder="Nominal"
+                                                aria-label="Nominal pembayaran"
                                                 value={tender.amount}
                                                 onChange={(event) => updateTender(index, { amount: event.target.value })}
-                                                className="rounded-lg border border-slate-200 px-2 py-2 dark:border-slate-700 dark:bg-slate-900"
                                             />
                                             {tender.method === "bank_transfer" ? (
                                                 <Select
@@ -305,6 +296,7 @@ export default function SettleBillModal({
                                                     onChange={(event) =>
                                                         updateTender(index, { bank_account_id: event.target.value })
                                                     }
+                                                    aria-label="Rekening pembayaran"
                                                 >
                                                     <option value="">Rekening</option>
                                                     {bankAccounts.map((bank) => (
@@ -314,14 +306,14 @@ export default function SettleBillModal({
                                                     ))}
                                                 </Select>
                                             ) : (
-                                                <input
+                                                <Input
                                                     type="number"
                                                     placeholder="Uang diterima"
+                                                    aria-label="Uang diterima"
                                                     value={tender.cash_received}
                                                     onChange={(event) =>
                                                         updateTender(index, { cash_received: event.target.value })
                                                     }
-                                                    className="rounded-lg border border-slate-200 px-2 py-2 dark:border-slate-700 dark:bg-slate-900"
                                                 />
                                             )}
                                         </div>
@@ -335,14 +327,12 @@ export default function SettleBillModal({
                     )}
 
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type="button" label="Batal" onClick={onClose} />
-                        <Button
-                            type="button"
-                            label="Bayar"
-                            onClick={submit}
-                            processing={submitting}
-                            className="bg-primary-500 hover:bg-primary-600 text-white"
-                        />
+                        <Button variant="secondary" onClick={onClose}>
+                            Batal
+                        </Button>
+                        <Button onClick={submit} loading={submitting}>
+                            Bayar
+                        </Button>
                     </div>
                 </div>
             </Modal>

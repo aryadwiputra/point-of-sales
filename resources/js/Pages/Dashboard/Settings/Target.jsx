@@ -1,9 +1,10 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, useForm, usePage } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Input from "@/Components/Dashboard/Input";
+import { Head, useForm } from "@inertiajs/react";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import toast from "react-hot-toast";
-import { IconTarget, IconDeviceFloppy, IconCoin } from "@tabler/icons-react";
+import { IconTarget, IconDeviceFloppy } from "@tabler/icons-react";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -52,14 +53,11 @@ export default function Target({ settings }) {
                                 />
                             </div>
                             <div className="flex-1">
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Target Penjualan Bulanan
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconCoin size={20} />
-                                    </div>
-                                    <input
+                                <Field
+                                    label="Target Penjualan Bulanan"
+                                    error={errors.monthly_sales_target}
+                                >
+                                    <Input
                                         type="number"
                                         value={data.monthly_sales_target}
                                         onChange={(e) =>
@@ -69,9 +67,9 @@ export default function Target({ settings }) {
                                             )
                                         }
                                         placeholder="Contoh: 50000000"
-                                        className="w-full h-12 pl-12 pr-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/20 transition-all"
+                                        className="h-12"
                                     />
-                                </div>
+                                </Field>
                                 {data.monthly_sales_target > 0 && (
                                     <p className="mt-2 text-sm text-slate-500">
                                         Target:{" "}
@@ -80,21 +78,11 @@ export default function Target({ settings }) {
                                         )}
                                     </p>
                                 )}
-                                {errors.monthly_sales_target && (
-                                    <p className="mt-1 text-sm text-danger-500">
-                                        {errors.monthly_sales_target}
-                                    </p>
-                                )}
                             </div>
                         </div>
 
                         <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                            <Button
-                                type="submit"
-                                variant="primary"
-                                disabled={processing}
-                                className="flex items-center gap-2"
-                            >
+                            <Button type="submit" disabled={processing} loading={processing}>
                                 <IconDeviceFloppy size={18} />
                                 {processing ? "Menyimpan..." : "Simpan Target"}
                             </Button>

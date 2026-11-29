@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import InputSelect from "@/Components/Dashboard/InputSelect";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Combobox from "@/Components/UI/Combobox";
+import EmptyState from "@/Components/UI/EmptyState";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import {
     IconCoin,
     IconDatabaseOff,
@@ -15,7 +19,6 @@ import {
     IconFilter,
     IconX,
     IconSearch,
-    IconCalendar,
 } from "@tabler/icons-react";
 
 // Summary Card Component
@@ -62,7 +65,7 @@ const formatCurrency = (value = 0) =>
 const castFilterString = (value) =>
     typeof value === "number" ? String(value) : value ?? "";
 
-const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses = [] }) => {
+const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
     const [showFilters, setShowFilters] = useState(false);
     const [filterData, setFilterData] = useState({
         ...defaultFilterState,
@@ -212,31 +215,26 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                     className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
                 >
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconTrendingUp
-                                size={28}
-                                className="text-primary-500"
-                            />
-                            Laporan Penjualan
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Laporan Penjualan</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             Analisis dan ringkasan penjualan
                         </p>
                     </div>
-                    <button
+                    <Button
+                        variant="secondary"
                         onClick={() => setShowFilters(!showFilters)}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+                        className={
                             showFilters || hasActiveFilters
-                                ? "bg-primary-50 border-primary-200 text-primary-700 dark:bg-primary-950/50 dark:border-primary-800 dark:text-primary-400"
-                                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                        }`}
+                                ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
+                                : ""
+                        }
                     >
                         <IconFilter size={18} />
                         <span>Filter</span>
                         {hasActiveFilters && (
                             <span className="w-2 h-2 rounded-full bg-primary-500"></span>
                         )}
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Summary Cards */}
@@ -254,12 +252,9 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                     >
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Tanggal Mulai
-                                    </label>
-                                    <input
-                                        type="date"
+                                <Field label="Tanggal Mulai">
+                                    <DateInput
+                                        
                                         value={filterData.start_date}
                                         onChange={(e) =>
                                             handleChange(
@@ -267,15 +262,12 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Tanggal Akhir
-                                    </label>
-                                    <input
-                                        type="date"
+                                </Field>
+                                <Field label="Tanggal Akhir">
+                                    <DateInput
+                                        
                                         value={filterData.end_date}
                                         onChange={(e) =>
                                             handleChange(
@@ -283,14 +275,11 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Invoice
-                                    </label>
-                                    <input
+                                </Field>
+                                <Field label="Invoice">
+                                    <Input
                                         type="text"
                                         placeholder="TRX-..."
                                         value={filterData.invoice}
@@ -300,43 +289,42 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <InputSelect
+                                </Field>
+                                <Combobox
                                     label="Kasir"
-                                    data={cashiers}
-                                    selected={selectedCashier}
-                                    setSelected={handleSelectCashier}
+                                    options={cashiers}
+                                    value={selectedCashier}
+                                    onChange={handleSelectCashier}
+                                    displayValue={(option) => option?.name ?? ""}
+                                    getKey={(option) => option.id}
                                     placeholder="Semua kasir"
-                                    searchable
                                 />
-                                <InputSelect
+                                <Combobox
                                     label="Pelanggan"
-                                    data={customers}
-                                    selected={selectedCustomer}
-                                    setSelected={handleSelectCustomer}
+                                    options={customers}
+                                    value={selectedCustomer}
+                                    onChange={handleSelectCustomer}
+                                    displayValue={(option) => option?.name ?? ""}
+                                    getKey={(option) => option.id}
                                     placeholder="Semua pelanggan"
-                                    searchable
                                 />
                             </div>
                             <div className="flex justify-end gap-2 mt-4">
                                 {hasActiveFilters && (
-                                    <button
-                                        type="button"
+                                    <IconButton
+                                        label="Reset filter"
+                                        variant="secondary"
                                         onClick={resetFilters}
-                                        className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     >
                                         <IconX size={18} />
-                                    </button>
+                                    </IconButton>
                                 )}
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors"
-                                >
+                                <Button type="submit">
                                     <IconSearch size={18} />
                                     Terapkan
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
@@ -348,94 +336,60 @@ const Sales = ({ transactions, summary, filters, cashiers, customers, warehouses
                         data-tour="reports-table"
                         className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
                     >
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b border-slate-100 dark:border-slate-800">
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            No
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Invoice
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Tanggal
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Pelanggan
-                                        </th>
-                                        <th className="px-4 py-4 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Kasir
-                                        </th>
-                                        <th className="px-4 py-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Item
-                                        </th>
-                                        <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Total
-                                        </th>
-                                        <th className="px-4 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">
-                                            Profit
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                    {rows.map((trx, i) => (
-                                        <tr
-                                            key={trx.id}
-                                            className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                                        >
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {i +
-                                                    1 +
-                                                    (currentPage - 1) * perPage}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm font-semibold text-slate-900 dark:text-white">
-                                                {trx.invoice}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {trx.created_at}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {trx.customer?.name ?? "-"}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                                {trx.cashier?.name ?? "-"}
-                                            </td>
-                                            <td className="px-4 py-4 text-center">
-                                                <span className="px-2 py-0.5 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full">
-                                                    {trx.total_items ?? 0}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4 text-right text-sm font-semibold text-slate-900 dark:text-white">
-                                                {formatCurrency(
-                                                    trx.grand_total ?? 0
-                                                )}
-                                            </td>
-                                            <td className="px-4 py-4 text-right text-sm font-semibold text-success-600 dark:text-success-400">
-                                                {formatCurrency(
-                                                    trx.total_profit ?? 0
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                        <Table>
+                            <Table.Thead>
+                                <tr>
+                                    <Table.Th>No</Table.Th>
+                                    <Table.Th>Invoice</Table.Th>
+                                    <Table.Th>Tanggal</Table.Th>
+                                    <Table.Th>Pelanggan</Table.Th>
+                                    <Table.Th>Kasir</Table.Th>
+                                    <Table.Th className="text-center">Item</Table.Th>
+                                    <Table.Th className="text-right">Total</Table.Th>
+                                    <Table.Th className="text-right">Profit</Table.Th>
+                                </tr>
+                            </Table.Thead>
+                            <Table.Tbody>
+                                {rows.map((trx, i) => (
+                                    <Table.Tr key={trx.id}>
+                                        <Table.Td>
+                                            {i +
+                                                1 +
+                                                (currentPage - 1) * perPage}
+                                        </Table.Td>
+                                        <Table.Td className="font-semibold text-slate-900 dark:text-white">
+                                            {trx.invoice}
+                                        </Table.Td>
+                                        <Table.Td>{trx.created_at}</Table.Td>
+                                        <Table.Td>{trx.customer?.name ?? "-"}</Table.Td>
+                                        <Table.Td>{trx.cashier?.name ?? "-"}</Table.Td>
+                                        <Table.Td className="text-center">
+                                            <span className="px-2 py-0.5 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full">
+                                                {trx.total_items ?? 0}
+                                            </span>
+                                        </Table.Td>
+                                        <Table.Td className="text-right font-semibold text-slate-900 dark:text-white">
+                                            {formatCurrency(
+                                                trx.grand_total ?? 0
+                                            )}
+                                        </Table.Td>
+                                        <Table.Td className="text-right font-semibold text-success-600 dark:text-success-400">
+                                            {formatCurrency(
+                                                trx.total_profit ?? 0
+                                            )}
+                                        </Table.Td>
+                                    </Table.Tr>
+                                ))}
+                            </Table.Tbody>
+                        </Table>
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                            <IconDatabaseOff
-                                size={32}
-                                className="text-slate-400"
-                            />
-                        </div>
-                        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                            Tidak Ada Data
-                        </h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Tidak ada transaksi sesuai filter.
-                        </p>
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <EmptyState
+                            icon={IconDatabaseOff}
+                            title="Tidak Ada Data"
+                            description="Tidak ada transaksi sesuai filter."
+                        />
                     </div>
                 )}
 

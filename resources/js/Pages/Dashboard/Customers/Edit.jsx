@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Button from "@/Components/UI/Button";
+import Button, { buttonStyles } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
@@ -145,10 +145,7 @@ export default function Edit({ customer }) {
                     <IconArrowLeft size={16} />
                     Kembali ke Pelanggan
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconUsers size={28} className="text-primary-500" />
-                    Edit Pelanggan
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Pelanggan</h1>
                 <p className="text-sm text-slate-500 mt-1">{customer.name}</p>
             </div>
 
@@ -311,7 +308,10 @@ export default function Edit({ customer }) {
                     <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
                         <Link
                             href={route("customers.index")}
-                            className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+                            className={buttonStyles({
+                                variant: "secondary",
+                                className: "rounded-xl px-5",
+                            })}
                         >
                             Batal
                         </Link>

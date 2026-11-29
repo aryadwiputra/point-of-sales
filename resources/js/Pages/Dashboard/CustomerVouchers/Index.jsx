@@ -1,10 +1,12 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Search from "@/Components/Dashboard/Search";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import SearchInput from "@/Components/UI/SearchInput";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import Select from "@/Components/UI/Select";
 import {
     IconCirclePlus,
@@ -14,6 +16,7 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
+import toast from "react-hot-toast";
 
 const formatPrice = (value = 0) =>
     Number(value || 0).toLocaleString("id-ID", {
@@ -68,6 +71,7 @@ const statusBadge = (voucher) => {
 
 export default function Index({ vouchers, filters = {} }) {
     const { can } = useAuthorization();
+    const [confirming, setConfirming] = useState(null);
     const hasData = vouchers.data.length > 0;
 
     const handleFilterChange = (key, value) => {
@@ -76,6 +80,12 @@ export default function Index({ vouchers, filters = {} }) {
             { ...filters, [key]: value },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleDelete = () => {
+        router.delete(route("customer-vouchers.destroy", confirming.id));
+        toast.success("Data berhasil dihapus!");
+        setConfirming(null);
     };
 
     return (
@@ -93,38 +103,45 @@ export default function Index({ vouchers, filters = {} }) {
                         </p>
                     </div>
                     {can("customer-vouchers-create") && (
-                        <Button
-                            type="link"
+                        <Link
                             href={route("customer-vouchers.create")}
-                            icon={<IconCirclePlus size={18} />}
-                            className="bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-500/30"
-                            label="Buat Voucher"
-                        />
+                            className={buttonStyles({
+                                className: "shadow-lg shadow-primary-500/30",
+                            })}
+                        >
+                            <IconCirclePlus size={18} />
+                            Buat Voucher
+                        </Link>
                     )}
                 </div>
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
-                        <Search
-                            url={route("customer-vouchers.index")}
-                            placeholder="Cari kode, voucher, pelanggan..."
-                            query={filters.search || ""}
-                        />
-                        <Select
-                            value={filters.status || ""}
+                        <SearchInput
+                            value={filters.search || ""}
                             onChange={(event) =>
-                                handleFilterChange("status", event.target.value)
+                                handleFilterChange("search", event.target.value)
                             }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="active">Aktif</option>
-                            <option value="scheduled">Terjadwal</option>
-                            <option value="expired">Expired</option>
-                            <option value="used">Sudah Dipakai</option>
-                            <option value="inactive">Nonaktif</option>
-                        </Select>
+                            label="Cari voucher"
+                            placeholder="Cari kode, voucher, pelanggan..."
+                        />
+                        <Field label="Status">
+                            <Select
+                                value={filters.status || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("status", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="scheduled">Terjadwal</option>
+                                <option value="expired">Expired</option>
+                                <option value="used">Sudah Dipakai</option>
+                                <option value="inactive">Nonaktif</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 
@@ -213,12 +230,16 @@ export default function Index({ vouchers, filters = {} }) {
                                                     </Link>
                                                 )}
                                                 {can("customer-vouchers-delete") && (
-                                                    <Button
-                                                        type="delete"
-                                                        url={route("customer-vouchers.destroy", voucher.id)}
-                                                        icon={<IconTrash size={16} />}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
-                                                    />
+                                                    <IconButton
+                                                        label={`Hapus voucher ${voucher.code}`}
+                                                        variant="secondary"
+                                                        onClick={() =>
+                                                            setConfirming(voucher)
+                                                        }
+                                                        className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                    >
+                                                        <IconTrash size={16} />
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </Table.Td>
@@ -240,6 +261,14 @@ export default function Index({ vouchers, filters = {} }) {
 
                 {vouchers.last_page > 1 && <Pagination links={vouchers.links} />}
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={handleDelete}
+                title="Hapus Voucher Customer"
+                description={`Hapus voucher "${confirming?.code}"?`}
+            />
         </>
     );
 }

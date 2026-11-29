@@ -17,6 +17,7 @@ import ThermalReceipt, {
 } from "@/Components/Receipt/ThermalReceipt";
 import ShippingLabel from "@/Components/Receipt/ShippingLabel";
 import Modal from "@/Components/UI/Modal";
+import Button from "@/Components/UI/Button";
 import { useAuthorization } from "@/Utils/authorization";
 import { hasCachedPrinter, kickDrawer, printReceipt } from "@/Utils/escpos";
 import toast from "react-hot-toast";
@@ -329,11 +330,13 @@ export default function Print({ transaction }) {
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                             {/* Print Mode Selector */}
                             <div className="flex bg-slate-200 dark:bg-slate-800 rounded-xl p-1 w-full sm:w-auto">
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="ghost"
                                     onClick={() => setPrintMode("invoice")}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`px-3 py-2 !h-auto !rounded-lg text-xs font-medium transition-all ${
                                         printMode === "invoice"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "!bg-white dark:!bg-slate-700 !text-slate-900 dark:!text-white shadow"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -342,12 +345,14 @@ export default function Print({ transaction }) {
                                         className="inline mr-1"
                                     />
                                     Invoice
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
                                     onClick={() => setPrintMode("thermal80")}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`px-3 py-2 !h-auto !rounded-lg text-xs font-medium transition-all ${
                                         printMode === "thermal80"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "!bg-white dark:!bg-slate-700 !text-slate-900 dark:!text-white shadow"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -356,12 +361,14 @@ export default function Print({ transaction }) {
                                         className="inline mr-1"
                                     />
                                     Struk 80mm
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
                                     onClick={() => setPrintMode("thermal58")}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`px-3 py-2 !h-auto !rounded-lg text-xs font-medium transition-all ${
                                         printMode === "thermal58"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "!bg-white dark:!bg-slate-700 !text-slate-900 dark:!text-white shadow"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -370,12 +377,14 @@ export default function Print({ transaction }) {
                                         className="inline mr-1"
                                     />
                                     Struk 58mm
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
                                     onClick={() => setPrintMode("shipping")}
-                                    className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                                    className={`px-3 py-2 !h-auto !rounded-lg text-xs font-medium transition-all ${
                                         printMode === "shipping"
-                                            ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow"
+                                            ? "!bg-white dark:!bg-slate-700 !text-slate-900 dark:!text-white shadow"
                                             : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                                     }`}
                                 >
@@ -384,17 +393,18 @@ export default function Print({ transaction }) {
                                         className="inline mr-1"
                                     />
                                     Resi
-                                </button>
+                                </Button>
                             </div>
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="secondary"
                                 onClick={handleThermalPrint}
-                                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
+                                className="px-3 py-2.5 !h-auto rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
                             >
                                 <IconPrinter size={18} />
                                 Thermal
-                            </button>
+                            </Button>
 
                             {showPaymentLink && (
                                 <a
@@ -425,32 +435,34 @@ export default function Print({ transaction }) {
                                 </div>
                             )}
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="secondary"
                                 onClick={() => {
                                     const url = route("portal.transaction", [transaction.invoice, { token: transaction.access_token }]);
                                     navigator.clipboard?.writeText(window.location.origin + "/" + url.replace(/^\/+/, ""));
-                                    alert("Link invoice disalin");
+                                    toast.success("Link invoice disalin");
                                 }}
-                                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
+                                className="px-3 py-2.5 !h-auto rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
                             >
                                 <IconShare size={18} />
                                 Share
-                            </button>
+                            </Button>
 
                             {/* Confirm Payment Button - Only for pending bank_transfer */}
                             {paymentMethodKey === "bank_transfer" &&
                                 paymentStatusKey === "pending" &&
                                 canConfirmPayment && (
-                                    <button
+                                    <Button
+                                        type="button"
                                         onClick={() =>
                                             setShowConfirmModal(true)
                                         }
-                                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-success-500 hover:bg-success-600 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
+                                        className="px-4 py-2.5 !h-auto rounded-xl !bg-success-500 hover:!bg-success-600 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
                                     >
                                         <IconCheck size={18} />
                                         Konfirmasi Bayar
-                                    </button>
+                                    </Button>
                                 )}
 
                             {printMode === "invoice" && (
@@ -937,14 +949,18 @@ export default function Print({ transaction }) {
                         size="md"
                         footer={
                             <div className="flex w-full gap-3">
-                                <button
+                                <Button
+                                    type="button"
+                                    variant="secondary"
                                     onClick={() => setShowConfirmModal(false)}
                                     disabled={isConfirming}
-                                    className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                                    className="flex-1 px-4 py-3 !h-auto rounded-xl text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
                                 >
                                     Batal
-                                </button>
-                                <button
+                                </Button>
+                                <Button
+                                    type="button"
+                                    loading={isConfirming}
                                     onClick={() => {
                                         setIsConfirming(true);
                                         router.patch(
@@ -964,39 +980,17 @@ export default function Print({ transaction }) {
                                             }
                                         );
                                     }}
-                                    disabled={isConfirming}
-                                    className="flex-1 px-4 py-3 rounded-xl bg-success-500 hover:bg-success-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                                    className="flex-1 px-4 py-3 !h-auto rounded-xl !bg-success-500 hover:!bg-success-600 text-white font-medium transition-colors disabled:opacity-50"
                                 >
                                     {isConfirming ? (
-                                        <>
-                                            <svg
-                                                className="animate-spin h-4 w-4"
-                                                viewBox="0 0 24 24"
-                                            >
-                                                <circle
-                                                    className="opacity-25"
-                                                    cx="12"
-                                                    cy="12"
-                                                    r="10"
-                                                    stroke="currentColor"
-                                                    strokeWidth="4"
-                                                    fill="none"
-                                                />
-                                                <path
-                                                    className="opacity-75"
-                                                    fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                                />
-                                            </svg>
-                                            Memproses...
-                                        </>
+                                        "Memproses..."
                                     ) : (
                                         <>
                                             <IconCheck size={18} />
                                             Konfirmasi Lunas
                                         </>
                                     )}
-                                </button>
+                                </Button>
                             </div>
                         }
                     >

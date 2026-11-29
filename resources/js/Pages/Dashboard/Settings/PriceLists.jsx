@@ -1,14 +1,20 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 import { IconListDetails, IconPlus, IconPencil, IconTrash, IconEye } from "@tabler/icons-react";
 import toast from "react-hot-toast";
-import Select from "@/Components/UI/Select";
 
 export default function PriceLists({ priceLists }) {
     const { flash } = usePage().props;
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [confirming, setConfirming] = useState(null);
     const [form, setForm] = useState({ name: "", slug: "", customer_scope: "all", notes: "", priority: 0 });
 
     if (flash?.success) toast.success(flash.success);
@@ -34,9 +40,9 @@ export default function PriceLists({ priceLists }) {
         }
     };
 
-    const handleDelete = (pl) => {
-        if (!confirm(`Hapus price list ${pl.name}?`)) return;
-        router.delete(route("price-lists.destroy", pl.id));
+    const handleDelete = () => {
+        router.delete(route("price-lists.destroy", confirming.id));
+        setConfirming(null);
     };
 
     const scopeLabel = { all: "Semua", walk_in: "Walk-in", registered: "Terdaftar", member: "Member", segment: "Segmen" };
@@ -47,15 +53,12 @@ export default function PriceLists({ priceLists }) {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                            <IconListDetails size={28} className="text-primary-500" />
-                            Price List
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Price List</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">Harga khusus per kelompok pelanggan</p>
                     </div>
-                    <button onClick={() => { resetForm(); setShowForm(true); }} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors">
+                    <Button onClick={() => { resetForm(); setShowForm(true); }}>
                         <IconPlus size={18} /> Baru
-                    </button>
+                    </Button>
                 </div>
 
                 {showForm && (
@@ -63,37 +66,32 @@ export default function PriceLists({ priceLists }) {
                         <h3 className="font-semibold mb-4">{editing ? "Edit Price List" : "Price List Baru"}</h3>
                         <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
                             <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Nama</label>
-                                    <input value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" required />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Slug</label>
-                                    <input value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" required disabled={!!editing} />
-                                </div>
+                                <Field label="Nama" required>
+                                    <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="h-11" required />
+                                </Field>
+                                <Field label="Slug" required>
+                                    <Input value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="h-11" required disabled={!!editing} />
+                                </Field>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Kelompok</label>
+                                <Field label="Kelompok">
                                     <Select value={form.customer_scope} onChange={e => setForm({...form, customer_scope: e.target.value})} className="h-11">
                                         <option value="all">Semua Pelanggan</option>
                                         <option value="walk_in">Walk-in</option>
                                         <option value="registered">Terdaftar</option>
                                         <option value="member">Member</option>
                                     </Select>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium mb-1">Prioritas</label>
-                                    <input type="number" value={form.priority} onChange={e => setForm({...form, priority: parseInt(e.target.value) || 0})} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" />
-                                </div>
+                                </Field>
+                                <Field label="Prioritas">
+                                    <Input type="number" value={form.priority} onChange={e => setForm({...form, priority: parseInt(e.target.value) || 0})} className="h-11" />
+                                </Field>
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium mb-1">Catatan</label>
-                                <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" rows={2} />
-                            </div>
+                            <Field label="Catatan">
+                                <Textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} rows={2} />
+                            </Field>
                             <div className="flex gap-3">
-                                <button type="submit" className="px-4 py-2 rounded-xl bg-primary-500 text-white text-sm font-medium">{editing ? "Update" : "Simpan"}</button>
-                                <button type="button" onClick={resetForm} className="px-4 py-2 rounded-xl border text-sm font-medium">Batal</button>
+                                <Button type="submit">{editing ? "Update" : "Simpan"}</Button>
+                                <Button variant="secondary" onClick={resetForm}>Batal</Button>
                             </div>
                         </form>
                     </div>
@@ -108,9 +106,30 @@ export default function PriceLists({ priceLists }) {
                                         <p className="font-semibold">{pl.name} <span className="text-xs text-slate-400">({pl.slug})</span></p>
                                         <p className="text-sm text-slate-500">{scopeLabel[pl.customer_scope] || pl.customer_scope} • {pl.items_count} produk • Prioritas {pl.priority}</p>
                                     </div>
-                                    <Link href={route("price-lists.show", pl.id)} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"><IconEye size={18} /></Link>
-                                    <button onClick={() => openEdit(pl)} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100"><IconPencil size={18} /></button>
-                                    <button onClick={() => handleDelete(pl)} className="p-2 rounded-lg text-danger-500 hover:bg-danger-50"><IconTrash size={18} /></button>
+                                    <Link
+                                        href={route("price-lists.show", pl.id)}
+                                        aria-label={`Lihat ${pl.name}`}
+                                        className={buttonStyles({ variant: "ghost", size: "sm", iconOnly: true })}
+                                    >
+                                        <IconEye size={18} />
+                                    </Link>
+                                    <IconButton
+                                        label={`Edit ${pl.name}`}
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => openEdit(pl)}
+                                    >
+                                        <IconPencil size={18} />
+                                    </IconButton>
+                                    <IconButton
+                                        label={`Hapus ${pl.name}`}
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setConfirming(pl)}
+                                        className="text-danger-500 hover:bg-danger-50"
+                                    >
+                                        <IconTrash size={18} />
+                                    </IconButton>
                                 </div>
                             ))}
                         </div>
@@ -118,6 +137,14 @@ export default function PriceLists({ priceLists }) {
                         <div className="p-8 text-center text-slate-400">Belum ada price list.</div>
                     )}
                 </div>
+
+                <ConfirmDialog
+                    open={Boolean(confirming)}
+                    onClose={() => setConfirming(null)}
+                    onConfirm={handleDelete}
+                    title="Hapus Price List"
+                    description={`Hapus price list ${confirming?.name}?`}
+                />
             </div>
         </>
     );

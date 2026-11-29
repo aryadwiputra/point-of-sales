@@ -1,15 +1,15 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Table from "@/Components/UI/Table";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconArrowLeft,
     IconCheck,
     IconCircleX,
     IconPackage,
-    IconShoppingCart,
     IconTruckDelivery,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -50,6 +50,7 @@ const statusBadge = (status) => {
 
 export default function Show({ order }) {
     const { can } = useAuthorization();
+    const [confirmingCancel, setConfirmingCancel] = useState(false);
     const canEdit = can("purchase-orders-update");
     const canCreateReceiving = can("goods-receivings-create");
 
@@ -102,29 +103,30 @@ export default function Show({ order }) {
                         {canPlace && (
                             <Button
                                 type="button"
-                                icon={<IconCheck size={18} />}
-                                className="bg-primary-500 hover:bg-primary-600 text-white"
-                                label="Pesan ke Supplier"
                                 onClick={placeOrder}
-                            />
+                            >
+                                <IconCheck size={18} />
+                                Pesan ke Supplier
+                            </Button>
                         )}
                         {canCancel && (
                             <Button
                                 type="button"
-                                icon={<IconCircleX size={18} />}
-                                className="bg-rose-500 hover:bg-rose-600 text-white"
-                                label="Batalkan PO"
-                                onClick={cancelOrder}
-                            />
+                                variant="danger"
+                                onClick={() => setConfirmingCancel(true)}
+                            >
+                                <IconCircleX size={18} />
+                                Batalkan PO
+                            </Button>
                         )}
                         {canCreateReceiving && ["ordered", "partial_received"].includes(order.status) && (
-                            <Button
-                                type="link"
+                            <Link
                                 href={route("goods-receivings.create", { purchase_order_id: order.id })}
-                                icon={<IconTruckDelivery size={18} />}
-                                className="bg-success-500 hover:bg-success-600 text-white"
-                                label="Terima Barang"
-                            />
+                                className={buttonStyles()}
+                            >
+                                <IconTruckDelivery size={18} />
+                                Terima Barang
+                            </Link>
                         )}
                     </div>
                 </div>
@@ -270,6 +272,18 @@ export default function Show({ order }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={confirmingCancel}
+                onClose={() => setConfirmingCancel(false)}
+                onConfirm={() => {
+                    setConfirmingCancel(false);
+                    cancelOrder();
+                }}
+                title="Batalkan Purchase Order"
+                description={`Batalkan PO ${order.document_number}?`}
+                confirmLabel="Batalkan PO"
+            />
         </>
     );
 }

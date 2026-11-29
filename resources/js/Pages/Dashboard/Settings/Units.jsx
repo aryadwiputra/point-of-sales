@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, usePage, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -9,7 +9,10 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
-import Input from "@/Components/Dashboard/Input";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 
 export default function Units({ units = [] }) {
     const { flash } = usePage().props;
@@ -20,6 +23,7 @@ export default function Units({ units = [] }) {
 
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [confirming, setConfirming] = useState(null);
     const [form, setForm] = useState({ code: "", name: "", symbol: "" });
     const [errors, setErrors] = useState({});
 
@@ -59,9 +63,9 @@ export default function Units({ units = [] }) {
         }
     };
 
-    const handleDelete = (u) => {
-        if (!confirm(`Hapus satuan ${u.name}?`)) return;
-        router.delete(route("settings.units.destroy", u.id));
+    const handleDelete = () => {
+        router.delete(route("settings.units.destroy", confirming.id));
+        setConfirming(null);
     };
 
     return (
@@ -69,10 +73,7 @@ export default function Units({ units = [] }) {
             <Head title="Pengaturan Satuan" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconRulerMeasure size={28} className="text-primary-500" />
-                    Satuan
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Satuan</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     Master satuan produk (pcs, box, karton, dll) untuk penjualan multi-satuan
                 </p>
@@ -85,13 +86,13 @@ export default function Units({ units = [] }) {
                             Daftar Satuan ({units.length})
                         </h3>
                         {canCreate && (
-                            <button
+                            <Button
+                                size="sm"
                                 onClick={() => { resetForm(); setShowForm(true); }}
-                                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors"
                             >
                                 <IconPlus size={18} />
                                 Tambah Satuan
-                            </button>
+                            </Button>
                         )}
                     </div>
 
@@ -120,20 +121,23 @@ export default function Units({ units = [] }) {
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                         {canUpdate && (
-                                            <button
+                                            <IconButton
+                                                label={`Edit ${u.name}`}
+                                                variant="ghost"
                                                 onClick={() => openEdit(u)}
-                                                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                             >
                                                 <IconPencil size={18} />
-                                            </button>
+                                            </IconButton>
                                         )}
                                         {canDelete && u.products_count === 0 && (
-                                            <button
-                                                onClick={() => handleDelete(u)}
-                                                className="p-2 rounded-lg text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 transition-colors"
+                                            <IconButton
+                                                label={`Hapus ${u.name}`}
+                                                variant="ghost"
+                                                onClick={() => setConfirming(u)}
+                                                className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20"
                                             >
                                                 <IconTrash size={18} />
-                                            </button>
+                                            </IconButton>
                                         )}
                                     </div>
                                 </div>
@@ -154,46 +158,47 @@ export default function Units({ units = [] }) {
                         </h3>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <Input
-                                    label="Kode"
-                                    placeholder="PCS"
-                                    value={form.code}
-                                    onChange={(e) => setForm({ ...form, code: e.target.value })}
-                                    errors={errors.code}
-                                />
-                                <Input
-                                    label="Nama Satuan"
-                                    placeholder="Pieces"
-                                    value={form.name}
-                                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                    errors={errors.name}
-                                />
-                                <Input
-                                    label="Simbol"
-                                    placeholder="pcs"
-                                    value={form.symbol}
-                                    onChange={(e) => setForm({ ...form, symbol: e.target.value })}
-                                    errors={errors.symbol}
-                                />
+                                <Field label="Kode" error={errors.code}>
+                                    <Input
+                                        placeholder="PCS"
+                                        value={form.code}
+                                        onChange={(e) => setForm({ ...form, code: e.target.value })}
+                                    />
+                                </Field>
+                                <Field label="Nama Satuan" error={errors.name}>
+                                    <Input
+                                        placeholder="Pieces"
+                                        value={form.name}
+                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                    />
+                                </Field>
+                                <Field label="Simbol" error={errors.symbol}>
+                                    <Input
+                                        placeholder="pcs"
+                                        value={form.symbol}
+                                        onChange={(e) => setForm({ ...form, symbol: e.target.value })}
+                                    />
+                                </Field>
                             </div>
                             <div className="flex items-center gap-3">
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors"
-                                >
+                                <Button type="submit">
                                     {editing ? "Update" : "Simpan"}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={resetForm}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                >
+                                </Button>
+                                <Button variant="secondary" onClick={resetForm}>
                                     Batal
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
                 )}
+
+                <ConfirmDialog
+                    open={Boolean(confirming)}
+                    onClose={() => setConfirming(null)}
+                    onConfirm={handleDelete}
+                    title="Hapus Satuan"
+                    description={`Hapus satuan ${confirming?.name}?`}
+                />
             </div>
         </>
     );

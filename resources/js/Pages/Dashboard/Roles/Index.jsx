@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, useForm, usePage } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Input from "@/Components/Dashboard/Input";
-import ListBox from "@/Components/Dashboard/ListBox";
+import { Head, router, useForm, usePage } from "@inertiajs/react";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import SearchInput from "@/Components/UI/SearchInput";
+import Select from "@/Components/UI/Select";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
-import Search from "@/Components/Dashboard/Search";
-import Pagination from "@/Components/Dashboard/Pagination";
+import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconDatabaseOff,
@@ -64,25 +65,27 @@ function RoleCard({ role, onEdit, onDelete, canUpdate, canDelete }) {
             {(canUpdate || canDelete) && (
                 <div className="flex border-t border-slate-100 dark:border-slate-800">
                     {canUpdate && (
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={onEdit}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50 text-sm font-medium transition-colors"
+                            className="flex-1 !h-auto !rounded-none py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50"
                         >
                             <IconPencilCog size={16} />
                             <span>Edit</span>
-                        </button>
+                        </Button>
                     )}
                     {canUpdate && canDelete && (
                         <div className="w-px bg-slate-100 dark:bg-slate-800" />
                     )}
                     {canDelete && (
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={onDelete}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 text-sm font-medium transition-colors"
+                            className="flex-1 !h-auto !rounded-none py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50"
                         >
                             <IconTrash size={16} />
                             <span>Hapus</span>
-                        </button>
+                        </Button>
                     )}
                 </div>
             )}
@@ -97,6 +100,12 @@ export default function Index() {
     const canUpdateRoles = can("roles-update");
     const canDeleteRoles = can("roles-delete");
     const [confirmingRole, setConfirmingRole] = useState(null);
+    const [search, setSearch] = useState("");
+
+    const submitSearch = (event) => {
+        event.preventDefault();
+        router.get(route("roles.index"), { search });
+    };
 
     const {
         data,
@@ -174,13 +183,7 @@ export default function Index() {
             <div className="mb-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconUserShield
-                                size={28}
-                                className="text-primary-500"
-                            />
-                            Akses Group
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Akses Group</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {roles.total || roles.data?.length || 0} group
                             terdaftar
@@ -188,30 +191,25 @@ export default function Index() {
                     </div>
                     {canCreateRoles && (
                         <Button
-                            type={"button"}
-                            icon={
-                                <IconCirclePlus
-                                    size={18}
-                                    strokeWidth={1.5}
-                                />
-                            }
-                            className={
-                                "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                            }
-                            label={"Tambah Group"}
+                            className="shadow-lg shadow-primary-500/30"
                             onClick={() => setData("isOpen", true)}
-                        />
+                        >
+                            <IconCirclePlus size={18} strokeWidth={1.5} />
+                            Tambah Group
+                        </Button>
                     )}
                 </div>
             </div>
 
             {/* Search */}
-            <div className="mb-4 w-full sm:w-80">
-                <Search
-                    url={route("roles.index")}
+            <form onSubmit={submitSearch} className="mb-4 w-full sm:w-80">
+                <SearchInput
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    label="Cari akses group"
                     placeholder="Cari akses group..."
                 />
-            </div>
+            </form>
 
             {/* Modal */}
             <Modal
@@ -235,32 +233,41 @@ export default function Index() {
             >
                 <form onSubmit={data.isUpdate ? updateRole : saveRole}>
                     <div className="mb-4">
-                        <Input
-                            label={"Nama group"}
-                            type={"text"}
-                            placeholder={"Masukan nama group"}
-                            value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
-                            errors={errors.name}
-                        />
+                        <Field label="Nama group" error={errors.name} required>
+                            <Input
+                                type="text"
+                                placeholder="Masukan nama group"
+                                value={data.name}
+                                onChange={(e) => setData("name", e.target.value)}
+                            />
+                        </Field>
                     </div>
                     <div className="mb-4">
-                        <ListBox
-                            label={"Pilih hak akses"}
-                            data={permissions}
-                            selected={data.selectedPermission}
-                            setSelected={setSelectedPermission}
-                            errors={errors.selectedPermission}
-                        />
+                        <Field label="Pilih hak akses" error={errors.selectedPermission}>
+                            <Select
+                                multiple
+                                value={data.selectedPermission.map((permission) => String(permission.id))}
+                                onChange={(event) =>
+                                    setSelectedPermission(
+                                        Array.from(event.target.selectedOptions)
+                                            .map((option) => permissions.find((permission) => String(permission.id) === option.value))
+                                            .filter(Boolean)
+                                    )
+                                }
+                                className="min-h-40"
+                            >
+                                {permissions.map((permission) => (
+                                    <option key={permission.id} value={permission.id}>
+                                        {permission.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
                     </div>
-                    <Button
-                        type={"submit"}
-                        icon={<IconPencilCheck size={18} />}
-                        className={
-                            "bg-primary-500 hover:bg-primary-600 text-white w-full justify-center"
-                        }
-                        label={"Simpan"}
-                    />
+                    <Button type="submit" fullWidth>
+                        <IconPencilCheck size={18} />
+                        Simpan
+                    </Button>
                 </form>
             </Modal>
 
@@ -301,15 +308,10 @@ export default function Index() {
                     <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
                         Tambahkan group akses pertama.
                     </p>
-                    <Button
-                        type={"button"}
-                        icon={<IconCirclePlus size={18} />}
-                        className={
-                            "bg-primary-500 hover:bg-primary-600 text-white"
-                        }
-                        label={"Tambah Group"}
-                        onClick={() => setData("isOpen", true)}
-                    />
+                    <Button onClick={() => setData("isOpen", true)}>
+                        <IconCirclePlus size={18} />
+                        Tambah Group
+                    </Button>
                 </div>
             )}
 

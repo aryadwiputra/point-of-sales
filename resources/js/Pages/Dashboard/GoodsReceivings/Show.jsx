@@ -1,10 +1,9 @@
-import React from "react";
+
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link } from "@inertiajs/react";
-import Table from "@/Components/Dashboard/Table";
+import Table from "@/Components/UI/Table";
 import {
     IconArrowLeft,
-    IconTruckDelivery,
     IconPackage,
 } from "@tabler/icons-react";
 

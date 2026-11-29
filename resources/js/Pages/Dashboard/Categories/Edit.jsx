@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Input from "@/Components/Dashboard/Input";
-import Textarea from "@/Components/Dashboard/TextArea";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Textarea from "@/Components/UI/Textarea";
 import toast from "react-hot-toast";
 import {
     IconCategory,
@@ -52,10 +54,7 @@ export default function Edit({ category }) {
                     <IconArrowLeft size={16} />
                     Kembali ke Kategori
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconCategory size={28} className="text-primary-500" />
-                    Edit Kategori
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Kategori</h1>
                 <p className="text-sm text-slate-500 mt-1">{category.name}</p>
             </div>
 
@@ -82,55 +81,62 @@ export default function Edit({ category }) {
                                         />
                                     )}
                                 </div>
-                                <Input
-                                    type="file"
-                                    onChange={handleImageChange}
-                                    errors={errors.image}
-                                    accept="image/*"
-                                />
+                                <Field label="Upload Gambar" error={errors.image}>
+                                    <Input
+                                        type="file"
+                                        onChange={handleImageChange}
+                                        accept="image/*"
+                                    />
+                                </Field>
                             </div>
 
                             <div className="space-y-4">
-                                <Input
-                                    type="text"
-                                    label="Nama Kategori"
-                                    placeholder="Masukkan nama"
-                                    errors={errors.name}
-                                    onChange={(e) =>
-                                        setData("name", e.target.value)
-                                    }
-                                    value={data.name}
-                                />
-                                <Textarea
+                                <Field label="Nama Kategori" error={errors.name}>
+                                    <Input
+                                        type="text"
+                                        placeholder="Masukkan nama"
+                                        onChange={(e) =>
+                                            setData("name", e.target.value)
+                                        }
+                                        value={data.name}
+                                    />
+                                </Field>
+                                <Field
                                     label="Deskripsi (opsional)"
-                                    placeholder="Deskripsi kategori"
-                                    errors={errors.description}
-                                    onChange={(e) =>
-                                        setData("description", e.target.value)
-                                    }
-                                    value={data.description}
-                                    rows={4}
-                                />
+                                    error={errors.description}
+                                >
+                                    <Textarea
+                                        placeholder="Deskripsi kategori"
+                                        onChange={(e) =>
+                                            setData(
+                                                "description",
+                                                e.target.value
+                                            )
+                                        }
+                                        value={data.description}
+                                        rows={4}
+                                    />
+                                </Field>
                             </div>
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
                             <Link
                                 href={route("categories.index")}
-                                className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+                                className={buttonStyles({ variant: "secondary" })}
                             >
                                 Batal
                             </Link>
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                                loading={processing}
                             >
                                 <IconDeviceFloppy size={18} />
                                 {processing
                                     ? "Menyimpan..."
                                     : "Simpan Perubahan"}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

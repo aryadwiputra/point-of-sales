@@ -1,30 +1,25 @@
 import React from "react";
+import Button from "@/Components/UI/Button";
 
 export default function StationTabs({ stations = [], selectedStationId = null, onSelect }) {
-    const buttonClass = (isActive) =>
-        `shrink-0 rounded-lg border px-3 py-2 text-sm font-medium transition ${
-            isActive
-                ? "border-primary-600 bg-primary-600 text-white"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-        }`;
-
     return (
         <div className="flex gap-2 overflow-x-auto pb-1">
-            <button type="button" onClick={() => onSelect(null)} className={buttonClass(selectedStationId === null)}>
+            <Button type="button" size="sm" variant={selectedStationId === null ? "primary" : "secondary"} onClick={() => onSelect(null)}>
                 Semua station
-            </button>
+            </Button>
             {stations.map((station) => (
-                <button
+                <Button
                     key={station.id}
                     type="button"
+                    size="sm"
+                    variant={selectedStationId === station.id ? "primary" : "secondary"}
                     onClick={() => onSelect(station.id)}
-                    className={buttonClass(selectedStationId === station.id)}
                 >
                     {station.name}
                     {station.is_active === false ? (
                         <span className="ml-1 text-xs opacity-75">(nonaktif)</span>
                     ) : null}
-                </button>
+                </Button>
             ))}
         </div>
     );

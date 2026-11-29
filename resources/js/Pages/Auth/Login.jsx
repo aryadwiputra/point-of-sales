@@ -3,6 +3,10 @@ import { Head, Link, useForm } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import AuthBotGuardFields from "@/Components/AuthBotGuardFields";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import {
     IconMail,
     IconLock,
@@ -81,15 +85,16 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                 </div>
                             )}
                             {/* Email */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    {t("auth.login.email")}
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconMail size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconMail size={20} />
+                                </div>
+                                <Field
+                                    label={t("auth.login.email")}
+                                    error={errors.email}
+                                >
+                                    <Input
+                                        id="email"
                                         type="email"
                                         name="email"
                                         value={data.email}
@@ -97,30 +102,22 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                             setData("email", e.target.value)
                                         }
                                         placeholder={t("auth.login.emailPlaceholder")}
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
-                                            errors.email
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                </div>
-                                {errors.email && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.email}
-                                    </p>
-                                )}
+                                </Field>
                             </div>
 
                             {/* Password */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    {t("auth.login.password")}
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconLock size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconLock size={20} />
+                                </div>
+                                <Field
+                                    label={t("auth.login.password")}
+                                    error={errors.password}
+                                >
+                                    <Input
+                                        id="password"
                                         type={
                                             showPassword ? "text" : "password"
                                         }
@@ -130,38 +127,31 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                             setData("password", e.target.value)
                                         }
                                         placeholder={t("auth.login.passwordPlaceholder")}
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
-                                            errors.password
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowPassword(!showPassword)
-                                        }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                    >
-                                        {showPassword ? (
-                                            <IconEyeOff size={20} />
-                                        ) : (
-                                            <IconEye size={20} />
-                                        )}
-                                    </button>
-                                </div>
-                                {errors.password && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.password}
-                                    </p>
-                                )}
+                                </Field>
+                                <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    onClick={() =>
+                                        setShowPassword(!showPassword)
+                                    }
+                                    className="absolute right-3 top-[3.125rem] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    {showPassword ? (
+                                        <IconEyeOff size={20} />
+                                    ) : (
+                                        <IconEye size={20} />
+                                    )}
+                                </IconButton>
                             </div>
 
                             {/* Remember & Forgot */}
                             <div className="flex items-center justify-between">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
                                         checked={data.remember}
                                         onChange={(e) =>
                                             setData(
@@ -169,7 +159,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                                 e.target.checked
                                             )
                                         }
-                                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-500 focus:ring-primary-500"
+                                        className="dark:border-slate-600"
                                     />
                                     <span className="text-sm text-slate-600 dark:text-slate-400">
                                         {t("auth.login.remember")}
@@ -187,10 +177,11 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                             </div>
 
                             {/* Submit */}
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                                fullWidth
+                                className="h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
                             >
                                 {processing ? (
                                     <>
@@ -203,7 +194,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                 ) : (
                                     t("auth.login.submit")
                                 )}
-                            </button>
+                            </Button>
 
                             {/* Register Link */}
                             {canRegister && (

@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import {
+    formatCurrency,
+    formatDate,
+    formatDateTime,
+    formatNumber,
+    formatTime,
+} from "./format";
+
+describe("format utilities", () => {
+    it("formats currency as rupiah without decimals", () => {
+        expect(formatCurrency(150000)).toContain("150.000");
+        expect(formatCurrency(null)).toContain("0");
+    });
+
+    it("formats numbers with Indonesian separators", () => {
+        expect(formatNumber(1234567)).toBe("1.234.567");
+        expect(formatNumber(12.345, { maximumFractionDigits: 2 })).toBe("12,35");
+    });
+
+    it("formats dates and returns a dash for empty values", () => {
+        expect(formatDate("2026-11-29")).toBe("29 Nov 2026");
+        expect(formatDate(null)).toBe("-");
+        expect(formatDate("not-a-date")).toBe("-");
+    });
+
+    it("formats date time and time", () => {
+        expect(formatDateTime("2026-11-29T14:30:00")).toContain("2026");
+        expect(formatTime("2026-11-29T14:30:00")).toMatch(/14[.:]30/);
+    });
+});

@@ -1,8 +1,12 @@
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Table from "@/Components/UI/Table";
+import Textarea from "@/Components/UI/Textarea";
 import Select from "@/Components/UI/Select";
 import { IconArrowLeft, IconCheck, IconDeviceFloppy } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -269,11 +273,11 @@ export default function SalesReturnForm({
                             {canEdit && (
                                 <Button
                                     type="submit"
-                                    icon={<IconDeviceFloppy size={18} />}
-                                    className="bg-primary-500 text-white hover:bg-primary-600"
-                                    label={salesReturn ? "Simpan Draft" : "Buat Draft"}
                                     disabled={form.processing}
-                                />
+                                >
+                                    <IconDeviceFloppy size={18} />
+                                    {salesReturn ? "Simpan Draft" : "Buat Draft"}
+                                </Button>
                             )}
                         </div>
 
@@ -311,10 +315,11 @@ export default function SalesReturnForm({
                                         </Table.Td>
                                         <Table.Td>{item.remaining_returnable_qty}</Table.Td>
                                         <Table.Td>
-                                            <input
+                                            <Input
                                                 type="number"
                                                 min="0"
                                                 max={item.remaining_returnable_qty}
+                                                aria-label={`Qty retur ${item.product?.title || ""}`}
                                                 value={item.qty_return}
                                                 disabled={!canEdit}
                                                 onChange={(event) =>
@@ -324,12 +329,13 @@ export default function SalesReturnForm({
                                                         event.target.value
                                                     )
                                                 }
-                                                className="h-10 w-24 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                className="h-10 w-24"
                                             />
                                         </Table.Td>
                                         <Table.Td>
-                                            <input
+                                            <Input
                                                 type="text"
+                                                aria-label={`Alasan retur ${item.product?.title || ""}`}
                                                 value={item.return_reason}
                                                 disabled={!canEdit}
                                                 onChange={(event) =>
@@ -340,12 +346,11 @@ export default function SalesReturnForm({
                                                     )
                                                 }
                                                 placeholder="Alasan retur"
-                                                className="h-10 min-w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                className="h-10 min-w-48"
                                             />
                                         </Table.Td>
                                         <Table.Td>
-                                            <input
-                                                type="checkbox"
+                                            <Checkbox
                                                 checked={item.restock_to_inventory}
                                                 disabled={!canEdit}
                                                 onChange={(event) =>
@@ -355,7 +360,6 @@ export default function SalesReturnForm({
                                                         event.target.checked
                                                     )
                                                 }
-                                                className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                                             />
                                         </Table.Td>
                                         <Table.Td>
@@ -381,29 +385,29 @@ export default function SalesReturnForm({
 
                             <div className="space-y-4">
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Metode Penyelesaian
-                                    </label>
-                                    <Select
-                                        value={form.data.return_type}
-                                        disabled={!canEdit || !transaction.customer}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                "return_type",
-                                                event.target.value
-                                            )
-                                        }
-                                        className="h-11"
-                                    >
-                                        <option value="refund_cash">
-                                            Refund Tunai
-                                        </option>
-                                        {transaction.customer && (
-                                            <option value="store_credit">
-                                                Saldo Toko / Credit
+                                    <Field label="Metode Penyelesaian">
+                                        <Select
+                                            id="return_type"
+                                            value={form.data.return_type}
+                                            disabled={!canEdit || !transaction.customer}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    "return_type",
+                                                    event.target.value
+                                                )
+                                            }
+                                            className="h-11"
+                                        >
+                                            <option value="refund_cash">
+                                                Refund Tunai
                                             </option>
-                                        )}
-                                    </Select>
+                                            {transaction.customer && (
+                                                <option value="store_credit">
+                                                    Saldo Toko / Credit
+                                                </option>
+                                            )}
+                                        </Select>
+                                    </Field>
                                     {!transaction.customer && (
                                         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                                             Transaksi tanpa pelanggan hanya
@@ -419,22 +423,21 @@ export default function SalesReturnForm({
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Catatan
-                                    </label>
-                                    <textarea
-                                        rows={4}
-                                        value={form.data.notes}
-                                        disabled={!canEdit}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                "notes",
-                                                event.target.value
-                                            )
-                                        }
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                        placeholder="Catatan retur"
-                                    />
+                                    <Field label="Catatan">
+                                        <Textarea
+                                            id="return_notes"
+                                            rows={4}
+                                            value={form.data.notes}
+                                            disabled={!canEdit}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    "notes",
+                                                    event.target.value
+                                                )
+                                            }
+                                            placeholder="Catatan retur"
+                                        />
+                                    </Field>
                                 </div>
                             </div>
                         </div>
@@ -494,16 +497,18 @@ export default function SalesReturnForm({
                                 <div className="mt-5">
                                     <Button
                                         type="button"
-                                        icon={<IconCheck size={18} />}
-                                        className="w-full bg-success-500 text-white hover:bg-success-600 disabled:opacity-50"
-                                        label="Selesaikan Retur"
+                                        fullWidth
+                                        className="bg-success-500 text-white hover:bg-success-600 disabled:opacity-50"
                                         onClick={complete}
                                         disabled={
                                             !summary.hasSelectedItems ||
                                             form.processing ||
                                             form.isDirty
                                         }
-                                    />
+                                    >
+                                        <IconCheck size={18} />
+                                        Selesaikan Retur
+                                    </Button>
                                     {form.isDirty && (
                                         <p className="mt-2 text-xs text-warning-600">
                                             Simpan draft terlebih dulu sebelum

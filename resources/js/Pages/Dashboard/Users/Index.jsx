@@ -1,24 +1,23 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import React, { useState } from "react";
-import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import { useState } from "react";
+import { Head, useForm, usePage, Link, router } from "@inertiajs/react";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import SearchInput from "@/Components/UI/SearchInput";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
+import { useAuthorization } from "@/Utils/authorization";
+import Swal from "sweetalert2";
 import {
     IconDatabaseOff,
     IconCirclePlus,
     IconTrash,
     IconPencilCog,
-    IconUser,
     IconShield,
     IconMail,
     IconLayoutGrid,
     IconList,
 } from "@tabler/icons-react";
-import Search from "@/Components/Dashboard/Search";
-import Table from "@/Components/Dashboard/Table";
-import Checkbox from "@/Components/Dashboard/Checkbox";
-import Pagination from "@/Components/Dashboard/Pagination";
-import { useAuthorization } from "@/Utils/authorization";
-import Swal from "sweetalert2";
 
 // User Card for Grid View
 function UserCard({
@@ -76,6 +75,7 @@ function UserCard({
                         value={user.id}
                         onChange={onSelect}
                         checked={isSelected}
+                        aria-label={`Pilih ${user.name}`}
                     />
                 )}
             </div>
@@ -111,13 +111,14 @@ function UserCard({
                         <div className="w-px bg-slate-100 dark:bg-slate-800" />
                     )}
                     {canDelete && (
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={() => onDelete(user.id)}
-                            className="flex-1 flex items-center justify-center gap-1.5 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 text-sm font-medium transition-colors"
+                            className="flex-1 !rounded-none !h-auto py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50"
                         >
                             <IconTrash size={16} />
                             <span>Hapus</span>
-                        </button>
+                        </Button>
                     )}
                 </div>
             )}
@@ -129,6 +130,7 @@ export default function Index() {
     const { users } = usePage().props;
     const { can } = useAuthorization();
     const [viewMode, setViewMode] = useState("grid");
+    const [search, setSearch] = useState("");
     const canCreateUsers = can("users-create");
     const canUpdateUsers = can("users-update");
     const canDeleteUsers = can("users-delete");
@@ -137,7 +139,6 @@ export default function Index() {
         data,
         setData,
         delete: destroy,
-        reset,
     } = useForm({
         selectedUser: [],
     });
@@ -148,6 +149,11 @@ export default function Index() {
             items = items.filter((id) => id !== e.target.value);
         else items.push(e.target.value);
         setData("selectedUser", items);
+    };
+
+    const submitSearch = (e) => {
+        e.preventDefault();
+        router.get(route("users.index"), { search });
     };
 
     const deleteData = async (id) => {
@@ -194,30 +200,26 @@ export default function Index() {
                     <div className="flex gap-2">
                         {canDeleteUsers && data.selectedUser.length > 0 && (
                             <Button
-                                type={"bulk"}
-                                icon={<IconTrash size={18} />}
-                                className={
-                                    "bg-danger-500 hover:bg-danger-600 text-white"
+                                variant="danger"
+                                onClick={() =>
+                                    deleteData(data.selectedUser)
                                 }
-                                label={`Hapus ${data.selectedUser.length}`}
-                                onClick={() => deleteData(data.selectedUser)}
-                            />
+                            >
+                                <IconTrash size={18} />
+                                Hapus {data.selectedUser.length}
+                            </Button>
                         )}
                         {canCreateUsers && (
-                            <Button
-                                type={"link"}
+                            <Link
                                 href={route("users.create")}
-                                icon={
-                                    <IconCirclePlus
-                                        size={18}
-                                        strokeWidth={1.5}
-                                    />
-                                }
-                                className={
-                                    "bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                                }
-                                label={"Tambah Pengguna"}
-                            />
+                                className={buttonStyles({
+                                    className:
+                                        "shadow-lg shadow-primary-500/30",
+                                })}
+                            >
+                                <IconCirclePlus size={18} strokeWidth={1.5} />
+                                Tambah Pengguna
+                            </Link>
                         )}
                     </div>
                 </div>
@@ -225,33 +227,29 @@ export default function Index() {
 
             {/* Toolbar */}
             <div className="mb-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                <div className="w-full sm:w-80">
-                    <Search
-                        url={route("users.index")}
+                <form onSubmit={submitSearch} className="w-full sm:w-80">
+                    <SearchInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        label="Cari pengguna"
                         placeholder="Cari pengguna..."
                     />
-                </div>
+                </form>
                 <div className="flex items-center gap-2">
-                    <button
+                    <IconButton
+                        label="Grid View"
+                        variant={viewMode === "grid" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("grid")}
-                        className={`p-2.5 rounded-lg transition-colors ${
-                            viewMode === "grid"
-                                ? "bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400"
-                                : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        }`}
                     >
                         <IconLayoutGrid size={20} />
-                    </button>
-                    <button
+                    </IconButton>
+                    <IconButton
+                        label="List View"
+                        variant={viewMode === "list" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("list")}
-                        className={`p-2.5 rounded-lg transition-colors ${
-                            viewMode === "list"
-                                ? "bg-primary-100 text-primary-600 dark:bg-primary-900/50 dark:text-primary-400"
-                                : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                        }`}
                     >
                         <IconList size={20} />
-                    </button>
+                    </IconButton>
                 </div>
             </div>
 
@@ -297,6 +295,7 @@ export default function Index() {
                                                     data.selectedUser.length ===
                                                     users.data.length
                                                 }
+                                                aria-label="Pilih semua pengguna"
                                             />
                                         )}
                                     </Table.Th>
@@ -320,6 +319,7 @@ export default function Index() {
                                                     checked={data.selectedUser.includes(
                                                         user.id.toString()
                                                     )}
+                                                    aria-label={`Pilih ${user.name}`}
                                                 />
                                             )}
                                         </Table.Td>
@@ -328,7 +328,7 @@ export default function Index() {
                                                 (users.current_page - 1) *
                                                     users.per_page}
                                         </Table.Td>
-                                    <Table.Td>
+                                        <Table.Td>
                                             <div className="flex items-center gap-3">
                                                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-bold overflow-hidden">
                                                     {user.avatar ? (
@@ -370,44 +370,44 @@ export default function Index() {
                                         <Table.Td>
                                             <div className="flex gap-2">
                                                 {canUpdateUsers && (
-                                                    <Button
-                                                        type={"edit"}
-                                                        icon={
-                                                            <IconPencilCog
-                                                                size={16}
-                                                                strokeWidth={
-                                                                    1.5
-                                                                }
-                                                            />
-                                                        }
-                                                        className={
-                                                            "border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
-                                                        }
+                                                    <Link
                                                         href={route(
                                                             "users.edit",
                                                             user.id
                                                         )}
-                                                    />
+                                                        aria-label={`Edit ${user.name}`}
+                                                        className={buttonStyles(
+                                                            {
+                                                                size: "sm",
+                                                                iconOnly: true,
+                                                                variant:
+                                                                    "secondary",
+                                                                className:
+                                                                    "border-warning-200 text-warning-600 hover:bg-warning-50",
+                                                            }
+                                                        )}
+                                                    >
+                                                        <IconPencilCog
+                                                            size={16}
+                                                            strokeWidth={1.5}
+                                                        />
+                                                    </Link>
                                                 )}
                                                 {canDeleteUsers && (
-                                                    <Button
-                                                        type={"delete"}
-                                                        icon={
-                                                            <IconTrash
-                                                                size={16}
-                                                                strokeWidth={
-                                                                    1.5
-                                                                }
-                                                            />
+                                                    <IconButton
+                                                        label={`Hapus ${user.name}`}
+                                                        variant="secondary"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            deleteData(user.id)
                                                         }
-                                                        className={
-                                                            "border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
-                                                        }
-                                                        url={route(
-                                                            "users.destroy",
-                                                            user.id
-                                                        )}
-                                                    />
+                                                        className="border-danger-200 text-danger-600 hover:bg-danger-50"
+                                                    >
+                                                        <IconTrash
+                                                            size={16}
+                                                            strokeWidth={1.5}
+                                                        />
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </Table.Td>
@@ -433,15 +433,13 @@ export default function Index() {
                         Tambahkan pengguna pertama Anda.
                     </p>
                     {canCreateUsers && (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            className={
-                                "bg-primary-500 hover:bg-primary-600 text-white"
-                            }
-                            label={"Tambah Pengguna"}
+                        <Link
                             href={route("users.create")}
-                        />
+                            className={buttonStyles()}
+                        >
+                            <IconCirclePlus size={18} />
+                            Tambah Pengguna
+                        </Link>
                     )}
                 </div>
             )}

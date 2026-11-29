@@ -1,8 +1,13 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 import {
     IconArrowLeft,
     IconCreditCard,
@@ -103,7 +108,7 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                     <div className="flex items-center gap-3">
                         <Link
                             href={route("payables.index")}
-                            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                            className={buttonStyles({ variant: "secondary" })}
                         >
                             <IconArrowLeft size={18} />
                             Kembali
@@ -169,12 +174,9 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                 Riwayat Pembayaran
                             </p>
                             {payable.status !== "paid" && canPayPayable && (
-                                <button
-                                    onClick={() => setShowForm(!showForm)}
-                                    className="px-3 py-2 rounded-xl text-sm font-semibold bg-primary-500 hover:bg-primary-600 text-white transition-colors"
-                                >
+                                <Button onClick={() => setShowForm(!showForm)}>
                                     Tambah Pembayaran
-                                </button>
+                                </Button>
                             )}
                         </div>
 
@@ -235,73 +237,48 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
 
                         {showForm && canPayPayable && (
                             <form onSubmit={submitPayment} className="mt-4 space-y-3">
-                                <div>
-                                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                        Nominal
-                                    </label>
-                                    <input
+                                <Field label="Nominal" required error={errors.amount}>
+                                    <Input
                                         type="number"
                                         min="1"
                                         value={data.amount}
                                         onChange={(e) => setData("amount", e.target.value)}
-                                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                         required
                                     />
-                                    {errors.amount && (
-                                        <p className="text-xs text-danger-500 mt-1">
-                                            {errors.amount}
-                                        </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                        Tanggal Bayar
-                                    </label>
-                                    <input
-                                        type="date"
+                                </Field>
+                                <Field label="Tanggal Bayar" required>
+                                    <DateInput
+                                        
                                         value={data.paid_at}
                                         onChange={(e) => setData("paid_at", e.target.value)}
-                                        className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                         required
                                     />
-                                </div>
+                                </Field>
                                 <div className="grid grid-cols-2 gap-2">
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant={data.method === "cash" ? "primary" : "secondary"}
                                         onClick={() => setData("method", "cash")}
-                                        className={`h-11 rounded-xl border-2 flex items-center justify-center gap-2 text-sm font-semibold ${
-                                            data.method === "cash"
-                                                ? "border-primary-500 bg-primary-50 text-primary-700"
-                                                : "border-slate-200 dark:border-slate-700"
-                                        }`}
                                     >
                                         <IconCash size={16} />
                                         Tunai
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
                                         type="button"
+                                        variant={data.method === "bank_transfer" ? "primary" : "secondary"}
                                         onClick={() => setData("method", "bank_transfer")}
-                                        className={`h-11 rounded-xl border-2 flex items-center justify-center gap-2 text-sm font-semibold ${
-                                            data.method === "bank_transfer"
-                                                ? "border-primary-500 bg-primary-50 text-primary-700"
-                                                : "border-slate-200 dark:border-slate-700"
-                                        }`}
                                     >
                                         <IconCreditCard size={16} />
                                         Transfer
-                                    </button>
+                                    </Button>
                                 </div>
                                 {data.method === "bank_transfer" && (
-                                    <div>
-                                        <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                            Rekening
-                                        </label>
+                                    <Field label="Rekening">
                                         <Select
                                             value={data.bank_account_id}
                                             onChange={(e) =>
                                                 setData("bank_account_id", e.target.value)
                                             }
-                                            className="w-full h-11"
                                         >
                                             <option value="">Pilih rekening</option>
                                             {bankAccounts.map((bank) => (
@@ -310,38 +287,32 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                                 </option>
                                             ))}
                                         </Select>
-                                    </div>
+                                    </Field>
                                 )}
-                                <div>
-                                    <label className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                                        Catatan (opsional)
-                                    </label>
-                                    <textarea
+                                <Field label="Catatan (opsional)">
+                                    <Textarea
                                         rows={2}
                                         value={data.note}
                                         onChange={(e) => setData("note", e.target.value)}
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                         placeholder="Catatan pembayaran"
                                     />
-                                </div>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
-                                >
+                                </Field>
+                                <Button type="submit" loading={processing} fullWidth>
                                     Simpan Pembayaran
-                                </button>
+                                </Button>
                             </form>
                         )}
 
                         <div className="mt-4">
-                            <button
+                            <Button
+                                variant="secondary"
+                                fullWidth
+                                className="border-transparent bg-slate-800 text-white hover:bg-slate-900"
                                 onClick={() => setShowPreview(true)}
-                                className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold flex items-center justify-center gap-2"
                             >
                                 <IconPrinter size={18} />
                                 Preview / PDF
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

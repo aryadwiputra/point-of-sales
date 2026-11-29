@@ -1,15 +1,16 @@
-import React from "react";
+
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCirclePlus,
     IconEye,
-    IconSearch,
     IconTruckReturn,
 } from "@tabler/icons-react";
 
@@ -60,49 +61,49 @@ export default function Index({ returns, filters, suppliers }) {
                     </p>
                 </div>
                 {can("supplier-returns-create") && (
-                    <Button
-                        type="link"
+                    <Link
                         href={route("supplier-returns.create")}
-                        icon={<IconCirclePlus size={18} />}
-                        className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                        label="Buat Retur"
-                    />
+                        className={buttonStyles()}
+                    >
+                        <IconCirclePlus size={18} />
+                        Buat Retur
+                    </Link>
                 )}
             </div>
 
-            <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
-                <div className="relative md:col-span-2">
-                    <input
-                        type="text"
-                        value={filters.search || ""}
-                        onChange={(e) => handleFilterChange("search", e.target.value)}
-                        placeholder="Cari nomor dokumen..."
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    />
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                        <IconSearch size={18} />
-                    </div>
-                </div>
-                <Select
-                    value={filters.status || ""}
-                    onChange={(e) => handleFilterChange("status", e.target.value)}
-                    className="h-11"
-                >
-                    <option value="">Semua Status</option>
-                    <option value="draft">Draft</option>
-                    <option value="completed">Selesai</option>
-                    <option value="cancelled">Dibatalkan</option>
-                </Select>
-                <Select
-                    value={filters.supplier || ""}
-                    onChange={(e) => handleFilterChange("supplier", e.target.value)}
-                    className="h-11"
-                >
-                    <option value="">Semua Supplier</option>
-                    {suppliers.map((s) => (
-                        <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
-                </Select>
+            <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4">
+                <SearchInput
+                    value={filters.search || ""}
+                    onChange={(e) => handleFilterChange("search", e.target.value)}
+                    label="Cari nomor dokumen"
+                    placeholder="Cari nomor dokumen..."
+                    className="md:col-span-2"
+                    inputClassName="h-11"
+                />
+                <Field label="Status">
+                    <Select
+                        value={filters.status || ""}
+                        onChange={(e) => handleFilterChange("status", e.target.value)}
+                        className="h-11"
+                    >
+                        <option value="">Semua Status</option>
+                        <option value="draft">Draft</option>
+                        <option value="completed">Selesai</option>
+                        <option value="cancelled">Dibatalkan</option>
+                    </Select>
+                </Field>
+                <Field label="Supplier">
+                    <Select
+                        value={filters.supplier || ""}
+                        onChange={(e) => handleFilterChange("supplier", e.target.value)}
+                        className="h-11"
+                    >
+                        <option value="">Semua Supplier</option>
+                        {suppliers.map((s) => (
+                            <option key={s.id} value={s.id}>{s.name}</option>
+                        ))}
+                    </Select>
+                </Field>
             </div>
 
             <Table.Card title="Daftar Retur Supplier">
@@ -134,6 +135,7 @@ export default function Index({ returns, filters, suppliers }) {
                                     <Table.Td className="text-center">
                                         <Link
                                             href={route("supplier-returns.show", ret.id)}
+                                            aria-label={`Lihat ${ret.document_number}`}
                                             className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                         >
                                             <IconEye size={18} />

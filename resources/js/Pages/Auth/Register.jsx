@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
 import AuthBotGuardFields from "@/Components/AuthBotGuardFields";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import {
     IconUser,
     IconMail,
@@ -107,75 +110,51 @@ export default function Register({ botGuard }) {
                                 </div>
                             )}
                             {/* Name */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Nama Lengkap
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconUser size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconUser size={20} />
+                                </div>
+                                <Field label="Nama Lengkap" error={errors.name}>
+                                    <Input
+                                        id="name"
                                         type="text"
                                         value={data.name}
                                         onChange={(e) =>
                                             setData("name", e.target.value)
                                         }
                                         placeholder="Nama Anda"
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
-                                            errors.name
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                </div>
-                                {errors.name && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.name}
-                                    </p>
-                                )}
+                                </Field>
                             </div>
 
                             {/* Email */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Email
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconMail size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconMail size={20} />
+                                </div>
+                                <Field label="Email" error={errors.email}>
+                                    <Input
+                                        id="email"
                                         type="email"
                                         value={data.email}
                                         onChange={(e) =>
                                             setData("email", e.target.value)
                                         }
                                         placeholder="nama@email.com"
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
-                                            errors.email
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                </div>
-                                {errors.email && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.email}
-                                    </p>
-                                )}
+                                </Field>
                             </div>
 
                             {/* Password */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Password
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconLock size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconLock size={20} />
+                                </div>
+                                <Field label="Password" error={errors.password}>
+                                    <Input
+                                        id="password"
                                         type={
                                             showPassword ? "text" : "password"
                                         }
@@ -184,43 +163,38 @@ export default function Register({ botGuard }) {
                                             setData("password", e.target.value)
                                         }
                                         placeholder="Minimal 8 karakter"
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
-                                            errors.password
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowPassword(!showPassword)
-                                        }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                    >
-                                        {showPassword ? (
-                                            <IconEyeOff size={20} />
-                                        ) : (
-                                            <IconEye size={20} />
-                                        )}
-                                    </button>
-                                </div>
-                                {errors.password && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.password}
-                                    </p>
-                                )}
+                                </Field>
+                                <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    onClick={() =>
+                                        setShowPassword(!showPassword)
+                                    }
+                                    className="absolute right-3 top-[3.125rem] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    {showPassword ? (
+                                        <IconEyeOff size={20} />
+                                    ) : (
+                                        <IconEye size={20} />
+                                    )}
+                                </IconButton>
                             </div>
 
                             {/* Confirm Password */}
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Konfirmasi Password
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconLock size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconLock size={20} />
+                                </div>
+                                <Field
+                                    label="Konfirmasi Password"
+                                    error={errors.password_confirmation}
+                                >
+                                    <Input
+                                        id="password_confirmation"
                                         type={
                                             showConfirmPassword
                                                 ? "text"
@@ -234,40 +208,35 @@ export default function Register({ botGuard }) {
                                             )
                                         }
                                         placeholder="Ulangi password"
-                                        className={`w-full h-12 pl-12 pr-12 rounded-xl border-2 ${
-                                            errors.password_confirmation
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setShowConfirmPassword(
-                                                !showConfirmPassword
-                                            )
-                                        }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                    >
-                                        {showConfirmPassword ? (
-                                            <IconEyeOff size={20} />
-                                        ) : (
-                                            <IconEye size={20} />
-                                        )}
-                                    </button>
-                                </div>
-                                {errors.password_confirmation && (
-                                    <p className="mt-1.5 text-sm text-danger-500">
-                                        {errors.password_confirmation}
-                                    </p>
-                                )}
+                                </Field>
+                                <IconButton
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    label={showConfirmPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    onClick={() =>
+                                        setShowConfirmPassword(
+                                            !showConfirmPassword
+                                        )
+                                    }
+                                    className="absolute right-3 top-[3.125rem] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                >
+                                    {showConfirmPassword ? (
+                                        <IconEyeOff size={20} />
+                                    ) : (
+                                        <IconEye size={20} />
+                                    )}
+                                </IconButton>
                             </div>
 
                             {/* Submit */}
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+                                fullWidth
+                                className="h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
                             >
                                 {processing ? (
                                     <>
@@ -280,7 +249,7 @@ export default function Register({ botGuard }) {
                                 ) : (
                                     "Daftar Sekarang"
                                 )}
-                            </button>
+                            </Button>
 
                             {/* Login Link */}
                             <p className="text-center text-sm text-slate-600 dark:text-slate-400">

@@ -1,5 +1,8 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import {
     IconMail,
     IconLoader2,
@@ -64,44 +67,34 @@ export default function ForgotPassword({ status, botGuard }) {
                                     {errors.human}
                                 </div>
                             )}
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Email
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                        <IconMail size={20} />
-                                    </div>
-                                    <input
+                            <div className="relative">
+                                <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
+                                    <IconMail size={20} />
+                                </div>
+                                <Field label="Email" error={errors.email}>
+                                    <Input
                                         id="email"
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData("email", e.target.value)}
-                                        className={`w-full h-12 pl-12 pr-4 rounded-xl border-2 ${
-                                            errors.email
-                                                ? "border-danger-500 focus:border-danger-500"
-                                                : "border-slate-200 dark:border-slate-700 focus:border-primary-500"
-                                        } bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-4 focus:ring-primary-500/20 transition-all`}
+                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                         placeholder="nama@email.com"
                                     />
-                                </div>
-                                {errors.email && (
-                                    <p className="mt-1.5 text-sm text-danger-500">{errors.email}</p>
-                                )}
+                                </Field>
                             </div>
 
                             <div className="flex gap-3">
                                 <Link
                                     href={route("login")}
-                                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-white font-semibold text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    className={`${buttonStyles({ variant: "secondary" })} h-12 flex-1`}
                                 >
                                     <IconArrowLeft size={18} />
                                     Kembali
                                 </Link>
-                                <button
+                                <Button
                                     type="submit"
                                     disabled={processing}
-                                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold text-white transition-all hover:from-primary-600 hover:to-primary-700 disabled:opacity-50"
+                                    className="h-12 flex-1 bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700"
                                 >
                                     {processing ? (
                                         <>
@@ -111,7 +104,7 @@ export default function ForgotPassword({ status, botGuard }) {
                                     ) : (
                                         "Kirim Link Reset"
                                     )}
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>

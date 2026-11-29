@@ -1,9 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
-import Table from "@/Components/Dashboard/Table";
+import Table from "@/Components/UI/Table";
+import Textarea from "@/Components/UI/Textarea";
 import {
     IconArrowLeft,
     IconCheck,
@@ -11,7 +15,6 @@ import {
     IconClipboardCheck,
     IconPackage,
     IconPlus,
-    IconSearch,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
@@ -57,6 +60,7 @@ export default function Show({
     const [localItems, setLocalItems] = useState(stockOpname.items);
     const [savingItemId, setSavingItemId] = useState(null);
     const [showProductModal, setShowProductModal] = useState(false);
+    const [confirmingFinalize, setConfirmingFinalize] = useState(false);
     const [productSearchInput, setProductSearchInput] = useState(
         productFilters.search || ""
     );
@@ -283,14 +287,14 @@ export default function Show({
                     {isDraft && canFinalizeStockOpname && (
                         <Button
                             type="button"
-                            icon={<IconCheck size={18} />}
-                            className="bg-success-500 hover:bg-success-600 text-white shadow-lg shadow-success-500/20 disabled:opacity-50"
-                            label="Finalize Stock Opname"
-                            onClick={finalize}
+                            onClick={() => setConfirmingFinalize(true)}
                             disabled={
                                 localItems.length === 0 || summary.hasMissingReasons
                             }
-                        />
+                        >
+                            <IconCheck size={18} />
+                            Finalize Stock Opname
+                        </Button>
                     )}
                 </div>
             </div>
@@ -328,11 +332,11 @@ export default function Show({
                             {canManageDraft && (
                                 <Button
                                     type="button"
-                                    icon={<IconPlus size={18} />}
-                                    className="bg-primary-500 hover:bg-primary-600 text-white"
-                                    label="Tambah Produk"
                                     onClick={() => setShowProductModal(true)}
-                                />
+                                >
+                                    <IconPlus size={18} />
+                                    Tambah Produk
+                                </Button>
                             )}
                         </div>
 
@@ -374,9 +378,10 @@ export default function Show({
                                                 </Table.Td>
                                                 <Table.Td>{item.system_stock}</Table.Td>
                                                 <Table.Td>
-                                                    <input
+                                                    <Input
                                                         type="number"
                                                         min="0"
+                                                        aria-label={`Stok fisik ${item.product.title}`}
                                                         value={item.physical_stock ?? ""}
                                                         disabled={!canManageDraft}
                                                         onChange={(event) =>
@@ -386,7 +391,7 @@ export default function Show({
                                                                 event.target.value
                                                             )
                                                         }
-                                                        className="h-10 w-24 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-24"
                                                     />
                                                 </Table.Td>
                                                 <Table.Td>
@@ -407,7 +412,7 @@ export default function Show({
                                                     </span>
                                                 </Table.Td>
                                                 <Table.Td>
-                                                    <input
+                                                    <Input
                                                         type="text"
                                                         value={item.adjustment_reason || ""}
                                                         disabled={!canManageDraft}
@@ -418,24 +423,27 @@ export default function Show({
                                                                 event.target.value
                                                             )
                                                         }
+                                                        aria-label={`Alasan penyesuaian ${item.product.title}`}
                                                         placeholder={
                                                             isDifferent
                                                                 ? "Wajib isi alasan"
                                                                 : "Tidak perlu"
                                                         }
-                                                        className="h-10 w-full min-w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                        className="h-10 w-full min-w-48"
                                                     />
                                                 </Table.Td>
                                                 <Table.Td className="text-center">
                                                     {canManageDraft ? (
-                                                        <button
+                                                        <IconButton
                                                             type="button"
+                                                            variant="secondary"
+                                                            size="sm"
+                                                            label={`Simpan ${item.product.title}`}
                                                             onClick={() => persistItem(item)}
                                                             disabled={savingItemId === item.id}
-                                                            className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                                         >
                                                             <IconDeviceFloppy size={18} />
-                                                        </button>
+                                                        </IconButton>
                                                     ) : (
                                                         "-"
                                                     )}
@@ -470,24 +478,23 @@ export default function Show({
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                             Catatan Sesi
                         </h2>
-                        <textarea
-                            value={notesForm.data.notes}
-                            disabled={!canManageDraft}
-                            onChange={(event) =>
-                                notesForm.setData("notes", event.target.value)
-                            }
-                            rows={4}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                            placeholder="Catatan sesi stock opname"
-                        />
+                        <Field label="Catatan Sesi">
+                            <Textarea
+                                value={notesForm.data.notes}
+                                disabled={!canManageDraft}
+                                onChange={(event) =>
+                                    notesForm.setData("notes", event.target.value)
+                                }
+                                rows={4}
+                                placeholder="Catatan sesi stock opname"
+                            />
+                        </Field>
                         {canManageDraft && (
                             <div className="mt-4 flex justify-end">
-                                <Button
-                                    type="submit"
-                                    icon={<IconDeviceFloppy size={18} />}
-                                    className="bg-primary-500 hover:bg-primary-600 text-white"
-                                    label="Simpan Catatan"
-                                />
+                                <Button type="submit">
+                                    <IconDeviceFloppy size={18} />
+                                    Simpan Catatan
+                                </Button>
                             </div>
                         )}
                     </form>
@@ -526,21 +533,19 @@ export default function Show({
                 initialFocus={productSearchRef}
             >
                 <div className="space-y-4">
-                    <div className="relative">
-                        <input
+                    <Field label="Cari Produk">
+                        <Input
                             ref={productSearchRef}
                             type="text"
                             value={productSearchInput}
                             onChange={(event) =>
                                 setProductSearchInput(event.target.value)
                             }
+                            aria-label="Cari produk untuk stock opname"
                             placeholder="Cari nama produk, barcode, atau SKU..."
-                            className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                            className="h-12"
                         />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                            <IconSearch size={18} />
-                        </div>
-                    </div>
+                    </Field>
 
                     {isWaitingSearch ? (
                         <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
@@ -550,11 +555,13 @@ export default function Show({
                         availableProducts.length > 0 ? (
                             <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1 dashboard-scrollbar">
                                 {availableProducts.map((product) => (
-                                    <button
+                                    <Button
                                         key={product.id}
                                         type="button"
+                                        variant="ghost"
+                                        fullWidth
                                         onClick={() => addProduct(product.id)}
-                                        className="flex w-full items-start justify-between gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-primary-300 hover:bg-primary-50/50 dark:border-slate-700 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
+                                        className="!h-auto items-start justify-between gap-3 rounded-xl border border-slate-200 p-4 text-left hover:border-primary-300 hover:bg-primary-50/50 dark:border-slate-700 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
                                     >
                                         <div>
                                             <p className="font-medium text-slate-800 dark:text-slate-200">
@@ -570,7 +577,7 @@ export default function Show({
                                         <span className="inline-flex rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white">
                                             Tambah
                                         </span>
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         ) : (
@@ -585,6 +592,18 @@ export default function Show({
                     )}
                 </div>
             </Modal>
+
+            <ConfirmDialog
+                open={confirmingFinalize}
+                onClose={() => setConfirmingFinalize(false)}
+                onConfirm={() => {
+                    setConfirmingFinalize(false);
+                    finalize();
+                }}
+                title="Finalize Stock Opname"
+                description={`Finalize sesi ${stockOpname.code}? Stok akan disesuaikan.`}
+                confirmLabel="Finalize"
+            />
         </>
     );
 }

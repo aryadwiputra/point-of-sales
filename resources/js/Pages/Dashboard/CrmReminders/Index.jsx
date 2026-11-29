@@ -1,9 +1,9 @@
-import React from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Pagination from "@/Components/Dashboard/Pagination";
-import Table from "@/Components/Dashboard/Table";
+import Pagination from "@/Components/App/Pagination";
+import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
+import Field from "@/Components/UI/Field";
 import { IconBellRinging, IconBrandWhatsapp } from "@tabler/icons-react";
 
 export default function Index({ campaigns, filters }) {
@@ -24,30 +24,34 @@ export default function Index({ campaigns, filters }) {
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-2">
-                        <Select
-                            value={filters.type || ""}
-                            onChange={(event) => handleFilterChange("type", event.target.value)}
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Tipe</option>
-                            <option value="promo_broadcast">Promo Broadcast</option>
-                            <option value="invoice_share">Invoice Share</option>
-                            <option value="due_date_reminder">Due Date Reminder</option>
-                            <option value="repeat_order_reminder">Repeat Order Reminder</option>
-                        </Select>
-                        <Select
-                            value={filters.status || ""}
-                            onChange={(event) => handleFilterChange("status", event.target.value)}
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="draft">Draft</option>
-                            <option value="ready">Ready</option>
-                            <option value="processed">Processed</option>
-                            <option value="cancelled">Cancelled</option>
-                        </Select>
+                        <Field label="Tipe">
+                            <Select
+                                value={filters.type || ""}
+                                onChange={(event) => handleFilterChange("type", event.target.value)}
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Tipe</option>
+                                <option value="promo_broadcast">Promo Broadcast</option>
+                                <option value="invoice_share">Invoice Share</option>
+                                <option value="due_date_reminder">Due Date Reminder</option>
+                                <option value="repeat_order_reminder">Repeat Order Reminder</option>
+                            </Select>
+                        </Field>
+                        <Field label="Status">
+                            <Select
+                                value={filters.status || ""}
+                                onChange={(event) => handleFilterChange("status", event.target.value)}
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="draft">Draft</option>
+                                <option value="ready">Ready</option>
+                                <option value="processed">Processed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 

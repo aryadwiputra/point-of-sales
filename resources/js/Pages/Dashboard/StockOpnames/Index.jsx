@@ -1,16 +1,19 @@
-import React from "react";
+
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCirclePlus,
     IconClipboardCheck,
     IconEye,
-    IconSearch,
 } from "@tabler/icons-react";
 
 function formatDateTime(value) {
@@ -54,73 +57,74 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                     </p>
                 </div>
                 {canCreateStockOpnames && (
-                    <Button
-                        type="link"
+                    <Link
                         href={route("stock-opnames.create")}
-                        icon={<IconCirclePlus size={18} strokeWidth={1.5} />}
-                        className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                        label="Buat Sesi Opname"
-                    />
+                        className={buttonStyles()}
+                    >
+                        <IconCirclePlus size={18} strokeWidth={1.5} />
+                        Buat Sesi Opname
+                    </Link>
                 )}
             </div>
 
-            <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
-                <div className="relative">
-                    <input
-                        type="text"
-                        value={filters.search || ""}
-                        onChange={(event) =>
-                            handleFilterChange("search", event.target.value)
-                        }
-                        placeholder="Cari kode sesi..."
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    />
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                        <IconSearch size={18} />
-                    </div>
-                </div>
-
-                <Select
-                    value={filters.status || ""}
+            <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
+                <SearchInput
+                    value={filters.search || ""}
                     onChange={(event) =>
-                        handleFilterChange("status", event.target.value)
+                        handleFilterChange("search", event.target.value)
                     }
-                    className="h-11"
-                >
-                    <option value="">Semua Status</option>
-                    <option value="draft">Draft</option>
-                    <option value="finalized">Finalized</option>
-                </Select>
+                    label="Cari kode sesi"
+                    placeholder="Cari kode sesi..."
+                    inputClassName="h-11"
+                />
 
-                <Select
-                    value={filters.warehouse_id || ""}
-                    onChange={(event) => handleFilterChange("warehouse_id", event.target.value)}
-                    className="h-11"
-                >
-                    <option value="">Semua Gudang</option>
-                    {warehouses.map((w) => (
-                        <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
-                    ))}
-                </Select>
+                <Field label="Status">
+                    <Select
+                        value={filters.status || ""}
+                        onChange={(event) =>
+                            handleFilterChange("status", event.target.value)
+                        }
+                        className="h-11"
+                    >
+                        <option value="">Semua Status</option>
+                        <option value="draft">Draft</option>
+                        <option value="finalized">Finalized</option>
+                    </Select>
+                </Field>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <input
-                        type="date"
+                <Field label="Gudang">
+                    <Select
+                        value={filters.warehouse_id || ""}
+                        onChange={(event) => handleFilterChange("warehouse_id", event.target.value)}
+                        className="h-11"
+                    >
+                        <option value="">Semua Gudang</option>
+                        {warehouses.map((w) => (
+                            <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
+                        ))}
+                    </Select>
+                </Field>
+
+                <Field label="Dari Tanggal">
+                    <DateInput
+                        
                         value={filters.date_from || ""}
                         onChange={(event) =>
                             handleFilterChange("date_from", event.target.value)
                         }
-                        className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        className="h-11"
                     />
-                    <input
-                        type="date"
+                </Field>
+                <Field label="Sampai Tanggal">
+                    <DateInput
+                        
                         value={filters.date_to || ""}
                         onChange={(event) =>
                             handleFilterChange("date_to", event.target.value)
                         }
-                        className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        className="h-11"
                     />
-                </div>
+                </Field>
             </div>
 
             <Table.Card title="Daftar Sesi Stock Opname">
@@ -175,6 +179,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                                     <Table.Td className="text-center">
                                         <Link
                                             href={route("stock-opnames.show", stockOpname.id)}
+                                            aria-label={`Lihat ${stockOpname.code}`}
                                             className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                         >
                                             <IconEye size={18} />

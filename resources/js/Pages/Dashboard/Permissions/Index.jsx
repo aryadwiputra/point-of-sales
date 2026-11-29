@@ -1,12 +1,18 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
 import { IconDatabaseOff, IconKey, IconShield } from "@tabler/icons-react";
-import Search from "@/Components/Dashboard/Search";
-import Pagination from "@/Components/Dashboard/Pagination";
+import SearchInput from "@/Components/UI/SearchInput";
+import Pagination from "@/Components/App/Pagination";
 
 export default function Index() {
     const { permissions } = usePage().props;
+    const [search, setSearch] = useState("");
+
+    const submitSearch = (event) => {
+        event.preventDefault();
+        router.get(route("permissions.index"), { search });
+    };
 
     return (
         <>
@@ -16,10 +22,7 @@ export default function Index() {
             <div className="mb-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconKey size={28} className="text-primary-500" />
-                            Hak Akses
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Hak Akses</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {permissions.total || permissions.data?.length || 0}{" "}
                             hak akses terdaftar
@@ -29,12 +32,14 @@ export default function Index() {
             </div>
 
             {/* Search */}
-            <div className="mb-4 w-full sm:w-80">
-                <Search
-                    url={route("permissions.index")}
+            <form onSubmit={submitSearch} className="mb-4 w-full sm:w-80">
+                <SearchInput
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    label="Cari hak akses"
                     placeholder="Cari hak akses..."
                 />
-            </div>
+            </form>
 
             {/* Permissions Grid */}
             {permissions.data.length > 0 ? (

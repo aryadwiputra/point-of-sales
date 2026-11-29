@@ -17,7 +17,8 @@ import {
     IconArrowsMinimize,
     IconQuestionMark,
 } from "@tabler/icons-react";
-import Notification from "@/Components/Dashboard/Notification";
+import Notification from "@/Components/App/Notification";
+import { IconButton } from "@/Components/UI/Button";
 import { BrandMark } from "@/Components/Brand/Logo";
 import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
@@ -100,9 +101,11 @@ export default function POSLayout({ children }) {
                 {/* Left Section - Logo & Time */}
                 <div className="flex items-center gap-4 lg:gap-6">
                     {/* Mobile Menu Toggle */}
-                    <button
+                    <IconButton
+                        label={showMobileMenu ? "Tutup menu" : "Buka menu"}
+                        variant="ghost"
                         onClick={() => setShowMobileMenu(!showMobileMenu)}
-                        className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="lg:hidden min-w-touch min-h-touch"
                     >
                         {showMobileMenu ? (
                             <IconX
@@ -115,7 +118,7 @@ export default function POSLayout({ children }) {
                                 className="text-slate-600 dark:text-slate-400"
                             />
                         )}
-                    </button>
+                    </IconButton>
 
                     {/* Logo */}
                     <Link href={route("dashboard")} className="flex items-center gap-2.5">
@@ -173,40 +176,43 @@ export default function POSLayout({ children }) {
                     </span>
 
                     {/* Tour Guide */}
-                    <button
+                    <IconButton
+                        label={i18n.t("tour.button")}
+                        variant="ghost"
                         onClick={startTour}
                         disabled={tourActive}
-                        className="p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-w-touch min-h-touch flex items-center justify-center disabled:opacity-50"
-                        title={i18n.t("tour.button")}
+                        className="min-w-touch min-h-touch"
                     >
                         <IconQuestionMark size={20} className="text-slate-500" />
-                    </button>
+                    </IconButton>
 
                     {/* Fullscreen Toggle */}
-                    <button
+                    <IconButton
+                        label={isFullscreen ? "Keluar Fullscreen" : "Fullscreen"}
+                        variant="ghost"
                         onClick={toggleFullscreen}
-                        className="p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-w-touch min-h-touch flex items-center justify-center"
-                        title={isFullscreen ? "Keluar Fullscreen" : "Fullscreen"}
+                        className="min-w-touch min-h-touch"
                     >
                         {isFullscreen ? (
                             <IconArrowsMinimize size={20} className="text-slate-500" />
                         ) : (
                             <IconArrowsMaximize size={20} className="text-slate-500" />
                         )}
-                    </button>
+                    </IconButton>
 
                     {/* Theme Toggle */}
-                    <button
+                    <IconButton
+                        label={darkMode ? "Light Mode" : "Dark Mode"}
+                        variant="ghost"
                         onClick={themeSwitcher}
-                        className="p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-w-touch min-h-touch flex items-center justify-center"
-                        title={darkMode ? "Light Mode" : "Dark Mode"}
+                        className="min-w-touch min-h-touch"
                     >
                         {darkMode ? (
                             <IconSun size={20} className="text-amber-500" />
                         ) : (
                             <IconMoon size={20} className="text-slate-500" />
                         )}
-                    </button>
+                    </IconButton>
 
                     {/* Notifications (mobile) */}
                     <div className="flex md:hidden">

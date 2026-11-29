@@ -3,13 +3,15 @@ import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconHistory,
-    IconSearch,
-    IconCalendar,
     IconAlertCircle,
     IconChartBar,
     IconUsers,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Pagination from "@/Components/App/Pagination";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
 
 const formatCurrency = (value = 0) =>
@@ -89,41 +91,32 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
             <div className="space-y-6">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconHistory size={26} className="text-primary-500" />
-                            Nota Barang (Piutang)
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Nota Barang (Piutang)</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             Pantau piutang pelanggan dan pembayaran parsialnya.
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
-                            <button
+                            <Button
+                                variant={activeTab === "list" ? "secondary" : "ghost"}
+                                size="sm"
                                 onClick={() => setActiveTab("list")}
-                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                                    activeTab === "list"
-                                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                                }`}
                             >
                                 Daftar
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                variant={activeTab === "aging" ? "secondary" : "ghost"}
+                                size="sm"
                                 onClick={() => setActiveTab("aging")}
-                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 ${
-                                    activeTab === "aging"
-                                        ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                                }`}
                             >
                                 <IconChartBar size={16} />
                                 Aging
-                            </button>
+                            </Button>
                         </div>
                         <Link
                             href={route("transactions.index")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors"
+                            className={buttonStyles({ variant: "primary" })}
                         >
                             Buat Dari POS
                         </Link>
@@ -233,21 +226,17 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                             onSubmit={applyFilter}
                             className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
                         >
-                            <div className="relative w-full">
-                                <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
+                            <Field label="Pencarian">
+                                <SearchInput
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari invoice / nomor nota"
-                                    className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                                 />
-                            </div>
-                            <div className="relative w-full">
-                                <IconCalendar size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            </Field>
+                            <Field label="Status">
                                 <Select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full h-11 pl-10"
                                 >
                                     <option value="">Semua Status</option>
                                     <option value="unpaid">Belum Lunas</option>
@@ -255,13 +244,10 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                                     <option value="paid">Lunas</option>
                                     <option value="overdue">Jatuh Tempo</option>
                                 </Select>
-                            </div>
-                            <button
-                                type="submit"
-                                className="w-full sm:w-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold"
-                            >
+                            </Field>
+                            <Button type="submit" fullWidth>
                                 Terapkan
-                            </button>
+                            </Button>
                         </form>
 
                         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
@@ -315,26 +301,7 @@ export default function ReceivablesIndex({ receivables, filters = {} }) {
                             </div>
                         </div>
 
-                        <div className="flex justify-between items-center text-sm text-slate-500">
-                            <div>
-                                Menampilkan {rows.length} dari {receivables?.total || 0} data
-                            </div>
-                            <div className="flex gap-2">
-                                {receivables?.links?.map((link, idx) => (
-                                    <button
-                                        key={idx}
-                                        disabled={!link.url}
-                                        onClick={() => link.url && router.visit(link.url)}
-                                        className={`px-3 py-1.5 rounded-lg text-sm ${
-                                            link.active
-                                                ? "bg-primary-500 text-white"
-                                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-                                        }`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                ))}
-                            </div>
-                        </div>
+                        <Pagination links={receivables?.links} />
                     </>
                 )}
             </div>

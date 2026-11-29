@@ -1,14 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { post } from "@/Services/http";
 import {
     IconCrown,
     IconUserPlus,
-    IconX,
-    IconLoader2,
     IconCheck,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 
 /**
  * AddCustomerModal - Modal to add new customer from transaction page
@@ -104,204 +108,119 @@ export default function AddCustomerModal({
         onClose();
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-                {/* Header */}
-                <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-white">
-                        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                            <IconUserPlus size={20} />
+        <Modal
+            open={isOpen}
+            onClose={handleClose}
+            title="Tambah Pelanggan"
+            description="Daftarkan pelanggan baru atau aktifkan sebagai member"
+            size="md"
+        >
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <Field label="Nama Pelanggan" error={errors.name} required>
+                    <Input
+                        type="text"
+                        name="name"
+                        value={form.name}
+                        onChange={handleChange}
+                        placeholder="Masukkan nama lengkap"
+                        autoFocus
+                    />
+                </Field>
+
+                <Field label="No. Telepon" error={errors.no_telp} required>
+                    <Input
+                        type="tel"
+                        name="no_telp"
+                        value={form.no_telp}
+                        onChange={handleChange}
+                        placeholder="Contoh: 08123456789"
+                    />
+                </Field>
+
+                <Field label="Alamat" error={errors.address} required>
+                    <Textarea
+                        name="address"
+                        value={form.address}
+                        onChange={handleChange}
+                        placeholder="Masukkan alamat lengkap"
+                        rows={3}
+                    />
+                </Field>
+
+                <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                            <div className="mt-0.5 rounded-xl bg-white/80 p-2 text-primary-600 dark:bg-slate-900/70 dark:text-primary-300">
+                                <IconCrown size={18} />
+                            </div>
+                            <div>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                    Registrasi Member
+                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    Aktifkan jika pelanggan perlu langsung menerima benefit harga dan poin member.
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 className="font-semibold text-lg">
-                                Tambah Pelanggan
-                            </h3>
-                            <p className="text-sm text-white/80">
-                                Daftarkan pelanggan baru atau aktifkan sebagai member
-                            </p>
-                        </div>
+                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                            <Checkbox
+                                checked={form.is_loyalty_member}
+                                onChange={(event) =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        is_loyalty_member:
+                                            event.target.checked,
+                                    }))
+                                }
+                            />
+                            Member
+                        </label>
                     </div>
-                    <button
-                        onClick={handleClose}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                    >
-                        <IconX size={18} />
-                    </button>
+
+                    {form.is_loyalty_member ? (
+                        <Field label="Tier Awal" className="mt-4">
+                            <Select
+                                value={form.loyalty_tier}
+                                onChange={(event) =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        loyalty_tier: event.target.value,
+                                    }))
+                                }
+                            >
+                                {tierOptions.map((tier) => (
+                                    <option
+                                        key={tier.value}
+                                        value={tier.value}
+                                    >
+                                        {tier.label}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
+                    ) : null}
                 </div>
 
-                {/* Form */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    {/* Name */}
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Nama Pelanggan{" "}
-                            <span className="text-danger-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="name"
-                            value={form.name}
-                            onChange={handleChange}
-                            placeholder="Masukkan nama lengkap"
-                            className={`w-full h-11 px-4 rounded-xl border ${
-                                errors.name
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
-                            autoFocus
-                        />
-                        {errors.name && (
-                            <p className="mt-1 text-xs text-danger-500">
-                                {errors.name}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Phone */}
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            No. Telepon{" "}
-                            <span className="text-danger-500">*</span>
-                        </label>
-                        <input
-                            type="tel"
-                            name="no_telp"
-                            value={form.no_telp}
-                            onChange={handleChange}
-                            placeholder="Contoh: 08123456789"
-                            className={`w-full h-11 px-4 rounded-xl border ${
-                                errors.no_telp
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all`}
-                        />
-                        {errors.no_telp && (
-                            <p className="mt-1 text-xs text-danger-500">
-                                {errors.no_telp}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Address */}
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                            Alamat <span className="text-danger-500">*</span>
-                        </label>
-                        <textarea
-                            name="address"
-                            value={form.address}
-                            onChange={handleChange}
-                            placeholder="Masukkan alamat lengkap"
-                            rows={3}
-                            className={`w-full px-4 py-3 rounded-xl border ${
-                                errors.address
-                                    ? "border-danger-500 focus:ring-danger-500/20"
-                                    : "border-slate-200 dark:border-slate-700 focus:ring-primary-500/20"
-                            } bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-4 focus:border-primary-500 transition-all resize-none`}
-                        />
-                        {errors.address && (
-                            <p className="mt-1 text-xs text-danger-500">
-                                {errors.address}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex items-start gap-3">
-                                <div className="mt-0.5 rounded-xl bg-white/80 p-2 text-primary-600 dark:bg-slate-900/70 dark:text-primary-300">
-                                    <IconCrown size={18} />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                        Registrasi Member
-                                    </p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Aktifkan jika pelanggan perlu langsung menerima benefit harga dan poin member.
-                                    </p>
-                                </div>
-                            </div>
-                            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                <input
-                                    type="checkbox"
-                                    checked={form.is_loyalty_member}
-                                    onChange={(event) =>
-                                        setForm((prev) => ({
-                                            ...prev,
-                                            is_loyalty_member:
-                                                event.target.checked,
-                                        }))
-                                    }
-                                    className="h-4 w-4 rounded border-slate-300 text-primary-500"
-                                />
-                                Member
-                            </label>
-                        </div>
-
-                        {form.is_loyalty_member ? (
-                            <div className="mt-4">
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    Tier Awal
-                                </label>
-                                <Select
-                                    value={form.loyalty_tier}
-                                    onChange={(event) =>
-                                        setForm((prev) => ({
-                                            ...prev,
-                                            loyalty_tier: event.target.value,
-                                        }))
-                                    }
-                                    className="h-11 w-full"
-                                >
-                                    {tierOptions.map((tier) => (
-                                        <option
-                                            key={tier.value}
-                                            value={tier.value}
-                                        >
-                                            {tier.label}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </div>
-                        ) : null}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex gap-3 pt-2">
-                        <button
-                            type="button"
-                            onClick={handleClose}
-                            className="flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                        >
-                            Batal
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="flex-1 h-11 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <IconLoader2
-                                        size={18}
-                                        className="animate-spin"
-                                    />
-                                    Menyimpan...
-                                </>
-                            ) : (
-                                <>
-                                    <IconCheck size={18} />
-                                    Simpan
-                                </>
-                            )}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div className="flex gap-3 pt-2">
+                    <Button
+                        variant="secondary"
+                        fullWidth
+                        onClick={handleClose}
+                    >
+                        Batal
+                    </Button>
+                    <Button
+                        type="submit"
+                        fullWidth
+                        loading={isSubmitting}
+                    >
+                        <IconCheck size={18} />
+                        Simpan
+                    </Button>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
@@ -310,16 +229,14 @@ export default function AddCustomerModal({
  */
 export function AddCustomerButton({ onClick, className = "" }) {
     return (
-        <button
-            type="button"
+        <Button
+            variant="secondary"
             onClick={onClick}
-            className={`h-12 px-4 rounded-xl border-2 border-dashed border-primary-300 dark:border-primary-700
-                text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/30
-                font-medium flex items-center gap-2 transition-colors ${className}`}
+            className={`border-2 border-dashed border-primary-300 text-primary-600 hover:bg-primary-50 dark:border-primary-700 dark:text-primary-400 dark:hover:bg-primary-950/30 ${className}`}
             title="Tambah pelanggan baru"
         >
             <IconUserPlus size={18} />
             <span className="hidden sm:inline">Tambah</span>
-        </button>
+        </Button>
     );
 }

@@ -3,7 +3,7 @@ import { Head, Link } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef } from "react";
 import { loadChart } from "@/Utils/charts";
-import SetupChecklist from "@/Components/Dashboard/SetupChecklist";
+import SetupChecklist from "@/Components/App/SetupChecklist";
 import {
     IconBox,
     IconCategory,

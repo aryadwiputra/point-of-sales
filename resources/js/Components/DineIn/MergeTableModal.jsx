@@ -1,7 +1,6 @@
-import React from "react";
 import { router } from "@inertiajs/react";
-import Modal from "@/Components/Dashboard/Modal";
-import Button from "@/Components/Dashboard/Button";
+import Modal from "@/Components/UI/Modal";
+import Button from "@/Components/UI/Button";
 
 export default function MergeTableModal({ show, session, sessions, onClose }) {
     const targets = (sessions ?? []).filter(
@@ -18,21 +17,22 @@ export default function MergeTableModal({ show, session, sessions, onClose }) {
     };
 
     return (
-        <Modal show={show} onClose={onClose} title="Gabung Meja" maxWidth="md">
+        <Modal open={show} onClose={onClose} title="Gabung Meja" size="md">
             <div className="space-y-2">
                 {targets.length === 0 && (
                     <p className="text-sm text-slate-500">Tidak ada meja terisi lain yang bisa digabung.</p>
                 )}
                 {targets.map((target) => (
-                    <button
+                    <Button
                         key={target.id}
-                        type="button"
+                        variant="secondary"
+                        fullWidth
                         onClick={() => merge(target)}
-                        className="flex w-full items-center justify-between rounded-xl border border-slate-200 p-3 text-left dark:border-slate-700"
+                        className="!h-auto justify-between p-3 text-left"
                     >
                         <span className="text-sm font-medium">{target.table?.name ?? `Sesi ${target.id}`}</span>
                         <span className="text-xs text-slate-500">{target.bills?.length ?? 0} bill</span>
-                    </button>
+                    </Button>
                 ))}
             </div>
         </Modal>

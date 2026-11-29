@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from "react";
-import { Head, router, Link, usePage } from "@inertiajs/react";
+import { useEffect, useState } from "react";
+import { Head, router, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import Pagination from "@/Components/App/Pagination";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 import { useAuthorization } from "@/Utils/authorization";
+import { formatCurrency } from "@/Utils/format";
 import {
     IconDatabaseOff,
     IconSearch,
-    IconHistory,
-    IconCalendar,
     IconReceipt,
     IconPrinter,
     IconFilter,
@@ -28,13 +29,6 @@ const defaultFilters = {
     end_date: "",
     warehouse_id: "",
 };
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
 
 const History = ({ transactions, filters, warehouses = [] }) => {
     const { can } = useAuthorization();
@@ -102,35 +96,30 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconHistory
-                                size={28}
-                                className="text-primary-500"
-                            />
-                            Riwayat Transaksi
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Riwayat Transaksi</h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {transactions?.total || 0} transaksi tercatat
                         </p>
                     </div>
                     <div className="flex gap-2">
-                        <button
+                        <Button
+                            variant="secondary"
                             onClick={() => setShowFilters(!showFilters)}
-                            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+                            className={
                                 showFilters || hasActiveFilters
-                                    ? "bg-primary-50 border-primary-200 text-primary-700 dark:bg-primary-950/50 dark:border-primary-800 dark:text-primary-400"
-                                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                            }`}
+                                    ? "border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-800 dark:bg-primary-950/50 dark:text-primary-400"
+                                    : ""
+                            }
                         >
                             <IconFilter size={18} />
                             <span>Filter</span>
                             {hasActiveFilters && (
                                 <span className="w-2 h-2 rounded-full bg-primary-500"></span>
                             )}
-                        </button>
+                        </Button>
                         <Link
                             href={route("transactions.index")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors shadow-lg shadow-primary-500/30"
+                            className={buttonStyles({ className: "shadow-lg shadow-primary-500/30" })}
                         >
                             <IconReceipt size={18} />
                             <span>Transaksi Baru</span>
@@ -143,11 +132,8 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Nomor Invoice
-                                    </label>
-                                    <input
+                                <Field label="Nomor Invoice">
+                                    <Input
                                         type="text"
                                         placeholder="TRX-..."
                                         value={filterData.invoice}
@@ -157,15 +143,11 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Tanggal Mulai
-                                    </label>
-                                    <input
-                                        type="date"
+                                </Field>
+                                <Field label="Tanggal Mulai">
+                                    <DateInput
                                         value={filterData.start_date}
                                         onChange={(e) =>
                                             handleChange(
@@ -173,15 +155,11 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Tanggal Akhir
-                                    </label>
-                                    <input
-                                        type="date"
+                                </Field>
+                                <Field label="Tanggal Akhir">
+                                    <DateInput
                                         value={filterData.end_date}
                                         onChange={(e) =>
                                             handleChange(
@@ -189,40 +167,34 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                                 e.target.value
                                             )
                                         }
-                                        className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                                        className="h-11"
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Gudang / Cabang
-                                    </label>
+                                </Field>
+                                <Field label="Gudang / Cabang">
                                     <Select
                                         value={filterData.warehouse_id}
                                         onChange={(e) => handleChange("warehouse_id", e.target.value)}
-                                        className="w-full h-11"
+                                        className="h-11"
                                     >
                                         <option value="">Semua Gudang</option>
                                         {warehouses.map((w) => (
                                             <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                                         ))}
                                     </Select>
-                                </div>
+                                </Field>
                                 <div className="flex items-end gap-2">
-                                    <button
-                                        type="submit"
-                                        className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors"
-                                    >
+                                    <Button type="submit" className="flex-1">
                                         <IconSearch size={18} />
                                         <span>Cari</span>
-                                    </button>
+                                    </Button>
                                     {hasActiveFilters && (
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label="Reset filter"
+                                            variant="secondary"
                                             onClick={resetFilters}
-                                            className="h-11 px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                         >
                                             <IconX size={18} />
-                                        </button>
+                                        </IconButton>
                                     )}
                                 </div>
                             </div>
@@ -324,17 +296,20 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                                 ) : transaction.payment_status ===
                                                       "pending" &&
                                                   canConfirmPayment ? (
-                                                    <button
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
                                                         onClick={() =>
                                                             setConfirmModal({
                                                                 open: true,
                                                                 transaction,
                                                             })
                                                         }
-                                                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400 rounded-full hover:bg-warning-200 dark:hover:bg-warning-900/50 transition-colors"
+                                                        className="h-auto gap-1 rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400 dark:hover:bg-warning-900/50"
                                                     >
                                                         Pending - Konfirmasi
-                                                    </button>
+                                                    </Button>
                                                 ) : (
                                                     <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-danger-100 dark:bg-danger-900/30 text-danger-700 dark:text-danger-400 rounded-full">
                                                         {transaction.payment_status ??
@@ -450,17 +425,20 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                                 ) : transaction.payment_status ===
                                                       "pending" &&
                                                   canConfirmPayment ? (
-                                                    <button
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
                                                         onClick={() =>
                                                             setConfirmModal({
                                                                 open: true,
                                                                 transaction,
                                                             })
                                                         }
-                                                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400 rounded-full"
+                                                        className="h-auto gap-1 rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400"
                                                     >
                                                         Pending
-                                                    </button>
+                                                    </Button>
                                                 ) : (
                                                     <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-danger-100 dark:bg-danger-900/30 text-danger-700 dark:text-danger-400 rounded-full">
                                                         {transaction.payment_status ??
@@ -624,7 +602,9 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                     size="md"
                     footer={
                         <div className="flex w-full gap-3">
-                            <button
+                            <Button
+                                variant="secondary"
+                                className="flex-1"
                                 onClick={() =>
                                     setConfirmModal({
                                         open: false,
@@ -632,11 +612,12 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                     })
                                 }
                                 disabled={isConfirming}
-                                className="flex-1 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
                             >
                                 Batal
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                className="flex-1 bg-success-500 hover:bg-success-600"
+                                loading={isConfirming}
                                 onClick={() => {
                                     setIsConfirming(true);
                                     router.patch(
@@ -659,39 +640,16 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                         }
                                     );
                                 }}
-                                disabled={isConfirming}
-                                className="flex-1 px-4 py-3 rounded-xl bg-success-500 hover:bg-success-600 text-white font-medium transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 {isConfirming ? (
-                                    <>
-                                        <svg
-                                            className="animate-spin h-4 w-4"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <circle
-                                                className="opacity-25"
-                                                cx="12"
-                                                cy="12"
-                                                r="10"
-                                                stroke="currentColor"
-                                                strokeWidth="4"
-                                                fill="none"
-                                            />
-                                            <path
-                                                className="opacity-75"
-                                                fill="currentColor"
-                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                            />
-                                        </svg>
-                                        Memproses...
-                                    </>
+                                    "Memproses..."
                                 ) : (
                                     <>
                                         <IconCheck size={18} />
                                         Konfirmasi Lunas
                                     </>
                                 )}
-                            </button>
+                            </Button>
                         </div>
                     }
                 >

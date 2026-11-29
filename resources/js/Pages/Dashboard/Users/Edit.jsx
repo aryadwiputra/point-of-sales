@@ -1,17 +1,19 @@
-import React from "react";
+import { useState } from "react";
 import { Head, usePage, useForm, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
-    IconUserEdit,
     IconDeviceFloppy,
     IconArrowLeft,
     IconShield,
 } from "@tabler/icons-react";
-import Input from "@/Components/Dashboard/Input";
-import Checkbox from "@/Components/Dashboard/Checkbox";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Fieldset from "@/Components/UI/Fieldset";
+import Input from "@/Components/UI/Input";
+import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import toast from "react-hot-toast";
-import { useState } from "react";
 
 export default function Edit() {
     const { roles, user, outlets = [] } = usePage().props;
@@ -25,7 +27,9 @@ export default function Edit() {
         avatar: null,
         _method: "PUT",
         outlet_ids: user.outlets?.map((outlet) => outlet.id) ?? [],
-        default_outlet_id: user.outlets?.find((outlet) => outlet.pivot?.is_default)?.id ?? null,
+        default_outlet_id:
+            user.outlets?.find((outlet) => outlet.pivot?.is_default)?.id ??
+            null,
     });
 
     const [avatarPreview, setAvatarPreview] = useState(user.avatar || null);
@@ -60,10 +64,7 @@ export default function Edit() {
                     <IconArrowLeft size={16} />
                     Kembali ke Pengguna
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconUserEdit size={28} className="text-primary-500" />
-                    Edit Pengguna
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Pengguna</h1>
                 <p className="text-sm text-slate-500 mt-1">
                     {user.name} • {user.email}
                 </p>
@@ -71,130 +72,182 @@ export default function Edit() {
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
-                    {/* Account Info */}
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
                             Informasi Akun
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="md:col-span-2">
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                    Avatar
-                                </label>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-600 font-semibold">
-                                        {avatarPreview ? (
-                                            <img
-                                                src={avatarPreview}
-                                                alt="Preview"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <span>
-                                                {user.name
-                                                    ? user.name
-                                                          .charAt(0)
-                                                          .toUpperCase()
-                                                    : "?"}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <Input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) => {
-                                            const file = e.target.files[0];
-                                            if (file) {
-                                                setData("avatar", file);
-                                                setAvatarPreview(
-                                                    URL.createObjectURL(file)
-                                                );
-                                            }
-                                        }}
-                                        errors={errors.avatar}
-                                    />
+                            <div className="md:col-span-2 flex items-center gap-3">
+                                <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-600 font-semibold shrink-0">
+                                    {avatarPreview ? (
+                                        <img
+                                            src={avatarPreview}
+                                            alt="Preview"
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <span>
+                                            {user.name
+                                                ? user.name
+                                                      .charAt(0)
+                                                      .toUpperCase()
+                                                : "?"}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex-1">
+                                    <Field label="Avatar" error={errors.avatar}>
+                                        <Input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => {
+                                                const file = e.target.files[0];
+                                                if (file) {
+                                                    setData("avatar", file);
+                                                    setAvatarPreview(
+                                                        URL.createObjectURL(file)
+                                                    );
+                                                }
+                                            }}
+                                        />
+                                    </Field>
                                 </div>
                             </div>
-                            <Input
-                                type="text"
-                                label="Nama Lengkap"
-                                placeholder="Nama pengguna"
-                                value={data.name}
-                                onChange={(e) =>
-                                    setData("name", e.target.value)
-                                }
-                                errors={errors.name}
-                            />
-                            <Input
-                                type="email"
-                                label="Email"
-                                value={data.email}
-                                onChange={(e) =>
-                                    setData("email", e.target.value)
-                                }
-                                errors={errors.email}
-                                disabled
-                                className="opacity-60"
-                            />
-                            <Input
-                                type="password"
+                            <Field label="Nama Lengkap" error={errors.name}>
+                                <Input
+                                    type="text"
+                                    placeholder="Nama pengguna"
+                                    value={data.name}
+                                    onChange={(e) =>
+                                        setData("name", e.target.value)
+                                    }
+                                />
+                            </Field>
+                            <Field label="Email" error={errors.email}>
+                                <Input
+                                    type="email"
+                                    value={data.email}
+                                    onChange={(e) =>
+                                        setData("email", e.target.value)
+                                    }
+                                    disabled
+                                    className="opacity-60"
+                                />
+                            </Field>
+                            <Field
                                 label="Kata Sandi Baru"
-                                placeholder="Kosongkan jika tidak diubah"
-                                value={data.password}
-                                onChange={(e) =>
-                                    setData("password", e.target.value)
-                                }
-                                errors={errors.password}
-                            />
-                            <Input
-                                type="password"
+                                error={errors.password}
+                            >
+                                <Input
+                                    type="password"
+                                    placeholder="Kosongkan jika tidak diubah"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData("password", e.target.value)
+                                    }
+                                />
+                            </Field>
+                            <Field
                                 label="Konfirmasi Kata Sandi"
-                                placeholder="Ulangi kata sandi baru"
-                                value={data.password_confirmation}
-                                onChange={(e) =>
-                                    setData(
-                                        "password_confirmation",
-                                        e.target.value
-                                    )
-                                }
-                                errors={errors.password_confirmation}
-                            />
+                                error={errors.password_confirmation}
+                            >
+                                <Input
+                                    type="password"
+                                    placeholder="Ulangi kata sandi baru"
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData(
+                                            "password_confirmation",
+                                            e.target.value
+                                        )
+                                    }
+                                />
+                            </Field>
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <h3 className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-300">Outlet yang Diizinkan</h3>
+                    <Fieldset
+                        legend="Outlet yang Diizinkan"
+                        className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div className="space-y-3">
                             {outlets.map((outlet) => (
-                                <label key={outlet.id} className="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-                                    <input type="checkbox" checked={data.outlet_ids.includes(outlet.id)} onChange={(event) => setData("outlet_ids", event.target.checked ? [...data.outlet_ids, outlet.id] : data.outlet_ids.filter((id) => id !== outlet.id))} />
+                                <Label
+                                    key={outlet.id}
+                                    htmlFor={`outlet-${outlet.id}`}
+                                    className="!flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300"
+                                >
+                                    <Checkbox
+                                        id={`outlet-${outlet.id}`}
+                                        checked={data.outlet_ids.includes(
+                                            outlet.id
+                                        )}
+                                        onChange={(event) =>
+                                            setData(
+                                                "outlet_ids",
+                                                event.target.checked
+                                                    ? [
+                                                          ...data.outlet_ids,
+                                                          outlet.id,
+                                                      ]
+                                                    : data.outlet_ids.filter(
+                                                          (id) => id !== outlet.id
+                                                      )
+                                            )
+                                        }
+                                    />
                                     {outlet.name} ({outlet.code})
-                                </label>
+                                </Label>
                             ))}
                         </div>
-                        <Select className="mt-4 h-10" value={data.default_outlet_id ?? ""} onChange={(event) => setData("default_outlet_id", event.target.value ? Number(event.target.value) : null)}>
-                            <option value="">Outlet default (opsional)</option>
-                            {outlets.map((outlet) => <option key={outlet.id} value={outlet.id}>{outlet.name}</option>)}
-                        </Select>
-                    </div>
+                        <Field label="Outlet Default" className="mt-4">
+                            <Select
+                                id="default_outlet_id"
+                                value={data.default_outlet_id ?? ""}
+                                onChange={(event) =>
+                                    setData(
+                                        "default_outlet_id",
+                                        event.target.value
+                                            ? Number(event.target.value)
+                                            : null
+                                    )
+                                }
+                            >
+                                <option value="">
+                                    Outlet default (opsional)
+                                </option>
+                                {outlets.map((outlet) => (
+                                    <option key={outlet.id} value={outlet.id}>
+                                        {outlet.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
+                    </Fieldset>
 
-                    {/* Roles */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
-                            <IconShield size={16} />
-                            Akses Group
-                        </h3>
+                    <Fieldset
+                        legend={
+                            <span className="flex items-center gap-2">
+                                <IconShield size={16} aria-hidden="true" />
+                                Akses Group
+                            </span>
+                        }
+                        error={errors.selectedRoles}
+                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6"
+                    >
                         <div className="flex flex-wrap gap-4">
                             {roles.map((role, i) => (
-                                <label
+                                <Label
                                     key={i}
-                                    className={`flex items-center gap-2.5 px-4 py-3 rounded-xl border cursor-pointer transition-all ${
+                                    htmlFor={`role-${i}`}
+                                    className={`!flex items-center gap-2.5 px-4 py-3 rounded-xl border cursor-pointer transition-all ${
                                         data.selectedRoles.includes(role.name)
                                             ? "border-primary-500 bg-primary-50 dark:bg-primary-950/50"
                                             : "border-slate-200 dark:border-slate-700 hover:border-primary-300"
                                     }`}
                                 >
                                     <Checkbox
+                                        id={`role-${i}`}
                                         value={role.name}
                                         onChange={setSelectedRoles}
                                         checked={data.selectedRoles.includes(
@@ -204,32 +257,26 @@ export default function Edit() {
                                     <span className="text-sm font-medium text-slate-700 dark:text-slate-300 capitalize">
                                         {role.name}
                                     </span>
-                                </label>
+                                </Label>
                             ))}
                         </div>
-                        {errors.selectedRoles && (
-                            <p className="text-xs text-danger-500 mt-3">
-                                {errors.selectedRoles}
-                            </p>
-                        )}
-                    </div>
+                    </Fieldset>
 
-                    {/* Submit */}
                     <div className="flex justify-end gap-3">
                         <Link
                             href={route("users.index")}
-                            className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+                            className={buttonStyles({ variant: "secondary" })}
                         >
                             Batal
                         </Link>
-                        <button
+                        <Button
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
+                            loading={processing}
                         >
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Perubahan"}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </form>

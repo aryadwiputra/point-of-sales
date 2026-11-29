@@ -1,17 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Button from "@/Components/UI/Button";
+import Button, { IconButton, buttonStyles } from "@/Components/UI/Button";
+import Radio from "@/Components/UI/Radio";
 import Checkbox from "@/Components/UI/Checkbox";
+import Combobox from "@/Components/UI/Combobox";
 import Field from "@/Components/UI/Field";
 import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
+import Label from "@/Components/UI/Label";
 import Textarea from "@/Components/UI/Textarea";
-import InputSelect from "@/Components/Dashboard/InputSelect";
-import ModifierSelector from "@/Components/Dashboard/ModifierSelector";
+import ModifierSelector from "@/Components/POS/ModifierSelector";
 import toast from "react-hot-toast";
 import {
-    IconPackage,
     IconDeviceFloppy,
     IconArrowLeft,
     IconPhoto,
@@ -195,10 +196,7 @@ export default function Create({ categories, products, units = [], modifierGroup
                     <IconArrowLeft size={16} />
                     Kembali ke Produk
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconPackage size={28} className="text-primary-500" />
-                    Tambah Produk Baru
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Tambah Produk Baru</h1>
             </div>
 
             <form onSubmit={submitCompositeAware}>
@@ -249,15 +247,17 @@ export default function Create({ categories, products, units = [], modifierGroup
                             </h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="md:col-span-2">
-                                    <InputSelect
+                                    <Combobox
                                         label="Kategori"
-                                        data={categories}
-                                        selected={selectedCategory}
-                                        setSelected={setSelectedCategoryHandler}
+                                        options={categories}
+                                        value={selectedCategory}
+                                        onChange={setSelectedCategoryHandler}
+                                        displayValue={(option) =>
+                                            option?.name ?? ""
+                                        }
+                                        getKey={(option) => option.id}
                                         placeholder="Pilih kategori"
-                                        errors={errors.category_id}
-                                        searchable={true}
-                                        displayKey="name"
+                                        error={errors.category_id}
                                     />
                                 </div>
                                 <Field label="Barcode" error={errors.barcode}>
@@ -422,13 +422,13 @@ export default function Create({ categories, products, units = [], modifierGroup
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                                    <Label id="tax-type-label" className="mb-2 dark:text-slate-300">
                                         Tipe Pajak
-                                    </label>
-                                    <div className="flex gap-4">
+                                    </Label>
+                                    <div className="flex gap-4" role="radiogroup" aria-labelledby="tax-type-label">
                                         <label className="flex items-center gap-2 text-sm">
-                                            <input
-                                                type="radio"
+                                            <Radio
+                                                
                                                 name="tax_type"
                                                 value="exclusive"
                                                 checked={
@@ -445,8 +445,8 @@ export default function Create({ categories, products, units = [], modifierGroup
                                             Exclusive
                                         </label>
                                         <label className="flex items-center gap-2 text-sm">
-                                            <input
-                                                type="radio"
+                                            <Radio
+                                                
                                                 name="tax_type"
                                                 value="inclusive"
                                                 checked={
@@ -545,16 +545,17 @@ export default function Create({ categories, products, units = [], modifierGroup
                                         <IconRulerMeasure size={18} />
                                         Satuan
                                     </h3>
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="sm"
                                         onClick={addUnitRow}
                                         disabled={
                                             data.units.length >= units.length
                                         }
-                                        className="text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-40"
                                     >
                                         + Tambah Satuan
-                                    </button>
+                                    </Button>
                                 </div>
                                 {errors.units && (
                                     <p className="text-sm text-danger-600 mb-2">
@@ -575,30 +576,37 @@ export default function Create({ categories, products, units = [], modifierGroup
                                             className="flex items-end gap-3"
                                         >
                                             <div className="flex-1">
-                                                <InputSelect
-                                                    data={availableUnits(index)}
-                                                    selected={
+                                                <Combobox
+                                                    label={`Satuan ${index + 1}`}
+                                                    options={availableUnits(
+                                                        index
+                                                    )}
+                                                    value={
                                                         units.find(
                                                             (u) =>
                                                                 u.id ===
                                                                 row.unit_id
                                                         ) || null
                                                     }
-                                                    setSelected={(value) =>
+                                                    onChange={(value) =>
                                                         updateUnitRow(
                                                             index,
                                                             "unit_id",
                                                             value?.id ?? ""
                                                         )
                                                     }
+                                                    displayValue={(option) =>
+                                                        option?.code ?? ""
+                                                    }
+                                                    getKey={(option) =>
+                                                        option.id
+                                                    }
                                                     placeholder="Pilih satuan"
-                                                    errors={
+                                                    error={
                                                         errors[
                                                             `units.${index}.unit_id`
                                                         ]
                                                     }
-                                                    searchable={true}
-                                                    displayKey="code"
                                                 />
                                             </div>
                                             <div className="w-36">
@@ -718,7 +726,10 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                     }
                                                 </FieldError>
                                             </div>
-                                            <label className="flex items-center gap-1 pb-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                            <Label
+                                                htmlFor={`unit-${index}-is-base`}
+                                                className="!flex items-center gap-1 pb-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"
+                                            >
                                                 <Checkbox
                                                     id={`unit-${index}-is-base`}
                                                     checked={row.is_base}
@@ -731,16 +742,18 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                     }
                                                 />
                                                 Dasar
-                                            </label>
-                                            <button
-                                                type="button"
+                                            </Label>
+                                            <IconButton
+                                                label={`Hapus satuan ${index + 1}`}
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() =>
                                                     removeUnitRow(index)
                                                 }
-                                                className="p-2.5 rounded-xl text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/30 transition-colors"
+                                                className="text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/30"
                                             >
                                                 <IconTrash size={18} />
-                                            </button>
+                                            </IconButton>
                                         </div>
                                     ))}
                                 </div>
@@ -755,13 +768,14 @@ export default function Create({ categories, products, units = [], modifierGroup
                                         <IconPackages size={18} />
                                         Komponen Paket
                                     </h3>
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="sm"
                                         onClick={addComponent}
-                                        className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                                     >
                                         + Tambah Komponen
-                                    </button>
+                                    </Button>
                                 </div>
                                 {errors.components && (
                                     <p className="text-sm text-danger-600 mb-2">
@@ -781,11 +795,12 @@ export default function Create({ categories, products, units = [], modifierGroup
                                             className="flex items-end gap-3"
                                         >
                                             <div className="flex-1">
-                                                <InputSelect
-                                                    data={availableProducts(
+                                                <Combobox
+                                                    label={`Produk komponen ${index + 1}`}
+                                                    options={availableProducts(
                                                         index
                                                     )}
-                                                    selected={
+                                                    value={
                                                         products.find(
                                                             (p) =>
                                                                 p.id ===
@@ -794,23 +809,25 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                                 )
                                                         ) || null
                                                     }
-                                                    setSelected={(
-                                                        value
-                                                    ) =>
+                                                    onChange={(value) =>
                                                         updateComponent(
                                                             index,
                                                             "component_product_id",
                                                             value?.id ?? ""
                                                         )
                                                     }
+                                                    displayValue={(option) =>
+                                                        option?.title ?? ""
+                                                    }
+                                                    getKey={(option) =>
+                                                        option.id
+                                                    }
                                                     placeholder="Pilih produk komponen"
-                                                    errors={
+                                                    error={
                                                         errors[
                                                             `components.${index}.component_product_id`
                                                         ]
                                                     }
-                                                    searchable={true}
-                                                    displayKey="title"
                                                 />
                                             </div>
                                             <div className="w-28">
@@ -851,15 +868,17 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                     }
                                                 </FieldError>
                                             </div>
-                                            <button
-                                                type="button"
+                                            <IconButton
+                                                label={`Hapus komponen ${index + 1}`}
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() =>
                                                     removeComponent(index)
                                                 }
-                                                className="p-2.5 rounded-xl text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/30 transition-colors"
+                                                className="text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/30"
                                             >
                                                 <IconTrash size={18} />
-                                            </button>
+                                            </IconButton>
                                         </div>
                                     ))}
                                 </div>
@@ -881,7 +900,7 @@ export default function Create({ categories, products, units = [], modifierGroup
                         <div className="flex justify-end gap-3">
                             <Link
                                 href={route("products.index")}
-                                className="px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium transition-colors"
+                                className={buttonStyles({ variant: "secondary" })}
                             >
                                 Batal
                             </Link>

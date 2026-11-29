@@ -1,18 +1,21 @@
-import React from "react";
+import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import SearchInput from "@/Components/UI/SearchInput";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import Select from "@/Components/UI/Select";
 import {
     IconChartInfographic,
     IconCirclePlus,
     IconPencil,
-    IconSearch,
     IconTrash,
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
+import toast from "react-hot-toast";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -66,6 +69,7 @@ const kindLabel = (kind) => {
 
 export default function Index({ rules, filters, summary = {}, recentAudits = [] }) {
     const { can } = useAuthorization();
+    const [confirming, setConfirming] = useState(null);
     const hasData = rules.data.length > 0;
 
     const handleFilterChange = (key, value) => {
@@ -74,6 +78,12 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
             { ...filters, [key]: value },
             { preserveState: true, replace: true }
         );
+    };
+
+    const handleDelete = () => {
+        router.delete(route("pricing-rules.destroy", confirming.id));
+        toast.success("Data berhasil dihapus!");
+        setConfirming(null);
     };
 
     return (
@@ -91,13 +101,15 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                         </p>
                     </div>
                     {can("pricing-rules-create") && (
-                        <Button
-                            type="link"
+                        <Link
                             href={route("pricing-rules.create")}
-                            icon={<IconCirclePlus size={18} />}
-                            className="bg-primary-500 text-white shadow-lg shadow-primary-500/30 hover:bg-primary-600"
-                            label="Buat Rule"
-                        />
+                            className={buttonStyles({
+                                className: "shadow-lg shadow-primary-500/30",
+                            })}
+                        >
+                            <IconCirclePlus size={18} />
+                            Buat Rule
+                        </Link>
                     )}
                 </div>
 
@@ -124,59 +136,61 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
-                        <div className="relative md:col-span-2">
-                            <input
-                                type="text"
+                        <div className="md:col-span-2">
+                            <SearchInput
                                 value={filters.search || ""}
                                 onChange={(event) =>
                                     handleFilterChange("search", event.target.value)
                                 }
+                                label="Cari rule"
                                 placeholder="Cari nama rule..."
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                             />
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                                <IconSearch size={18} />
-                            </div>
                         </div>
-                        <Select
-                            value={filters.status || ""}
-                            onChange={(event) =>
-                                handleFilterChange("status", event.target.value)
-                            }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="active">Aktif</option>
-                            <option value="inactive">Nonaktif</option>
-                        </Select>
-                        <Select
-                            value={filters.target_type || ""}
-                            onChange={(event) =>
-                                handleFilterChange("target_type", event.target.value)
-                            }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Target</option>
-                            <option value="all">Semua Produk</option>
-                            <option value="product">Produk</option>
-                            <option value="category">Kategori</option>
-                        </Select>
-                        <Select
-                            value={filters.kind || ""}
-                            onChange={(event) =>
-                                handleFilterChange("kind", event.target.value)
-                            }
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Jenis</option>
-                            <option value="standard_discount">Standar</option>
-                            <option value="qty_break">Grosir</option>
-                            <option value="bundle_price">Bundle</option>
-                            <option value="buy_x_get_y">BXGY</option>
-                        </Select>
+                        <Field label="Status">
+                            <Select
+                                value={filters.status || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("status", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Nonaktif</option>
+                            </Select>
+                        </Field>
+                        <Field label="Target">
+                            <Select
+                                value={filters.target_type || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("target_type", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Target</option>
+                                <option value="all">Semua Produk</option>
+                                <option value="product">Produk</option>
+                                <option value="category">Kategori</option>
+                            </Select>
+                        </Field>
+                        <Field label="Jenis">
+                            <Select
+                                value={filters.kind || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("kind", event.target.value)
+                                }
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Jenis</option>
+                                <option value="standard_discount">Standar</option>
+                                <option value="qty_break">Grosir</option>
+                                <option value="bundle_price">Bundle</option>
+                                <option value="buy_x_get_y">BXGY</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 
@@ -253,12 +267,14 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                                     </Link>
                                                 )}
                                                 {can("pricing-rules-delete") && (
-                                                    <Button
-                                                        type="delete"
-                                                        url={route("pricing-rules.destroy", rule.id)}
-                                                        icon={<IconTrash size={16} />}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
-                                                    />
+                                                    <IconButton
+                                                        label={`Hapus ${rule.name}`}
+                                                        variant="secondary"
+                                                        onClick={() => setConfirming(rule)}
+                                                        className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                    >
+                                                        <IconTrash size={16} />
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </Table.Td>
@@ -311,6 +327,14 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={handleDelete}
+                title="Hapus Promo Harga"
+                description={`Hapus rule "${confirming?.name}"?`}
+            />
         </>
     );
 }

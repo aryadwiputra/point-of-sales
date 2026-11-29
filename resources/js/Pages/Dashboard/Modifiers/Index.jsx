@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, router, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Input from "@/Components/Dashboard/Input";
+import Button, { IconButton } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Select from "@/Components/UI/Select";
@@ -31,7 +33,7 @@ export default function Index({ groups }) {
     const [editingGroup, setEditingGroup] = useState(null);
     const [optionModal, setOptionModal] = useState(false);
     const [editingOption, setEditingOption] = useState(null);
-    const [optionGroupId, setOptionGroupId] = useState(null);
+    const [, setOptionGroupId] = useState(null);
     const [confirming, setConfirming] = useState(null);
 
     const groupForm = useForm({
@@ -174,12 +176,12 @@ export default function Index({ groups }) {
                 </div>
                 {canCreate && (
                     <Button
-                        type={"link"}
-                        icon={<IconCirclePlus size={18} strokeWidth={1.5} />}
-                        className={"bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"}
-                        label={"Tambah Grup"}
+                        className="shadow-lg shadow-primary-500/30"
                         onClick={openCreateGroup}
-                    />
+                    >
+                        <IconCirclePlus size={18} strokeWidth={1.5} />
+                        Tambah Grup
+                    </Button>
                 )}
             </div>
 
@@ -212,22 +214,24 @@ export default function Index({ groups }) {
                                 </div>
                                 <div className="flex gap-2">
                                     {canEdit && (
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label={`Edit ${group.name}`}
+                                            variant="secondary"
                                             onClick={() => openEditGroup(group)}
-                                            className="p-2 rounded-xl border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
+                                            className="bg-warning-100 text-warning-600 hover:bg-warning-200 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-400"
                                         >
                                             <IconPencil size={16} strokeWidth={1.5} />
-                                        </button>
+                                        </IconButton>
                                     )}
                                     {canDelete && (
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label={`Hapus ${group.name}`}
+                                            variant="secondary"
                                             onClick={() => deleteGroup(group)}
-                                            className="p-2 rounded-xl border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
+                                            className="bg-danger-100 text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
                                         >
                                             <IconTrash size={16} strokeWidth={1.5} />
-                                        </button>
+                                        </IconButton>
                                     )}
                                 </div>
                             </div>
@@ -259,22 +263,26 @@ export default function Index({ groups }) {
                                             </div>
                                             <div className="flex gap-1">
                                                 {canEdit && (
-                                                    <button
-                                                        type="button"
+                                                    <IconButton
+                                                        label={`Edit ${option.name}`}
+                                                        variant="secondary"
+                                                        size="sm"
                                                         onClick={() => openEditOption(group, option)}
-                                                        className="p-1.5 rounded-lg border bg-warning-100 border-warning-200 text-warning-600 hover:bg-warning-200 dark:bg-warning-900/50 dark:border-warning-800 dark:text-warning-400"
+                                                        className="bg-warning-100 text-warning-600 hover:bg-warning-200 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-400"
                                                     >
                                                         <IconPencil size={14} strokeWidth={1.5} />
-                                                    </button>
+                                                    </IconButton>
                                                 )}
                                                 {canDelete && (
-                                                    <button
-                                                        type="button"
+                                                    <IconButton
+                                                        label={`Hapus ${option.name}`}
+                                                        variant="secondary"
+                                                        size="sm"
                                                         onClick={() => deleteOption(option)}
-                                                        className="p-1.5 rounded-lg border bg-danger-100 border-danger-200 text-danger-600 hover:bg-danger-200 dark:bg-danger-900/50 dark:border-danger-800 dark:text-danger-400"
+                                                        className="bg-danger-100 text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
                                                     >
                                                         <IconTrash size={14} strokeWidth={1.5} />
-                                                    </button>
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </div>
@@ -287,14 +295,15 @@ export default function Index({ groups }) {
                             </div>
 
                             {canCreate && (
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="mt-3 text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                     onClick={() => openCreateOption(group)}
-                                    className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                 >
                                     <IconCirclePlus size={16} strokeWidth={1.5} />
                                     Tambah Opsi
-                                </button>
+                                </Button>
                             )}
                         </div>
                     ))}
@@ -311,13 +320,10 @@ export default function Index({ groups }) {
                         Buat grup seperti Ukuran atau Topping untuk dipasang ke menu.
                     </p>
                     {canCreate && (
-                        <Button
-                            type={"link"}
-                            icon={<IconCirclePlus size={18} />}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                            label={"Tambah Grup"}
-                            onClick={openCreateGroup}
-                        />
+                        <Button onClick={openCreateGroup}>
+                            <IconCirclePlus size={18} />
+                            Tambah Grup
+                        </Button>
                     )}
                 </div>
             )}
@@ -329,18 +335,15 @@ export default function Index({ groups }) {
                 size="2xl"
             >
                 <form onSubmit={submitGroup} className="space-y-4">
-                    <Input
-                        label="Nama Grup"
-                        value={groupForm.data.name}
-                        onChange={(event) => groupForm.setData("name", event.target.value)}
-                        errors={groupForm.errors.name}
-                        placeholder="Contoh: Ukuran, Level Gula, Topping"
-                        required
-                    />
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                            Tipe Pilihan
-                        </label>
+                    <Field label="Nama Grup" error={groupForm.errors.name} required>
+                        <Input
+                            value={groupForm.data.name}
+                            onChange={(event) => groupForm.setData("name", event.target.value)}
+                            placeholder="Contoh: Ukuran, Level Gula, Topping"
+                            required
+                        />
+                    </Field>
+                    <Field label="Tipe Pilihan" error={groupForm.errors.selection_type}>
                         <Select
                             value={groupForm.data.selection_type}
                             onChange={(event) => groupForm.setData("selection_type", event.target.value)}
@@ -348,56 +351,50 @@ export default function Index({ groups }) {
                             <option value="single">Pilih satu</option>
                             <option value="multiple">Pilih banyak</option>
                         </Select>
-                        {groupForm.errors.selection_type && (
-                            <p className="mt-1 text-sm text-danger-500">{groupForm.errors.selection_type}</p>
-                        )}
-                    </div>
+                    </Field>
                     <div className="grid grid-cols-2 gap-3">
+                        <Field label="Minimal Dipilih" error={groupForm.errors.min_select}>
+                            <Input
+                                type="number"
+                                min="0"
+                                value={groupForm.data.min_select}
+                                onChange={(event) => groupForm.setData("min_select", parseInt(event.target.value) || 0)}
+                            />
+                        </Field>
+                        <Field label="Maksimal Dipilih" error={groupForm.errors.max_select}>
+                            <Input
+                                type="number"
+                                min="1"
+                                disabled={groupForm.data.selection_type === "single"}
+                                value={groupForm.data.max_select}
+                                onChange={(event) => groupForm.setData("max_select", parseInt(event.target.value) || 1)}
+                            />
+                        </Field>
+                    </div>
+                    <Field label="Urutan" error={groupForm.errors.sort_order}>
                         <Input
-                            label="Minimal Dipilih"
                             type="number"
                             min="0"
-                            value={groupForm.data.min_select}
-                            onChange={(event) => groupForm.setData("min_select", parseInt(event.target.value) || 0)}
-                            errors={groupForm.errors.min_select}
+                            value={groupForm.data.sort_order}
+                            onChange={(event) => groupForm.setData("sort_order", parseInt(event.target.value) || 0)}
                         />
-                        <Input
-                            label="Maksimal Dipilih"
-                            type="number"
-                            min="1"
-                            disabled={groupForm.data.selection_type === "single"}
-                            value={groupForm.data.max_select}
-                            onChange={(event) => groupForm.setData("max_select", parseInt(event.target.value) || 1)}
-                            errors={groupForm.errors.max_select}
-                        />
-                    </div>
-                    <Input
-                        label="Urutan"
-                        type="number"
-                        min="0"
-                        value={groupForm.data.sort_order}
-                        onChange={(event) => groupForm.setData("sort_order", parseInt(event.target.value) || 0)}
-                        errors={groupForm.errors.sort_order}
-                    />
+                    </Field>
                     <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={groupForm.data.is_active}
                             onChange={(event) => groupForm.setData("is_active", event.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         />
                         <span className="text-sm text-slate-700 dark:text-slate-300">
                             Grup aktif
                         </span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type={"button"} label={"Batal"} onClick={() => setGroupModal(false)} />
-                        <Button
-                            type={"submit"}
-                            label={editingGroup ? "Perbarui" : "Simpan"}
-                            disabled={groupForm.processing}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                        />
+                        <Button variant="secondary" onClick={() => setGroupModal(false)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" loading={groupForm.processing}>
+                            {editingGroup ? "Perbarui" : "Simpan"}
+                        </Button>
                     </div>
                 </form>
             </Modal>
@@ -409,60 +406,55 @@ export default function Index({ groups }) {
                 size="2xl"
             >
                 <form onSubmit={submitOption} className="space-y-4">
-                    <Input
-                        label="Nama Opsi"
-                        value={optionForm.data.name}
-                        onChange={(event) => optionForm.setData("name", event.target.value)}
-                        errors={optionForm.errors.name}
-                        placeholder="Contoh: Large, Less Sugar, Boba"
-                        required
-                    />
-                    <Input
-                        label="Selisih Harga (Rp)"
-                        type="number"
-                        value={optionForm.data.price_delta}
-                        onChange={(event) => optionForm.setData("price_delta", parseInt(event.target.value) || 0)}
-                        errors={optionForm.errors.price_delta}
-                        placeholder="Contoh: 5000 atau -2000"
-                    />
-                    <Input
-                        label="Urutan"
-                        type="number"
-                        min="0"
-                        value={optionForm.data.sort_order}
-                        onChange={(event) => optionForm.setData("sort_order", parseInt(event.target.value) || 0)}
-                        errors={optionForm.errors.sort_order}
-                    />
+                    <Field label="Nama Opsi" error={optionForm.errors.name} required>
+                        <Input
+                            value={optionForm.data.name}
+                            onChange={(event) => optionForm.setData("name", event.target.value)}
+                            placeholder="Contoh: Large, Less Sugar, Boba"
+                            required
+                        />
+                    </Field>
+                    <Field label="Selisih Harga (Rp)" error={optionForm.errors.price_delta}>
+                        <Input
+                            type="number"
+                            value={optionForm.data.price_delta}
+                            onChange={(event) => optionForm.setData("price_delta", parseInt(event.target.value) || 0)}
+                            placeholder="Contoh: 5000 atau -2000"
+                        />
+                    </Field>
+                    <Field label="Urutan" error={optionForm.errors.sort_order}>
+                        <Input
+                            type="number"
+                            min="0"
+                            value={optionForm.data.sort_order}
+                            onChange={(event) => optionForm.setData("sort_order", parseInt(event.target.value) || 0)}
+                        />
+                    </Field>
                     <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={optionForm.data.is_default}
                             onChange={(event) => optionForm.setData("is_default", event.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         />
                         <span className="text-sm text-slate-700 dark:text-slate-300">
                             Terpilih otomatis
                         </span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={optionForm.data.is_active}
                             onChange={(event) => optionForm.setData("is_active", event.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
                         />
                         <span className="text-sm text-slate-700 dark:text-slate-300">
                             Opsi aktif
                         </span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type={"button"} label={"Batal"} onClick={() => setOptionModal(false)} />
-                        <Button
-                            type={"submit"}
-                            label={editingOption ? "Perbarui" : "Simpan"}
-                            disabled={optionForm.processing}
-                            className={"bg-primary-500 hover:bg-primary-600 text-white"}
-                        />
+                        <Button variant="secondary" onClick={() => setOptionModal(false)}>
+                            Batal
+                        </Button>
+                        <Button type="submit" loading={optionForm.processing}>
+                            {editingOption ? "Perbarui" : "Simpan"}
+                        </Button>
                     </div>
                 </form>
             </Modal>

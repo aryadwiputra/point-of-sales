@@ -1,14 +1,14 @@
-import React from "react";
+
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
-import Pagination from "@/Components/Dashboard/Pagination";
+import { buttonStyles } from "@/Components/UI/Button";
+import SearchInput from "@/Components/UI/SearchInput";
+import Table from "@/Components/UI/Table";
+import Pagination from "@/Components/App/Pagination";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconCirclePlus,
     IconEye,
-    IconSearch,
     IconTruckDelivery,
 } from "@tabler/icons-react";
 
@@ -44,29 +44,24 @@ export default function Index({ receivings, filters }) {
                     </p>
                 </div>
                 {can("goods-receivings-create") && (
-                    <Button
-                        type="link"
+                    <Link
                         href={route("goods-receivings.create")}
-                        icon={<IconCirclePlus size={18} />}
-                        className="bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30"
-                        label="Terima Barang"
-                    />
+                        className={buttonStyles()}
+                    >
+                        <IconCirclePlus size={18} />
+                        Terima Barang
+                    </Link>
                 )}
             </div>
 
             <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                <div className="relative">
-                    <input
-                        type="text"
-                        value={filters.search || ""}
-                        onChange={(e) => handleFilterChange("search", e.target.value)}
-                        placeholder="Cari nomor dokumen..."
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                    />
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                        <IconSearch size={18} />
-                    </div>
-                </div>
+                <SearchInput
+                    value={filters.search || ""}
+                    onChange={(e) => handleFilterChange("search", e.target.value)}
+                    label="Cari nomor dokumen"
+                    placeholder="Cari nomor dokumen..."
+                    inputClassName="h-11"
+                />
             </div>
 
             <Table.Card title="Daftar Penerimaan Barang">
@@ -104,6 +99,7 @@ export default function Index({ receivings, filters }) {
                                     <Table.Td className="text-center">
                                         <Link
                                             href={route("goods-receivings.show", gr.id)}
+                                            aria-label={`Lihat ${gr.document_number}`}
                                             className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                         >
                                             <IconEye size={18} />

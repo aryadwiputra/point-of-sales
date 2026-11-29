@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
     IconHistory,
     IconCoin,
@@ -10,6 +10,8 @@ import {
     IconGift,
     IconCrown,
 } from "@tabler/icons-react";
+import { IconButton } from "@/Components/UI/Button";
+import Modal from "@/Components/UI/Modal";
 
 const formatPrice = (value = 0) =>
     Number(value || 0).toLocaleString("id-ID", {
@@ -112,12 +114,15 @@ export default function CustomerHistoryPanel({
                     </span>
                 </div>
                 {onClose && (
-                    <button
+                    <IconButton
+                        label="Tutup riwayat"
+                        variant="ghost"
+                        size="sm"
                         onClick={onClose}
-                        className="text-white/80 hover:text-white"
+                        className="text-white/80 hover:bg-white/10 hover:text-white"
                     >
                         <IconX size={18} />
-                    </button>
+                    </IconButton>
                 )}
             </div>
 
@@ -318,26 +323,27 @@ export function CustomerHistoryButton({
 
     return (
         <>
-            <button
+            <IconButton
+                label="Lihat riwayat"
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowHistory(true)}
-                className={`p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-primary-500 transition-colors ${className}`}
-                title="Lihat riwayat"
+                className={`text-slate-500 hover:text-primary-500 ${className}`}
             >
                 <IconHistory size={16} />
-            </button>
+            </IconButton>
 
-            {/* History Modal */}
-            {showHistory && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-                    <div className="w-full max-w-sm animate-in zoom-in-95 duration-200">
-                        <CustomerHistoryPanel
-                            customerId={customerId}
-                            customerName={customerName}
-                            onClose={() => setShowHistory(false)}
-                        />
-                    </div>
-                </div>
-            )}
+            <Modal
+                open={showHistory}
+                onClose={() => setShowHistory(false)}
+                title="Riwayat Pelanggan"
+                size="sm"
+            >
+                <CustomerHistoryPanel
+                    customerId={customerId}
+                    customerName={customerName}
+                />
+            </Modal>
         </>
     );
 }

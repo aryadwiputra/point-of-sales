@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
 import { post } from "@/Services/http";
 import {
@@ -9,6 +9,9 @@ import {
     IconChevronDown,
     IconUserPlus,
 } from "@tabler/icons-react";
+import Button from "@/Components/UI/Button";
+import Input from "@/Components/UI/Input";
+import Label from "@/Components/UI/Label";
 import { CustomerHistoryButton } from "./CustomerHistoryPanel";
 import AddCustomerModal from "./AddCustomerModal";
 
@@ -105,20 +108,17 @@ export default function CustomerSelect({
             <div ref={containerRef} className="relative w-full min-w-0">
                 {/* Label */}
                 {label && (
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                        {label}
-                    </label>
+                    <Label className="mb-2">{label}</Label>
                 )}
 
                 {/* Customer selection stays full-width; actions flow below it. */}
                 <div className="space-y-2">
-                    <button
-                        type="button"
+                    <Button
+                        variant="secondary"
+                        fullWidth
                         onClick={() => setIsOpen(!isOpen)}
                         className={`
-                            w-full min-w-0 min-h-12 h-auto px-4 py-2 rounded-xl text-left
-                            flex items-center gap-3
-                            border-2 transition-all duration-200
+                            min-h-12 !h-auto justify-start gap-3 border-2 px-4 py-2 text-left
                             ${
                                 isOpen
                                     ? "border-primary-500 ring-4 ring-primary-500/20"
@@ -182,7 +182,7 @@ export default function CustomerSelect({
                                 isOpen ? "rotate-180" : ""
                             }`}
                         />
-                    </button>
+                    </Button>
 
                     <div className="flex min-w-0 flex-wrap gap-2">
                         {/* History Button - Show when customer is selected */}
@@ -195,31 +195,31 @@ export default function CustomerSelect({
                         )}
 
                         {selected && !selected.is_loyalty_member ? (
-                            <button
-                                type="button"
+                            <Button
+                                variant="secondary"
                                 onClick={handleUpgradeMember}
-                                className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-3 text-primary-600 hover:bg-primary-100 dark:border-primary-800 dark:bg-primary-950/30 dark:text-primary-300"
+                                className="min-w-0 flex-1 border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100 dark:border-primary-800 dark:bg-primary-950/30 dark:text-primary-300"
                                 title="Upgrade pelanggan menjadi member"
                             >
                                 <IconCrown size={16} className="shrink-0" />
                                 <span className="truncate text-sm font-semibold">
                                     Upgrade member
                                 </span>
-                            </button>
+                            </Button>
                         ) : null}
 
                         {/* Add Customer Button */}
-                        <button
-                            type="button"
+                        <Button
+                            variant="secondary"
                             onClick={() => setShowAddModal(true)}
-                            className="inline-flex h-10 min-w-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary-300 px-3 text-primary-500 transition-colors hover:bg-primary-50 dark:border-primary-700 dark:hover:bg-primary-950/30"
+                            className="min-w-10 flex-1 border-2 border-dashed border-primary-300 text-primary-500 hover:bg-primary-50 dark:border-primary-700 dark:hover:bg-primary-950/30"
                             title="Tambah pelanggan baru"
                         >
                             <IconUserPlus size={18} className="shrink-0" />
                             <span className="truncate text-sm font-semibold">
                                 Tambah pelanggan
                             </span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -238,12 +238,13 @@ export default function CustomerSelect({
                                     size={18}
                                     className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                                 />
-                                <input
+                                <Input
                                     ref={inputRef}
                                     type="text"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari nama/telepon/nomor anggota..."
+                                    aria-label="Cari pelanggan"
                                     className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                             </div>
@@ -255,14 +256,14 @@ export default function CustomerSelect({
                                 <ul>
                                     {filteredCustomers.map((customer) => (
                                         <li key={customer.id}>
-                                            <button
-                                                type="button"
+                                            <Button
+                                                variant="ghost"
+                                                fullWidth
                                                 onClick={() =>
                                                     handleSelect(customer)
                                                 }
                                                 className={`
-                                                    w-full flex items-center gap-3 px-4 py-3 text-left
-                                                    transition-colors
+                                                    !h-auto justify-start gap-3 px-4 py-3 text-left
                                                     ${
                                                         selected?.id ===
                                                         customer.id
@@ -312,7 +313,7 @@ export default function CustomerSelect({
                                                             : "Non-member"}
                                                     </p>
                                                 </div>
-                                            </button>
+                                            </Button>
                                         </li>
                                     ))}
                                 </ul>
@@ -325,16 +326,17 @@ export default function CustomerSelect({
                                     <p className="text-sm">
                                         Pelanggan tidak ditemukan
                                     </p>
-                                    <button
-                                        type="button"
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
                                         onClick={() => {
                                             setIsOpen(false);
                                             setShowAddModal(true);
                                         }}
-                                        className="mt-2 text-sm text-primary-500 hover:text-primary-600 font-medium"
+                                        className="mt-2 text-primary-500 hover:text-primary-600"
                                     >
                                         + Tambah pelanggan baru
-                                    </button>
+                                    </Button>
                                 </div>
                             )}
                         </div>

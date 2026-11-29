@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { Head, useForm } from "@inertiajs/react";
-import { post } from "@/Services/http";
-import Button from "@/Components/Dashboard/Button";
-import FormButton from "@/Components/UI/Button";
+import { useState } from "react";
+import { Head, Link, useForm } from "@inertiajs/react";
+import FormButton, { IconButton, buttonStyles } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
+import DateTimeInput from "@/Components/UI/DateTimeInput";
+import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
 import {
@@ -168,13 +168,16 @@ export default function Form({
 
             <div className="w-full">
                 <div className="mb-6">
-                    <Button
-                        type="link"
+                    <Link
                         href={route("pricing-rules.index")}
-                        icon={<IconArrowLeft size={18} />}
-                        className="mb-3 border-none bg-transparent px-0 text-slate-500 shadow-none hover:bg-transparent hover:text-primary-600 dark:text-slate-400"
-                        label="Kembali ke promo harga"
-                    />
+                        className={buttonStyles({
+                            variant: "ghost",
+                            className: "mb-3 px-0",
+                        })}
+                    >
+                        <IconArrowLeft size={18} />
+                        Kembali ke promo harga
+                    </Link>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         {isEdit ? "Edit Promo Harga" : "Buat Promo Harga"}
                     </h1>
@@ -315,10 +318,10 @@ export default function Form({
                             )}
                             {data.customer_scope === "member" && (
                                 <div className="md:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    <Label id="member-tiers-label" className="mb-2 dark:text-slate-300">
                                         Tier Member yang Berhak
-                                    </label>
-                                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                                    </Label>
+                                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-labelledby="member-tiers-label">
                                         {tierOptions.map((tier) => {
                                             const checked = data.eligible_loyalty_tiers.includes(
                                                 tier.value
@@ -454,18 +457,18 @@ export default function Form({
                                             placeholder="Nilai"
                                             aria-label="Nilai diskon"
                                         />
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label="Hapus break"
+                                            variant="secondary"
                                             onClick={() => removeRow("qty_breaks", index)}
-                                            aria-label="Hapus break"
-                                            className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
+                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
-                                        </button>
+                                        </IconButton>
                                     </div>
                                 ))}
-                                <button
-                                    type="button"
+                                <FormButton
+                                    variant="secondary"
                                     onClick={() =>
                                         addRow("qty_breaks", {
                                             min_qty: "1",
@@ -474,11 +477,10 @@ export default function Form({
                                             sort_order: String(data.qty_breaks.length),
                                         })
                                     }
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
                                 >
                                     <IconPlus size={16} />
                                     Tambah Break
-                                </button>
+                                </FormButton>
                                 <FieldError>{errors.qty_breaks}</FieldError>
                             </div>
                         </CardSection>
@@ -541,18 +543,18 @@ export default function Form({
                                             placeholder="Qty"
                                             aria-label="Jumlah bundle"
                                         />
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label="Hapus item bundle"
+                                            variant="secondary"
                                             onClick={() => removeRow("bundle_items", index)}
-                                            aria-label="Hapus item bundle"
-                                            className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
+                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
-                                        </button>
+                                        </IconButton>
                                     </div>
                                 ))}
-                                <button
-                                    type="button"
+                                <FormButton
+                                    variant="secondary"
                                     onClick={() =>
                                         addRow("bundle_items", {
                                             product_id: "",
@@ -560,11 +562,10 @@ export default function Form({
                                             sort_order: String(data.bundle_items.length),
                                         })
                                     }
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
                                 >
                                     <IconPlus size={16} />
                                     Tambah Item Bundle
-                                </button>
+                                </FormButton>
                             </div>
                         </CardSection>
                     )}
@@ -628,18 +629,18 @@ export default function Form({
                                             }
                                             aria-label="Jumlah buy get"
                                         />
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            label="Hapus item buy get"
+                                            variant="secondary"
                                             onClick={() => removeRow("buy_get_items", index)}
-                                            aria-label="Hapus item buy get"
-                                            className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
+                                            className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
-                                        </button>
+                                        </IconButton>
                                     </div>
                                 ))}
-                                <button
-                                    type="button"
+                                <FormButton
+                                    variant="secondary"
                                     onClick={() =>
                                         addRow("buy_get_items", {
                                             product_id: "",
@@ -648,11 +649,10 @@ export default function Form({
                                             sort_order: String(data.buy_get_items.length),
                                         })
                                     }
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
                                 >
                                     <IconPlus size={16} />
                                     Tambah Item Buy/Get
-                                </button>
+                                </FormButton>
                             </div>
                         </CardSection>
                     )}
@@ -663,8 +663,8 @@ export default function Form({
                     >
                         <div className="grid gap-4 md:grid-cols-2">
                             <Field label="Mulai">
-                                <Input
-                                    type="datetime-local"
+                                <DateTimeInput
+                                    
                                     value={data.starts_at}
                                     onChange={(event) =>
                                         setData("starts_at", event.target.value)
@@ -672,8 +672,8 @@ export default function Form({
                                 />
                             </Field>
                             <Field label="Berakhir">
-                                <Input
-                                    type="datetime-local"
+                                <DateTimeInput
+                                    
                                     value={data.ends_at}
                                     onChange={(event) =>
                                         setData("ends_at", event.target.value)
@@ -705,16 +705,16 @@ export default function Form({
                         description="Simulasikan rule ini terhadap contoh produk sebelum disimpan."
                     >
                         <div className="mb-4 flex flex-wrap gap-3">
-                            <button
-                                type="button"
+                            <FormButton
+                                variant="secondary"
                                 onClick={runPreview}
-                                className="inline-flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-medium text-primary-700 dark:border-primary-900/50 dark:bg-primary-950/40 dark:text-primary-300"
+                                className="border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-900/50 dark:bg-primary-950/40 dark:text-primary-300"
                             >
                                 <IconChartInfographic size={16} />
                                 {previewState.loading
                                     ? "Memuat preview..."
                                     : "Jalankan Preview"}
-                            </button>
+                            </FormButton>
                         </div>
 
                         {previewState.data && (
@@ -773,12 +773,12 @@ export default function Form({
                     </CardSection>
 
                     <div className="flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-                        <Button
-                            type="link"
+                        <Link
                             href={route("pricing-rules.index")}
-                            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                            label="Batal"
-                        />
+                            className={buttonStyles({ variant: "secondary" })}
+                        >
+                            Batal
+                        </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Rule"}

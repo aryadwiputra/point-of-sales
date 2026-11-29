@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Head, usePage, router, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -10,10 +10,14 @@ import {
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Switch from "@/Components/UI/Switch";
 
 export default function BankAccounts({ bankAccounts = [] }) {
     const { flash } = usePage().props;
     const { can } = useAuthorization();
+    const [confirming, setConfirming] = useState(null);
     const canUpdatePaymentSettings = can("payment-settings-update");
 
     useEffect(() => {
@@ -21,10 +25,9 @@ export default function BankAccounts({ bankAccounts = [] }) {
         if (flash?.error) toast.error(flash.error);
     }, [flash]);
 
-    const handleDelete = (bank) => {
-        if (confirm(`Hapus rekening ${bank.bank_name}?`)) {
-            router.delete(route("settings.bank-accounts.destroy", bank.id));
-        }
+    const handleDelete = () => {
+        router.delete(route("settings.bank-accounts.destroy", confirming.id));
+        setConfirming(null);
     };
 
     const handleToggle = (bank) => {
@@ -36,10 +39,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
             <Head title="Pengaturan Rekening Bank" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconBuildingBank size={28} className="text-primary-500" />
-                    Rekening Bank
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Rekening Bank</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     Kelola rekening bank untuk pembayaran transfer
                 </p>
@@ -54,7 +54,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                         {canUpdatePaymentSettings && (
                             <Link
                                 href={route("settings.bank-accounts.create")}
-                                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors"
+                                className={buttonStyles({ size: "sm" })}
                             >
                                 <IconPlus size={18} />
                                 Tambah Bank
@@ -99,28 +99,27 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                     <div className="flex items-center gap-2">
                                         {canUpdatePaymentSettings && (
                                             <>
-                                                <button
-                                                    onClick={() => handleToggle(bank)}
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                                                        bank.is_active
-                                                            ? "bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400"
-                                                            : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                                                    }`}
-                                                >
-                                                    {bank.is_active ? "Aktif" : "Nonaktif"}
-                                                </button>
+                                                <Switch
+                                                    checked={bank.is_active}
+                                                    onChange={() => handleToggle(bank)}
+                                                    label={bank.is_active ? "Aktif" : "Nonaktif"}
+                                                />
                                                 <Link
                                                     href={route("settings.bank-accounts.edit", bank.id)}
-                                                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                                    aria-label={`Edit ${bank.bank_name}`}
+                                                    className={buttonStyles({ variant: "ghost", size: "sm", iconOnly: true })}
                                                 >
                                                     <IconPencil size={18} />
                                                 </Link>
-                                                <button
-                                                    onClick={() => handleDelete(bank)}
-                                                    className="p-2 rounded-lg text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 transition-colors"
+                                                <IconButton
+                                                    label={`Hapus ${bank.bank_name}`}
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => setConfirming(bank)}
+                                                    className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20"
                                                 >
                                                     <IconTrash size={18} />
-                                                </button>
+                                                </IconButton>
                                             </>
                                         )}
                                     </div>
@@ -139,6 +138,14 @@ export default function BankAccounts({ bankAccounts = [] }) {
                         </div>
                     )}
                 </div>
+
+                <ConfirmDialog
+                    open={Boolean(confirming)}
+                    onClose={() => setConfirming(null)}
+                    onConfirm={handleDelete}
+                    title="Hapus Rekening"
+                    description={`Hapus rekening ${confirming?.bank_name}?`}
+                />
             </div>
         </>
     );

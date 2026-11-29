@@ -1,17 +1,28 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Pagination from "@/Components/Dashboard/Pagination";
-import Table from "@/Components/Dashboard/Table";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import SearchInput from "@/Components/UI/SearchInput";
+import Pagination from "@/Components/App/Pagination";
+import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
-import { IconCirclePlus, IconPencil, IconSearch, IconTrash, IconUsersGroup } from "@tabler/icons-react";
+import { IconCirclePlus, IconPencil, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
+import toast from "react-hot-toast";
 
 export default function Index({ segments, filters }) {
     const { can } = useAuthorization();
+    const [confirming, setConfirming] = useState(null);
     const handleFilterChange = (key, value) => {
         router.get(route("customer-segments.index"), { ...filters, [key]: value }, { preserveState: true, replace: true });
+    };
+
+    const handleDelete = () => {
+        router.delete(route("customer-segments.destroy", confirming.id));
+        toast.success("Data berhasil dihapus!");
+        setConfirming(null);
     };
 
     return (
@@ -27,40 +38,40 @@ export default function Index({ segments, filters }) {
                         </p>
                     </div>
                     {can("customer-segments-create") && (
-                        <Button
-                            type="link"
+                        <Link
                             href={route("customer-segments.create")}
-                            icon={<IconCirclePlus size={18} />}
-                            className="bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-500/30"
-                            label="Buat Segment"
-                        />
+                            className={buttonStyles({
+                                className: "shadow-lg shadow-primary-500/30",
+                            })}
+                        >
+                            <IconCirclePlus size={18} />
+                            Buat Segment
+                        </Link>
                     )}
                 </div>
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="grid gap-3 md:grid-cols-3">
-                        <div className="relative md:col-span-2">
-                            <input
-                                type="text"
+                        <div className="md:col-span-2">
+                            <SearchInput
                                 value={filters.search || ""}
                                 onChange={(event) => handleFilterChange("search", event.target.value)}
+                                label="Cari segment"
                                 placeholder="Cari nama segment..."
-                                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                             />
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                                <IconSearch size={18} />
-                            </div>
                         </div>
-                        <Select
-                            value={filters.type || ""}
-                            onChange={(event) => handleFilterChange("type", event.target.value)}
-                            fullWidth={false}
-                            className="h-11"
-                        >
-                            <option value="">Semua Tipe</option>
-                            <option value="manual">Manual</option>
-                            <option value="auto">Auto</option>
-                        </Select>
+                        <Field label="Tipe">
+                            <Select
+                                value={filters.type || ""}
+                                onChange={(event) => handleFilterChange("type", event.target.value)}
+                                fullWidth={false}
+                                className="h-11"
+                            >
+                                <option value="">Semua Tipe</option>
+                                <option value="manual">Manual</option>
+                                <option value="auto">Auto</option>
+                            </Select>
+                        </Field>
                     </div>
                 </div>
 
@@ -112,12 +123,14 @@ export default function Index({ segments, filters }) {
                                                     </Link>
                                                 )}
                                                 {can("customer-segments-delete") && (
-                                                    <Button
-                                                        type="delete"
-                                                        url={route("customer-segments.destroy", segment.id)}
-                                                        icon={<IconTrash size={16} />}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
-                                                    />
+                                                    <IconButton
+                                                        label={`Hapus ${segment.name}`}
+                                                        variant="secondary"
+                                                        onClick={() => setConfirming(segment)}
+                                                        className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                    >
+                                                        <IconTrash size={16} />
+                                                    </IconButton>
                                                 )}
                                             </div>
                                         </Table.Td>
@@ -136,6 +149,14 @@ export default function Index({ segments, filters }) {
 
                 {segments.last_page > 1 && <Pagination links={segments.links} />}
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirming)}
+                onClose={() => setConfirming(null)}
+                onConfirm={handleDelete}
+                title="Hapus Segment Customer"
+                description={`Hapus segment "${confirming?.name}"?`}
+            />
         </>
     );
 }

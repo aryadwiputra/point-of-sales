@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "@/Components/UI/Button";
 import {
     IconArrowBackUp,
     IconCheck,
@@ -30,54 +31,56 @@ function elapsedLabel(iso, now) {
 function ItemActions({ item, busy, onItemStatus }) {
     if (item.status === "queued") {
         return (
-            <button
+            <Button
                 type="button"
+                size="sm"
                 disabled={busy}
                 onClick={() => onItemStatus(item.id, "cooking")}
-                className="inline-flex items-center gap-1 rounded-lg bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
             >
                 <IconPlayerPlay size={14} strokeWidth={2} />
                 Mulai
-            </button>
+            </Button>
         );
     }
 
     if (item.status === "cooking") {
         return (
             <div className="flex flex-wrap gap-1">
-                <button
+                <Button
                     type="button"
+                    size="sm"
                     disabled={busy}
                     onClick={() => onItemStatus(item.id, "ready")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-success-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                 >
                     <IconCheck size={14} strokeWidth={2} />
                     Siap
-                </button>
-                <button
+                </Button>
+                <Button
                     type="button"
+                    size="sm"
+                    variant="secondary"
                     disabled={busy}
                     onClick={() => onItemStatus(item.id, "queued")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
                 >
                     <IconArrowBackUp size={14} strokeWidth={2} />
                     Antre
-                </button>
+                </Button>
             </div>
         );
     }
 
     if (item.status === "ready") {
         return (
-            <button
+            <Button
                 type="button"
+                size="sm"
+                variant="secondary"
                 disabled={busy}
                 onClick={() => onItemStatus(item.id, "cooking")}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
             >
                 <IconArrowBackUp size={14} strokeWidth={2} />
                 Masak lagi
-            </button>
+            </Button>
         );
     }
 
@@ -148,34 +151,35 @@ export default function TicketCard({
 
             <footer className="mt-3 flex flex-wrap gap-2">
                 {hasQueued ? (
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
                         disabled={busy}
                         onClick={() => onTicketCooking(ticket.id)}
-                        className="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                     >
                         Mulai semua
-                    </button>
+                    </Button>
                 ) : null}
                 {hasInProgress ? (
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
                         disabled={busy}
                         onClick={() => onTicketReady(ticket.id)}
-                        className="rounded-lg bg-success-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                     >
                         Siap semua
-                    </button>
+                    </Button>
                 ) : null}
                 {isReady ? (
-                    <button
+                    <Button
                         type="button"
+                        size="sm"
+                        variant="secondary"
                         disabled={busy}
                         onClick={() => onTicketClear(ticket.id)}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-50"
                     >
                         Bersihkan
-                    </button>
+                    </Button>
                 ) : null}
             </footer>
         </article>

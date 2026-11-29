@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, usePage, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -6,12 +6,16 @@ import {
     IconPlus,
     IconPencil,
     IconTrash,
-    IconDots,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
-import Input from "@/Components/Dashboard/Input";
+import Button, { IconButton } from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
+import Switch from "@/Components/UI/Switch";
+import Textarea from "@/Components/UI/Textarea";
 
 export default function Warehouses({ warehouses = [] }) {
     const { flash } = usePage().props;
@@ -22,6 +26,7 @@ export default function Warehouses({ warehouses = [] }) {
 
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [confirming, setConfirming] = useState(null);
     const [form, setForm] = useState({
         code: "",
         name: "",
@@ -77,9 +82,9 @@ export default function Warehouses({ warehouses = [] }) {
         }
     };
 
-    const handleDelete = (w) => {
-        if (!confirm(`Hapus gudang ${w.name}?`)) return;
-        router.delete(route("settings.warehouses.destroy", w.id));
+    const handleDelete = () => {
+        router.delete(route("settings.warehouses.destroy", confirming.id));
+        setConfirming(null);
     };
 
     const typeLabel = (type) => {
@@ -101,10 +106,7 @@ export default function Warehouses({ warehouses = [] }) {
             <Head title="Pengaturan Gudang" />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <IconBuildingWarehouse size={28} className="text-primary-500" />
-                    Gudang / Cabang
-                </h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Gudang / Cabang</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     Kelola gudang dan cabang untuk pemisahan stok per lokasi
                 </p>
@@ -117,13 +119,13 @@ export default function Warehouses({ warehouses = [] }) {
                             Daftar Gudang ({warehouses.length})
                         </h3>
                         {canCreate && (
-                            <button
+                            <Button
+                                size="sm"
                                 onClick={() => { resetForm(); setShowForm(true); }}
-                                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors"
                             >
                                 <IconPlus size={18} />
                                 Tambah Gudang
-                            </button>
+                            </Button>
                         )}
                     </div>
 
@@ -156,20 +158,23 @@ export default function Warehouses({ warehouses = [] }) {
                                             </span>
                                         )}
                                         {canUpdate && (
-                                            <button
+                                            <IconButton
+                                                label={`Edit ${w.name}`}
+                                                variant="ghost"
                                                 onClick={() => openEdit(w)}
-                                                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                             >
                                                 <IconPencil size={18} />
-                                            </button>
+                                            </IconButton>
                                         )}
                                         {canDelete && w.type !== "main" && (
-                                            <button
-                                                onClick={() => handleDelete(w)}
-                                                className="p-2 rounded-lg text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20 transition-colors"
+                                            <IconButton
+                                                label={`Hapus ${w.name}`}
+                                                variant="ghost"
+                                                onClick={() => setConfirming(w)}
+                                                className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20"
                                             >
                                                 <IconTrash size={18} />
-                                            </button>
+                                            </IconButton>
                                         )}
                                     </div>
                                 </div>
@@ -190,23 +195,22 @@ export default function Warehouses({ warehouses = [] }) {
                         </h3>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <Input
-                                    label="Kode"
-                                    placeholder="WH-002"
-                                    value={form.code}
-                                    onChange={(e) => setForm({ ...form, code: e.target.value })}
-                                    errors={errors.code}
-                                    disabled={!!editing}
-                                />
-                                <Input
-                                    label="Nama Gudang"
-                                    placeholder="Gudang Cabang A"
-                                    value={form.name}
-                                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                    errors={errors.name}
-                                />
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Tipe</label>
+                                <Field label="Kode" error={errors.code}>
+                                    <Input
+                                        placeholder="WH-002"
+                                        value={form.code}
+                                        onChange={(e) => setForm({ ...form, code: e.target.value })}
+                                        disabled={!!editing}
+                                    />
+                                </Field>
+                                <Field label="Nama Gudang" error={errors.name}>
+                                    <Input
+                                        placeholder="Gudang Cabang A"
+                                        value={form.name}
+                                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                    />
+                                </Field>
+                                <Field label="Tipe" error={errors.type}>
                                     <Select
                                         value={form.type}
                                         onChange={(e) => setForm({ ...form, type: e.target.value })}
@@ -215,73 +219,61 @@ export default function Warehouses({ warehouses = [] }) {
                                         <option value="branch">Cabang</option>
                                         <option value="warehouse">Gudang</option>
                                     </Select>
-                                    {errors.type && (
-                                        <p className="text-xs text-danger-500 mt-1">{errors.type}</p>
-                                    )}
-                                </div>
+                                </Field>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                                        Alamat
-                                    </label>
-                                    <textarea
+                                <Field label="Alamat" error={errors.address}>
+                                    <Textarea
                                         value={form.address}
                                         onChange={(e) => setForm({ ...form, address: e.target.value })}
-                                        className="w-full h-20 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
+                                        className="h-20"
                                     />
-                                    {errors.address && (
-                                        <p className="text-xs text-danger-500 mt-1">{errors.address}</p>
-                                    )}
-                                </div>
+                                </Field>
                                 <div className="space-y-4">
-                                    <Input
-                                        label="Telepon"
-                                        placeholder="021-12345678"
-                                        value={form.phone}
-                                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                                        errors={errors.phone}
-                                    />
-                                    <div className="grid grid-cols-2 gap-4">
+                                    <Field label="Telepon" error={errors.phone}>
                                         <Input
-                                            label="Urutan"
-                                            type="number"
-                                            value={form.sort_order}
-                                            onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })}
-                                            errors={errors.sort_order}
+                                            placeholder="021-12345678"
+                                            value={form.phone}
+                                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
                                         />
+                                    </Field>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <Field label="Urutan" error={errors.sort_order}>
+                                            <Input
+                                                type="number"
+                                                value={form.sort_order}
+                                                onChange={(e) => setForm({ ...form, sort_order: parseInt(e.target.value) || 0 })}
+                                            />
+                                        </Field>
                                         <div className="flex items-end pb-2">
-                                            <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={form.is_active}
-                                                    onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                                                    className="rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500"
-                                                />
-                                                Aktif
-                                            </label>
+                                            <Switch
+                                                checked={form.is_active}
+                                                onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                                                label="Aktif"
+                                            />
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors"
-                                >
+                                <Button type="submit">
                                     {editing ? "Update" : "Simpan"}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={resetForm}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                                >
+                                </Button>
+                                <Button variant="secondary" onClick={resetForm}>
                                     Batal
-                                </button>
+                                </Button>
                             </div>
                         </form>
                     </div>
                 )}
+
+                <ConfirmDialog
+                    open={Boolean(confirming)}
+                    onClose={() => setConfirming(null)}
+                    onConfirm={handleDelete}
+                    title="Hapus Gudang"
+                    description={`Hapus gudang ${confirming?.name}?`}
+                />
             </div>
         </>
     );

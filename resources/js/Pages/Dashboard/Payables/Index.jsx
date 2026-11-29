@@ -3,13 +3,17 @@ import { Head, Link, router, usePage, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconClockHour6,
-    IconSearch,
-    IconCalendar,
     IconAlertCircle,
     IconPlus,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import Button from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import DateInput from "@/Components/UI/DateInput";
+import SearchInput from "@/Components/UI/SearchInput";
 import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -85,10 +89,7 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
             <div className="space-y-6">
                 <div className="flex items-center justify-between flex-wrap gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <IconClockHour6 size={26} className="text-primary-500" />
-                            Hutang Supplier
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Hutang Supplier</h1>
                         <p className="text-sm text-slate-500">
                             Catat dan lacak pembayaran hutang ke supplier.
                         </p>
@@ -100,14 +101,10 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                     onSubmit={submitCreate}
                     className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
                 >
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Supplier
-                        </label>
+                    <Field label="Supplier">
                         <Select
                             value={data.supplier_id}
                             onChange={(e) => setData("supplier_id", e.target.value)}
-                            className="w-full h-11"
                         >
                             <option value="">Umum</option>
                             {suppliers.map((s) => (
@@ -116,65 +113,44 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                                 </option>
                             ))}
                         </Select>
-                    </div>
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Nomor Dokumen
-                        </label>
-                        <input
+                    </Field>
+                    <Field label="Nomor Dokumen">
+                        <Input
                             value={data.document_number}
                             onChange={(e) => setData("document_number", e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
                             placeholder="Opsional"
                         />
-                    </div>
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Total
-                        </label>
-                        <input
+                    </Field>
+                    <Field label="Total" required error={errors.total}>
+                        <Input
                             type="number"
                             min="1"
                             value={data.total}
                             onChange={(e) => setData("total", e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
                             required
                         />
-                        {errors.total && <p className="text-xs text-danger-500">{errors.total}</p>}
-                    </div>
-                    <div>
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Jatuh Tempo
-                        </label>
-                        <input
-                            type="date"
+                    </Field>
+                    <Field label="Jatuh Tempo">
+                        <DateInput
+                            
                             value={data.due_date}
                             onChange={(e) => setData("due_date", e.target.value)}
-                            className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
                         />
-                    </div>
-                    <div className="flex items-end">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="w-full h-11 rounded-xl bg-primary-500 text-white text-sm font-semibold flex items-center justify-center gap-2"
-                        >
+                    </Field>
+                    <div className="flex items-start pt-6">
+                        <Button type="submit" loading={processing} fullWidth>
                             <IconPlus size={16} />
                             Simpan
-                        </button>
+                        </Button>
                     </div>
-                    <div className="md:col-span-5">
-                        <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                            Catatan
-                        </label>
-                        <textarea
+                    <Field label="Catatan" className="md:col-span-5">
+                        <Textarea
                             rows={2}
                             value={data.note}
                             onChange={(e) => setData("note", e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
                             placeholder="Catatan tambahan (opsional)"
                         />
-                    </div>
+                    </Field>
                 </form>
 
                 {/* Filters */}
@@ -182,23 +158,17 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                     onSubmit={applyFilter}
                     className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
                 >
-                    <div className="relative w-full">
-                        <IconSearch
-                            size={18}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                        />
-                        <input
+                    <Field label="Pencarian">
+                        <SearchInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Cari nomor dokumen"
-                            className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
                         />
-                    </div>
-                    <div className="w-full">
+                    </Field>
+                    <Field label="Supplier">
                         <Select
                             value={supplierId}
                             onChange={(e) => setSupplierId(e.target.value)}
-                            className="w-full h-11"
                         >
                             <option value="">Semua Supplier</option>
                             {suppliers.map((s) => (
@@ -207,16 +177,11 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                                 </option>
                             ))}
                         </Select>
-                    </div>
-                    <div className="relative w-full">
-                        <IconCalendar
-                            size={18}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                        />
+                    </Field>
+                    <Field label="Status">
                         <Select
                             value={status}
                             onChange={(e) => setStatus(e.target.value)}
-                            className="w-full h-11 pl-10"
                         >
                             <option value="">Semua Status</option>
                             <option value="unpaid">Belum Lunas</option>
@@ -224,13 +189,10 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
                             <option value="paid">Lunas</option>
                             <option value="overdue">Jatuh Tempo</option>
                         </Select>
-                    </div>
-                    <button
-                        type="submit"
-                        className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold"
-                    >
+                    </Field>
+                    <Button type="submit" fullWidth>
                         Terapkan
-                    </button>
+                    </Button>
                 </form>
 
                 {/* Table + Cards */}

@@ -1,11 +1,16 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { BarcodeLabelGrid } from "./BarcodeLabel";
 import {
-    IconX,
     IconPrinter,
     IconBarcode,
     IconTruck,
 } from "@tabler/icons-react";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Label from "@/Components/UI/Label";
+import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 
 /**
@@ -76,137 +81,109 @@ export default function BarcodePrintModal({
         printWindow.document.close();
     };
 
-    if (!isOpen) return null;
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+        <Modal
+            open={isOpen}
+            onClose={onClose}
+            size="3xl"
+            title={
+                <span className="flex items-center gap-2">
+                    <IconBarcode size={24} className="text-primary-500" />
+                    Cetak Barcode
+                    <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
+                        {productsToPrint.length} produk
+                    </span>
+                </span>
+            }
+            footer={
+                <>
+                    <Button variant="secondary" onClick={onClose}>
+                        Batal
+                    </Button>
+                    <Button onClick={handlePrint}>
+                        <IconPrinter size={18} />
+                        Cetak
+                    </Button>
+                </>
+            }
+        >
+            <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50 md:grid-cols-4">
+                    <Field label="Ukuran Label">
+                        <Select
+                            value={size}
+                            onChange={(e) => setSize(e.target.value)}
+                        >
+                            <option value="50x30">50 x 30 mm</option>
+                            <option value="70x50">70 x 50 mm</option>
+                            <option value="100x50">100 x 50 mm</option>
+                        </Select>
+                    </Field>
 
-            {/* Modal */}
-            <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
+                    <Field label="Jumlah per Produk">
+                        <Input
+                            type="number"
+                            min="1"
+                            max="100"
+                            value={copies}
+                            onChange={(e) => setCopies(Number(e.target.value))}
+                        />
+                    </Field>
+
                     <div className="flex items-center gap-2">
-                        <IconBarcode size={24} className="text-primary-500" />
-                        <h2 className="text-lg font-bold text-slate-800 dark:text-white">
-                            Cetak Barcode
-                        </h2>
-                        <span className="px-2 py-0.5 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-xs font-medium rounded-full">
-                            {productsToPrint.length} produk
-                        </span>
+                        <Checkbox
+                            id="showPrice"
+                            checked={showPrice}
+                            onChange={(e) => setShowPrice(e.target.checked)}
+                        />
+                        <Label
+                            htmlFor="showPrice"
+                            className="text-sm text-slate-700 dark:text-slate-300"
+                        >
+                            Tampilkan Harga
+                        </Label>
                     </div>
-                    <button
-                        onClick={onClose}
-                        className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    >
-                        <IconX size={20} className="text-slate-500" />
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                        <Checkbox
+                            id="showOngkir"
+                            checked={showOngkir}
+                            onChange={(e) => setShowOngkir(e.target.checked)}
+                        />
+                        <Label
+                            htmlFor="showOngkir"
+                            className="text-sm text-slate-700 dark:text-slate-300"
+                        >
+                            Tampilkan Ongkir
+                        </Label>
+                    </div>
                 </div>
 
-                {/* Options */}
-                <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {/* Size */}
-                        <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                Ukuran Label
-                            </label>
-                            <Select
-                                value={size}
-                                onChange={(e) => setSize(e.target.value)}
-                                className="w-full"
-                            >
-                                <option value="50x30">50 x 30 mm</option>
-                                <option value="70x50">70 x 50 mm</option>
-                                <option value="100x50">100 x 50 mm</option>
-                            </Select>
-                        </div>
-
-                        {/* Copies */}
-                        <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                Jumlah per Produk
-                            </label>
-                            <input
-                                type="number"
-                                min="1"
-                                max="100"
-                                value={copies}
-                                onChange={(e) =>
-                                    setCopies(Number(e.target.value))
-                                }
-                                className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-                            />
-                        </div>
-
-                        {/* Show Price */}
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="checkbox"
-                                id="showPrice"
-                                checked={showPrice}
-                                onChange={(e) => setShowPrice(e.target.checked)}
-                                className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
-                            />
-                            <label
-                                htmlFor="showPrice"
-                                className="text-sm text-slate-700 dark:text-slate-300"
-                            >
-                                Tampilkan Harga
-                            </label>
-                        </div>
-
-                        {/* Show Ongkir */}
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="checkbox"
-                                id="showOngkir"
-                                checked={showOngkir}
-                                onChange={(e) =>
-                                    setShowOngkir(e.target.checked)
-                                }
-                                className="w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
-                            />
-                            <label
-                                htmlFor="showOngkir"
-                                className="text-sm text-slate-700 dark:text-slate-300"
-                            >
-                                Tampilkan Ongkir
-                            </label>
-                        </div>
-                    </div>
-
-                    {/* Ongkir Amount */}
-                    {showOngkir && (
-                        <div className="mt-3">
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                                <IconTruck size={14} className="inline mr-1" />
+                {showOngkir && (
+                    <Field
+                        label={
+                            <span className="inline-flex items-center gap-1">
+                                <IconTruck size={14} />
                                 Nominal Ongkir
-                            </label>
-                            <input
-                                type="number"
-                                min="0"
-                                value={ongkirAmount}
-                                onChange={(e) =>
-                                    setOngkirAmount(Number(e.target.value))
-                                }
-                                placeholder="Contoh: 15000"
-                                className="w-48 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-                            />
-                        </div>
-                    )}
-                </div>
+                            </span>
+                        }
+                        className="w-48"
+                    >
+                        <Input
+                            type="number"
+                            min="0"
+                            value={ongkirAmount}
+                            onChange={(e) => setOngkirAmount(Number(e.target.value))}
+                            placeholder="Contoh: 15000"
+                        />
+                    </Field>
+                )}
 
-                {/* Preview */}
-                <div
-                    className="p-4 overflow-auto"
-                    style={{ maxHeight: "400px" }}
-                >
-                    <p className="text-xs text-slate-500 mb-3">Preview:</p>
+                <div className="max-h-[400px] overflow-auto">
+                    <p className="mb-3 text-xs text-slate-500">Preview:</p>
                     <div
                         ref={printRef}
-                        className="bg-white p-4 border border-dashed border-slate-300 rounded-lg"
+                        className="rounded-lg border border-dashed border-slate-300 bg-white p-4"
                     >
                         <BarcodeLabelGrid
                             products={productsToPrint}
@@ -218,24 +195,7 @@ export default function BarcodePrintModal({
                         />
                     </div>
                 </div>
-
-                {/* Footer */}
-                <div className="flex items-center justify-end gap-3 p-4 border-t border-slate-200 dark:border-slate-800">
-                    <button
-                        onClick={onClose}
-                        className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors"
-                    >
-                        Batal
-                    </button>
-                    <button
-                        onClick={handlePrint}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors"
-                    >
-                        <IconPrinter size={18} />
-                        Cetak
-                    </button>
-                </div>
             </div>
-        </div>
+        </Modal>
     );
 }

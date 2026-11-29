@@ -1,8 +1,9 @@
-import React from "react";
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link, router } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Table from "@/Components/Dashboard/Table";
+import Button from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Table from "@/Components/UI/Table";
 import { useAuthorization } from "@/Utils/authorization";
 import {
     IconArrowLeft,
@@ -44,6 +45,7 @@ const statusBadge = (status) => {
 
 export default function Show({ return: ret }) {
     const { can } = useAuthorization();
+    const [confirmingCancel, setConfirmingCancel] = useState(false);
     const canEdit = can("supplier-returns-update");
 
     const completeReturn = () => {
@@ -97,18 +99,19 @@ export default function Show({ return: ret }) {
                             <>
                                 <Button
                                     type="button"
-                                    icon={<IconCheck size={18} />}
-                                    className="bg-success-500 hover:bg-success-600 text-white"
-                                    label="Selesaikan Retur"
                                     onClick={completeReturn}
-                                />
+                                >
+                                    <IconCheck size={18} />
+                                    Selesaikan Retur
+                                </Button>
                                 <Button
                                     type="button"
-                                    icon={<IconCircleX size={18} />}
-                                    className="bg-rose-500 hover:bg-rose-600 text-white"
-                                    label="Batalkan"
-                                    onClick={cancelReturn}
-                                />
+                                    variant="danger"
+                                    onClick={() => setConfirmingCancel(true)}
+                                >
+                                    <IconCircleX size={18} />
+                                    Batalkan
+                                </Button>
                             </>
                         )}
                     </div>
@@ -224,6 +227,18 @@ export default function Show({ return: ret }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={confirmingCancel}
+                onClose={() => setConfirmingCancel(false)}
+                onConfirm={() => {
+                    setConfirmingCancel(false);
+                    cancelReturn();
+                }}
+                title="Batalkan Retur Supplier"
+                description={`Batalkan retur ${ret.document_number}?`}
+                confirmLabel="Batalkan"
+            />
         </>
     );
 }

@@ -1,10 +1,9 @@
-import React from "react";
-import { Head, useForm } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import FormButton from "@/Components/UI/Button";
+import { Head, Link, useForm } from "@inertiajs/react";
+import FormButton, { buttonStyles } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import DateTimeInput from "@/Components/UI/DateTimeInput";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
 import {
@@ -57,13 +56,16 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
 
             <div className="w-full">
                 <div className="mb-6">
-                    <Button
-                        type="link"
+                    <Link
                         href={route("customer-vouchers.index")}
-                        icon={<IconArrowLeft size={18} />}
-                        className="mb-3 border-none bg-transparent px-0 text-slate-500 shadow-none hover:bg-transparent hover:text-primary-600 dark:text-slate-400"
-                        label="Kembali ke voucher customer"
-                    />
+                        className={buttonStyles({
+                            variant: "ghost",
+                            className: "mb-3 px-0",
+                        })}
+                    >
+                        <IconArrowLeft size={18} />
+                        Kembali ke voucher customer
+                    </Link>
                     <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
                         {isEdit
                             ? "Edit Voucher Customer"
@@ -192,8 +194,8 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                             </Field>
 
                             <Field label="Mulai Berlaku" error={errors.starts_at}>
-                                <Input
-                                    type="datetime-local"
+                                <DateTimeInput
+                                    
                                     value={data.starts_at}
                                     onChange={(event) =>
                                         setData("starts_at", event.target.value)
@@ -202,8 +204,8 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                             </Field>
 
                             <Field label="Berakhir Pada" error={errors.expires_at}>
-                                <Input
-                                    type="datetime-local"
+                                <DateTimeInput
+                                    
                                     value={data.expires_at}
                                     onChange={(event) =>
                                         setData("expires_at", event.target.value)
@@ -228,12 +230,12 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                     </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                        <Button
-                            type="link"
+                        <Link
                             href={route("customer-vouchers.index")}
-                            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                            label="Batal"
-                        />
+                            className={buttonStyles({ variant: "secondary" })}
+                        >
+                            Batal
+                        </Link>
                         <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan"}

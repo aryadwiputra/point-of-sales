@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button, { buttonStyles } from "@/Components/UI/Button";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Textarea from "@/Components/UI/Textarea";
 import {
     IconArrowLeft,
     IconCashBanknote,
@@ -10,22 +14,7 @@ import {
     IconWallet,
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
-
-const formatDateTime = (value) => {
-    if (!value) return "-";
-
-    return new Intl.DateTimeFormat("id-ID", {
-        dateStyle: "full",
-        timeStyle: "short",
-    }).format(new Date(value));
-};
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 
 function MetricCard({ title, value, icon: Icon }) {
     return (
@@ -90,7 +79,7 @@ export default function Show({ cashierShift, canForceClose = false }) {
                     <div>
                         <Link
                             href={route("cashier-shifts.index")}
-                            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-primary-600 dark:text-slate-400 dark:hover:text-primary-400"
+                            className={`mb-3 ${buttonStyles({ variant: "ghost", size: "sm" })}`}
                         >
                             <IconArrowLeft size={16} />
                             <span>Kembali ke histori shift</span>
@@ -103,8 +92,9 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         </p>
                     </div>
                     {cashierShift.status !== "open" && (
-                        <button
+                        <Button
                             type="button"
+                            variant="secondary"
                             onClick={() =>
                                 window.open(
                                     route("cashier-shifts.report", {
@@ -114,11 +104,10 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                     "_blank"
                                 )
                             }
-                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                             <IconPrinter size={18} />
                             <span>Cetak Laporan Z</span>
-                        </button>
+                        </Button>
                     )}
                     <span
                         className={`inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ${
@@ -234,29 +223,22 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                     Input kas fisik akhir untuk finalisasi cash closing.
                                 </p>
                                 <form onSubmit={handleCloseShift} className="mt-4 space-y-4">
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Kas Fisik Aktual</label>
-                                        <input
+                                    <Field label="Kas Fisik Aktual" error={errors?.actual_cash}>
+                                        <Input
                                             type="number"
                                             min="0"
                                             value={actualCash}
                                             onChange={(event) => setActualCash(event.target.value)}
-                                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                         />
-                                        {errors?.actual_cash && (
-                                            <p className="mt-2 text-xs text-rose-500">{errors.actual_cash}</p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Catatan Closing</label>
-                                        <textarea
+                                    </Field>
+                                    <Field label="Catatan Closing">
+                                        <Textarea
                                             rows={4}
                                             value={closeNotes}
                                             onChange={(event) => setCloseNotes(event.target.value)}
-                                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                             placeholder="Opsional"
                                         />
-                                    </div>
+                                    </Field>
                                     {difference !== null && (
                                         <div
                                             className={`rounded-xl px-4 py-3 text-sm ${
@@ -268,13 +250,10 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                             Selisih closing: {formatCurrency(difference)}
                                         </div>
                                     )}
-                                    <button
-                                        type="submit"
-                                        className="inline-flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-600"
-                                    >
+                                    <Button type="submit">
                                         <IconCashBanknote size={18} />
                                         <span>Finalisasi Closing</span>
-                                    </button>
+                                    </Button>
                                 </form>
                             </div>
                         )}

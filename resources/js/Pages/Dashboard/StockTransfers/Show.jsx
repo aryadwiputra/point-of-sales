@@ -1,6 +1,10 @@
-import React from "react";
+
+import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import Button from "@/Components/UI/Button";
+import ConfirmDialog from "@/Components/UI/ConfirmDialog";
+import Table from "@/Components/UI/Table";
 import { IconArrowLeft, IconArrowsLeftRight, IconSend, IconCheck, IconX } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 
@@ -22,10 +26,16 @@ const statusBadge = (status) => {
 
 export default function Show({ transfer }) {
     const { can } = useAuthorization();
+    const [pendingAction, setPendingAction] = useState(null);
 
     const confirmAction = (action, label) => {
-        if (!confirm(`Yakin ingin ${label} transfer ini?`)) return;
-        router.post(route(`stock-transfers.${action}`, transfer.id));
+        setPendingAction({ action, label });
+    };
+
+    const submitPendingAction = () => {
+        if (!pendingAction) return;
+        router.post(route(`stock-transfers.${pendingAction.action}`, transfer.id));
+        setPendingAction(null);
     };
 
     return (
@@ -38,10 +48,7 @@ export default function Show({ transfer }) {
                         <Link href={route("stock-transfers.index")} className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600">
                             <IconArrowLeft size={16} /> Kembali ke daftar transfer
                         </Link>
-                        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-                            <IconArrowsLeftRight size={28} className="text-primary-500" />
-                            {transfer.document_number}
-                        </h1>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{transfer.document_number}</h1>
                     </div>
                     {statusBadge(transfer.status)}
                 </div>
@@ -79,26 +86,26 @@ export default function Show({ transfer }) {
                         </div>
 
                         <h3 className="mt-6 text-base font-semibold text-slate-900 dark:text-white">Item Transfer</h3>
-                        <div className="mt-3 overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-700">
-                                        <th className="px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200">Produk</th>
-                                        <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Qty</th>
+                        <div className="mt-3">
+                            <Table>
+                                <Table.Thead>
+                                    <tr>
+                                        <Table.Th>Produk</Table.Th>
+                                        <Table.Th className="text-right">Qty</Table.Th>
                                     </tr>
-                                </thead>
-                                <tbody>
+                                </Table.Thead>
+                                <Table.Tbody>
                                     {transfer.items.map((item) => (
-                                        <tr key={item.id} className="border-b border-slate-100 dark:border-slate-800">
-                                            <td className="px-3 py-3">
+                                        <tr key={item.id}>
+                                            <Table.Td>
                                                 <p className="font-medium text-slate-800 dark:text-slate-200">{item.product?.title || "-"}</p>
                                                 <p className="text-xs text-slate-500">{item.product?.sku || "-"}</p>
-                                            </td>
-                                            <td className="px-3 py-3 text-right font-medium text-slate-800 dark:text-slate-200">{item.qty}</td>
+                                            </Table.Td>
+                                            <Table.Td className="text-right font-medium">{item.qty}</Table.Td>
                                         </tr>
                                     ))}
-                                </tbody>
-                            </table>
+                                </Table.Tbody>
+                            </Table>
                         </div>
                     </div>
 
@@ -108,14 +115,14 @@ export default function Show({ transfer }) {
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Aksi</h2>
                                 <div className="mt-4 space-y-3">
                                     {can("stock-transfers-send") && (
-                                        <button onClick={() => confirmAction("send", "mengirim")} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-600">
+                                        <Button fullWidth onClick={() => confirmAction("send", "mengirim")}>
                                             <IconSend size={18} /> Kirim Barang
-                                        </button>
+                                        </Button>
                                     )}
                                     {can("stock-transfers-cancel") && (
-                                        <button onClick={() => confirmAction("cancel", "membatalkan")} className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/20">
+                                        <Button fullWidth variant="secondary" onClick={() => confirmAction("cancel", "membatalkan")}>
                                             <IconX size={18} /> Batalkan
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             </div>
@@ -126,14 +133,14 @@ export default function Show({ transfer }) {
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Aksi</h2>
                                 <div className="mt-4 space-y-3">
                                     {can("stock-transfers-receive") && (
-                                        <button onClick={() => confirmAction("receive", "menerima")} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-600">
+                                        <Button fullWidth onClick={() => confirmAction("receive", "menerima")}>
                                             <IconCheck size={18} /> Terima Barang
-                                        </button>
+                                        </Button>
                                     )}
                                     {can("stock-transfers-cancel") && (
-                                        <button onClick={() => confirmAction("cancel", "membatalkan")} className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/20">
+                                        <Button fullWidth variant="secondary" onClick={() => confirmAction("cancel", "membatalkan")}>
                                             <IconX size={18} /> Batalkan & Kembalikan
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             </div>
@@ -141,6 +148,15 @@ export default function Show({ transfer }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={Boolean(pendingAction)}
+                onClose={() => setPendingAction(null)}
+                onConfirm={submitPendingAction}
+                title="Konfirmasi Transfer"
+                description={pendingAction ? `Yakin ingin ${pendingAction.label} transfer ini?` : ""}
+                confirmLabel="Ya, Lanjutkan"
+            />
         </>
     );
 }

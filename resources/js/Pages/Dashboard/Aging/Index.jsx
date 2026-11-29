@@ -66,10 +66,7 @@ export default function AgingIndex() {
             <Head title="Aging & Pengingat" />
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <IconChartBar size={28} className="text-primary-500" />
-                        Aging & Pengingat
-                    </h1>
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Aging & Pengingat</h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Ringkasan piutang dan hutang berdasarkan aging bucket, plus pengingat jatuh tempo.
                     </p>

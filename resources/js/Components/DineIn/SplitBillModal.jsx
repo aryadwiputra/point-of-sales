@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { router } from "@inertiajs/react";
-import Modal from "@/Components/Dashboard/Modal";
-import Button from "@/Components/Dashboard/Button";
+import Modal from "@/Components/UI/Modal";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
 import toast from "react-hot-toast";
 
 const formatPrice = (value = 0) =>
@@ -52,7 +53,7 @@ export default function SplitBillModal({ show, bill, onClose }) {
     };
 
     return (
-        <Modal show={show} onClose={onClose} title={`Split Bill ${bill?.sequence ?? ""}`} maxWidth="lg">
+        <Modal open={show} onClose={onClose} title={`Split Bill ${bill?.sequence ?? ""}`} size="lg">
             <div className="space-y-2">
                 {items.map((item) => (
                     <label
@@ -60,11 +61,9 @@ export default function SplitBillModal({ show, bill, onClose }) {
                         className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 p-3 dark:border-slate-700"
                     >
                         <span className="flex items-center gap-3">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={selected.includes(item.id)}
                                 onChange={() => toggle(item.id)}
-                                className="h-4 w-4 rounded border-slate-300 text-primary-500"
                             />
                             <span>
                                 <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -88,13 +87,12 @@ export default function SplitBillModal({ show, bill, onClose }) {
             </div>
 
             <div className="mt-4 flex justify-end gap-3">
-                <Button type="button" label="Batal" onClick={onClose} />
-                <Button
-                    type="button"
-                    label="Pisahkan"
-                    onClick={submit}
-                    className="bg-primary-500 hover:bg-primary-600 text-white"
-                />
+                <Button variant="secondary" onClick={onClose}>
+                    Batal
+                </Button>
+                <Button onClick={submit}>
+                    Pisahkan
+                </Button>
             </div>
         </Modal>
     );
