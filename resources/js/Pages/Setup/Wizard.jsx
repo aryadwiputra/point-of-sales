@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Head, useForm, usePage } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import { BrandMark } from "@/Components/Brand/Logo";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Textarea from "@/Components/UI/Textarea";
 import {
     IconBuildingStore,
     IconTags,
@@ -324,7 +327,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                         error={errors.store_name}
                                         required
                                     >
-                                        <input
+                                        <Input
                                             type="text"
                                             value={data.store_name}
                                             onChange={(e) =>
@@ -336,14 +339,11 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             placeholder={t(
                                                 "setup.store.namePlaceholder",
                                             )}
-                                            className={inputCls(
-                                                errors.store_name,
-                                            )}
                                             autoFocus
                                         />
                                     </Field>
                                     <Field label={t("setup.store.address")}>
-                                        <textarea
+                                        <Textarea
                                             value={data.store_address}
                                             onChange={(e) =>
                                                 setData(
@@ -352,14 +352,13 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                 )
                                             }
                                             rows={2}
-                                            className={inputCls()}
                                         />
                                     </Field>
                                     <div className="grid sm:grid-cols-2 gap-4">
                                         <Field
                                             label={t("setup.store.phone")}
                                         >
-                                            <input
+                                            <Input
                                                 type="text"
                                                 value={data.store_phone}
                                                 onChange={(e) =>
@@ -368,13 +367,12 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={inputCls()}
                                             />
                                         </Field>
                                         <Field
                                             label={t("setup.store.email")}
                                         >
-                                            <input
+                                            <Input
                                                 type="email"
                                                 value={data.store_email}
                                                 onChange={(e) =>
@@ -383,7 +381,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={inputCls()}
                                             />
                                         </Field>
                                     </div>
@@ -501,7 +498,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                         </div>
                                     )}
                                     <div className="flex gap-2">
-                                        <input
+                                        <Input
                                             type="text"
                                             value={customCategory}
                                             onChange={(e) =>
@@ -519,7 +516,9 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             placeholder={t(
                                                 "setup.categories.placeholder",
                                             )}
-                                            className={inputCls()}
+                                            aria-label={t(
+                                                "setup.categories.placeholder",
+                                            )}
                                         />
                                         <button
                                             type="button"
@@ -589,7 +588,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         }
                                                         required
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.outlet_code
@@ -604,11 +603,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             placeholder={t(
                                                                 "setup.branches.outletCodePlaceholder",
                                                             )}
-                                                            className={inputCls(
-                                                                errors[
-                                                                    `branches.${index}.outlet_code`
-                                                                ],
-                                                            )}
                                                         />
                                                     </Field>
                                                     <Field
@@ -622,7 +616,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         }
                                                         required
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.outlet_name
@@ -636,11 +630,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             }
                                                             placeholder={t(
                                                                 "setup.branches.outletNamePlaceholder",
-                                                            )}
-                                                            className={inputCls(
-                                                                errors[
-                                                                    `branches.${index}.outlet_name`
-                                                                ],
                                                             )}
                                                         />
                                                     </Field>
@@ -657,7 +646,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         }
                                                         required
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.warehouse_code
@@ -672,11 +661,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             placeholder={t(
                                                                 "setup.branches.warehouseCodePlaceholder",
                                                             )}
-                                                            className={inputCls(
-                                                                errors[
-                                                                    `branches.${index}.warehouse_code`
-                                                                ],
-                                                            )}
                                                         />
                                                     </Field>
                                                     <Field
@@ -690,7 +674,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         }
                                                         required
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.warehouse_name
@@ -705,11 +689,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             placeholder={t(
                                                                 "setup.branches.warehouseNamePlaceholder",
                                                             )}
-                                                            className={inputCls(
-                                                                errors[
-                                                                    `branches.${index}.warehouse_name`
-                                                                ],
-                                                            )}
                                                         />
                                                     </Field>
                                                 </div>
@@ -719,7 +698,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             "setup.branches.address",
                                                         )}
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.address
@@ -731,7 +710,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                                     e.target.value,
                                                                 )
                                                             }
-                                                            className={inputCls()}
                                                         />
                                                     </Field>
                                                     <Field
@@ -739,7 +717,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                             "setup.branches.phone",
                                                         )}
                                                     >
-                                                        <input
+                                                        <Input
                                                             type="text"
                                                             value={
                                                                 branch.phone
@@ -751,7 +729,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                                     e.target.value,
                                                                 )
                                                             }
-                                                            className={inputCls()}
                                                         />
                                                     </Field>
                                                 </div>
@@ -781,7 +758,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             error={errors.user_name}
                                             required
                                         >
-                                            <input
+                                            <Input
                                                 type="text"
                                                 value={data.user_name}
                                                 onChange={(e) =>
@@ -790,9 +767,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={inputCls(
-                                                    errors.user_name,
-                                                )}
                                                 autoFocus
                                             />
                                         </Field>
@@ -801,7 +775,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             error={errors.user_email}
                                             required
                                         >
-                                            <input
+                                            <Input
                                                 type="email"
                                                 value={data.user_email}
                                                 onChange={(e) =>
@@ -810,9 +784,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={inputCls(
-                                                    errors.user_email,
-                                                )}
                                             />
                                         </Field>
                                     </div>
@@ -822,7 +793,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                         required
                                         hint={t("setup.passwordHint")}
                                     >
-                                        <input
+                                        <Input
                                             type="password"
                                             value={data.password}
                                             onChange={(e) =>
@@ -831,9 +802,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                     e.target.value,
                                                 )
                                             }
-                                            className={inputCls(
-                                                errors.password,
-                                            )}
                                         />
                                     </Field>
                                     <div className="grid sm:grid-cols-2 gap-4">
@@ -844,7 +812,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             error={errors.warehouse_code}
                                             required
                                         >
-                                            <input
+                                            <Input
                                                 type="text"
                                                 value={data.warehouse_code}
                                                 onChange={(e) =>
@@ -856,9 +824,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                 placeholder={t(
                                                     "setup.account.warehouseCodePlaceholder",
                                                 )}
-                                                className={inputCls(
-                                                    errors.warehouse_code,
-                                                )}
                                             />
                                         </Field>
                                         <Field
@@ -868,7 +833,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                             error={errors.warehouse_name}
                                             required
                                         >
-                                            <input
+                                            <Input
                                                 type="text"
                                                 value={data.warehouse_name}
                                                 onChange={(e) =>
@@ -877,9 +842,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className={inputCls(
-                                                    errors.warehouse_name,
-                                                )}
                                             />
                                         </Field>
                                     </div>
@@ -934,22 +896,6 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
     );
 }
 
-function Field({ label, error, hint, required, children }) {
-    return (
-        <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                {label}
-                {required && <span className="text-danger-500"> *</span>}
-            </label>
-            {children}
-            {hint && !error && (
-                <p className="mt-1 text-xs text-slate-400">{hint}</p>
-            )}
-            {error && <p className="mt-1 text-sm text-danger-600">{error}</p>}
-        </div>
-    );
-}
-
 function CategoryChip({ name, active, onClick }) {
     return (
         <button
@@ -968,7 +914,4 @@ function CategoryChip({ name, active, onClick }) {
     );
 }
 
-const inputCls = (error) =>
-    `w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-950 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-        error ? "border-danger-500" : "border-slate-200 dark:border-slate-700"
-    }`;
+

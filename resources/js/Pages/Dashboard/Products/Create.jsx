@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Button from "@/Components/Dashboard/Button";
-import Input from "@/Components/Dashboard/Input";
-import Textarea from "@/Components/Dashboard/TextArea";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import FieldError from "@/Components/UI/FieldError";
+import Input from "@/Components/UI/Input";
+import Textarea from "@/Components/UI/Textarea";
 import InputSelect from "@/Components/Dashboard/InputSelect";
 import ModifierSelector from "@/Components/Dashboard/ModifierSelector";
 import toast from "react-hot-toast";
@@ -226,13 +229,13 @@ export default function Create({ categories, products, units = [], modifierGroup
                                     </div>
                                 )}
                             </div>
-                            <Input
-                                type="file"
-                                label="Upload Gambar (opsional)"
-                                onChange={handleImageChange}
-                                errors={errors.image}
-                                accept="image/*"
-                            />
+                            <Field label="Upload Gambar (opsional)" error={errors.image}>
+                                <Input
+                                    type="file"
+                                    onChange={handleImageChange}
+                                    accept="image/*"
+                                />
+                            </Field>
                         </div>
                     </div>
 
@@ -257,51 +260,54 @@ export default function Create({ categories, products, units = [], modifierGroup
                                         displayKey="name"
                                     />
                                 </div>
-                                <Input
-                                    type="text"
-                                    label="Barcode"
-                                    value={data.barcode}
-                                    onChange={(e) =>
-                                        setData("barcode", e.target.value)
-                                    }
-                                    errors={errors.barcode}
-                                    placeholder="Masukkan kode produk"
-                                />
+                                <Field label="Barcode" error={errors.barcode}>
+                                    <Input
+                                        type="text"
+                                        value={data.barcode}
+                                        onChange={(e) =>
+                                            setData("barcode", e.target.value)
+                                        }
+                                        placeholder="Masukkan kode produk"
+                                    />
+                                </Field>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Opsional untuk menu F&B yang tidak memakai barcode.
                                 </p>
-                                <Input
-                                    type="text"
-                                    label="SKU"
-                                    value={data.sku}
-                                    onChange={(e) => setData("sku", e.target.value)}
-                                    errors={errors.sku}
-                                    placeholder="Masukkan SKU unik"
-                                />
-                                <Input
-                                    type="text"
-                                    label="Nama Produk"
-                                    value={data.title}
-                                    onChange={(e) =>
-                                        setData("title", e.target.value)
-                                    }
-                                    errors={errors.title}
-                                    placeholder="Masukkan nama produk"
-                                />
-                                <div className="md:col-span-2">
-                                    <Textarea
-                                        label="Deskripsi"
-                                        placeholder="Deskripsi produk (opsional)"
-                                        errors={errors.description}
-                                        onChange={(e) =>
-                                            setData(
-                                                "description",
-                                                e.target.value
-                                            )
-                                        }
-                                        value={data.description}
-                                        rows={3}
+                                <Field label="SKU" error={errors.sku}>
+                                    <Input
+                                        type="text"
+                                        value={data.sku}
+                                        onChange={(e) => setData("sku", e.target.value)}
+                                        placeholder="Masukkan SKU unik"
                                     />
+                                </Field>
+                                <Field label="Nama Produk" error={errors.title}>
+                                    <Input
+                                        type="text"
+                                        value={data.title}
+                                        onChange={(e) =>
+                                            setData("title", e.target.value)
+                                        }
+                                        placeholder="Masukkan nama produk"
+                                    />
+                                </Field>
+                                <div className="md:col-span-2">
+                                    <Field
+                                        label="Deskripsi"
+                                        error={errors.description}
+                                    >
+                                        <Textarea
+                                            placeholder="Deskripsi produk (opsional)"
+                                            onChange={(e) =>
+                                                setData(
+                                                    "description",
+                                                    e.target.value
+                                                )
+                                            }
+                                            value={data.description}
+                                            rows={3}
+                                        />
+                                    </Field>
                                 </div>
                             </div>
                         </div>
@@ -313,13 +319,12 @@ export default function Create({ categories, products, units = [], modifierGroup
                                 Harga & Stok
                             </h3>
                             <label className="flex items-center gap-2 mb-4 cursor-pointer">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+                                    id="is_composite"
                                     checked={data.is_composite}
                                     onChange={(e) =>
                                         toggleComposite(e.target.checked)
                                     }
-                                    className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                                 />
                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
                                     <IconPackages size={16} />
@@ -328,11 +333,11 @@ export default function Create({ categories, products, units = [], modifierGroup
                                 </span>
                             </label>
                             <label className="flex items-start gap-3 cursor-pointer mt-4">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+                                    id="track_stock"
                                     checked={data.track_stock}
                                     onChange={(e) => setData("track_stock", e.target.checked)}
-                                    className="mt-0.5 w-4 h-4 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
+                                    className="mt-0.5"
                                 />
                                 <span>
                                     <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
@@ -344,69 +349,69 @@ export default function Create({ categories, products, units = [], modifierGroup
                                 </span>
                             </label>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <Input
-                                    type="number"
-                                    label="Harga Beli"
-                                    value={data.buy_price}
-                                    onChange={(e) =>
-                                        setData("buy_price", e.target.value)
-                                    }
-                                    errors={errors.buy_price}
-                                    placeholder="0"
-                                />
-                                <Input
-                                    type="number"
-                                    label="Harga Jual"
-                                    value={data.is_composite ? "" : data.sell_price}
-                                    disabled={data.is_composite}
-                                    onChange={(e) =>
-                                        setData("sell_price", e.target.value)
-                                    }
-                                    errors={errors.sell_price}
-                                    placeholder={
-                                        data.is_composite
-                                            ? "Otomatis dari komponen"
-                                            : "0"
-                                    }
-                                />
-                                <Input
-                                    type="number"
-                                    label="Stok"
-                                    value={data.is_composite ? "" : data.stock}
-                                    disabled={data.is_composite || !data.track_stock}
-                                    onChange={(e) =>
-                                        setData("stock", e.target.value)
-                                    }
-                                    errors={errors.stock}
-                                    placeholder={
-                                        data.is_composite
-                                            ? "Dari stok komponen"
-                                            : "0"
-                                    }
-                                />
+                                <Field label="Harga Beli" error={errors.buy_price}>
+                                    <Input
+                                        type="number"
+                                        value={data.buy_price}
+                                        onChange={(e) =>
+                                            setData("buy_price", e.target.value)
+                                        }
+                                        placeholder="0"
+                                    />
+                                </Field>
+                                <Field label="Harga Jual" error={errors.sell_price}>
+                                    <Input
+                                        type="number"
+                                        value={data.is_composite ? "" : data.sell_price}
+                                        disabled={data.is_composite}
+                                        onChange={(e) =>
+                                            setData("sell_price", e.target.value)
+                                        }
+                                        placeholder={
+                                            data.is_composite
+                                                ? "Otomatis dari komponen"
+                                                : "0"
+                                        }
+                                    />
+                                </Field>
+                                <Field label="Stok" error={errors.stock}>
+                                    <Input
+                                        type="number"
+                                        value={data.is_composite ? "" : data.stock}
+                                        disabled={data.is_composite || !data.track_stock}
+                                        onChange={(e) =>
+                                            setData("stock", e.target.value)
+                                        }
+                                        placeholder={
+                                            data.is_composite
+                                                ? "Dari stok komponen"
+                                                : "0"
+                                        }
+                                    />
+                                </Field>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                                <Input
-                                    type="number"
-                                    label="Stok Minimum"
-                                    value={data.min_stock}
-                                    onChange={(e) =>
-                                        setData("min_stock", e.target.value)
-                                    }
-                                    errors={errors.min_stock}
-                                    placeholder="0"
-                                />
-                                <Input
-                                    type="number"
-                                    label="Stok Maksimum"
-                                    value={data.max_stock}
-                                    onChange={(e) =>
-                                        setData("max_stock", e.target.value)
-                                    }
-                                    errors={errors.max_stock}
-                                    placeholder="0"
-                                />
+                                <Field label="Stok Minimum" error={errors.min_stock}>
+                                    <Input
+                                        type="number"
+                                        value={data.min_stock}
+                                        onChange={(e) =>
+                                            setData("min_stock", e.target.value)
+                                        }
+                                        placeholder="0"
+                                    />
+                                </Field>
+                                <Field label="Stok Maksimum" error={errors.max_stock}>
+                                    <Input
+                                        type="number"
+                                        value={data.max_stock}
+                                        onChange={(e) =>
+                                            setData("max_stock", e.target.value)
+                                        }
+                                        placeholder="0"
+                                    />
+                                </Field>
                                 <p className="sm:col-span-2 text-xs text-slate-500 dark:text-slate-400">
                                     Dipakai untuk reorder point: saat stok
                                     menyentuh minimum, draft purchase order
@@ -464,16 +469,16 @@ export default function Create({ categories, products, units = [], modifierGroup
                                         </p>
                                     )}
                                 </div>
-                                <Input
-                                    type="number"
-                                    label="Persentase Pajak (%)"
-                                    value={data.tax_rate}
-                                    onChange={(e) =>
-                                        setData("tax_rate", e.target.value)
-                                    }
-                                    errors={errors.tax_rate}
-                                    placeholder="11"
-                                />
+                                <Field label="Persentase Pajak (%)" error={errors.tax_rate}>
+                                    <Input
+                                        type="number"
+                                        value={data.tax_rate}
+                                        onChange={(e) =>
+                                            setData("tax_rate", e.target.value)
+                                        }
+                                        placeholder="11"
+                                    />
+                                </Field>
                             </div>
 
                             {/* Profit Estimation */}
@@ -599,6 +604,7 @@ export default function Create({ categories, products, units = [], modifierGroup
                                             <div className="w-36">
                                                 <Input
                                                     type="number"
+                                                    id={`unit-${index}-conversion-factor`}
                                                     min="0.0001"
                                                     step="0.0001"
                                                     value={
@@ -611,18 +617,36 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                             e.target.value
                                                         )
                                                     }
-                                                    errors={
+                                                    placeholder="Konversi"
+                                                    disabled={row.is_base}
+                                                    aria-label="Konversi satuan"
+                                                    invalid={
+                                                        Boolean(
+                                                            errors[
+                                                                `units.${index}.conversion_factor`
+                                                            ]
+                                                        )
+                                                    }
+                                                    aria-describedby={
+                                                        errors[
+                                                            `units.${index}.conversion_factor`
+                                                        ]
+                                                            ? `unit-${index}-conversion-factor-error`
+                                                            : undefined
+                                                    }
+                                                />
+                                                <FieldError id={`unit-${index}-conversion-factor-error`}>
+                                                    {
                                                         errors[
                                                             `units.${index}.conversion_factor`
                                                         ]
                                                     }
-                                                    placeholder="Konversi"
-                                                    disabled={row.is_base}
-                                                />
+                                                </FieldError>
                                             </div>
                                             <div className="w-40">
                                                 <Input
                                                     type="number"
+                                                    id={`unit-${index}-sell-price`}
                                                     min="0"
                                                     value={row.sell_price}
                                                     onChange={(e) =>
@@ -632,17 +656,35 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                             e.target.value
                                                         )
                                                     }
-                                                    errors={
+                                                    placeholder="Harga jual"
+                                                    aria-label="Harga jual satuan"
+                                                    invalid={
+                                                        Boolean(
+                                                            errors[
+                                                                `units.${index}.sell_price`
+                                                            ]
+                                                        )
+                                                    }
+                                                    aria-describedby={
+                                                        errors[
+                                                            `units.${index}.sell_price`
+                                                        ]
+                                                            ? `unit-${index}-sell-price-error`
+                                                            : undefined
+                                                    }
+                                                />
+                                                <FieldError id={`unit-${index}-sell-price-error`}>
+                                                    {
                                                         errors[
                                                             `units.${index}.sell_price`
                                                         ]
                                                     }
-                                                    placeholder="Harga jual"
-                                                />
+                                                </FieldError>
                                             </div>
                                             <div className="w-44">
                                                 <Input
                                                     type="text"
+                                                    id={`unit-${index}-barcode`}
                                                     value={row.barcode}
                                                     onChange={(e) =>
                                                         updateUnitRow(
@@ -651,17 +693,34 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                             e.target.value
                                                         )
                                                     }
-                                                    errors={
+                                                    placeholder="Barcode (opsional)"
+                                                    aria-label="Barcode satuan"
+                                                    invalid={
+                                                        Boolean(
+                                                            errors[
+                                                                `units.${index}.barcode`
+                                                            ]
+                                                        )
+                                                    }
+                                                    aria-describedby={
+                                                        errors[
+                                                            `units.${index}.barcode`
+                                                        ]
+                                                            ? `unit-${index}-barcode-error`
+                                                            : undefined
+                                                    }
+                                                />
+                                                <FieldError id={`unit-${index}-barcode-error`}>
+                                                    {
                                                         errors[
                                                             `units.${index}.barcode`
                                                         ]
                                                     }
-                                                    placeholder="Barcode (opsional)"
-                                                />
+                                                </FieldError>
                                             </div>
                                             <label className="flex items-center gap-1 pb-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
+                                                    id={`unit-${index}-is-base`}
                                                     checked={row.is_base}
                                                     onChange={(e) =>
                                                         updateUnitRow(
@@ -670,7 +729,6 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                             e.target.checked
                                                         )
                                                     }
-                                                    className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                                                 />
                                                 Dasar
                                             </label>
@@ -758,6 +816,7 @@ export default function Create({ categories, products, units = [], modifierGroup
                                             <div className="w-28">
                                                 <Input
                                                     type="number"
+                                                    id={`component-${index}-qty`}
                                                     min="1"
                                                     value={component.qty}
                                                     onChange={(e) =>
@@ -767,13 +826,30 @@ export default function Create({ categories, products, units = [], modifierGroup
                                                             e.target.value
                                                         )
                                                     }
-                                                    errors={
+                                                    placeholder="Qty"
+                                                    aria-label="Jumlah komponen"
+                                                    invalid={
+                                                        Boolean(
+                                                            errors[
+                                                                `components.${index}.qty`
+                                                            ]
+                                                        )
+                                                    }
+                                                    aria-describedby={
+                                                        errors[
+                                                            `components.${index}.qty`
+                                                        ]
+                                                            ? `component-${index}-qty-error`
+                                                            : undefined
+                                                    }
+                                                />
+                                                <FieldError id={`component-${index}-qty-error`}>
+                                                    {
                                                         errors[
                                                             `components.${index}.qty`
                                                         ]
                                                     }
-                                                    placeholder="Qty"
-                                                />
+                                                </FieldError>
                                             </div>
                                             <button
                                                 type="button"
@@ -809,14 +885,10 @@ export default function Create({ categories, products, units = [], modifierGroup
                             >
                                 Batal
                             </Link>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
-                            >
+                            <Button type="submit" disabled={processing}>
                                 <IconDeviceFloppy size={18} />
                                 {processing ? "Menyimpan..." : "Simpan Produk"}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

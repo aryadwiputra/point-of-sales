@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import Input from "@/Components/Dashboard/Input";
-import Textarea from "@/Components/Dashboard/TextArea";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
+import Checkbox from "@/Components/UI/Checkbox";
 import {
     IconArrowLeft,
     IconCrown,
@@ -210,26 +213,29 @@ export default function Form({ mode = "create", member = null }) {
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Input
-                                type="text"
-                                label="Nama Member"
-                                placeholder="Masukkan nama lengkap"
-                                errors={errors.name}
-                                onChange={(event) =>
-                                    setData("name", event.target.value)
-                                }
-                                value={data.name}
-                            />
-                            <Input
-                                type="text"
+                            <Field label="Nama Member" error={errors.name}>
+                                <Input
+                                    type="text"
+                                    placeholder="Masukkan nama lengkap"
+                                    onChange={(event) =>
+                                        setData("name", event.target.value)
+                                    }
+                                    value={data.name}
+                                />
+                            </Field>
+                            <Field
                                 label="No. Handphone"
-                                placeholder="08xxxxxxxxxx"
-                                errors={errors.no_telp}
-                                onChange={(event) =>
-                                    setData("no_telp", event.target.value)
-                                }
-                                value={data.no_telp}
-                            />
+                                error={errors.no_telp}
+                            >
+                                <Input
+                                    type="text"
+                                    placeholder="08xxxxxxxxxx"
+                                    onChange={(event) =>
+                                        setData("no_telp", event.target.value)
+                                    }
+                                    value={data.no_telp}
+                                />
+                            </Field>
                         </div>
 
                         <div className="mt-4 rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
@@ -243,8 +249,7 @@ export default function Form({ mode = "create", member = null }) {
                                     </p>
                                 </div>
                                 <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
                                         checked={data.is_loyalty_member}
                                         onChange={(event) =>
                                             setData(
@@ -252,37 +257,35 @@ export default function Form({ mode = "create", member = null }) {
                                                 event.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-500"
                                     />
                                     Aktif
                                 </label>
                             </div>
 
                             <div className="mt-4">
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Tier Member
-                                </label>
-                                <select
-                                    value={data.loyalty_tier}
-                                    onChange={(event) =>
-                                        setData("loyalty_tier", event.target.value)
-                                    }
-                                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                <Field
+                                    label="Tier Member"
+                                    error={errors.loyalty_tier}
                                 >
-                                    {tierOptions.map((tier) => (
-                                        <option
-                                            key={tier.value}
-                                            value={tier.value}
-                                        >
-                                            {tier.label}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.loyalty_tier && (
-                                    <p className="mt-1 text-xs text-rose-500">
-                                        {errors.loyalty_tier}
-                                    </p>
-                                )}
+                                    <Select
+                                        value={data.loyalty_tier}
+                                        onChange={(event) =>
+                                            setData(
+                                                "loyalty_tier",
+                                                event.target.value
+                                            )
+                                        }
+                                    >
+                                        {tierOptions.map((tier) => (
+                                            <option
+                                                key={tier.value}
+                                                value={tier.value}
+                                            >
+                                                {tier.label}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </Field>
                             </div>
                         </div>
                     </div>
@@ -293,16 +296,12 @@ export default function Form({ mode = "create", member = null }) {
                         </h2>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Provinsi
-                                </label>
-                                <select
+                            <Field label="Provinsi" error={errors.province_id}>
+                                <Select
                                     value={data.province_id}
                                     onChange={(event) =>
                                         setData("province_id", event.target.value)
                                     }
-                                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <option value="">Pilih Provinsi</option>
                                     {provinces.map((province) => (
@@ -313,25 +312,16 @@ export default function Form({ mode = "create", member = null }) {
                                             {province.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.province_id && (
-                                    <p className="mt-1 text-xs text-rose-500">
-                                        {errors.province_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
 
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kota/Kabupaten
-                                </label>
-                                <select
+                            <Field label="Kota/Kabupaten" error={errors.regency_id}>
+                                <Select
                                     value={data.regency_id}
                                     onChange={(event) =>
                                         setData("regency_id", event.target.value)
                                     }
                                     disabled={!data.province_id}
-                                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <option value="">Pilih Kota/Kabupaten</option>
                                     {regencyList.map((regency) => (
@@ -339,27 +329,18 @@ export default function Form({ mode = "create", member = null }) {
                                             {regency.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.regency_id && (
-                                    <p className="mt-1 text-xs text-rose-500">
-                                        {errors.regency_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
                         </div>
 
                         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kecamatan
-                                </label>
-                                <select
+                            <Field label="Kecamatan" error={errors.district_id}>
+                                <Select
                                     value={data.district_id}
                                     onChange={(event) =>
                                         setData("district_id", event.target.value)
                                     }
                                     disabled={!data.regency_id}
-                                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <option value="">Pilih Kecamatan</option>
                                     {districtList.map((district) => (
@@ -367,25 +348,16 @@ export default function Form({ mode = "create", member = null }) {
                                             {district.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.district_id && (
-                                    <p className="mt-1 text-xs text-rose-500">
-                                        {errors.district_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
 
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kelurahan
-                                </label>
-                                <select
+                            <Field label="Kelurahan" error={errors.village_id}>
+                                <Select
                                     value={data.village_id}
                                     onChange={(event) =>
                                         setData("village_id", event.target.value)
                                     }
                                     disabled={!data.district_id}
-                                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <option value="">Pilih Kelurahan</option>
                                     {villageList.map((village) => (
@@ -393,26 +365,21 @@ export default function Form({ mode = "create", member = null }) {
                                             {village.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.village_id && (
-                                    <p className="mt-1 text-xs text-rose-500">
-                                        {errors.village_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
                         </div>
 
                         <div className="mt-4">
-                            <Textarea
-                                label="Alamat Detail"
-                                placeholder="Alamat lengkap member"
-                                errors={errors.address}
-                                onChange={(event) =>
-                                    setData("address", event.target.value)
-                                }
-                                value={data.address}
-                                rows={3}
-                            />
+                            <Field label="Alamat Detail" error={errors.address}>
+                                <Textarea
+                                    placeholder="Alamat lengkap member"
+                                    onChange={(event) =>
+                                        setData("address", event.target.value)
+                                    }
+                                    value={data.address}
+                                    rows={3}
+                                />
+                            </Field>
                         </div>
                     </div>
 

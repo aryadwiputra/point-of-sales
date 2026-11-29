@@ -1,13 +1,13 @@
 import React from "react";
 import { Head, useForm } from "@inertiajs/react";
 import Button from "@/Components/Dashboard/Button";
+import FormButton from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 import { IconArrowLeft, IconDeviceFloppy, IconUsersGroup } from "@tabler/icons-react";
-
-function InputError({ message }) {
-    if (!message) return null;
-
-    return <p className="mt-1 text-xs text-rose-500">{message}</p>;
-}
 
 export default function Form({ mode = "create", segment = null }) {
     const isEdit = mode === "edit";
@@ -83,52 +83,35 @@ export default function Form({ mode = "create", segment = null }) {
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Nama Segment
-                                </label>
-                                <input
+                            <Field label="Nama Segment" error={errors.name}>
+                                <Input
                                     type="text"
                                     value={data.name}
                                     onChange={(event) => setData("name", event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                                <InputError message={errors.name} />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Tipe Segment
-                                </label>
-                                <select
+                            </Field>
+                            <Field label="Tipe Segment">
+                                <Select
                                     value={data.type}
                                     onChange={(event) => setData("type", event.target.value)}
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     <option value="manual">Manual Tag</option>
                                     <option value="auto">Auto Segment</option>
-                                </select>
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Deskripsi
-                                </label>
-                                <textarea
+                                </Select>
+                            </Field>
+                            <Field label="Deskripsi" className="md:col-span-2">
+                                <Textarea
                                     rows="3"
                                     value={data.description}
                                     onChange={(event) => setData("description", event.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
-                            <label className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
-                                <input
-                                    type="checkbox"
+                            </Field>
+                            <Field label="Segment aktif">
+                                <Checkbox
                                     checked={data.is_active}
                                     onChange={(event) => setData("is_active", event.target.checked)}
                                 />
-                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Segment aktif
-                                </span>
-                            </label>
+                            </Field>
                         </div>
                     </div>
 
@@ -138,55 +121,40 @@ export default function Form({ mode = "create", segment = null }) {
                                 Rule Auto Segment
                             </h2>
                             <div className="grid gap-4 md:grid-cols-2">
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Rule Type
-                                    </label>
-                                    <select
+                                <Field label="Rule Type">
+                                    <Select
                                         value={data.auto_rule_type}
                                         onChange={(event) => setData("auto_rule_type", event.target.value)}
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     >
                                         <option value="spending">Spending</option>
                                         <option value="purchase_frequency">Purchase Frequency</option>
                                         <option value="receivable_behavior">Receivable Behavior</option>
-                                    </select>
-                                </div>
+                                    </Select>
+                                </Field>
 
                                 {data.auto_rule_type === "spending" && (
-                                    <div>
-                                        <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                            Minimum Total Belanja
-                                        </label>
-                                        <input
+                                    <Field label="Minimum Total Belanja">
+                                        <Input
                                             type="number"
                                             min="0"
                                             value={data.rule_config.min_total_spent}
                                             onChange={(event) => setRuleConfig("min_total_spent", event.target.value)}
-                                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                         />
-                                    </div>
+                                    </Field>
                                 )}
 
                                 {data.auto_rule_type === "purchase_frequency" && (
                                     <>
-                                        <div>
-                                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                Minimum Jumlah Transaksi
-                                            </label>
-                                            <input
+                                        <Field label="Minimum Jumlah Transaksi">
+                                            <Input
                                                 type="number"
                                                 min="0"
                                                 value={data.rule_config.min_transaction_count}
                                                 onChange={(event) => setRuleConfig("min_transaction_count", event.target.value)}
-                                                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                             />
-                                        </div>
-                                        <div>
-                                            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                Recent Days / Inactivity Days
-                                            </label>
-                                            <input
+                                        </Field>
+                                        <Field label="Recent Days / Inactivity Days">
+                                            <Input
                                                 type="number"
                                                 min="1"
                                                 value={
@@ -202,34 +170,25 @@ export default function Form({ mode = "create", segment = null }) {
                                                         event.target.value
                                                     )
                                                 }
-                                                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                             />
-                                        </div>
+                                        </Field>
                                     </>
                                 )}
 
                                 {data.auto_rule_type === "receivable_behavior" && (
                                     <div className="md:col-span-2 space-y-3">
-                                        <label className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
-                                            <input
-                                                type="checkbox"
+                                        <Field label="Harus punya piutang outstanding">
+                                            <Checkbox
                                                 checked={data.rule_config.require_outstanding_receivable}
                                                 onChange={(event) => setRuleConfig("require_outstanding_receivable", event.target.checked)}
                                             />
-                                            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                Harus punya piutang outstanding
-                                            </span>
-                                        </label>
-                                        <label className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
-                                            <input
-                                                type="checkbox"
+                                        </Field>
+                                        <Field label="Hanya piutang overdue">
+                                            <Checkbox
                                                 checked={data.rule_config.overdue_only}
                                                 onChange={(event) => setRuleConfig("overdue_only", event.target.checked)}
                                             />
-                                            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                Hanya piutang overdue
-                                            </span>
-                                        </label>
+                                        </Field>
                                     </div>
                                 )}
                             </div>
@@ -243,14 +202,10 @@ export default function Form({ mode = "create", segment = null }) {
                             className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             label="Batal"
                         />
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-2.5 font-medium text-white hover:bg-primary-600 disabled:opacity-50"
-                        >
+                        <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Segment"}
-                        </button>
+                        </FormButton>
                     </div>
                 </form>
             </div>

@@ -2,6 +2,13 @@ import React, { useState } from "react";
 import { Head, useForm } from "@inertiajs/react";
 import { post } from "@/Services/http";
 import Button from "@/Components/Dashboard/Button";
+import FormButton from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import FieldError from "@/Components/UI/FieldError";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 import {
     IconArrowLeft,
     IconChartInfographic,
@@ -28,11 +35,6 @@ const discountTypeOptions = [
     { value: "fixed_amount", label: "Potongan Nominal" },
     { value: "fixed_price", label: "Harga Final" },
 ];
-
-function InputError({ message }) {
-    if (!message) return null;
-    return <p className="mt-1 text-xs text-rose-500">{message}</p>;
-}
 
 function CardSection({ title, description, children }) {
     return (
@@ -187,58 +189,41 @@ export default function Form({
                         description="Identitas dasar rule, jenis promo, dan prioritas penerapan."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Nama Rule
-                                </label>
-                                <input
+                            <Field label="Nama Rule" error={errors.name}>
+                                <Input
                                     type="text"
                                     value={data.name}
                                     onChange={(event) =>
                                         setData("name", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                                <InputError message={errors.name} />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Jenis Rule
-                                </label>
-                                <select
+                            </Field>
+                            <Field label="Jenis Rule" error={errors.kind}>
+                                <Select
                                     value={data.kind}
                                     onChange={(event) =>
                                         setData("kind", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     {kindOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
                                         </option>
                                     ))}
-                                </select>
-                                <InputError message={errors.kind} />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Priority
-                                </label>
-                                <input
+                                </Select>
+                            </Field>
+                            <Field label="Priority">
+                                <Input
                                     type="number"
                                     min="0"
                                     value={data.priority}
                                     onChange={(event) =>
                                         setData("priority", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Qty Preview POS
-                                </label>
-                                <input
+                            </Field>
+                            <Field label="Qty Preview POS">
+                                <Input
                                     type="number"
                                     min="1"
                                     value={data.preview_quantity_multiplier}
@@ -248,9 +233,8 @@ export default function Form({
                                             event.target.value
                                         )
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
+                            </Field>
                         </div>
                     </CardSection>
 
@@ -259,53 +243,45 @@ export default function Form({
                         description="Tentukan produk/kategori yang terkena promo dan siapa yang berhak."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Target Rule
-                                </label>
-                                <select
+                            <Field label="Target Rule">
+                                <Select
                                     value={data.target_type}
                                     onChange={(event) =>
                                         setData("target_type", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     {targetOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
                                         </option>
                                     ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Scope Pelanggan
-                                </label>
-                                <select
+                                </Select>
+                            </Field>
+                            <Field label="Scope Pelanggan">
+                                <Select
                                     value={data.customer_scope}
                                     onChange={(event) =>
                                         setData("customer_scope", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 >
                                     {customerScopeOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
                                         </option>
                                     ))}
-                                </select>
-                            </div>
+                                </Select>
+                            </Field>
                             {data.target_type === "product" && (
-                                <div className="md:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Produk
-                                    </label>
-                                    <select
+                                <Field
+                                    label="Produk"
+                                    error={errors.product_id}
+                                    className="md:col-span-2"
+                                >
+                                    <Select
                                         value={data.product_id}
                                         onChange={(event) =>
                                             setData("product_id", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     >
                                         <option value="">Pilih produk</option>
                                         {products.map((product) => (
@@ -313,21 +289,20 @@ export default function Form({
                                                 {product.title}
                                             </option>
                                         ))}
-                                    </select>
-                                    <InputError message={errors.product_id} />
-                                </div>
+                                    </Select>
+                                </Field>
                             )}
                             {data.target_type === "category" && (
-                                <div className="md:col-span-2">
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Kategori
-                                    </label>
-                                    <select
+                                <Field
+                                    label="Kategori"
+                                    error={errors.category_id}
+                                    className="md:col-span-2"
+                                >
+                                    <Select
                                         value={data.category_id}
                                         onChange={(event) =>
                                             setData("category_id", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     >
                                         <option value="">Pilih kategori</option>
                                         {categories.map((category) => (
@@ -335,9 +310,8 @@ export default function Form({
                                                 {category.name}
                                             </option>
                                         ))}
-                                    </select>
-                                    <InputError message={errors.category_id} />
-                                </div>
+                                    </Select>
+                                </Field>
                             )}
                             {data.customer_scope === "member" && (
                                 <div className="md:col-span-2">
@@ -355,8 +329,7 @@ export default function Form({
                                                     key={tier.value}
                                                     className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                 >
-                                                    <input
-                                                        type="checkbox"
+                                                    <Checkbox
                                                         checked={checked}
                                                         onChange={(event) => {
                                                             const next = event.target.checked
@@ -392,29 +365,22 @@ export default function Form({
                             description="Tentukan tipe diskon yang dipakai rule ini."
                         >
                             <div className="grid gap-4 md:grid-cols-2">
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Tipe Diskon
-                                    </label>
-                                    <select
+                                <Field label="Tipe Diskon">
+                                    <Select
                                         value={data.discount_type}
                                         onChange={(event) =>
                                             setData("discount_type", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     >
                                         {discountTypeOptions.map((option) => (
                                             <option key={option.value} value={option.value}>
                                                 {option.label}
                                             </option>
                                         ))}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Nilai Diskon
-                                    </label>
-                                    <input
+                                    </Select>
+                                </Field>
+                                <Field label="Nilai Diskon" error={errors.discount_value}>
+                                    <Input
                                         type="number"
                                         min="0.01"
                                         step="0.01"
@@ -422,10 +388,8 @@ export default function Form({
                                         onChange={(event) =>
                                             setData("discount_value", event.target.value)
                                         }
-                                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     />
-                                    <InputError message={errors.discount_value} />
-                                </div>
+                                </Field>
                             </div>
                         </CardSection>
                     )}
@@ -441,7 +405,7 @@ export default function Form({
                                         key={`qty-break-${index}`}
                                         className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4 dark:border-slate-700 dark:bg-slate-800"
                                     >
-                                        <input
+                                        <Input
                                             type="number"
                                             min="1"
                                             value={row.min_qty}
@@ -453,10 +417,10 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                             placeholder="Min qty"
+                                            aria-label="Minimum quantity"
                                         />
-                                        <select
+                                        <Select
                                             value={row.discount_type}
                                             onChange={(event) =>
                                                 updateArrayRow(
@@ -466,15 +430,15 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            aria-label="Tipe diskon"
                                         >
                                             {discountTypeOptions.map((option) => (
                                                 <option key={option.value} value={option.value}>
                                                     {option.label}
                                                 </option>
                                             ))}
-                                        </select>
-                                        <input
+                                        </Select>
+                                        <Input
                                             type="number"
                                             min="0.01"
                                             step="0.01"
@@ -487,12 +451,13 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                             placeholder="Nilai"
+                                            aria-label="Nilai diskon"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => removeRow("qty_breaks", index)}
+                                            aria-label="Hapus break"
                                             className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
@@ -514,7 +479,7 @@ export default function Form({
                                     <IconPlus size={16} />
                                     Tambah Break
                                 </button>
-                                <InputError message={errors.qty_breaks} />
+                                <FieldError>{errors.qty_breaks}</FieldError>
                             </div>
                         </CardSection>
                     )}
@@ -525,18 +490,16 @@ export default function Form({
                             description="Pilih kombinasi produk dan harga paket final."
                         >
                             <div className="mb-4">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Harga Bundle
-                                </label>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    value={data.discount_value}
-                                    onChange={(event) =>
-                                        setData("discount_value", event.target.value)
-                                    }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                                />
+                                <Field label="Harga Bundle">
+                                    <Input
+                                        type="number"
+                                        min="1"
+                                        value={data.discount_value}
+                                        onChange={(event) =>
+                                            setData("discount_value", event.target.value)
+                                        }
+                                    />
+                                </Field>
                             </div>
                             <div className="space-y-3">
                                 {data.bundle_items.map((row, index) => (
@@ -544,7 +507,7 @@ export default function Form({
                                         key={`bundle-item-${index}`}
                                         className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[1fr_160px_48px] dark:border-slate-700 dark:bg-slate-800"
                                     >
-                                        <select
+                                        <Select
                                             value={row.product_id}
                                             onChange={(event) =>
                                                 updateArrayRow(
@@ -554,7 +517,7 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            aria-label="Produk bundle"
                                         >
                                             <option value="">Pilih produk</option>
                                             {products.map((product) => (
@@ -562,8 +525,8 @@ export default function Form({
                                                     {product.title}
                                                 </option>
                                             ))}
-                                        </select>
-                                        <input
+                                        </Select>
+                                        <Input
                                             type="number"
                                             min="1"
                                             value={row.quantity}
@@ -575,12 +538,13 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                                             placeholder="Qty"
+                                            aria-label="Jumlah bundle"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => removeRow("bundle_items", index)}
+                                            aria-label="Hapus item bundle"
                                             className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
@@ -616,7 +580,7 @@ export default function Form({
                                         key={`buy-get-item-${index}`}
                                         className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-[160px_1fr_140px_48px] dark:border-slate-700 dark:bg-slate-800"
                                     >
-                                        <select
+                                        <Select
                                             value={row.role}
                                             onChange={(event) =>
                                                 updateArrayRow(
@@ -626,12 +590,12 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            aria-label="Peran item"
                                         >
                                             <option value="buy">Buy</option>
                                             <option value="get">Get</option>
-                                        </select>
-                                        <select
+                                        </Select>
+                                        <Select
                                             value={row.product_id}
                                             onChange={(event) =>
                                                 updateArrayRow(
@@ -641,7 +605,7 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            aria-label="Produk buy get"
                                         >
                                             <option value="">Pilih produk</option>
                                             {products.map((product) => (
@@ -649,8 +613,8 @@ export default function Form({
                                                     {product.title}
                                                 </option>
                                             ))}
-                                        </select>
-                                        <input
+                                        </Select>
+                                        <Input
                                             type="number"
                                             min="1"
                                             value={row.quantity}
@@ -662,11 +626,12 @@ export default function Form({
                                                     event.target.value
                                                 )
                                             }
-                                            className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                                            aria-label="Jumlah buy get"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => removeRow("buy_get_items", index)}
+                                            aria-label="Hapus item buy get"
                                             className="inline-flex h-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40"
                                         >
                                             <IconTrash size={16} />
@@ -697,55 +662,41 @@ export default function Form({
                         description="Gunakan jadwal bila promo hanya aktif pada periode tertentu."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Mulai
-                                </label>
-                                <input
+                            <Field label="Mulai">
+                                <Input
                                     type="datetime-local"
                                     value={data.starts_at}
                                     onChange={(event) =>
                                         setData("starts_at", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
-                            <div>
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Berakhir
-                                </label>
-                                <input
+                            </Field>
+                            <Field label="Berakhir">
+                                <Input
                                     type="datetime-local"
                                     value={data.ends_at}
                                     onChange={(event) =>
                                         setData("ends_at", event.target.value)
                                     }
-                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Catatan
-                                </label>
-                                <textarea
+                            </Field>
+                            <Field label="Catatan" className="md:col-span-2">
+                                <Textarea
                                     rows="3"
                                     value={data.notes}
                                     onChange={(event) =>
                                         setData("notes", event.target.value)
                                     }
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 />
-                            </div>
-                            <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                <input
-                                    type="checkbox"
+                            </Field>
+                            <Field label="Aktifkan rule ini">
+                                <Checkbox
                                     checked={data.is_active}
                                     onChange={(event) =>
                                         setData("is_active", event.target.checked)
                                     }
                                 />
-                                Aktifkan rule ini
-                            </label>
+                            </Field>
                         </div>
                     </CardSection>
 
@@ -828,14 +779,10 @@ export default function Form({
                             className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             label="Batal"
                         />
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-5 py-2.5 font-medium text-white hover:bg-primary-600 disabled:opacity-50"
-                        >
+                        <FormButton type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Rule"}
-                        </button>
+                        </FormButton>
                     </div>
                 </form>
             </div>

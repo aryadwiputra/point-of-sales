@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, useForm, usePage, Link } from "@inertiajs/react";
-import Input from "@/Components/Dashboard/Input";
-import Textarea from "@/Components/Dashboard/TextArea";
+import Button from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
+import Field from "@/Components/UI/Field";
+import Input from "@/Components/UI/Input";
+import Select from "@/Components/UI/Select";
+import Textarea from "@/Components/UI/Textarea";
 import toast from "react-hot-toast";
 import { IconUsers, IconDeviceFloppy, IconArrowLeft } from "@tabler/icons-react";
 import { get } from "@/Services/http";
@@ -152,22 +156,24 @@ export default function Edit({ customer }) {
                 <div className="max-w-3xl">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Input
-                                type="text"
-                                label="Nama Pelanggan"
-                                placeholder="Nama lengkap"
-                                errors={errors.name}
-                                onChange={(e) => setData("name", e.target.value)}
-                                value={data.name}
-                            />
-                            <Input
-                                type="text"
-                                label="No. Handphone"
-                                placeholder="08xxxxxxxxxx"
-                                errors={errors.no_telp}
-                                onChange={(e) => setData("no_telp", e.target.value)}
-                                value={data.no_telp}
-                            />
+                            <Field label="Nama Pelanggan" error={errors.name}>
+                                <Input
+                                    type="text"
+                                    placeholder="Nama lengkap"
+                                    onChange={(e) =>
+                                        setData("name", e.target.value)
+                                    }
+                                    value={data.name}
+                                />
+                            </Field>
+                            <Field label="No. Handphone" error={errors.no_telp}>
+                                <Input
+                                    type="text"
+                                    placeholder="08xxxxxxxxxx"
+                                    onChange={(e) => setData("no_telp", e.target.value)}
+                                    value={data.no_telp}
+                                />
+                            </Field>
                         </div>
 
                         <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
@@ -181,8 +187,8 @@ export default function Edit({ customer }) {
                                     </p>
                                 </div>
                                 <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
+                                        id="is_loyalty_member"
                                         checked={data.is_loyalty_member}
                                         onChange={(e) =>
                                             setData(
@@ -190,18 +196,18 @@ export default function Edit({ customer }) {
                                                 e.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-500"
                                     />
                                     Member
                                 </label>
                             </div>
 
                             {data.is_loyalty_member && (
-                                <div className="mt-4">
-                                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                        Tier Member
-                                    </label>
-                                    <select
+                                <Field
+                                    label="Tier Member"
+                                    error={errors.loyalty_tier}
+                                    className="mt-4"
+                                >
+                                    <Select
                                         value={data.loyalty_tier}
                                         onChange={(e) =>
                                             setData(
@@ -209,7 +215,6 @@ export default function Edit({ customer }) {
                                                 e.target.value
                                             )
                                         }
-                                        className="mt-2 w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
                                     >
                                         {tierOptions.map((tier) => (
                                             <option
@@ -219,22 +224,18 @@ export default function Edit({ customer }) {
                                                 {tier.label}
                                             </option>
                                         ))}
-                                    </select>
-                                </div>
+                                    </Select>
+                                </Field>
                             )}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Provinsi
-                                </label>
-                                <select
+                            <Field label="Provinsi" error={errors.province_id}>
+                                <Select
                                     value={data.province_id}
                                     onChange={(e) =>
                                         setData("province_id", e.target.value)
                                     }
-                                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm"
                                 >
                                     <option value="">Pilih Provinsi</option>
                                     {provinces.map((prov) => (
@@ -242,23 +243,14 @@ export default function Edit({ customer }) {
                                             {prov.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.province_id && (
-                                    <p className="text-xs text-danger-500 mt-1">
-                                        {errors.province_id}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kota/Kabupaten
-                                </label>
-                                <select
+                                </Select>
+                            </Field>
+                            <Field label="Kota/Kabupaten" error={errors.regency_id}>
+                                <Select
                                     value={data.regency_id}
                                     onChange={(e) =>
                                         setData("regency_id", e.target.value)
                                     }
-                                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm"
                                     disabled={!data.province_id}
                                 >
                                     <option value="">Pilih Kota/Kabupaten</option>
@@ -267,26 +259,17 @@ export default function Edit({ customer }) {
                                             {item.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.regency_id && (
-                                    <p className="text-xs text-danger-500 mt-1">
-                                        {errors.regency_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kecamatan
-                                </label>
-                                <select
+                            <Field label="Kecamatan" error={errors.district_id}>
+                                <Select
                                     value={data.district_id}
                                     onChange={(e) =>
                                         setData("district_id", e.target.value)
                                     }
-                                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm"
                                     disabled={!data.regency_id}
                                 >
                                     <option value="">Pilih Kecamatan</option>
@@ -295,24 +278,15 @@ export default function Edit({ customer }) {
                                             {item.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.district_id && (
-                                    <p className="text-xs text-danger-500 mt-1">
-                                        {errors.district_id}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Kelurahan
-                                </label>
-                                <select
+                                </Select>
+                            </Field>
+                            <Field label="Kelurahan" error={errors.village_id}>
+                                <Select
                                     value={data.village_id}
                                     onChange={(e) => {
                                         const val = e.target.value;
                                         setData("village_id", val);
                                     }}
-                                    className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm"
                                     disabled={!data.district_id}
                                 >
                                     <option value="">Pilih Kelurahan</option>
@@ -321,22 +295,17 @@ export default function Edit({ customer }) {
                                             {item.name}
                                         </option>
                                     ))}
-                                </select>
-                                {errors.village_id && (
-                                    <p className="text-xs text-danger-500 mt-1">
-                                        {errors.village_id}
-                                    </p>
-                                )}
-                            </div>
+                                </Select>
+                            </Field>
                         </div>
-                        <Textarea
-                            label="Alamat Detail"
-                            placeholder="Alamat lengkap"
-                            errors={errors.address}
-                            onChange={(e) => setData("address", e.target.value)}
-                            value={data.address}
-                            rows={3}
-                        />
+                        <Field label="Alamat Detail" error={errors.address}>
+                            <Textarea
+                                placeholder="Alamat lengkap"
+                                onChange={(e) => setData("address", e.target.value)}
+                                value={data.address}
+                                rows={3}
+                            />
+                        </Field>
                     </div>
 
                     <div className="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
@@ -346,14 +315,10 @@ export default function Edit({ customer }) {
                         >
                             Batal
                         </Link>
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-medium transition-colors disabled:opacity-50"
-                        >
+                        <Button type="submit" disabled={processing}>
                             <IconDeviceFloppy size={18} />
                             {processing ? "Menyimpan..." : "Simpan Perubahan"}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </form>
