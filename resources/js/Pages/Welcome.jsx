@@ -65,12 +65,12 @@ const workflowSteps = [
 ];
 
 const techStack = [
-    { name: "Laravel 13", color: "bg-red-500" },
-    { name: "Inertia.js 3", color: "bg-purple-500" },
-    { name: "React 19", color: "bg-cyan-500" },
-    { name: "Tailwind CSS", color: "bg-sky-500" },
-    { name: "MySQL", color: "bg-orange-500" },
-    { name: "PWA", color: "bg-emerald-500" },
+    { name: "Laravel 13", logo: "/logos/tech/laravel.svg" },
+    { name: "Inertia.js 3", logo: "/logos/tech/inertia.svg" },
+    { name: "React 19", logo: "/logos/tech/react.svg" },
+    { name: "Tailwind CSS", logo: "/logos/tech/tailwindcss.svg" },
+    { name: "MySQL", logo: "/logos/tech/mysql.svg" },
+    { name: "PWA", logo: "/logos/tech/pwa.svg" },
 ];
 
 const screenshots = [
@@ -405,9 +405,15 @@ export default function Welcome() {
                         {techStack.map((tech) => (
                             <div
                                 key={tech.name}
-                                className="flex items-center gap-3 px-6 py-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700"
+                                className="flex items-center gap-3 px-5 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700"
                             >
-                                <div className={`w-3 h-3 rounded-full ${tech.color}`} />
+                                <img
+                                    src={tech.logo}
+                                    alt=""
+                                    aria-hidden="true"
+                                    loading="lazy"
+                                    className="h-6 w-6 object-contain"
+                                />
                                 <span className="font-medium text-slate-700 dark:text-slate-300">
                                     {tech.name}
                                 </span>
