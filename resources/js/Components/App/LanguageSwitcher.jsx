@@ -1,4 +1,3 @@
-import React from "react";
 import { usePage, useForm } from "@inertiajs/react";
 import { IconLanguage } from "@tabler/icons-react";
 import { Menu, Transition } from "@headlessui/react";

@@ -26,10 +26,13 @@
             "deny": "Tolak",
             "retry": "Coba Lagi",
             "selectFile": "Pilih File",
-            "downloadTemplate": "Download Template"
+            "downloadTemplate": "Download Template",
+            "saving": "Menyimpan...",
+            "saveChanges": "Simpan Perubahan",
+            "update": "Perbarui"
         },
         "labels": {
-            "no": "No",
+            "no": "Tidak",
             "action": "Aksi",
             "status": "Status",
             "date": "Tanggal",
@@ -43,7 +46,6 @@
             "inactive": "Tidak Aktif",
             "all": "Semua",
             "yes": "Ya",
-            "no": "Tidak",
             "required": "Wajib",
             "optional": "Opsional",
             "search": "Pencarian...",
@@ -210,7 +212,11 @@
             "registerLink": "Daftar Sekarang",
             "heroTitle": "Kelola Bisnis Anda dengan Mudah",
             "heroDescription": "Sistem Point of Sale modern yang membantu Anda mengelola transaksi, inventori, dan laporan keuangan dengan efisien.",
-            "features": ["Transaksi Cepat", "Laporan Real-time", "Multi User"]
+            "features": [
+                "Transaksi Cepat",
+                "Laporan Real-time",
+                "Multi User"
+            ]
         },
         "register": {
             "title": "Daftar",
@@ -926,14 +932,14 @@
             }
         },
         "pos": {
- "search": {
-  "title": "Pencarian Produk",
-  "desc": "Cari produk berdasarkan nama atau scan barcode langsung ke sini. Tekan / untuk fokus cepat."
- },
- "products": {
-  "title": "Daftar Produk",
-  "desc": "Klik produk untuk menambahkannya ke keranjang. Filter kategori tersedia di bagian atas."
- },
+            "search": {
+                "title": "Pencarian Produk",
+                "desc": "Cari produk berdasarkan nama atau scan barcode langsung ke sini. Tekan / untuk fokus cepat."
+            },
+            "products": {
+                "title": "Daftar Produk",
+                "desc": "Klik produk untuk menambahkannya ke keranjang. Filter kategori tersedia di bagian atas."
+            },
             "customer": {
                 "title": "Pilih Pelanggan",
                 "desc": "Opsional — pilih pelanggan untuk poin loyalitas, voucher, dan pencatatan piutang."
@@ -956,10 +962,10 @@
                 "title": "Aksi Produk",
                 "desc": "Cetak barcode massal, ekspor/impor produk, dan tambah produk baru."
             },
- "search": {
-  "title": "Pencarian",
-  "desc": "Cari produk berdasarkan nama, SKU, atau barcode."
- },
+            "search": {
+                "title": "Pencarian",
+                "desc": "Cari produk berdasarkan nama, SKU, atau barcode."
+            },
             "view": {
                 "title": "Mode Tampilan",
                 "desc": "Ganti antara tampilan grid dan tabel sesuai kenyamanan."
@@ -978,18 +984,18 @@
                 "title": "Buka Shift",
                 "desc": "Isi modal awal dan pilih gudang, lalu buka shift untuk mulai berjualan."
             },
- "active": {
-  "title": "Ringkasan Shift Aktif",
-  "desc": "Modal awal, kas yang diharapkan, dan jumlah transaksi berjalan."
- },
- "filters": {
-  "title": "Filter Histori",
-  "desc": "Filter histori shift berdasarkan kasir, status, dan rentang tanggal."
- },
- "history": {
-  "title": "Histori Shift",
-  "desc": "Tinjau shift yang sudah ditutup, termasuk selisih kas saat penutupan."
- }
+            "active": {
+                "title": "Ringkasan Shift Aktif",
+                "desc": "Modal awal, kas yang diharapkan, dan jumlah transaksi berjalan."
+            },
+            "filters": {
+                "title": "Filter Histori",
+                "desc": "Filter histori shift berdasarkan kasir, status, dan rentang tanggal."
+            },
+            "history": {
+                "title": "Histori Shift",
+                "desc": "Tinjau shift yang sudah ditutup, termasuk selisih kas saat penutupan."
+            }
         },
         "reports": {
             "header": {
@@ -1000,14 +1006,14 @@
                 "title": "Kartu Ringkasan",
                 "desc": "Metrik utama periode terpilih — pendapatan, profit, dan lainnya."
             },
- "filters": {
-  "title": "Filter Laporan",
-  "desc": "Persempit data berdasarkan tanggal, invoice, kasir, atau pelanggan."
- },
- "table": {
-  "title": "Data Laporan",
-  "desc": "Rincian per transaksi. Navigasi halaman tersedia di bawah."
- }
+            "filters": {
+                "title": "Filter Laporan",
+                "desc": "Persempit data berdasarkan tanggal, invoice, kasir, atau pelanggan."
+            },
+            "table": {
+                "title": "Data Laporan",
+                "desc": "Rincian per transaksi. Navigasi halaman tersedia di bawah."
+            }
         }
     },
     "setupChecklist": {

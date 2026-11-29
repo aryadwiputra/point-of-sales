@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
 import {
     IconMenu2,
     IconMoon,
     IconSun,
-    IconSearch,
     IconQuestionMark,
 } from "@tabler/icons-react";
 import AuthDropdown from "./AuthDropdown";
@@ -25,12 +24,12 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
     // Get current page title
     const links = menuNavigation.flatMap((item) => item.details);
     const sublinks = links
-        .filter((item) => item.hasOwnProperty("subdetails"))
+        .filter((item) => "subdetails" in item)
         .flatMap((item) => item.subdetails);
 
     const getCurrentTitle = () => {
         for (const link of links) {
-            if (link.hasOwnProperty("subdetails")) {
+            if ("subdetails" in link) {
                 const activeSublink = sublinks.find((s) => s.active);
                 if (activeSublink) return activeSublink.title;
             } else if (link.active) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePage } from "@inertiajs/react";
 import Sidebar from "@/Components/App/Sidebar";
 import Navbar from "@/Components/App/Navbar";
@@ -31,7 +31,7 @@ export default function AppLayout({ children }) {
         if (isMobile) {
             setSidebarOpen(false);
         }
-    }, [url]);
+    }, [url, isMobile]);
 
     useEffect(() => {
         const handleResize = () => {

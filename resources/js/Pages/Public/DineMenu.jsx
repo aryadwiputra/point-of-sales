@@ -1,14 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import { IconShoppingCart, IconMinus, IconPlus } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import ModifierModal from "@/Components/POS/ModifierModal";
+import PageHeader from "@/Components/UI/PageHeader";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Modal from "@/Components/UI/Modal";
 import Textarea from "@/Components/UI/Textarea";
-
-const fmt = (v) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+import { formatCurrency } from "@/Utils/format";
 
 export default function DineMenu({ table, categories, products, selfOrderEnabled, storeName }) {
     const [cart, setCart] = useState([]);
@@ -128,17 +128,16 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
             <Head title={`Menu ${table.name} — ${storeName}`} />
             <div className="min-h-screen bg-slate-50 flex flex-col">
                 <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-                    <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
-                        <div>
-                            <h1 className="font-bold text-slate-900 text-lg">{storeName}</h1>
-                            <p className="text-xs text-slate-500">
-                                Meja {table.name}
-                                {table.area_name ? ` · ${table.area_name}` : ""}
-                            </p>
-                        </div>
-                        <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-sm text-slate-500">
-                            Kembali
-                        </Button>
+                    <div className="max-w-lg mx-auto px-4 py-3">
+                        <PageHeader
+                            title={storeName}
+                            description={`Meja ${table.name}${table.area_name ? ` · ${table.area_name}` : ""}`}
+                            actions={
+                                <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-sm text-slate-500">
+                                    Kembali
+                                </Button>
+                            }
+                        />
                     </div>
                 </header>
 
@@ -179,7 +178,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                     )}
                                     <div className="p-3">
                                         <h3 className="font-medium text-slate-800 text-sm line-clamp-2">{product.title}</h3>
-                                        <p className="text-primary-600 font-semibold text-sm mt-1">{fmt(product.sell_price)}</p>
+                                        <p className="text-primary-600 font-semibold text-sm mt-1">{formatCurrency(product.sell_price)}</p>
                                         <div className="mt-2 flex items-center justify-between">
                                             {qty === 0 ? (
                                                 <Button
@@ -233,7 +232,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                     <IconShoppingCart size={20} />
                                     <span className="font-medium">{cartCount()} item</span>
                                 </div>
-                                <span className="font-bold">{fmt(cartTotal())}</span>
+                                <span className="font-bold">{formatCurrency(cartTotal())}</span>
                             </Button>
                         </div>
                     </div>
@@ -312,7 +311,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                     <div className="mt-4 flex flex-col gap-2">
                         <div className="flex justify-between font-semibold">
                             <span>Total</span>
-                            <span>{fmt(cartTotal())}</span>
+                            <span>{formatCurrency(cartTotal())}</span>
                         </div>
                         <Button
                             fullWidth

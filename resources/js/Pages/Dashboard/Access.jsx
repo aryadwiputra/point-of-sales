@@ -1,6 +1,6 @@
-import React from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconShoppingCart,
     IconUsers,
@@ -60,22 +60,17 @@ function AccessPage() {
     const { auth } = usePage().props;
 
     const visibleCards = cards.filter((card) =>
-        hasAnyPermission(card.perms, auth?.permissions)
+        hasAnyPermission(card.perms, auth?.permissions, auth)
     );
 
     return (
         <>
             <Head title="Akses" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                        Pilih Akses
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Halaman ini muncul ketika Anda tidak memiliki akses
-                        dashboard.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Pilih Akses"
+                    description="Halaman ini muncul ketika Anda tidak memiliki akses dashboard."
+                />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {visibleCards.length ? (

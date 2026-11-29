@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
@@ -26,6 +26,7 @@ import {
     getPendingCount,
     pruneExpiredPendingTransactions,
 } from "@/Utils/offlineDb";
+import { formatDate, formatNumber, formatTime } from "@/Utils/format";
 
 export default function POSLayout({ children }) {
     const { auth, activeCashierShift, appVersion } = usePage().props;
@@ -78,22 +79,6 @@ export default function POSLayout({ children }) {
         };
     }, [offlineScopeKey]);
 
-    const formatTime = (date) => {
-        return date.toLocaleTimeString("id-ID", {
-            hour: "2-digit",
-            minute: "2-digit",
-        });
-    };
-
-    const formatDate = (date) => {
-        return date.toLocaleDateString("id-ID", {
-            weekday: "long",
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
-    };
-
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
             {/* Top Navigation Bar */}
@@ -137,7 +122,7 @@ export default function POSLayout({ children }) {
                             {formatTime(currentTime)}
                         </div>
                         <div className="text-sm text-slate-500 dark:text-slate-400">
-                            {formatDate(currentTime)}
+                            {formatDate(currentTime, { weekday: "long", day: "numeric" })}
                         </div>
                     </div>
                 </div>
@@ -229,7 +214,7 @@ export default function POSLayout({ children }) {
                                 <IconWallet size={16} />
                                 <span>
                                     Shift aktif •{" "}
-                                    {new Intl.NumberFormat("id-ID").format(
+                                    {formatNumber(
                                         activeCashierShift.expected_cash || 0
                                     )}
                                 </span>

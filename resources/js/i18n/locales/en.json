@@ -26,7 +26,10 @@
             "deny": "Deny",
             "retry": "Retry",
             "selectFile": "Select File",
-            "downloadTemplate": "Download Template"
+            "downloadTemplate": "Download Template",
+            "saving": "Saving...",
+            "saveChanges": "Save Changes",
+            "update": "Update"
         },
         "labels": {
             "no": "No",
@@ -43,7 +46,6 @@
             "inactive": "Inactive",
             "all": "All",
             "yes": "Yes",
-            "no": "No",
             "required": "Required",
             "optional": "Optional",
             "search": "Search...",
@@ -210,7 +212,11 @@
             "registerLink": "Register Now",
             "heroTitle": "Manage Your Business with Ease",
             "heroDescription": "A modern Point of Sale system that helps you manage transactions, inventory, and financial reports efficiently.",
-            "features": ["Fast Transactions", "Real-time Reports", "Multi User"]
+            "features": [
+                "Fast Transactions",
+                "Real-time Reports",
+                "Multi User"
+            ]
         },
         "register": {
             "title": "Register",
@@ -307,7 +313,8 @@
             "priceLists": "Price Lists",
             "warehouses": "Warehouses / Branches",
             "units": "Units",
-            "whatsApp": "WhatsApp"
+            "whatsApp": "WhatsApp",
+            "outlets": "Outlets"
         },
         "menu": {
             "overview": "Overview",
@@ -361,7 +368,6 @@
             "loyalty": "Loyalty",
             "salesTarget": "Sales Target",
             "warehouses": "Warehouses",
-            "outlets": "Outlets",
             "whatsapp": "WhatsApp",
             "printers": "Printers",
             "taxSettings": "Tax"

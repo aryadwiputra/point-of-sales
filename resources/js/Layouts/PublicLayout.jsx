@@ -1,13 +1,8 @@
 import { Link } from "@inertiajs/react";
-import {
-    IconBrandGithub,
-    IconStar,
-    IconArrowRight,
-} from "@tabler/icons-react";
+import { IconStar } from "@tabler/icons-react";
 import { BrandMark } from "@/Components/Brand/Logo";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
-const DOCS_URL = `${GITHUB_URL}/blob/main/docs/getting-started.md`;
 
 export const NAV_LINKS = [
     { label: "Fitur", href: "/fitur" },

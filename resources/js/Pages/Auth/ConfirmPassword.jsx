@@ -4,6 +4,7 @@ import { BrandMark } from "@/Components/Brand/Logo";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconShieldLock,
     IconLock,
@@ -22,7 +23,7 @@ export default function ConfirmPassword({ challenge = null }) {
         return () => {
             reset("password");
         };
-    }, []);
+    }, [reset]);
 
     const challengeLabel = useMemo(() => {
         if (!challenge?.route) {
@@ -55,12 +56,10 @@ export default function ConfirmPassword({ challenge = null }) {
                             <div className="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-950/50 flex items-center justify-center mb-5">
                                 <IconShieldLock size={28} className="text-primary-600 dark:text-primary-400" />
                             </div>
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                                Konfirmasi Password
-                            </h1>
-                            <p className="mt-2 text-slate-600 dark:text-slate-400">
-                                Untuk melanjutkan {challengeLabel}, masukkan kembali password akun Anda.
-                            </p>
+                            <PageHeader
+                                title="Konfirmasi Password"
+                                description={`Untuk melanjutkan ${challengeLabel}, masukkan kembali password akun Anda.`}
+                            />
                         </div>
 
                         <form onSubmit={submit} className="space-y-5">

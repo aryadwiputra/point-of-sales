@@ -1,50 +1,12 @@
-import React, { useState, useRef, useEffect } from "react";
 import { Menu, Transition } from "@headlessui/react";
-import { usePage, router } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 import { IconLogout, IconRotate } from "@tabler/icons-react";
 import { useForm } from "@inertiajs/react";
 import { post as postRequest } from "@/Services/http";
 import Button from "@/Components/UI/Button";
-import MenuLink from "@/Utils/Menu";
-import LinkItem from "./LinkItem";
-import LinkItemDropdown from "./LinkItemDropdown";
 import i18n from "@/i18n";
 export default function AuthDropdown({ auth, isMobile }) {
-    // define usefrom
     const { post } = useForm();
-    // define url from usepage
-    const { url } = usePage();
-
-    // define state isToggle
-    const [isToggle, setIsToggle] = useState(false);
-    // define state isOpen
-    const [isOpen, setIsOpen] = useState(false);
-    // define ref dropdown
-    const dropdownRef = useRef(null);
-
-    // define method handleClickOutside
-    const handleClickOutside = (event) => {
-        if (
-            dropdownRef.current &&
-            !dropdownRef.current.contains(event.target)
-        ) {
-            setIsToggle(false);
-        }
-    };
-
-    // get menu from utils
-    const menuNavigation = MenuLink();
-
-    // define useEffect
-    useEffect(() => {
-        // add event listener
-        window.addEventListener("mousedown", handleClickOutside);
-
-        // remove event listener
-        return () => {
-            window.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
 
     // define function logout
     const logout = async (e) => {
@@ -127,7 +89,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                     </Transition>
                 </Menu>
             ) : (
-                <div ref={dropdownRef}>
+                <div>
                     <div className="flex items-center">
                         {avatarUrl ? (
                             <img

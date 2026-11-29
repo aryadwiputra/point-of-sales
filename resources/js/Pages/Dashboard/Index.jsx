@@ -1,9 +1,11 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link } from "@inertiajs/react";
-import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useRef } from "react";
 import { loadChart } from "@/Utils/charts";
 import SetupChecklist from "@/Components/App/SetupChecklist";
+import PageHeader from "@/Components/UI/PageHeader";
+import Card from "@/Components/UI/Card";
+import { default as UIStatCard } from "@/Components/UI/StatCard";
 import {
     IconBox,
     IconCategory,
@@ -23,13 +25,7 @@ import {
     IconMapPin,
     IconWallet,
 } from "@tabler/icons-react";
-
-const formatCurrency = (value = 0) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(value);
+import { formatCurrency } from "@/Utils/format";
 
 // Stat Card Component
 function StatCard({ title, value, subtitle, icon: Icon, gradient, trend }) {
@@ -120,72 +116,21 @@ function TargetCard({ title, current, target, icon: Icon }) {
     );
 }
 
-// Info Card Component
-function InfoCard({ title, value, subtitle, icon: Icon }) {
-    return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
-            <div className="flex items-center justify-between">
-                <div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {title}
-                    </p>
-                    <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                        {value}
-                    </p>
-                    {subtitle && (
-                        <p className="mt-1 text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1">
-                            <Icon size={14} />
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
-                <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">
-                    <Icon
-                        size={24}
-                        className="text-slate-600 dark:text-slate-400"
-                        strokeWidth={1.5}
-                    />
-                </div>
-            </div>
-        </div>
-    );
-}
-
 // List Card Component
 function ListCard({ title, subtitle, icon: Icon, children, emptyMessage, ...rest }) {
     return (
-        <div
+        <Card
             {...rest}
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
+            title={title}
+            description={subtitle}
+            icon={<Icon size={18} />}
         >
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-lg bg-primary-100 dark:bg-primary-900/30">
-                        <Icon
-                            size={18}
-                            className="text-primary-600 dark:text-primary-400"
-                        />
-                    </div>
-                    <div>
-                        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                            {title}
-                        </h3>
-                        {subtitle && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {subtitle}
-                            </p>
-                        )}
-                    </div>
+            {children || (
+                <div className="flex h-32 items-center justify-center text-sm text-slate-400 dark:text-slate-500">
+                    {emptyMessage}
                 </div>
-            </div>
-            <div className="p-5">
-                {children || (
-                    <div className="flex h-32 items-center justify-center text-sm text-slate-400 dark:text-slate-500">
-                        {emptyMessage}
-                    </div>
-                )}
-            </div>
-        </div>
+            )}
+        </Card>
     );
 }
 
@@ -195,9 +140,6 @@ export default function Dashboard({
     totalTransactions,
     totalCustomers,
     revenueTrend,
-    totalRevenue,
-    totalProfit,
-    averageOrder,
     todayTransactions,
     todaySales = 0,
     todayProfit = 0,
@@ -212,7 +154,6 @@ export default function Dashboard({
     activeShifts = [],
     setupChecklist = {},
 }) {
-    const { t } = useTranslation();
     const chartRef = useRef(null);
     const chartInstance = useRef(null);
 
@@ -326,25 +267,20 @@ export default function Dashboard({
 
             <div className="space-y-6">
                 {/* Header */}
-                <div
-                    data-tour="dashboard-header"
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-                >
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                            Dashboard
-                        </h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Ringkasan aktivitas bisnis Anda
-                        </p>
-                    </div>
-                    <Link
-                        href={route("transactions.index")}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors shadow-lg shadow-primary-500/30"
-                    >
-                        <IconShoppingCart size={18} />
-                        <span>Transaksi Baru</span>
-                    </Link>
+                <div data-tour="dashboard-header">
+                    <PageHeader
+                        title="Dashboard"
+                        description="Ringkasan aktivitas bisnis Anda"
+                        actions={
+                            <Link
+                                href={route("transactions.index")}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium transition-colors shadow-lg shadow-primary-500/30"
+                            >
+                                <IconShoppingCart size={18} />
+                                <span>Transaksi Baru</span>
+                            </Link>
+                        }
+                    />
                 </div>
 
                 {/* Setup Checklist */}
@@ -387,25 +323,33 @@ export default function Dashboard({
 
                 {/* Secondary Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <InfoCard
+                    <UIStatCard
                         title="Total Kategori"
                         value={totalCategories}
                         icon={IconCategory}
+                        tone="slate"
+                        className="transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                     />
-                    <InfoCard
+                    <UIStatCard
                         title="Total Produk"
                         value={totalProducts}
                         icon={IconBox}
+                        tone="slate"
+                        className="transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                     />
-                    <InfoCard
+                    <UIStatCard
                         title="Total Transaksi"
                         value={totalTransactions}
                         icon={IconMoneybag}
+                        tone="slate"
+                        className="transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                     />
-                    <InfoCard
+                    <UIStatCard
                         title="Total Pelanggan"
                         value={totalCustomers}
                         icon={IconUsers}
+                        tone="slate"
+                        className="transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                     />
                 </div>
 

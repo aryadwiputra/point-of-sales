@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, usePage } from "@inertiajs/react";
 import {
     IconChevronDown,

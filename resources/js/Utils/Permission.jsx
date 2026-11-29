@@ -1,14 +1,12 @@
-import { useAuthorization } from "./authorization";
+import { canAny, isSuperAdmin } from "./authorization";
 
-export default function hasAnyPermission(permissions, givenPermissions = null) {
-    const { canAny, isSuperAdmin } = useAuthorization();
-
+export default function hasAnyPermission(permissions, givenPermissions = null, auth = {}) {
     if (givenPermissions) {
         return (
-            isSuperAdmin() ||
+            isSuperAdmin(auth) ||
             permissions.some((permission) => givenPermissions?.[permission] === true)
         );
     }
 
-    return canAny(permissions);
+    return canAny(permissions, auth);
 }

@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { Head, Link, useForm } from "@inertiajs/react";
 import { BrandMark } from "@/Components/Brand/Logo";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconMail,
     IconLoader2,
@@ -11,6 +13,7 @@ import {
 import AuthBotGuardFields from "@/Components/AuthBotGuardFields";
 
 export default function ForgotPassword({ status, botGuard }) {
+    const { t } = useTranslation();
     const honeypotField = botGuard?.honeypot_field || "company_website";
     const tokenField = botGuard?.token_field || "bot_guard_token";
     const { data, setData, post, processing, errors } = useForm({
@@ -42,12 +45,10 @@ export default function ForgotPassword({ status, botGuard }) {
                                     Dikasir
                                 </span>
                             </Link>
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                                Reset Password
-                            </h1>
-                            <p className="mt-2 text-slate-600 dark:text-slate-400">
-                                Masukkan email Anda untuk menerima link reset password.
-                            </p>
+                            <PageHeader
+                                title="Reset Password"
+                                description="Masukkan email Anda untuk menerima link reset password."
+                            />
                         </div>
 
                         {status && (
@@ -89,7 +90,7 @@ export default function ForgotPassword({ status, botGuard }) {
                                     className={`${buttonStyles({ variant: "secondary" })} h-12 flex-1`}
                                 >
                                     <IconArrowLeft size={18} />
-                                    Kembali
+                                    {t("common.buttons.back")}
                                 </Link>
                                 <Button
                                     type="submit"

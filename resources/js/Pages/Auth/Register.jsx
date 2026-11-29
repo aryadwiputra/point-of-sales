@@ -5,6 +5,7 @@ import { BrandMark } from "@/Components/Brand/Logo";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconUser,
     IconMail,
@@ -31,7 +32,7 @@ export default function Register({ botGuard }) {
 
     useEffect(() => {
         return () => reset("password", "password_confirmation");
-    }, []);
+    }, [reset]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -89,12 +90,10 @@ export default function Register({ botGuard }) {
                                     Dikasir
                                 </span>
                             </Link>
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                                Buat Akun Baru
-                            </h1>
-                            <p className="mt-2 text-slate-600 dark:text-slate-400">
-                                Daftarkan bisnis Anda sekarang
-                            </p>
+                            <PageHeader
+                                title="Buat Akun Baru"
+                                description="Daftarkan bisnis Anda sekarang"
+                            />
                         </div>
 
                         {/* Form */}

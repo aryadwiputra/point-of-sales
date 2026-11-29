@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Menu, Transition } from "@headlessui/react";
 import {
     IconBell,
@@ -11,70 +11,80 @@ import {
 import { usePage, router } from "@inertiajs/react";
 import Button, { IconButton } from "@/Components/UI/Button";
 
+const EMPTY_LIST = [];
+
+const mapItems = (items) =>
+    items.map((item) => ({
+        ...item,
+        type: item.type || "stock",
+        icon:
+            item.type === "receivable" ? (
+                <span className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <IconReceipt size={18} />
+                </span>
+            ) : item.type === "payable" ? (
+                <span className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <IconCurrencyDollar size={18} />
+                </span>
+            ) : (
+                <span className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                    <IconPackage size={18} />
+                </span>
+            ),
+    }));
+
 export default function Notification() {
     const {
-        lowStockNotifications = [],
-        expiringBatchNotifications = [],
-        receivableNotifications = [],
-        payableNotifications = [],
+        lowStockNotifications = EMPTY_LIST,
+        expiringBatchNotifications = EMPTY_LIST,
+        receivableNotifications = EMPTY_LIST,
+        payableNotifications = EMPTY_LIST,
     } = usePage().props;
 
-    const mapItems = (items) =>
-        items.map((item) => ({
-            ...item,
-            type: item.type || "stock",
-            icon:
-                item.type === "receivable" ? (
-                    <span className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
-                        <IconReceipt size={18} />
-                    </span>
-                ) : item.type === "payable" ? (
-                    <span className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                        <IconCurrencyDollar size={18} />
-                    </span>
-                ) : (
-                    <span className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
-                        <IconPackage size={18} />
-                    </span>
-                ),
-        }));
-
-    const mergeData = () => [
-        ...mapItems(
-            lowStockNotifications.map((n) => ({
-                ...n,
-                id: `stock-${n.id}`,
-                originalId: n.id,
-                title: `Stok habis: ${n.title}`,
-                subtitle: `Stok: ${n.stock}`,
-                type: "stock",
-            }))
-        ),
-        ...mapItems(
-            expiringBatchNotifications.map((n) => ({
-                ...n,
-                id: `batch-${n.id}`,
-                title: `Batch kedaluwarsa: ${n.title}`,
-                subtitle: `${n.batch_number} • Stok: ${n.stock}`,
-                type: "stock",
-                noAck: true,
-            }))
-        ),
-        ...mapItems(
-            receivableNotifications.map((n) => ({
-                ...n,
-                id: `recv-${n.id}`,
-                type: "receivable",
-            }))
-        ),
-        ...mapItems(
-            payableNotifications.map((n) => ({
-                ...n,
-                id: `pay-${n.id}`,
-                type: "payable",
-            }))
-        ),
-    ];
+    const mergeData = useCallback(
+        () => [
+            ...mapItems(
+                lowStockNotifications.map((n) => ({
+                    ...n,
+                    id: `stock-${n.id}`,
+                    originalId: n.id,
+                    title: `Stok habis: ${n.title}`,
+                    subtitle: `Stok: ${n.stock}`,
+                    type: "stock",
+                }))
+            ),
+            ...mapItems(
+                expiringBatchNotifications.map((n) => ({
+                    ...n,
+                    id: `batch-${n.id}`,
+                    title: `Batch kedaluwarsa: ${n.title}`,
+                    subtitle: `${n.batch_number} • Stok: ${n.stock}`,
+                    type: "stock",
+                    noAck: true,
+                }))
+            ),
+            ...mapItems(
+                receivableNotifications.map((n) => ({
+                    ...n,
+                    id: `recv-${n.id}`,
+                    type: "receivable",
+                }))
+            ),
+            ...mapItems(
+                payableNotifications.map((n) => ({
+                    ...n,
+                    id: `pay-${n.id}`,
+                    type: "payable",
+                }))
+            ),
+        ],
+        [
+            lowStockNotifications,
+            expiringBatchNotifications,
+            receivableNotifications,
+            payableNotifications,
+        ]
+    );
 
     const [data, setData] = useState(mergeData());
 
@@ -106,7 +116,7 @@ export default function Notification() {
     // Sync when low stock changes (e.g., restocked items disappear)
     useEffect(() => {
         setData(mergeData());
-    },         [lowStockNotifications, expiringBatchNotifications, receivableNotifications, payableNotifications]);
+    }, [mergeData]);
 
     const handleMarkRead = (id) => {
         const item = data.find((d) => d.id === id);

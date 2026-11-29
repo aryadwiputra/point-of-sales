@@ -1,6 +1,5 @@
-import React, { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { usePage } from "@inertiajs/react";
-import { IconLayoutGrid } from "@tabler/icons-react";
 import LinkItem from "./LinkItem";
 import LinkItemDropdown from "./LinkItemDropdown";
 import Menu from "@/Utils/Menu";
@@ -88,7 +87,7 @@ export default function Sidebar({ sidebarOpen }) {
                                 {section.details.map((detail, idx) => {
                                     if (!detail.permissions) return null;
 
-                                    if (detail.hasOwnProperty("subdetails")) {
+                                    if ("subdetails" in detail) {
                                         return (
                                             <LinkItemDropdown
                                                 key={idx}

@@ -7,6 +7,7 @@ import Button, { IconButton } from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
+import PageHeader from "@/Components/UI/PageHeader";
 import {
     IconMail,
     IconLock,
@@ -31,7 +32,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
 
     useEffect(() => {
         return () => reset("password");
-    }, []);
+    }, [reset]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -57,12 +58,10 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                     Dikasir
                                 </span>
                             </Link>
-                            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                                {t("auth.login.subtitle")}
-                            </h1>
-                            <p className="mt-2 text-slate-600 dark:text-slate-400">
-                                {t("auth.login.description")}
-                            </p>
+                            <PageHeader
+                                title={t("auth.login.subtitle")}
+                                description={t("auth.login.description")}
+                            />
                         </div>
 
                         {/* Status Message */}

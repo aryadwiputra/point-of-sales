@@ -1,16 +1,32 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Head } from "@inertiajs/react";
 import Button from "@/Components/UI/Button";
 import { IconCheck, IconClock, IconX, IconRefresh } from "@tabler/icons-react";
+import { formatCurrency } from "@/Utils/format";
+import { publicDineOrderStatus, statusMeta } from "@/Utils/status";
 
-const fmt = (v) => Number(v || 0).toLocaleString("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 });
+const STATUS_ICONS = {
+    submitted: IconClock,
+    accepted: IconCheck,
+    completed: IconCheck,
+    rejected: IconX,
+    cancelled: IconX,
+};
 
-const STATUS_CONFIG = {
-    submitted: { label: "Menunggu Konfirmasi", color: "bg-amber-100 text-amber-700", icon: IconClock, desc: "Pesanan Anda sedang menunggu konfirmasi dari staff." },
-    accepted: { label: "Diterima", color: "bg-primary-100 text-primary-700", icon: IconCheck, desc: "Pesanan diterima. Silakan menuju kasir untuk pembayaran." },
-    completed: { label: "Selesai", color: "bg-emerald-100 text-emerald-700", icon: IconCheck, desc: "Pesanan sudah selesai." },
-    rejected: { label: "Ditolak", color: "bg-rose-100 text-rose-700", icon: IconX, desc: "Pesanan ditolak oleh staff." },
-    cancelled: { label: "Dibatalkan", color: "bg-slate-100 text-slate-500", icon: IconX, desc: "Pesanan dibatalkan." },
+const STATUS_DESCRIPTIONS = {
+    submitted: "Pesanan Anda sedang menunggu konfirmasi dari staff.",
+    accepted: "Pesanan diterima. Silakan menuju kasir untuk pembayaran.",
+    completed: "Pesanan sudah selesai.",
+    rejected: "Pesanan ditolak oleh staff.",
+    cancelled: "Pesanan dibatalkan.",
+};
+
+const TONE_STYLES = {
+    primary: "bg-primary-100 text-primary-700",
+    warning: "bg-amber-100 text-amber-700",
+    success: "bg-emerald-100 text-emerald-700",
+    danger: "bg-rose-100 text-rose-700",
+    slate: "bg-slate-100 text-slate-500",
 };
 
 export default function DineOrderStatus({ order, table, storeName }) {
@@ -33,15 +49,19 @@ export default function DineOrderStatus({ order, table, storeName }) {
                             clearInterval(interval);
                         }
                     }
-                } catch (_) {}
-                setRefreshing(false);
+                    setRefreshing(false);
+                } catch (_) {
+                    setRefreshing(false);
+                }
             }, 5000);
             return () => clearInterval(interval);
         }
     }, [currentOrder.status, currentOrder.access_token]);
 
-    const status = STATUS_CONFIG[currentOrder.status] ?? { label: currentOrder.status, color: "bg-slate-100 text-slate-600", icon: IconClock, desc: "" };
-    const StatusIcon = status.icon;
+    const status = statusMeta(publicDineOrderStatus, currentOrder.status);
+    const StatusIcon = STATUS_ICONS[currentOrder.status] ?? IconClock;
+    const statusDescription = STATUS_DESCRIPTIONS[currentOrder.status] ?? "";
+    const statusColor = TONE_STYLES[status.tone] ?? TONE_STYLES.slate;
 
     return (
         <>
@@ -55,11 +75,11 @@ export default function DineOrderStatus({ order, table, storeName }) {
                     </div>
 
                     <div className="p-6">
-                        <div className={`flex items-center gap-3 p-4 rounded-xl ${status.color} mb-6`}>
+                        <div className={`flex items-center gap-3 p-4 rounded-xl ${statusColor} mb-6`}>
                             <StatusIcon size={24} />
                             <div>
                                 <p className="font-semibold">{status.label}</p>
-                                <p className="text-sm opacity-80">{status.desc}</p>
+                                <p className="text-sm opacity-80">{statusDescription}</p>
                             </div>
                         </div>
 
@@ -73,7 +93,7 @@ export default function DineOrderStatus({ order, table, storeName }) {
                                         <span className="text-sm text-slate-700">{item.product?.title ?? "Produk"}</span>
                                     </div>
                                     <span className="text-sm text-slate-600">
-                                        {fmt(item.price)}
+                                        {formatCurrency(item.price)}
                                     </span>
                                 </div>
                             ))}
@@ -81,7 +101,7 @@ export default function DineOrderStatus({ order, table, storeName }) {
 
                         <div className="flex justify-between items-center pt-3 border-t border-slate-200">
                             <span className="font-semibold text-slate-700">Total</span>
-                            <span className="font-bold text-lg text-primary-600">{fmt(currentOrder.subtotal)}</span>
+                            <span className="font-bold text-lg text-primary-600">{formatCurrency(currentOrder.subtotal)}</span>
                         </div>
 
                         {currentOrder.notes && (
