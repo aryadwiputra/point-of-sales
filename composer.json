@@ -1,12 +1,25 @@
 {
-    "name": "laravel/laravel",
+    "name": "aryadwiputra/dikasir",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Dikasir — open source point of sale (POS) for small businesses: multi-warehouse inventory, purchasing, receivables, CRM, WhatsApp, offline mode, and REST API.",
     "keywords": [
+        "pos",
+        "point-of-sale",
         "laravel",
-        "framework"
+        "react",
+        "inertia",
+        "inventory",
+        "kasir",
+        "umkm"
     ],
+    "homepage": "https://aryadwip.com",
     "license": "AGPL-3.0-only",
+    "authors": [
+        {
+            "name": "Arya Dwi Putra",
+            "homepage": "https://aryadwip.com"
+        }
+    ],
     "require": {
         "php": "^8.3",
         "barryvdh/laravel-dompdf": "^3.1",

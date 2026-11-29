@@ -5,6 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#4f46e5">
+    <meta name="author" content="Arya Dwi Putra">
+    <link rel="author" href="https://aryadwip.com">
     <meta property="og:site_name" content="Dikasir">
     <meta property="og:title" content="Dikasir — Sistem Kasir Open Source untuk UMKM">
     <meta property="og:description" content="POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode. Laravel 13 + React 19.">
@@ -19,6 +21,56 @@
     <meta name="twitter:title" content="Dikasir — Sistem Kasir Open Source untuk UMKM">
     <meta name="twitter:description" content="POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode.">
     <meta name="twitter:image" content="{{ config('app.url') }}/images/og-image.png">
+    @php
+        $isPublicPage = request()->path() === '/' || request()->routeIs(
+            'features.index',
+            'documentation.index',
+            'roadmap.index',
+            'contributing.index',
+        );
+        $authorId = url('/') . '#author';
+    @endphp
+    @if ($isPublicPage)
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@' . 'context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'WebSite',
+                        '@id' => url('/') . '#website',
+                        'name' => 'Dikasir',
+                        'url' => url('/'),
+                        'inLanguage' => request('lang') === 'en' ? 'en' : 'id',
+                        'publisher' => ['@id' => $authorId],
+                    ],
+                    [
+                        '@type' => 'Person',
+                        '@id' => $authorId,
+                        'name' => 'Arya Dwi Putra',
+                        'url' => 'https://aryadwip.com',
+                        'sameAs' => ['https://github.com/aryadwiputra'],
+                    ],
+                    [
+                        '@type' => 'SoftwareApplication',
+                        'name' => 'Dikasir',
+                        'applicationCategory' => 'BusinessApplication',
+                        'operatingSystem' => 'Web',
+                        'url' => url('/'),
+                        'author' => ['@id' => $authorId],
+                        'creator' => ['@id' => $authorId],
+                        'codeRepository' => 'https://github.com/aryadwiputra/point-of-sales',
+                        'license' => 'https://www.gnu.org/licenses/agpl-3.0.html',
+                        'offers' => [
+                            '@type' => 'Offer',
+                            'price' => '0',
+                            'priceCurrency' => 'IDR',
+                        ],
+                    ],
+                ],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        </script>
+    @endif
+
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

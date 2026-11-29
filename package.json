@@ -1,5 +1,11 @@
 {
+    "name": "dikasir",
     "private": true,
+    "homepage": "https://aryadwip.com",
+    "author": {
+        "name": "Arya Dwi Putra",
+        "url": "https://aryadwip.com"
+    },
     "type": "module",
     "scripts": {
         "dev": "vite",
