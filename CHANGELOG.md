@@ -5,6 +5,17 @@ All notable application releases are listed here. Git tags using the same
 
 ## [Unreleased]
 
+## [v3.1.2] - 2026-11-29
+
+### Added
+
+- **Demo accounts panel on the login screen**: five Cafeatrya demo accounts with roles and outlet access, one-click autofill of the login form, and a note that the demo dataset resets daily at 00:00 WIB. Bilingual (id/en) strings included.
+- Scheduled demo reset: the public demo instance runs `php artisan seed:demo --force` every midnight WIB via cron.
+
+### Changed
+
+- Demo instance `.env` hardened for production (`APP_ENV=production`, `APP_DEBUG=false`).
+
 ## [v3.1.1] - 2026-11-29
 
 ### Changed
