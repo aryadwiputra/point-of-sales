@@ -144,7 +144,6 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                 onChange={(event) =>
                                     handleFilterChange("status", event.target.value)
                                 }
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Status</option>
@@ -158,7 +157,6 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                 onChange={(event) =>
                                     handleFilterChange("target_type", event.target.value)
                                 }
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Target</option>
@@ -173,7 +171,6 @@ export default function Index({ rules, filters, summary = {}, recentAudits = [] 
                                 onChange={(event) =>
                                     handleFilterChange("kind", event.target.value)
                                 }
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Jenis</option>

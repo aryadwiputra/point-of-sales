@@ -73,6 +73,53 @@ export default function Index({ members, filters, tierOptions, summary }) {
                     }
                 />
 
+                <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-end">
+                        <div className="w-full md:max-w-md">
+                            <SearchInput
+                                value={filters.search || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("search", event.target.value)
+                                }
+                                label="Cari member"
+                                placeholder="Cari nama member atau nomor anggota..."
+                                inputClassName="h-11"
+                            />
+                        </div>
+
+                        <Field label="Tier" className="w-full md:w-48">
+                            <Select
+                                value={filters.tier || ""}
+                                onChange={(event) =>
+                                    handleFilterChange("tier", event.target.value)
+                                }
+                                className="h-11"
+                            >
+                                <option value="">Semua Tier</option>
+                                {tierOptions.map((tier) => (
+                                    <option key={tier.value} value={tier.value}>
+                                        {tier.label}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
+
+                        <Field label="Status" className="w-full md:w-48">
+                            <Select
+                                value={filters.status || "active"}
+                                onChange={(event) =>
+                                    handleFilterChange("status", event.target.value)
+                                }
+                                className="h-11"
+                            >
+                                <option value="active">Member Aktif</option>
+                                <option value="inactive">Member Nonaktif</option>
+                                <option value="all">Semua Status</option>
+                            </Select>
+                        </Field>
+                    </div>
+                </div>
+
                 <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     {summaryCards.map((card) => (
                         <div
@@ -90,54 +137,6 @@ export default function Index({ members, filters, tierOptions, summary }) {
                             </p>
                         </div>
                     ))}
-                </div>
-
-                <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                    <div className="grid gap-3 md:grid-cols-4">
-                        <div className="md:col-span-2">
-                            <SearchInput
-                                value={filters.search || ""}
-                                onChange={(event) =>
-                                    handleFilterChange("search", event.target.value)
-                                }
-                                label="Cari member"
-                                placeholder="Cari nama member atau nomor anggota..."
-                            />
-                        </div>
-
-                        <Field label="Tier">
-                            <Select
-                                value={filters.tier || ""}
-                                onChange={(event) =>
-                                    handleFilterChange("tier", event.target.value)
-                                }
-                                fullWidth={false}
-                                className="h-11"
-                            >
-                                <option value="">Semua Tier</option>
-                                {tierOptions.map((tier) => (
-                                    <option key={tier.value} value={tier.value}>
-                                        {tier.label}
-                                    </option>
-                                ))}
-                            </Select>
-                        </Field>
-
-                        <Field label="Status">
-                            <Select
-                                value={filters.status || "active"}
-                                onChange={(event) =>
-                                    handleFilterChange("status", event.target.value)
-                                }
-                                fullWidth={false}
-                                className="h-11"
-                            >
-                                <option value="active">Member Aktif</option>
-                                <option value="inactive">Member Nonaktif</option>
-                                <option value="all">Semua Status</option>
-                            </Select>
-                        </Field>
-                    </div>
                 </div>
 
                 <Table.Card title="Daftar Member">

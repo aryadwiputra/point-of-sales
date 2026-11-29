@@ -51,12 +51,11 @@ export default function Index({ campaigns, filters }) {
                 />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                    <div className="grid gap-3 md:grid-cols-2">
-                        <Field label="Tipe">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-end">
+                        <Field label="Tipe" className="w-full md:w-48">
                             <Select
                                 value={filters.type || ""}
                                 onChange={(event) => handleFilterChange("type", event.target.value)}
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Tipe</option>
@@ -66,11 +65,10 @@ export default function Index({ campaigns, filters }) {
                                 <option value="repeat_order_reminder">Repeat Order Reminder</option>
                             </Select>
                         </Field>
-                        <Field label="Status">
+                        <Field label="Status" className="w-full md:w-48">
                             <Select
                                 value={filters.status || ""}
                                 onChange={(event) => handleFilterChange("status", event.target.value)}
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Status</option>

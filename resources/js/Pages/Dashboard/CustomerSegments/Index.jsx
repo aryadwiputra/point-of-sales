@@ -51,20 +51,20 @@ export default function Index({ segments, filters }) {
                 />
 
                 <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                    <div className="grid gap-3 md:grid-cols-3">
-                        <div className="md:col-span-2">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-end">
+                        <div className="w-full md:max-w-md">
                             <SearchInput
                                 value={filters.search || ""}
                                 onChange={(event) => handleFilterChange("search", event.target.value)}
                                 label="Cari segment"
                                 placeholder="Cari nama segment..."
+                                inputClassName="h-11"
                             />
                         </div>
-                        <Field label="Tipe">
+                        <Field label="Tipe" className="w-full md:w-48">
                             <Select
                                 value={filters.type || ""}
                                 onChange={(event) => handleFilterChange("type", event.target.value)}
-                                fullWidth={false}
                                 className="h-11"
                             >
                                 <option value="">Semua Tipe</option>

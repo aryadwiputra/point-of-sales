@@ -210,7 +210,6 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                 <SearchInput
                                     value={searchProduct}
                                     onChange={(e) => setSearchProduct(e.target.value)}
-                                    label="Cari produk untuk ditambahkan"
                                     placeholder="Cari produk untuk ditambahkan..."
                                     className="flex-1"
                                     inputClassName="h-11"

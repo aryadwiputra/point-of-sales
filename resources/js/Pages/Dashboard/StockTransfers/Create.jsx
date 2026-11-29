@@ -120,7 +120,6 @@ export default function Create({ warehouses, products }) {
                                 <SearchInput
                                     value={searchProduct}
                                     onChange={(e) => setSearchProduct(e.target.value)}
-                                    label="Cari produk untuk ditambahkan"
                                     placeholder="Cari produk untuk ditambahkan..."
                                     inputClassName="h-11"
                                 />
