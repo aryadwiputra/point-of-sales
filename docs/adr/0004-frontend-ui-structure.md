@@ -17,11 +17,12 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 - `resources/js/Layouts` contains page shells only.
 - `resources/js/Pages` contains route screens and page-local composition.
 - UI components never import Inertia, axios, services, or pages.
-- Forms use `Field` plus `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `DateInput`, or `DateTimeInput`. Date and datetime controls never use native `<input type="date">` outside `DateInput`/`DateTimeInput`.
+- Forms use `Field` plus `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `DateInput`, or `DateTimeInput`. `DateInput`/`DateTimeInput` render a custom calendar popover, and single-value `Select` renders a custom Headless UI listbox; multiple-value `Select` intentionally keeps the native control. Date and datetime controls never use native `<input type="date">` outside `DateInput`/`DateTimeInput`.
 - Repeated form rows use `Fieldset` and `Repeater`; searchable selects use `Combobox`; binary settings use `Switch`.
 - Standard modals use `UI/Modal`; destructive confirmations use `UI/ConfirmDialog`.
 - Side panels use `UI/Drawer`; text-input confirmations use `UI/PromptDialog`.
-- Tables use `UI/Table`; page headers, cards, empty states, and stat tiles use `PageHeader`, `Card`, `EmptyState`, and `StatCard`.
+- Tables use `UI/Table`; page headers, cards, empty states, and stat tiles use `PageHeader`, `Card`, `EmptyState`, and `StatCard`. List tables use `Table.Card` for the header/container and `Table.Empty` for the in-table empty row; `EmptyState` is for grid-only views.
+- Tables use one visual shell. `Table.Card` owns the border, radius, shadow, and header spacing (`border-b px-5 py-4`); the inner `Table` is flush with no border, radius, or padding. Tables nested inside an existing card stay bare and use `mt-4`/`mt-3` spacing instead of adding another `Table.Card`.
 - Page headings are text-only. Icons belong in actions, cards, stats, and empty states, never inside an `<h1>`.
 - Currency, date, and number formatting live in `Utils/format.js`.
 - Colors use slate, primary, success, warning, and danger only.
@@ -29,3 +30,14 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 ## Consequences
 
 New pages compose existing primitives. Reviewers can reject a page that invents its own field, modal, or formatter. The legacy `Dashboard` primitives are removed after migration.
+## Follow-up hardening (2026-11-29)
+
+- Every dashboard, auth, profile, and setup page uses `PageHeader`; headings remain text-only. `PageHeader` itself owns the only page-title `<h1>`, alongside the dashboard navbar title and the documented Welcome/Error/Public marketing heroes.
+- Status labels and tones live in `Utils/status.js`; `Badge` renders them. Cashier shift, stock opname, aging bucket, dine order, sales return, purchasing, receivable, payable, and campaign statuses share one source.
+- Report summary cards use `Components/Reports/SummaryCard`. Entity cards may keep local layout but use `UI/Card` as their shell.
+- `Utils/format.js` owns currency, number, percentage, date, datetime, and time formatting. Local formatter definitions are not allowed.
+- App chrome lives in `Components/App`; the old `Components/Dashboard` primitive folder and Breeze component set are removed.
+- Common action labels use `common.buttons.*` from `react-i18next`; `id` and `en` locales stay key-for-key aligned.
+- `architecture.test.js` enforces UI import boundaries, PageHeader adoption, shared formatters/statuses, no raw form controls, no raw tables outside the UI layer, no legacy imports, no native blocking dialogs, no raw modal shells outside UI/layouts, locale parity, and removal of dead legacy files.
+- Every application, detail, report, and editable line-item table uses `UI/Table` primitives (`Table.Card`, `Table.Thead`, `Table.Tbody`, `Table.Tr`, `Table.Th`, `Table.Td`, `Table.Empty`). Numeric and action columns use `align`.
+- Accepted exceptions remain print-only templates (`PrintInvoiceView`), the static public Contributing table, WebUSB/ESC-POS, popup print, camera mount, the SVG floor map, the custom keypad, multiple-value native selects, and marketing/error hero headings.

@@ -362,3 +362,8 @@ These remain intentionally outside the primitive layer:
 - `UI/Modal` uses Headless UI focus management; `autoFocus` can be stolen. Use `initialFocus`.
 - Splitting large pages can change closure state. Extract pure helpers first, then components with explicit props.
 - Parallel subagents can conflict on shared files. Assign disjoint file groups and review centrally.
+---
+
+## Completion Status (2026-11-29)
+
+P0–P8 are complete. The residual consistency pass is recorded in `docs/superpowers/plans/2026-11-29-frontend-remaining-findings.md`: PageHeader adoption, shared formatters/status/badges, report cards, lint zero-warning policy, accessibility fixes, i18n wave 1–3, page decomposition, and expanded architecture tests. Accepted print/device exceptions remain unchanged.

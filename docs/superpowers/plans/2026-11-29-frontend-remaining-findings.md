@@ -344,3 +344,20 @@ These are intentionally not migrated and must remain isolated:
 R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7 → R8.
 
 R2 and R3 can run in parallel only after R1 because both touch page headers and card layouts. R4 should run after R1–R3 to avoid fixing warnings in code that is about to move. R7 should run after R2/R3 to avoid moving duplicated helpers. R6 can run in parallel with R7 only for disjoint files.
+---
+
+## Execution Record (2026-11-29)
+
+R0–R8 are implemented. R0 produced `3db73ce` and `19ff486`; later phases remain uncommitted in the working tree.
+
+- R0: baseline verified; three-commit history reduced to the runtime migration commit plus the docs commit.
+- R1: all route pages use `PageHeader`, except Welcome/Error and the static Public marketing pages.
+- R2: `Badge`, `Utils/status.js`, and `Utils/format.js` are the only status/formatter sources.
+- R3: shared reports summary card; compatible cards use `UI/Card`, `UI/StatCard`, or `UI/EmptyState`.
+- R4: `npm run lint` uses `--max-warnings=0` and passes.
+- R5: accessible labels added for radios, modifier groups, product search, and icon buttons.
+- R6: common action labels migrated for app chrome, dashboard, transactions, products, customers, settings, setup, and auth/profile. Remaining pages are wave 4 follow-up.
+- R7: all previously oversized pages are below 700 lines through hooks and focused components.
+- R8: architecture tests expanded to 16 checks; ADR and plans updated.
+
+Final verification must be rerun after this record: `npm run lint`, `npm run test`, `npm run build`.
