@@ -18,4 +18,22 @@ module.exports = {
     'no-empty': 'warn',
     'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
   },
+  overrides: [
+    {
+      files: ['resources/js/Components/UI/**/*.{js,jsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@inertiajs/react', 'axios', '../../Services/*', '../../Utils/*', '../../Pages/*'],
+                message: 'UI components must remain presentational.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
 };
