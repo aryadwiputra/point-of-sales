@@ -52,7 +52,11 @@ class PriceListService
     public function getBasePrice(Product $product, ?Customer $customer, ?Outlet $outlet = null): int
     {
         if ($product->is_composite) {
-            return (int) $product->components->sum(
+            $components = $product->relationLoaded('components')
+                ? $product->components
+                : $product->components()->get();
+
+            return (int) $components->sum(
                 fn ($c) => (int) $c->sell_price * (float) $c->pivot->qty
             );
         }
