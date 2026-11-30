@@ -29,10 +29,12 @@ First run redirects to `/setup` to create the admin and store profile; there are
 php artisan test
 php artisan test --filter=TestName
 vendor/bin/pint
+npm run lint
+npm test
 PUPPETEER_SKIP_DOWNLOAD=true npm run build
 ```
 
-There is no frontend lint or typecheck script in the root `package.json`. Run focused tests with PHPUnit's `--filter`; tests use SQLite in-memory and array/sync drivers. Set `tax_rate=0` on test products when tax is not under test.
+There is no TypeScript typecheck script in the root `package.json`. Run focused tests with PHPUnit's `--filter`; tests use SQLite in-memory and array/sync drivers. Set `tax_rate=0` on test products when tax is not under test.
 
 ## Structure and references
 
