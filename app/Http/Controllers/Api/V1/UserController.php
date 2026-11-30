@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Users\DeleteUsersAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
@@ -10,9 +11,9 @@ use App\Models\Outlet;
 use App\Models\User;
 use App\Queries\Users\UserQuery;
 use App\Services\AuditLogService;
+use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
@@ -23,6 +24,7 @@ class UserController extends Controller
     public function __construct(
         protected readonly AuditLogService $auditLogService,
         protected readonly UserQuery $userQuery,
+        protected readonly DeleteUsersAction $deleteUsersAction,
     ) {}
 
     /**
@@ -165,66 +167,11 @@ class UserController extends Controller
      */
     public function destroyUser($id): JsonResponse
     {
-        $ids = collect(explode(',', (string) $id))
-            ->map(fn ($value) => (int) trim($value))
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($ids->isEmpty()) {
-            return $this->error('Tidak ada pengguna yang dipilih untuk dihapus.', 422);
+        try {
+            $this->deleteUsersAction->execute((string) $id, auth()->id());
+        } catch (DomainException $e) {
+            return $this->error($e->getMessage(), 422);
         }
-
-        if ($ids->contains(auth()->id())) {
-            $this->auditLogService->log(
-                event: 'user.delete_blocked',
-                module: 'users',
-                auditable: null,
-                description: 'Penghapusan akun sendiri diblokir.',
-                meta: ['severity' => 'warning', 'ids' => $ids->all()],
-            );
-
-            return $this->error('Anda tidak dapat menghapus akun Anda sendiri.', 422);
-        }
-
-        $users = User::query()->with('roles')->whereIn('id', $ids)->get();
-
-        $superAdminIds = $users
-            ->filter(fn (User $user) => $user->hasRole('super-admin'))
-            ->pluck('id');
-
-        if ($superAdminIds->isNotEmpty()) {
-            $remainingSuperAdmins = User::query()
-                ->role('super-admin')
-                ->whereNotIn('id', $superAdminIds)
-                ->count();
-
-            if ($remainingSuperAdmins === 0) {
-                $this->auditLogService->log(
-                    event: 'user.delete_blocked',
-                    module: 'users',
-                    auditable: null,
-                    description: 'Penghapusan super-admin terakhir diblokir.',
-                    meta: ['severity' => 'critical', 'ids' => $superAdminIds->all()],
-                );
-
-                return $this->error('Super-admin terakhir tidak dapat dihapus.', 422);
-            }
-        }
-
-        DB::transaction(function () use ($users) {
-            foreach ($users as $user) {
-                $this->auditLogService->log(
-                    event: 'user.deleted',
-                    module: 'users',
-                    auditable: $user,
-                    description: 'Pengguna dihapus.',
-                    before: $this->userQuery->userPayload($user, $user->roles->pluck('name')->all(), false),
-                );
-            }
-
-            User::whereIn('id', $users->pluck('id'))->delete();
-        });
 
         return $this->noContent();
     }

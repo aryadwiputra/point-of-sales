@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Outlets\CreateOutletAction;
+use App\Data\Outlets\CreateOutletData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Outlet\StoreOutletRequest;
 use App\Http\Requests\Outlet\UpdateOutletRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\Outlet;
-use App\Models\Product;
 use App\Queries\Outlets\OutletQuery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class OutletController extends Controller
@@ -19,7 +19,8 @@ class OutletController extends Controller
     use ApiResponder;
 
     public function __construct(
-        protected readonly OutletQuery $outletQuery
+        protected readonly OutletQuery $outletQuery,
+        protected readonly CreateOutletAction $createOutletAction,
     ) {}
 
     /**
@@ -37,39 +38,10 @@ class OutletController extends Controller
      */
     public function storeOutlet(StoreOutletRequest $request): JsonResponse
     {
-        $data = $request->validated();
-
-        $outlet = DB::transaction(function () use ($request, $data): Outlet {
-            $outlet = Outlet::create([
-                'code' => strtoupper($data['code']),
-                'name' => $data['name'],
-                'is_active' => true,
-                'is_sales_enabled' => (bool) ($data['is_sales_enabled'] ?? true),
-                'address' => $data['address'] ?? null,
-                'phone' => $data['phone'] ?? null,
-                'email' => $data['email'] ?? null,
-            ]);
-
-            $warehouse = $outlet->warehouses()->create([
-                'code' => strtoupper($data['warehouse_code']),
-                'name' => $data['warehouse_name'],
-                'type' => $outlet->is_sales_enabled ? 'branch' : 'warehouse',
-                'address' => $outlet->address,
-                'phone' => $outlet->phone,
-                'is_active' => true,
-                'sort_order' => 0,
-            ]);
-
-            $warehouse->products()->syncWithPivotValues(Product::pluck('id'), ['stock' => 0]);
-
-            if (! $request->user()->isSuperAdmin()) {
-                $request->user()->outlets()->syncWithoutDetaching([
-                    $outlet->id => ['is_default' => true],
-                ]);
-            }
-
-            return $outlet;
-        });
+        $outlet = $this->createOutletAction->execute(
+            CreateOutletData::fromArray($request->validated()),
+            $request->user(),
+        );
 
         return $this->created($outlet->load(['warehouses' => fn ($query) => $query->orderBy('sort_order')->orderBy('code')]));
     }

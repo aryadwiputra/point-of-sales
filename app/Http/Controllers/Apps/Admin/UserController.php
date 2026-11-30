@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Apps\Admin;
 
+use App\Actions\Users\DeleteUsersAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\Outlet;
 use App\Models\User;
 use App\Queries\Users\UserQuery;
 use App\Services\AuditLogService;
-use Illuminate\Support\Facades\DB;
+use DomainException;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
@@ -18,6 +19,7 @@ class UserController extends Controller
     public function __construct(
         protected readonly AuditLogService $auditLogService,
         protected readonly UserQuery $userQuery,
+        protected readonly DeleteUsersAction $deleteUsersAction,
     ) {}
 
     /**
@@ -189,68 +191,11 @@ class UserController extends Controller
      */
     public function destroy($id)
     {
-        $ids = collect(explode(',', (string) $id))
-            ->map(fn ($value) => (int) trim($value))
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($ids->isEmpty()) {
-            return back()->with('error', 'Tidak ada pengguna yang dipilih untuk dihapus.');
+        try {
+            $this->deleteUsersAction->execute((string) $id, auth()->id());
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        // Prevent deleting your own account (avoids accidental self lockout).
-        if ($ids->contains(auth()->id())) {
-            $this->auditLogService->log(
-                event: 'user.delete_blocked',
-                module: 'users',
-                auditable: null,
-                description: 'Penghapusan akun sendiri diblokir.',
-                meta: ['severity' => 'warning', 'ids' => $ids->all()],
-            );
-
-            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
-        }
-
-        $users = User::query()->with('roles')->whereIn('id', $ids)->get();
-
-        // Prevent removing the last remaining super-admin (avoids system lockout).
-        $superAdminIds = $users
-            ->filter(fn (User $user) => $user->hasRole('super-admin'))
-            ->pluck('id');
-
-        if ($superAdminIds->isNotEmpty()) {
-            $remainingSuperAdmins = User::query()
-                ->role('super-admin')
-                ->whereNotIn('id', $superAdminIds)
-                ->count();
-
-            if ($remainingSuperAdmins === 0) {
-                $this->auditLogService->log(
-                    event: 'user.delete_blocked',
-                    module: 'users',
-                    auditable: null,
-                    description: 'Penghapusan super-admin terakhir diblokir.',
-                    meta: ['severity' => 'critical', 'ids' => $superAdminIds->all()],
-                );
-
-                return back()->with('error', 'Super-admin terakhir tidak dapat dihapus.');
-            }
-        }
-
-        DB::transaction(function () use ($users) {
-            foreach ($users as $user) {
-                $this->auditLogService->log(
-                    event: 'user.deleted',
-                    module: 'users',
-                    auditable: $user,
-                    description: 'Pengguna dihapus.',
-                    before: $this->userQuery->userPayload($user, $user->roles->pluck('name')->all(), false),
-                );
-            }
-
-            User::whereIn('id', $users->pluck('id'))->delete();
-        });
 
         // render view
         return back();

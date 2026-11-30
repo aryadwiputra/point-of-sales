@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\PayableStatus;
+use App\Actions\Payables\PayPayableAction;
+use App\Data\Payables\PayPayableData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payable\PayPayableRequest;
 use App\Http\Requests\Payable\StorePayableRequest;
@@ -10,14 +11,11 @@ use App\Http\Requests\Payable\SupplierStatementRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\BankAccount;
 use App\Models\Payable;
-use App\Models\PayablePayment;
 use App\Queries\Payables\PayableQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class PayableController extends Controller
 {
@@ -26,6 +24,7 @@ class PayableController extends Controller
     public function __construct(
         private readonly OutletAccessService $outletAccessService,
         private readonly PayableQuery $payableQuery,
+        private readonly PayPayableAction $payPayableAction,
     ) {}
 
     /**
@@ -102,47 +101,14 @@ class PayableController extends Controller
     public function payPayable(PayPayableRequest $request, Payable $payable): JsonResponse
     {
         $this->payableQuery->ensureAccess($request->user(), $payable);
-        $validated = $request->validated();
 
-        DB::transaction(function () use ($validated, $payable, $request) {
-            // ponytail: lock the payable row so concurrent payments cannot double-apply past the remaining balance
-            $payable = Payable::whereKey($payable->id)->lockForUpdate()->firstOrFail();
+        $updatedPayable = $this->payPayableAction->execute(
+            $payable,
+            PayPayableData::fromArray($request->validated()),
+            $request->user(),
+            $this->outletAccessService->activeOutlet($request),
+        );
 
-            $remaining = $payable->remaining;
-            if ($validated['amount'] > $remaining) {
-                throw ValidationException::withMessages([
-                    'amount' => 'Nominal melebihi sisa hutang.',
-                ]);
-            }
-
-            if (! empty($validated['bank_account_id'])) {
-                abort_unless(
-                    BankAccount::active()->forOutlet($this->outletAccessService->activeOutlet($request))
-                        ->whereKey($validated['bank_account_id'])->exists(),
-                    422,
-                    'Rekening bank tidak tersedia untuk outlet aktif.'
-                );
-            }
-
-            PayablePayment::create([
-                'payable_id' => $payable->id,
-                'paid_at' => $validated['paid_at'],
-                'amount' => $validated['amount'],
-                'method' => $validated['method'],
-                'bank_account_id' => $validated['bank_account_id'] ?? null,
-                'note' => $validated['note'] ?? null,
-                'user_id' => $request->user()->id,
-            ]);
-
-            $payable->paid = ($payable->paid ?? 0) + $validated['amount'];
-            $remaining = max(0, ($payable->total ?? 0) - ($payable->paid ?? 0));
-            $payable->status = $remaining <= 0 ? 'paid' : 'partial';
-            if ($payable->status !== PayableStatus::Paid && $payable->due_date && now()->gt($payable->due_date)) {
-                $payable->status = 'overdue';
-            }
-            $payable->save();
-        });
-
-        return $this->ok(['payable' => $payable->fresh()]);
+        return $this->ok(['payable' => $updatedPayable->fresh()]);
     }
 }
