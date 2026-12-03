@@ -48,11 +48,7 @@ export default function Features() {
 
     return (
         <PublicLayout active="/fitur">
-            <PublicSeo
-                titleKey="pages.features.seoTitle"
-                descriptionKey="pages.features.seoDesc"
-                path="/fitur"
-            />
+            <PublicSeo />
 
             {/* Header */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">

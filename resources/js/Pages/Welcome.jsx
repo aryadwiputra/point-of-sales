@@ -104,7 +104,7 @@ export default function Welcome() {
 
     return (
         <PublicLayout>
-            <PublicSeo titleKey="meta.title" descriptionKey="meta.description" path="/" />
+            <PublicSeo />
 
             {/* ============ HERO ============ */}
             <section className="pt-28 pb-16 px-6">

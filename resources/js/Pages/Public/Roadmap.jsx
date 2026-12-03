@@ -250,11 +250,7 @@ export default function Roadmap({ latestCommit = null }) {
 
     return (
         <PublicLayout active="/roadmap">
-            <PublicSeo
-                titleKey="pages.roadmap.seoTitle"
-                descriptionKey="pages.roadmap.seoDesc"
-                path="/roadmap"
-            />
+            <PublicSeo />
 
             {/* Hero */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">

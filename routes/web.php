@@ -59,6 +59,7 @@ use App\Http\Controllers\Reports\SalesReportController;
 use App\Http\Controllers\Setup\SetupController;
 use App\Models\Setting;
 use App\Services\GitHubRepositoryService;
+use App\Support\PublicPageSeo;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -73,6 +74,7 @@ Route::get('/', function () {
         'canRegister' => config('security.auth.public_registration'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'seo' => PublicPageSeo::for('home'),
     ]);
 });
 
@@ -83,12 +85,19 @@ Route::middleware('setup.notinstalled')->group(function () {
 });
 
 // Public marketing pages (open source)
-Route::get('/fitur', fn () => Inertia::render('Public/Features'))->name('features.index');
-Route::get('/dokumentasi', fn () => Inertia::render('Public/Documentation'))->name('documentation.index');
+Route::get('/fitur', fn () => Inertia::render('Public/Features', [
+    'seo' => PublicPageSeo::for('features'),
+]))->name('features.index');
+Route::get('/dokumentasi', fn () => Inertia::render('Public/Documentation', [
+    'seo' => PublicPageSeo::for('documentation'),
+]))->name('documentation.index');
 Route::get('/roadmap', fn () => Inertia::render('Public/Roadmap', [
     'latestCommit' => app(GitHubRepositoryService::class)->latestCommit(),
+    'seo' => PublicPageSeo::for('roadmap'),
 ]))->name('roadmap.index');
-Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing'))->name('contributing.index');
+Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
+    'seo' => PublicPageSeo::for('contributing'),
+]))->name('contributing.index');
 
 Route::get('/dashboard/access', function () {
     return Inertia::render('Dashboard/Access');

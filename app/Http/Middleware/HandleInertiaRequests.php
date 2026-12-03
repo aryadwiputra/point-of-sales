@@ -10,6 +10,20 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
+    protected $withoutSsr = [
+        'login',
+        'forgot-password',
+        'reset-password/*',
+        'confirm-password',
+        'setup',
+        'dashboard',
+        'dashboard/*',
+        'share/*',
+        'portal/*',
+        'dine/*',
+        'password/*',
+    ];
+
     public function version(Request $request): ?string
     {
         return parent::version($request);

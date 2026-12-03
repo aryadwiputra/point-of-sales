@@ -5,7 +5,8 @@ const ThemeSwitcher = createContext();
 export const ThemeSwitcherProvider = ({ children }) => {
     // define state darkMode
     const [darkMode, setDarkMode] = useState(
-        localStorage.getItem('darkMode') === 'true'
+        typeof window !== 'undefined' &&
+            localStorage.getItem('darkMode') === 'true'
     )
 
     useEffect(() => {

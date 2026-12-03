@@ -20,6 +20,10 @@ class SecureHeaders
             'camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=()'
         );
 
+        if ($request->is('login', 'setup', 'dashboard', 'dashboard/*', 'share/*', 'portal/*', 'dine/*', 'password/*')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         // HSTS only over HTTPS in production to avoid locking out plain-HTTP dev.
         if ($request->secure() && app()->environment('production')) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

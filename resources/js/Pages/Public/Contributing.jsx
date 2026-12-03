@@ -25,11 +25,7 @@ export default function Contributing() {
 
     return (
         <PublicLayout active="/kontribusi">
-            <PublicSeo
-                titleKey="pages.contribute.seoTitle"
-                descriptionKey="pages.contribute.seoDesc"
-                path="/kontribusi"
-            />
+            <PublicSeo />
 
             {/* Header */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">

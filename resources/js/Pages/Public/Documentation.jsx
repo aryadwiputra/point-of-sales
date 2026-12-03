@@ -16,11 +16,7 @@ export default function Documentation() {
 
     return (
         <PublicLayout active="/dokumentasi">
-            <PublicSeo
-                titleKey="pages.docs.seoTitle"
-                descriptionKey="pages.docs.seoDesc"
-                path="/dokumentasi"
-            />
+            <PublicSeo />
 
             {/* Header */}
             <section className="pt-20 pb-14 px-6 bg-gradient-to-b from-primary-50 dark:from-primary-950/40 to-transparent">

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { Trans, useTranslation } from "react-i18next";
 import { IconBrandGithub, IconStar } from "@tabler/icons-react";
 import { BrandLogo } from "@/Components/Brand/Logo";
@@ -47,12 +47,13 @@ const FOOTER_COLUMNS = [
 const isInternal = (href) => href.startsWith("/") && !href.includes("#");
 
 export default function PublicLayout({ children, active = "" }) {
-    const { t, i18n } = useTranslation("landing");
-    const lang = (i18n.language || "id").split("-")[0];
+    const { t } = useTranslation("landing");
+    const { props } = usePage();
+    const locale = props.seo?.locale || props.locale?.current || "id";
 
     useEffect(() => {
-        document.documentElement.lang = lang;
-    }, [lang]);
+        document.documentElement.lang = locale;
+    }, [locale]);
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">

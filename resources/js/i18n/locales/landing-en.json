@@ -206,8 +206,6 @@
     },
     "pages": {
         "features": {
-            "seoTitle": "Full Feature Set — Dikasir",
-            "seoDesc": "Cashier, multi-warehouse inventory, purchasing, receivables, CRM, reports, and API — every Dikasir module you can use today.",
             "badge": "Features",
             "title": "A Complete Feature Set for Real Businesses",
             "desc": "Integrated features from daily checkout to advanced analytics — free to use and open source under the AGPL-3.0 license.",
@@ -353,8 +351,6 @@
             "moreItems": "+{{count}} more"
         },
         "docs": {
-            "seoTitle": "Documentation — Dikasir",
-            "seoDesc": "Installation, configuration, architecture, and per-module Dikasir docs — always in sync with the code on GitHub.",
             "badge": "Documentation",
             "title": "Complete Documentation",
             "desc": "Every guide lives in the GitHub repository — always current and evolving with the code.",
@@ -556,8 +552,6 @@
             ]
         },
         "roadmap": {
-            "seoTitle": "Roadmap — Dikasir",
-            "seoDesc": "Dikasir release history and where the project is heading next, shaped together with the open source community.",
             "badge": "Roadmap",
             "title": "The Dikasir Journey",
             "desc": "From a simple cashier to a complete POS ecosystem — and still growing with the community.",
@@ -858,8 +852,6 @@
             "latest": "Latest release"
         },
         "contribute": {
-            "seoTitle": "Contributing — Dikasir",
-            "seoDesc": "How to contribute to Dikasir: git workflow, dev environment setup, testing, and the pull request checklist.",
             "badge": "Contributing",
             "title": "Help Dikasir Grow",
             "desc": "Open source lives on contributors — bug reports, code fixes, documentation, or just ideas. All are welcome!",

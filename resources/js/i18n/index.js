@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 import id from './locales/id.json';
 import en from './locales/en.json';
@@ -12,22 +11,24 @@ const resources = {
     en: { translation: en, landing: landingEn },
 };
 
+const documentLocale =
+    typeof document !== 'undefined'
+        ? (document.documentElement.lang || 'id').split('-')[0]
+        : 'id';
+
+const initialLocale = ['id', 'en'].includes(documentLocale) ? documentLocale : 'id';
+
 i18n
-    .use(LanguageDetector)
     .use(initReactI18next)
     .init({
         resources,
+        lng: initialLocale,
         fallbackLng: 'id',
         supportedLngs: ['id', 'en'],
         ns: ['translation', 'landing'],
         defaultNS: 'translation',
         interpolation: {
             escapeValue: false,
-        },
-        detection: {
-            order: ['querystring', 'localStorage', 'navigator'],
-            lookupQuerystring: 'lang',
-            caches: ['localStorage'],
         },
     });
 

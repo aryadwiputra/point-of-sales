@@ -43,7 +43,9 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
 
     return (
         <>
-            <Head title={t("auth.login.title")} />
+            <Head title={t("auth.login.title")}>
+                <meta name="robots" content="noindex, nofollow" />
+            </Head>
 
             <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
                 {/* Left - Form */}

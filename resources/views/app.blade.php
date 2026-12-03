@@ -1,5 +1,18 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php
+    $seo = data_get($page ?? [], 'props.seo');
+    $seoLocale = data_get($seo, 'locale', app()->getLocale());
+    $seoTitle = data_get($seo, 'title', config('app.name', 'Dikasir'));
+    $seoDescription = data_get($seo, 'description', 'POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode.');
+    $seoCanonical = data_get($seo, 'canonical', url()->current());
+    $seoImage = data_get($seo, 'image', config('app.url').'/images/og-image.png');
+    $seoImageWidth = data_get($seo, 'imageWidth', 1200);
+    $seoImageHeight = data_get($seo, 'imageHeight', 630);
+    $seoImageAlt = data_get($seo, 'imageAlt', 'Dikasir POS dashboard');
+    $ogLocale = data_get($seo, 'ogLocale', $seoLocale === 'en' ? 'en_US' : 'id_ID');
+    $ogLocaleAlternate = data_get($seo, 'ogLocaleAlternate', $seoLocale === 'en' ? 'id_ID' : 'en_US');
+@endphp
+<html lang="{{ str_replace('_', '-', $seoLocale) }}">
 
 <head>
     <meta charset="utf-8">
@@ -7,67 +20,33 @@
     <meta name="theme-color" content="#4f46e5">
     <meta name="author" content="Arya Dwi Putra">
     <link rel="author" href="https://aryadwip.com">
-    <meta property="og:site_name" content="Dikasir">
-    <meta property="og:title" content="Dikasir — Sistem Kasir Open Source untuk UMKM">
-    <meta property="og:description" content="POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode. Laravel 13 + React 19.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:locale" content="{{ request('lang') === 'en' ? 'en_US' : 'id_ID' }}">
-    <meta property="og:locale:alternate" content="{{ request('lang') === 'en' ? 'id_ID' : 'en_US' }}">
-    <meta property="og:image" content="{{ config('app.url') }}/images/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Dikasir — Sistem Kasir Open Source untuk UMKM">
-    <meta name="twitter:description" content="POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode.">
-    <meta name="twitter:image" content="{{ config('app.url') }}/images/og-image.png">
-    @php
-        $isPublicPage = request()->path() === '/' || request()->routeIs(
-            'features.index',
-            'documentation.index',
-            'roadmap.index',
-            'contributing.index',
-        );
-        $authorId = url('/') . '#author';
-    @endphp
-    @if ($isPublicPage)
+    @if ($seo)
+        <meta name="robots" content="index, follow" data-inertia="robots">
+        <link rel="canonical" href="{{ $seoCanonical }}" data-inertia="canonical">
+        <link rel="alternate" hreflang="id" href="{{ data_get($seo, 'alternates.id') }}" data-inertia="alternate-id">
+        <link rel="alternate" hreflang="en" href="{{ data_get($seo, 'alternates.en') }}" data-inertia="alternate-en">
+        <link rel="alternate" hreflang="x-default" href="{{ data_get($seo, 'alternates.x-default') }}" data-inertia="alternate-default">
+    @endif
+    <meta name="description" content="{{ $seoDescription }}" data-inertia="description">
+    <meta property="og:site_name" content="Dikasir" data-inertia="og:site_name">
+    <meta property="og:title" content="{{ $seoTitle }}" data-inertia="og:title">
+    <meta property="og:description" content="{{ $seoDescription }}" data-inertia="og:description">
+    <meta property="og:type" content="website" data-inertia="og:type">
+    <meta property="og:url" content="{{ $seoCanonical }}" data-inertia="og:url">
+    <meta property="og:locale" content="{{ $ogLocale }}" data-inertia="og:locale">
+    <meta property="og:locale:alternate" content="{{ $ogLocaleAlternate }}" data-inertia="og:locale:alternate">
+    <meta property="og:image" content="{{ $seoImage }}" data-inertia="og:image">
+    <meta property="og:image:width" content="{{ $seoImageWidth }}" data-inertia="og:image:width">
+    <meta property="og:image:height" content="{{ $seoImageHeight }}" data-inertia="og:image:height">
+    <meta property="og:image:alt" content="{{ $seoImageAlt }}" data-inertia="og:image:alt">
+    <meta name="twitter:card" content="summary_large_image" data-inertia="twitter:card">
+    <meta name="twitter:title" content="{{ $seoTitle }}" data-inertia="twitter:title">
+    <meta name="twitter:description" content="{{ $seoDescription }}" data-inertia="twitter:description">
+    <meta name="twitter:image" content="{{ $seoImage }}" data-inertia="twitter:image">
+    <meta name="twitter:image:alt" content="{{ $seoImageAlt }}" data-inertia="twitter:image:alt">
+    @if ($seo)
         <script type="application/ld+json">
-            {!! json_encode([
-                '@' . 'context' => 'https://schema.org',
-                '@graph' => [
-                    [
-                        '@type' => 'WebSite',
-                        '@id' => url('/') . '#website',
-                        'name' => 'Dikasir',
-                        'url' => url('/'),
-                        'inLanguage' => request('lang') === 'en' ? 'en' : 'id',
-                        'publisher' => ['@id' => $authorId],
-                    ],
-                    [
-                        '@type' => 'Person',
-                        '@id' => $authorId,
-                        'name' => 'Arya Dwi Putra',
-                        'url' => 'https://aryadwip.com',
-                        'sameAs' => ['https://github.com/aryadwiputra'],
-                    ],
-                    [
-                        '@type' => 'SoftwareApplication',
-                        'name' => 'Dikasir',
-                        'applicationCategory' => 'BusinessApplication',
-                        'operatingSystem' => 'Web',
-                        'url' => url('/'),
-                        'author' => ['@id' => $authorId],
-                        'creator' => ['@id' => $authorId],
-                        'codeRepository' => 'https://github.com/aryadwiputra/point-of-sales',
-                        'license' => 'https://www.gnu.org/licenses/agpl-3.0.html',
-                        'offers' => [
-                            '@type' => 'Offer',
-                            'price' => '0',
-                            'priceCurrency' => 'IDR',
-                        ],
-                    ],
-                ],
-            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+            {!! json_encode(data_get($seo, 'schema'), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
         </script>
     @endif
 
@@ -78,7 +57,7 @@
     <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <title data-inertia>{{ config('app.name', 'Dikasir') }}</title>
+    <title data-inertia>{{ $seoTitle }}</title>
 
     <!-- Fonts - Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -3,7 +3,9 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const OnlineStatusContext = createContext(true);
 
 export function OnlineStatusProvider({ children }) {
-    const [isOnline, setIsOnline] = useState(navigator.onLine);
+    const [isOnline, setIsOnline] = useState(
+        typeof navigator !== 'undefined' ? navigator.onLine : true
+    );
 
     useEffect(() => {
         const goOnline = () => setIsOnline(true);

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://dikasir.web.id/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://dikasir.web.id/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dikasir.web.id/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dikasir.web.id/"/>
+  </url>
+  <url>
+    <loc>https://dikasir.web.id/fitur</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://dikasir.web.id/fitur"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dikasir.web.id/fitur?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dikasir.web.id/fitur"/>
+  </url>
+  <url>
+    <loc>https://dikasir.web.id/dokumentasi</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://dikasir.web.id/dokumentasi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dikasir.web.id/dokumentasi?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dikasir.web.id/dokumentasi"/>
+  </url>
+  <url>
+    <loc>https://dikasir.web.id/roadmap</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://dikasir.web.id/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dikasir.web.id/roadmap?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dikasir.web.id/roadmap"/>
+  </url>
+  <url>
+    <loc>https://dikasir.web.id/kontribusi</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://dikasir.web.id/kontribusi"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dikasir.web.id/kontribusi?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dikasir.web.id/kontribusi"/>
+  </url>
+</urlset>

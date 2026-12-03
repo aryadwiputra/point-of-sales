@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /setup
+Disallow: /share/
+Disallow: /portal/
+Disallow: /dine/
+
+Sitemap: https://dikasir.web.id/sitemap.xml

@@ -12,32 +12,38 @@ class SetLocale
     {
         $availableLocales = ['id', 'en'];
         $defaultLocale = 'id';
+        $locale = $request->query('lang');
 
-        $locale = $defaultLocale;
+        if (! in_array($locale, $availableLocales, true)) {
+            $locale = null;
+        }
 
-        if ($request->user() && $request->user()->locale) {
-            $locale = $request->user()->locale;
-        } elseif ($request->session()->has('locale')) {
-            $locale = $request->session()->get('locale');
-        } elseif ($request->cookie('locale')) {
-            $locale = $request->cookie('locale');
-        } elseif ($request->hasHeader('Accept-Language')) {
-            $acceptLanguage = $request->header('Accept-Language');
-            $preferredLocale = explode(',', $acceptLanguage)[0] ?? null;
-            if ($preferredLocale) {
-                $localeCode = explode('-', $preferredLocale)[0];
-                if (in_array($localeCode, $availableLocales)) {
-                    $locale = $localeCode;
-                }
+        // Public marketing pages are URL-driven: base URL is Indonesian,
+        // ?lang=en is English. Ignore browser, session, and profile locale so
+        // canonical and hreflang always describe the URL that was requested.
+        if ($locale === null && ! $this->isPublicPage($request)) {
+            if ($request->user() && $request->user()->locale) {
+                $locale = $request->user()->locale;
+            } elseif ($request->session()->has('locale')) {
+                $locale = $request->session()->get('locale');
+            } elseif ($request->cookie('locale')) {
+                $locale = $request->cookie('locale');
             }
         }
 
-        if (! in_array($locale, $availableLocales)) {
+        if (! in_array($locale, $availableLocales, true)) {
             $locale = $defaultLocale;
         }
 
         app()->setLocale($locale);
 
         return $next($request);
+    }
+
+    private function isPublicPage(Request $request): bool
+    {
+        $path = trim($request->path(), '/');
+
+        return $path === '' || in_array($path, ['fitur', 'dokumentasi', 'roadmap', 'kontribusi'], true);
     }
 }

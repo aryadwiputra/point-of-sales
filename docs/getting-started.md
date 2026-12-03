@@ -33,6 +33,20 @@ composer run dev
 # Open http://localhost:8000 after the server starts
 ```
 
+## Server-Side Rendering
+
+Public marketing pages are server-rendered so crawlers receive the title, meta description, canonical, hreflang, H1, and body copy without executing JavaScript.
+
+```bash
+# Build the client and the SSR bundle
+npm run build
+
+# Start the Inertia SSR service (keep it alive with supervisor/systemd)
+php artisan inertia:start-ssr
+```
+
+`npm run build` builds both `public/build` and `bootstrap/ssr`. The SSR service listens on `INERTIA_SSR_URL` (default `http://127.0.0.1:13714`). If the service is unavailable, Inertia falls back to client rendering; the server-side meta tags in `resources/views/app.blade.php` still ship. Public pages are excluded from SSR only for non-marketing routes in `HandleInertiaRequests::$withoutSsr`.
+
 ## Urutan Bootstrapping yang Disarankan
 
 1. isi konfigurasi database di `.env`

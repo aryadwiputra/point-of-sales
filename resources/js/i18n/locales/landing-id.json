@@ -206,8 +206,6 @@
     },
     "pages": {
         "features": {
-            "seoTitle": "Fitur Lengkap — Dikasir",
-            "seoDesc": "Kasir, inventory multi-warehouse, purchasing, piutang, CRM, laporan, hingga API — semua modul Dikasir yang bisa Anda pakai hari ini.",
             "badge": "Fitur",
             "title": "Fitur Lengkap untuk Bisnis Nyata",
             "desc": "Fitur terintegrasi dari kasir harian sampai analitik lanjutan, gratis digunakan dan open source di bawah lisensi AGPL-3.0.",
@@ -353,8 +351,6 @@
             "moreItems": "+{{count}} lainnya"
         },
         "docs": {
-            "seoTitle": "Dokumentasi — Dikasir",
-            "seoDesc": "Panduan instalasi, konfigurasi, arsitektur, dan dokumentasi per modul Dikasir — selalu mengikuti kode di GitHub.",
             "badge": "Dokumentasi",
             "title": "Dokumentasi Lengkap",
             "desc": "Semua panduan tersedia di repository GitHub — selalu terbaru, ikut berkembang bersama kode.",
@@ -556,8 +552,6 @@
             ]
         },
         "roadmap": {
-            "seoTitle": "Roadmap — Dikasir",
-            "seoDesc": "Perjalanan rilis Dikasir dan arah pengembangan berikutnya, dibentuk bersama komunitas open source.",
             "badge": "Roadmap",
             "title": "Perjalanan Dikasir",
             "desc": "Dari kasir sederhana menjadi ekosistem POS lengkap — dan masih terus berkembang bersama komunitas.",
@@ -858,8 +852,6 @@
             "latest": "Rilis terbaru"
         },
         "contribute": {
-            "seoTitle": "Kontribusi — Dikasir",
-            "seoDesc": "Cara berkontribusi ke Dikasir: git workflow, setup lingkungan dev, testing, dan checklist pull request.",
             "badge": "Kontribusi",
             "title": "Bantu Dikasir Tumbuh",
             "desc": "Open source hidup dari kontributor — laporan bug, perbaikan kode, dokumentasi, atau sekadar ide. Semua disambut!",
