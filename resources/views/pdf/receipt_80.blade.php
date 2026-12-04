@@ -2,6 +2,7 @@
     $line = str_repeat('=', 48);
     $dash = str_repeat('-', 48);
     $formatPrice = fn($v) => 'Rp ' . number_format($v ?? 0, 0, ',', '.');
+    $locale = $locale ?? app()->getLocale();
 
     // Translation helpers
     $l = function($key) use ($locale) {
