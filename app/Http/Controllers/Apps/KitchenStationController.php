@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Permission\Models\Permission;
 
 class KitchenStationController extends Controller
 {
@@ -71,12 +72,28 @@ class KitchenStationController extends Controller
                 'product_ids' => $station->productOverrides->pluck('product_id')->values(),
             ])->values(),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
-            'users' => User::permission('kitchen-access')->orderBy('name')->get(['id', 'name', 'email']),
+            'users' => $this->kitchenUsers(),
             'products' => Product::orderBy('title')->get(['id', 'title', 'category_id']),
             'unmappedCategories' => $unmappedCategories,
             'kitchenEnabled' => Setting::getBool('kitchen_enabled', true),
             'filters' => ['outlet_id' => $outletId],
         ]);
+    }
+
+    /**
+     * Daftar user untuk penugasan station dapur.
+     * Permission `kitchen-access` bisa belum ada di DB (install lama), dan
+     * scopePermission() melempar PermissionDoesNotExist yang membuat halaman 500.
+     */
+    private function kitchenUsers()
+    {
+        $query = User::query()->orderBy('name');
+
+        if (Permission::where('name', 'kitchen-access')->where('guard_name', 'web')->exists()) {
+            $query->permission('kitchen-access');
+        }
+
+        return $query->get(['id', 'name', 'email']);
     }
 
     public function store(SaveKitchenStationRequest $request)
