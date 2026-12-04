@@ -35,6 +35,60 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// Laporkan error klien ke server: kegagalan yang terjadi sebelum request
+// dikirim (mis. exception React/Ziggy) tidak akan terlihat di access log.
+function reportClientError(payload) {
+    try {
+        fetch('/client-errors', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+                ...payload,
+                url: window.location.href,
+                userAgent: navigator.userAgent,
+            }),
+            keepalive: true,
+        }).catch(() => {});
+    } catch (_error) {
+        // diamkan: jangan sampai pelaporan error memicu error baru
+    }
+}
+
+(function installClientErrorReporting() {
+    let sent = 0;
+    const seen = new Set();
+    const canSend = (message) => {
+        if (sent >= 5 || seen.has(message)) return false;
+        seen.add(message);
+        sent += 1;
+        return true;
+    };
+
+    window.addEventListener('error', (event) => {
+        const message = String(event?.message || 'Unknown error');
+        if (!canSend(message)) return;
+        reportClientError({
+            message: message.slice(0, 500),
+            source: event?.filename || null,
+            line: Number.isFinite(event?.lineno) ? event.lineno : null,
+            column: Number.isFinite(event?.colno) ? event.colno : null,
+            stack: event?.error?.stack || null,
+            context: 'window.error',
+        });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+        const reason = event?.reason;
+        const message = String(reason?.message || reason || 'Unhandled rejection');
+        if (!canSend(message)) return;
+        reportClientError({
+            message: message.slice(0, 500),
+            stack: reason?.stack || null,
+            context: 'unhandledrejection',
+        });
+    });
+})();
+
 createInertiaApp({
     title: (title) => {
         if (!title) return '';

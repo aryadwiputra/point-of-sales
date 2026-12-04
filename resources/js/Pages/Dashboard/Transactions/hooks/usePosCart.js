@@ -42,10 +42,26 @@ export default function usePosCart({ products, carts }) {
     const handleAddToCart = async (product, unit = null, extras = {}) => {
         if (!product?.id) return;
 
+        if (!navigator.onLine) {
+            toast.error(
+                "Tidak ada koneksi internet — produk belum masuk keranjang. Coba lagi setelah tersambung."
+            );
+            return;
+        }
+
+        let targetUrl = null;
+        try {
+            targetUrl = route("transactions.addToCart");
+        } catch (error) {
+            console.error("Gagal membangun URL add to cart", error);
+            toast.error("Aplikasi gagal memuat ulang. Muat ulang halaman lalu coba lagi.");
+            return;
+        }
+
         setAddingProductId(product.id);
 
         router.post(
-            route("transactions.addToCart"),
+            targetUrl,
             {
                 product_id: product.id,
                 sell_price: unit ? unit.sell_price : product.sell_price,
@@ -58,10 +74,15 @@ export default function usePosCart({ products, carts }) {
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success(`${product.title}${unit ? ` (${unit.code})` : ""} ditambahkan`);
-                    setAddingProductId(null);
                 },
                 onError: (errors) => {
-                    toast.error(errors?.message || "Gagal menambahkan produk");
+                    const message =
+                        errors?.cart?.[0] ||
+                        errors?.message ||
+                        "Gagal menambahkan produk";
+                    toast.error(message);
+                },
+                onFinish: () => {
                     setAddingProductId(null);
                 },
             }

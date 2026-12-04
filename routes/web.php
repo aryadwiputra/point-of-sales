@@ -50,6 +50,7 @@ use App\Http\Controllers\Apps\System\TourController;
 use App\Http\Controllers\Apps\TransactionController;
 use App\Http\Controllers\Apps\UnitController;
 use App\Http\Controllers\Apps\WarehouseController;
+use App\Http\Controllers\ClientErrorController;
 use App\Http\Controllers\Public\DineMenuController;
 use App\Http\Controllers\Public\DineOrderController;
 use App\Http\Controllers\Public\PublicPortalController;
@@ -102,6 +103,11 @@ Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
 Route::get('/dashboard/access', function () {
     return Inertia::render('Dashboard/Access');
 })->middleware(['auth'])->name('dashboard.access');
+
+// Beacon error JavaScript dari browser (tanpa CSRF, di-throttle).
+Route::post('/client-errors', [ClientErrorController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('client-errors.store');
 
 // Public share routes (no login, but require the transaction access token)
 Route::get('/share/transactions/{invoice}', [DocumentController::class, 'publicInvoice'])

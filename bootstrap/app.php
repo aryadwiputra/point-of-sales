@@ -43,6 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // Beacon error klien tidak bisa mengirim CSRF token (sendBeacon/fetch keepalive).
+        $middleware->validateCsrfTokens(except: ['client-errors']);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

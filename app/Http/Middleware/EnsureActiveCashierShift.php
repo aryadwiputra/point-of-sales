@@ -20,10 +20,13 @@ class EnsureActiveCashierShift
         if (! $user || ! $this->cashierShiftService->getActiveShiftForUser($user->id)) {
             $message = 'Shift kasir belum dibuka.';
 
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $message,
-                ], 422);
+            if ($request->expectsJson() || $request->header('X-Inertia')) {
+                return response()
+                    ->json([
+                        'message' => $message,
+                        'errors' => ['cart' => [$message]],
+                    ], 422)
+                    ->header('X-Inertia', 'true');
             }
 
             return to_route('transactions.index')->with('error', $message);

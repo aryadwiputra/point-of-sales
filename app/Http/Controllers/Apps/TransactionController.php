@@ -36,6 +36,7 @@ use App\Support\Checkout\CheckoutContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -139,6 +140,27 @@ class TransactionController extends Controller
      * @param  mixed  $request
      * @return void
      */
+    /**
+     * Balasan gagal untuk aksi keranjang: JSON 422 untuk request Inertia/XHR,
+     * redirect + flash untuk request biasa.
+     */
+    private function cartFailure(string $message)
+    {
+        Log::warning('cart.add_failed', [
+            'message' => $message,
+            'payload' => request()->except(['_token']),
+            'user_id' => auth()->id(),
+        ]);
+
+        if (request()->expectsJson() || request()->header('X-Inertia')) {
+            return response()
+                ->json(['message' => $message, 'errors' => ['cart' => [$message]]], 422)
+                ->header('X-Inertia', 'true');
+        }
+
+        return redirect()->back()->with('error', $message);
+    }
+
     public function addToCart(AddToCartRequest $request)
     {
         $validated = $request->validated();
@@ -149,7 +171,7 @@ class TransactionController extends Controller
         $product = Product::whereId($validated['product_id'])->first();
 
         if (! $product) {
-            return redirect()->back()->with('error', 'Product not found.');
+            return $this->cartFailure('Product not found.');
         }
 
         $modifierIds = $validated['modifier_ids'] ?? [];
@@ -169,7 +191,7 @@ class TransactionController extends Controller
                 $whProduct = $component->warehouses()->where('warehouse_id', $warehouseId)->first();
                 $avail = $whProduct?->pivot->stock ?? 0;
                 if ($avail < $needed) {
-                    return redirect()->back()->with('error', "Stok {$component->title} tidak mencukupi.");
+                    return $this->cartFailure("Stok {$component->title} tidak mencukupi.");
                 }
             }
             // Composite price = sum component prices
@@ -179,7 +201,7 @@ class TransactionController extends Controller
 
             // Reject an explicitly provided unit that does not belong to this product
             if (! empty($validated['unit_id'] ?? null) && ! $product->units()->whereKey($unitId)->exists()) {
-                return redirect()->back()->with('error', 'Satuan tidak valid untuk produk ini.');
+                return $this->cartFailure('Satuan tidak valid untuk produk ini.');
             }
 
             $unitConversion = app(UnitConversionService::class);
@@ -192,7 +214,7 @@ class TransactionController extends Controller
                     : (int) $product->stock;
 
                 if ($availableStock < $baseQty) {
-                    return redirect()->back()->with('error', 'Stok tidak mencukupi.');
+                    return $this->cartFailure('Stok tidak mencukupi.');
                 }
             }
 
