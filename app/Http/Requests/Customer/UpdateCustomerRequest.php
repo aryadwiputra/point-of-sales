@@ -23,10 +23,10 @@ class UpdateCustomerRequest extends FormRequest
             'address' => 'required',
             'is_loyalty_member' => 'nullable|boolean',
             'loyalty_tier' => ['nullable', 'string', Rule::in(array_keys(app(LoyaltyService::class)->tiers()))],
-            'province_id' => 'required|string',
-            'regency_id' => 'required|string',
-            'district_id' => 'required|string',
-            'village_id' => 'required|string',
+            'province_id' => 'nullable|string',
+            'regency_id' => 'nullable|string',
+            'district_id' => 'nullable|string',
+            'village_id' => 'nullable|string',
         ];
     }
 }

@@ -193,8 +193,14 @@ export default function Create() {
                             )}
                         </div>
 
+                        {provinces.length === 0 && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400">
+                                Data wilayah belum tersedia di server. Kolom wilayah bersifat opsional, pelanggan tetap bisa disimpan.
+                            </p>
+                        )}
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="Provinsi" error={errors.province_id}>
+                            <Field label="Provinsi (opsional)" error={errors.province_id}>
                                 <Select
                                     value={data.province_id}
                                     onChange={(e) => setData("province_id", e.target.value)}
@@ -207,7 +213,7 @@ export default function Create() {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Kota/Kabupaten" error={errors.regency_id}>
+                            <Field label="Kota/Kabupaten (opsional)" error={errors.regency_id}>
                                 <Select
                                     value={data.regency_id}
                                     onChange={(e) => setData("regency_id", e.target.value)}
@@ -224,7 +230,7 @@ export default function Create() {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="Kecamatan" error={errors.district_id}>
+                            <Field label="Kecamatan (opsional)" error={errors.district_id}>
                                 <Select
                                     value={data.district_id}
                                     onChange={(e) => setData("district_id", e.target.value)}
@@ -238,7 +244,7 @@ export default function Create() {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Kelurahan" error={errors.village_id}>
+                            <Field label="Kelurahan (opsional)" error={errors.village_id}>
                                 <Select
                                     value={data.village_id}
                                     onChange={(e) => {

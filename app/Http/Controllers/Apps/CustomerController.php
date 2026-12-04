@@ -18,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Laravolt\Indonesia\Models\City;
 use Laravolt\Indonesia\Models\District;
@@ -76,10 +77,10 @@ class CustomerController extends Controller
      */
     public function store(StoreCustomerRequest $request)
     {
-        $province = Province::where('code', $request->province_id)->first();
-        $regency = City::where('code', $request->regency_id)->first();
-        $district = District::where('code', $request->district_id)->first();
-        $village = Village::where('code', $request->village_id)->first();
+        $province = $request->filled('province_id') ? Province::where('code', $request->province_id)->first() : null;
+        $regency = $request->filled('regency_id') ? City::where('code', $request->regency_id)->first() : null;
+        $district = $request->filled('district_id') ? District::where('code', $request->district_id)->first() : null;
+        $village = $request->filled('village_id') ? Village::where('code', $request->village_id)->first() : null;
 
         // create customer
         Customer::create([
@@ -151,6 +152,11 @@ class CustomerController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
+            Log::error('Customer storeAjax gagal', [
+                'message' => $e->getMessage(),
+                'payload' => $request->except(['_token']),
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal menambahkan pelanggan',
@@ -196,10 +202,10 @@ class CustomerController extends Controller
      */
     public function update(UpdateCustomerRequest $request, Customer $customer)
     {
-        $province = Province::where('code', $request->province_id)->first();
-        $regency = City::where('code', $request->regency_id)->first();
-        $district = District::where('code', $request->district_id)->first();
-        $village = Village::where('code', $request->village_id)->first();
+        $province = $request->filled('province_id') ? Province::where('code', $request->province_id)->first() : null;
+        $regency = $request->filled('regency_id') ? City::where('code', $request->regency_id)->first() : null;
+        $district = $request->filled('district_id') ? District::where('code', $request->district_id)->first() : null;
+        $village = $request->filled('village_id') ? Village::where('code', $request->village_id)->first() : null;
 
         // update customer
         $customer->update([
