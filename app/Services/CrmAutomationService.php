@@ -204,6 +204,11 @@ class CrmAutomationService
 
     public function createInvoiceShareCampaignForTransaction(Transaction $transaction, int $userId): CustomerCampaign
     {
+        $shareUrl = route('transactions.public', [
+            'invoice' => $transaction->invoice,
+            'token' => $transaction->ensureAccessToken(),
+        ], true);
+
         $campaign = CustomerCampaign::query()->firstOrCreate(
             ['context_key' => 'invoice-share-transaction-'.$transaction->id],
             [
@@ -232,8 +237,8 @@ class CrmAutomationService
                 'channel' => CustomerCampaign::CHANNEL_WHATSAPP_LINK,
                 'status' => CustomerCampaignLog::STATUS_READY_TO_SEND,
                 'payload' => [
-                    'message' => 'Invoice '.$transaction->invoice.': '.route('transactions.public', $transaction->invoice, true),
-                    'whatsapp_url' => 'https://wa.me/?text='.urlencode('Invoice '.$transaction->invoice.': '.route('transactions.public', $transaction->invoice, true)),
+                    'message' => 'Invoice '.$transaction->invoice.': '.$shareUrl,
+                    'whatsapp_url' => 'https://wa.me/?text='.urlencode('Invoice '.$transaction->invoice.': '.$shareUrl),
                     'invoice' => $transaction->invoice,
                 ],
             ]

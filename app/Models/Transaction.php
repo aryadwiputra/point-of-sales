@@ -191,6 +191,20 @@ class Transaction extends Model
         return $query->where('cashier_id', $cashierId);
     }
 
+    /**
+     * Pastikan transaksi punya token akses publik untuk link share invoice.
+     * Hanya menulis bila token memang kosong (transaksi lama pra-fitur token).
+     */
+    public function ensureAccessToken(): string
+    {
+        if (empty($this->access_token)) {
+            $this->access_token = (string) Str::uuid();
+            $this->saveQuietly();
+        }
+
+        return (string) $this->access_token;
+    }
+
     public function needsDiscountApproval(): bool
     {
         $threshold = (int) Setting::get('discount_approval_threshold', 0);
