@@ -89,13 +89,13 @@ class PaymentSettingController extends Controller
         $xenditEnabled = (bool) ($data['xendit_enabled'] ?? false);
         $resolvedMidtransServerKey = $setting->secretManagedByEnvironment('midtrans_server_key')
             ? $setting->resolvedSecret('midtrans_server_key')
-            : ($data['midtrans_server_key'] ?: $setting->getAttributeValue('midtrans_server_key'));
+            : (($data['midtrans_server_key'] ?? null) ?: $setting->getAttributeValue('midtrans_server_key'));
         $resolvedXenditSecretKey = $setting->secretManagedByEnvironment('xendit_secret_key')
             ? $setting->resolvedSecret('xendit_secret_key')
-            : ($data['xendit_secret_key'] ?: $setting->getAttributeValue('xendit_secret_key'));
+            : (($data['xendit_secret_key'] ?? null) ?: $setting->getAttributeValue('xendit_secret_key'));
         $resolvedXenditCallbackToken = $setting->secretManagedByEnvironment('xendit_callback_token')
             ? $setting->resolvedSecret('xendit_callback_token')
-            : ($data['xendit_callback_token'] ?: $setting->getAttributeValue('xendit_callback_token'));
+            : (($data['xendit_callback_token'] ?? null) ?: $setting->getAttributeValue('xendit_callback_token'));
 
         if ($midtransEnabled && (blank($resolvedMidtransServerKey) || empty($data['midtrans_client_key']))) {
             return back()->withErrors([
@@ -131,17 +131,17 @@ class PaymentSettingController extends Controller
             'midtrans_enabled' => $midtransEnabled,
             'midtrans_server_key' => $setting->secretManagedByEnvironment('midtrans_server_key')
                 ? $setting->getRawOriginal('midtrans_server_key')
-                : ($data['midtrans_server_key'] ?: $setting->getAttributeValue('midtrans_server_key')),
-            'midtrans_client_key' => $data['midtrans_client_key'],
+                : (($data['midtrans_server_key'] ?? null) ?: $setting->getAttributeValue('midtrans_server_key')),
+            'midtrans_client_key' => $data['midtrans_client_key'] ?? $setting->getAttributeValue('midtrans_client_key'),
             'midtrans_production' => (bool) ($data['midtrans_production'] ?? false),
             'xendit_enabled' => $xenditEnabled,
             'xendit_secret_key' => $setting->secretManagedByEnvironment('xendit_secret_key')
                 ? $setting->getRawOriginal('xendit_secret_key')
-                : ($data['xendit_secret_key'] ?: $setting->getAttributeValue('xendit_secret_key')),
-            'xendit_public_key' => $data['xendit_public_key'],
+                : (($data['xendit_secret_key'] ?? null) ?: $setting->getAttributeValue('xendit_secret_key')),
+            'xendit_public_key' => $data['xendit_public_key'] ?? $setting->getAttributeValue('xendit_public_key'),
             'xendit_callback_token' => $setting->secretManagedByEnvironment('xendit_callback_token')
                 ? $setting->getRawOriginal('xendit_callback_token')
-                : ($data['xendit_callback_token'] ?: $setting->getAttributeValue('xendit_callback_token')),
+                : (($data['xendit_callback_token'] ?? null) ?: $setting->getAttributeValue('xendit_callback_token')),
             'xendit_production' => (bool) ($data['xendit_production'] ?? false),
         ]);
 
