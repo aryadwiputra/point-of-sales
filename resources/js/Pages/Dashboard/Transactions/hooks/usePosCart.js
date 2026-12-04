@@ -201,6 +201,7 @@ export default function usePosCart({ products, carts }) {
 
     return {
         addingProductId,
+        handleAddToCart,
         modifierTarget,
         setModifierTarget,
         handleSelectModifiers,
