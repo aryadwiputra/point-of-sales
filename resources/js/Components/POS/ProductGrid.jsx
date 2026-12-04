@@ -43,6 +43,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
             {/* Product Image — click adds base unit */}
             <Button
                 variant="ghost"
+                size="none"
                 onClick={() => {
                     if (!hasStock || isAdding) return;
                     if (product.has_modifiers && onSelectModifiers) {
@@ -52,7 +53,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                     onAddToCart(product, selectedUnit);
                 }}
                 disabled={!hasStock || isAdding}
-                className={`w-full rounded-none p-0 text-left hover:bg-transparent ${
+                className={`w-full overflow-hidden rounded-none p-0 text-left hover:bg-transparent ${
                     hasStock ? "cursor-pointer" : "cursor-not-allowed"
                 }`}
             >
