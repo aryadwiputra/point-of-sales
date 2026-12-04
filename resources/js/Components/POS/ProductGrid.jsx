@@ -27,37 +27,43 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
           ? promoPrice
           : product.sell_price;
 
+    const canAdd = hasStock && !isAdding;
+
+    const handleAdd = () => {
+        if (!canAdd) return;
+        if (product.has_modifiers && onSelectModifiers) {
+            onSelectModifiers(product, selectedUnit);
+            return;
+        }
+        onAddToCart(product, selectedUnit);
+    };
+
     return (
         <div
+            role="button"
+            tabIndex={canAdd ? 0 : -1}
+            aria-disabled={!canAdd}
+            aria-label={`Tambah ${product.title} ke keranjang`}
+            onClick={handleAdd}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleAdd();
+                }
+            }}
             className={`
-                group relative flex flex-col bg-white dark:bg-slate-900
+                group relative flex flex-col bg-white dark:bg-slate-900 text-left
                 rounded-2xl border border-slate-200 dark:border-slate-800
                 overflow-hidden transition-all duration-200
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
                 ${
                     hasStock
-                        ? "hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
-                        : "opacity-60"
+                        ? "cursor-pointer hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98]"
+                        : "opacity-60 cursor-not-allowed"
                 }
             `}
         >
-            {/* Product Image — click adds base unit */}
-            <Button
-                variant="ghost"
-                size="none"
-                onClick={() => {
-                    if (!hasStock || isAdding) return;
-                    if (product.has_modifiers && onSelectModifiers) {
-                        onSelectModifiers(product, selectedUnit);
-                        return;
-                    }
-                    onAddToCart(product, selectedUnit);
-                }}
-                disabled={!hasStock || isAdding}
-                className={`w-full overflow-hidden rounded-none p-0 text-left hover:bg-transparent ${
-                    hasStock ? "cursor-pointer" : "cursor-not-allowed"
-                }`}
-            >
-            {/* Product Image */}
+            {/* Product Image — satu kartu, satu aksi tambah */}
             <div className="relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <img
                     src={getProductImageUrl(product.image)}
@@ -101,7 +107,6 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                     </div>
                 )}
             </div>
-            </Button>
 
             {/* Product Info */}
             <div className="flex-1 p-3 flex flex-col justify-between min-h-[80px]">
@@ -128,7 +133,11 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                         </p>
                     )}
                     {multiUnits.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1">
+                        <div
+                            className="mt-1.5 flex flex-wrap gap-1"
+                            onClick={(event) => event.stopPropagation()}
+                            onKeyDown={(event) => event.stopPropagation()}
+                        >
                             <Button
                                 variant="secondary"
                                 size="sm"
