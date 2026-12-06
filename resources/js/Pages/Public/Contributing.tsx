@@ -150,7 +150,7 @@ export default function Contributing() {
                     <ul className="space-y-3">
                         {checklist.map((item) => (
                             <li key={item} className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                                <IconShieldCheck size={20} className="text-emerald-500 mt-0.5 shrink-0" />
+                                <IconShieldCheck size={20} className="text-success-500 mt-0.5 shrink-0" />
                                 <span className="text-sm text-slate-700 dark:text-slate-300">{item}</span>
                             </li>
                         ))}

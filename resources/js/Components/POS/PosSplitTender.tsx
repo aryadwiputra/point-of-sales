@@ -10,7 +10,7 @@ export default function PosSplitTender({
     onUpdateTender,
 }) {
     return (
-        <div className="space-y-3 rounded-2xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
+        <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
             <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">
                     Split Pembayaran
@@ -19,7 +19,7 @@ export default function PosSplitTender({
                     className={`text-xs font-semibold ${
                         splitRemaining === 0
                             ? "text-success-600 dark:text-success-400"
-                            : "text-amber-600 dark:text-amber-400"
+                            : "text-warning-600 dark:text-warning-400"
                     }`}
                 >
                     {splitRemaining === 0

@@ -9,7 +9,7 @@ export default function InsightsCrm({ crmOperations }) {
     return (
         <Table.Card title="CRM Operational Snapshot">
             <div className="mb-4 grid gap-3 md:grid-cols-4">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Segment Aktif
                     </p>
@@ -17,7 +17,7 @@ export default function InsightsCrm({ crmOperations }) {
                         {(crmSummary.segments_active ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Campaign Draft/Ready
                     </p>
@@ -28,7 +28,7 @@ export default function InsightsCrm({ crmOperations }) {
                         ).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Queue Ready
                     </p>
@@ -38,7 +38,7 @@ export default function InsightsCrm({ crmOperations }) {
                         ).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Queue Sent
                     </p>

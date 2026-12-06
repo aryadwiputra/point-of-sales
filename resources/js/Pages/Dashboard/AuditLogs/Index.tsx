@@ -47,7 +47,7 @@ export default function Index({
                 description="Histori aktivitas sensitif untuk investigasi operasional dan administratif."
             />
 
-            <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3">
+            <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3">
                 <Field label="Aktor">
                     <Select
                         value={currentFilters.user_id}

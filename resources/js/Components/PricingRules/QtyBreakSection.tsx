@@ -62,7 +62,7 @@ export default function QtyBreakSection({
                         {data.qty_breaks.map((row, index) => (
                             <div
                                 key={`qty-break-${index}`}
-                                className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4 dark:border-slate-700 dark:bg-slate-800"
+                                className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4 dark:border-slate-700 dark:bg-slate-800"
                             >
                                 <Input
                                     type="number"
@@ -117,7 +117,7 @@ export default function QtyBreakSection({
                                     label="Hapus break"
                                     variant="secondary"
                                     onClick={() => removeRow("qty_breaks", index)}
-                                    className="h-11 w-11 border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300"
+                                    className="h-11 w-11 border-danger-200 bg-danger-50 text-danger-600 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300"
                                 >
                                     <IconTrash size={16} />
                                 </IconButton>

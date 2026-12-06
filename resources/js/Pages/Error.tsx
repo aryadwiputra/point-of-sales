@@ -134,7 +134,7 @@ export default function Error({ status, homeUrl, homeLabel }) {
                                     </div>
 
                                     <div className="flex min-h-[260px] flex-col justify-between">
-                                        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary-500 to-accent-500 text-white shadow-xl shadow-primary-500/25">
+                                        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 text-white shadow-xl shadow-primary-500/25">
                                             <Icon size={42} strokeWidth={1.5} />
                                         </div>
 

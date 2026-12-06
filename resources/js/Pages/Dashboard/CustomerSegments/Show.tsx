@@ -49,15 +49,15 @@ export default function Show({ segment, customers = [] }) {
                     description={segment.description || "Segment CRM customer"}
                     actions={
                         <div className="grid gap-3 sm:grid-cols-3">
-                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
                                 <p className="text-xs uppercase tracking-wide text-slate-500">Total</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.total_members}</p>
                             </div>
-                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
                                 <p className="text-xs uppercase tracking-wide text-slate-500">Manual</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.manual_members}</p>
                             </div>
-                            <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+                            <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
                                 <p className="text-xs uppercase tracking-wide text-slate-500">Auto</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.auto_members}</p>
                             </div>
@@ -106,7 +106,7 @@ export default function Show({ segment, customers = [] }) {
                                                     label={`Hapus ${membership.customer.name}`}
                                                     variant="secondary"
                                                     onClick={() => setConfirming(membership)}
-                                                    className="border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300"
+                                                    className="border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-950/30 dark:text-danger-300"
                                                 >
                                                     <IconTrash size={16} />
                                                 </IconButton>
@@ -129,7 +129,7 @@ export default function Show({ segment, customers = [] }) {
 
                 <div className="space-y-6">
                     {isManual && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Tambah Anggota Manual</h2>
                             <form onSubmit={submit} className="space-y-4">
                                 <Field label="Customer">
@@ -153,7 +153,7 @@ export default function Show({ segment, customers = [] }) {
                         </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconUsersGroup size={18} className="text-primary-500" />
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Ringkasan Rule</h2>

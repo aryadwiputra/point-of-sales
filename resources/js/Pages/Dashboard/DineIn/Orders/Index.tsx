@@ -84,7 +84,7 @@ export default function Index({ orders }) {
                         return (
                             <div
                                 key={order.id}
-                                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+                                className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
                             >
                                 <div className="p-4 border-b border-slate-100 dark:border-slate-800">
                                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -189,7 +189,7 @@ export default function Index({ orders }) {
                     })}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
                     <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
                         <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
                     </div>

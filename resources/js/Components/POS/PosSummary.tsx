@@ -23,7 +23,7 @@ export default function PosSummary({
                         <span className="text-slate-500">
                             Promo Otomatis
                         </span>
-                        <span className="text-emerald-600">
+                        <span className="text-success-600">
                             -{formatCurrency(pricing.promoDiscount)}
                         </span>
                     </div>
@@ -43,7 +43,7 @@ export default function PosSummary({
                                         <span className="truncate pr-3 text-slate-600 dark:text-slate-300">
                                             {group.label}
                                         </span>
-                                        <span className="font-medium text-emerald-600">
+                                        <span className="font-medium text-success-600">
                                             -{formatCurrency(group.discount_total)}
                                         </span>
                                     </div>

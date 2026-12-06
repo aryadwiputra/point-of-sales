@@ -22,14 +22,14 @@ export default function InsightsSummary({ summary, cashierPerformance }) {
                 value={formatCurrency(summary?.profit_total ?? 0)}
                 description={`Rata-rata ${formatCurrency(summary?.average_order ?? 0)}`}
                 icon={IconCoin}
-                gradient="from-emerald-500 to-emerald-700"
+                gradient="from-success-500 to-success-700"
             />
             <SummaryCard
                 title="Item Terjual"
                 value={(summary?.items_sold ?? 0).toLocaleString("id-ID")}
                 description={`Diskon manual ${formatCurrency(summary?.manual_discount_total ?? 0)}`}
                 icon={IconPackage}
-                gradient="from-amber-500 to-amber-700"
+                gradient="from-warning-500 to-warning-700"
             />
             <SummaryCard
                 title="Kasir Aktif di Filter"

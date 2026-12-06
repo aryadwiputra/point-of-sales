@@ -364,7 +364,7 @@ export default function Index({ customers }) {
                     icon={IconDatabaseOff}
                     title="Belum Ada Pelanggan"
                     description="Tambahkan pelanggan pertama Anda."
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         <Link
                             href={route("customers.create")}

@@ -19,15 +19,15 @@ const mapItems = (items) =>
         type: item.type || "stock",
         icon:
             item.type === "receivable" ? (
-                <span className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-warning-100 text-warning-600 dark:bg-warning-950/40 dark:text-warning-300 flex items-center justify-center">
                     <IconReceipt size={18} />
                 </span>
             ) : item.type === "payable" ? (
-                <span className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-success-100 text-success-600 dark:bg-success-950/40 dark:text-success-300 flex items-center justify-center">
                     <IconCurrencyDollar size={18} />
                 </span>
             ) : (
-                <span className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300 flex items-center justify-center">
+                <span className="w-10 h-10 rounded-full bg-danger-100 text-danger-600 dark:bg-danger-950/40 dark:text-danger-300 flex items-center justify-center">
                     <IconPackage size={18} />
                 </span>
             ),
@@ -147,22 +147,22 @@ export default function Notification() {
     const NotificationList = () => (
         <div className="flex flex-col gap-3 items-start max-h-80 overflow-y-auto pr-1">
             {badgeCount === 0 && (
-                <div className="text-sm text-gray-500 dark:text-gray-400">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
                     Tidak ada notifikasi
                 </div>
             )}
             {data.map((item) => (
                 <div
-                    className="flex items-center justify-between w-full p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow transition-all"
+                    className="flex items-center justify-between w-full p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow transition-all"
                     key={item.id}
                 >
                     <div className="flex items-center gap-4">
                         {item.icon}
                         <div>
-                            <div className="font-semibold text-sm md:text-base text-gray-700 dark:text-gray-200">
+                            <div className="font-semibold text-sm md:text-base text-slate-700 dark:text-slate-200">
                                 {item.title}
                             </div>
-                            <div className="text-gray-500 dark:text-gray-400 text-xs md:text-sm">
+                            <div className="text-slate-500 dark:text-slate-400 text-xs md:text-sm">
                                 {item.subtitle} {item.time && `• ${item.time}`}
                             </div>
                         </div>
@@ -187,14 +187,14 @@ export default function Notification() {
         <>
             {isMobile === false ? (
                 <Menu className="relative z-50" as="div">
-                    <Menu.Button className="flex items-center rounded-2xl group px-3 py-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow transition">
-                        <div className="absolute text-[11px] font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 top-0 -right-2 rounded-md px-2 py-0.5 group-hover:scale-110 duration-200 ease-in">
+                    <Menu.Button className="flex items-center rounded-lg group px-3 py-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow transition">
+                        <div className="absolute text-[11px] font-semibold border border-danger-500/40 bg-danger-500/10 text-danger-500 hover:bg-danger-500/20 top-0 -right-2 rounded-full px-2 py-0.5 group-hover:scale-110 duration-200 ease-in">
                             {badgeCount}
                         </div>
                         <IconBell
                             strokeWidth={1.5}
                             size={22}
-                            className="text-gray-700 dark:text-gray-400"
+                            className="text-slate-700 dark:text-slate-400"
                         />
                     </Menu.Button>
                     <Transition
@@ -205,9 +205,9 @@ export default function Notification() {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className="absolute rounded-2xl w-[600px] max-w-[94vw] border md:right-0 z-[100] bg-white dark:bg-gray-950 dark:border-gray-900 shadow-2xl">
-                            <div className="flex justify-between items-center gap-2 p-4 border-b dark:border-gray-900">
-                                <div className="text-xl font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2">
+                        <Menu.Items className="absolute rounded-xl w-[600px] max-w-[94vw] border md:right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900 shadow-2xl">
+                            <div className="flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900">
+                                <div className="text-xl font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                                     Notifikasi
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -222,7 +222,7 @@ export default function Notification() {
                                             Tandai dibaca
                                         </Button>
                                     )}
-                                    <IconDots className="text-gray-500 dark:text-gray-200" size={24} />
+                                    <IconDots className="text-slate-500 dark:text-slate-200" size={24} />
                                 </div>
                             </div>
                             <div className="p-4">
@@ -240,21 +240,21 @@ export default function Notification() {
                         className="group relative border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900"
                         onClick={() => setIsOpen(!isOpen)}
                     >
-                        <div className="absolute text-[10px] font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 top-0 -right-2 rounded-md px-1.5 py-0.5 group-hover:scale-110 duration-200 ease-in">
+                        <div className="absolute text-[10px] font-semibold border border-danger-500/40 bg-danger-500/10 text-danger-500 hover:bg-danger-500/20 top-0 -right-2 rounded-full px-1.5 py-0.5 group-hover:scale-110 duration-200 ease-in">
                             {badgeCount}
                         </div>
-                        <IconBell strokeWidth={1.5} size={20} className="text-gray-500 dark:text-gray-400" />
+                        <IconBell strokeWidth={1.5} size={20} className="text-slate-500 dark:text-slate-400" />
                     </IconButton>
                     <div
                         className={`${
                             isOpen ? "translate-x-0 opacity-100" : "translate-x-full"
-                        } fixed top-0 right-0 z-50 w-[300px] h-full transition-all duration-300 transform border-l bg-white dark:bg-gray-950 dark:border-gray-900`}
+                        } fixed top-0 right-0 z-50 w-[300px] h-full transition-all duration-300 transform border-l bg-white dark:bg-slate-950 dark:border-slate-900`}
                     >
-                        <div className="flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-gray-900 ">
-                            <div className="text-base font-bold text-gray-500 dark:text-gray-400 ">
+                        <div className="flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-slate-900 ">
+                            <div className="text-base font-bold text-slate-500 dark:text-slate-400 ">
                                 Notifications
                             </div>
-                            <IconDots className="text-gray-500 dark:text-gray-400" size={24} />
+                            <IconDots className="text-slate-500 dark:text-slate-400" size={24} />
                         </div>
                         <div className="p-4">
                             <div className="flex flex-col gap-3 items-start overflow-y-auto h-screen">

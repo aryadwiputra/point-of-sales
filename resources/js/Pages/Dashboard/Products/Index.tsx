@@ -138,7 +138,7 @@ function ProductCard({
             {/* Product Info */}
             <div className="p-3 sm:p-4">
                 <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="px-2 py-0.5 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-md truncate">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full truncate">
                         {product.category?.name || "Kategori"}
                     </span>
                 </div>
@@ -564,7 +564,7 @@ export default function Index({ products }) {
                         icon={IconDatabaseOff}
                         title="Belum Ada Produk"
                         description="Tambahkan produk pertama Anda untuk memulai."
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                         action={
                             canCreateProducts && (
                                 <Link

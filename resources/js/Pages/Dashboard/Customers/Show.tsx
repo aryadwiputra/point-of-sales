@@ -110,12 +110,12 @@ export default function Show({
 
                 <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                     <div className="space-y-6">
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Ringkasan Pelanggan
                             </h2>
                             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                     <p className="text-xs uppercase tracking-wide text-slate-500">
                                         Total Transaksi
                                     </p>
@@ -123,7 +123,7 @@ export default function Show({
                                         {stats?.total_transactions || 0}
                                     </p>
                                 </div>
-                                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                     <p className="text-xs uppercase tracking-wide text-slate-500">
                                         Total Belanja
                                     </p>
@@ -131,7 +131,7 @@ export default function Show({
                                         {formatCurrency(stats?.total_spent || 0)}
                                     </p>
                                 </div>
-                                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                     <p className="text-xs uppercase tracking-wide text-slate-500">
                                         Member Sejak
                                     </p>
@@ -143,7 +143,7 @@ export default function Show({
                                             : "-"}
                                     </p>
                                 </div>
-                                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                     <p className="text-xs uppercase tracking-wide text-slate-500">
                                         Kunjungan Terakhir
                                     </p>
@@ -158,7 +158,7 @@ export default function Show({
                             </div>
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconTags size={18} className="text-primary-500" />
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -173,7 +173,7 @@ export default function Show({
                                             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
                                                 segment.source === "manual"
                                                     ? "bg-primary-100 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
-                                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                                    : "bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300"
                                             }`}
                                         >
                                             {segment.name}
@@ -184,7 +184,7 @@ export default function Show({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
@@ -196,7 +196,7 @@ export default function Show({
                             )}
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconReceipt size={18} className="text-primary-500" />
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -208,7 +208,7 @@ export default function Show({
                                     {recentTransactions.map((transaction) => (
                                         <div
                                             key={transaction.id}
-                                            className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/50"
+                                            className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/50"
                                         >
                                             <div>
                                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -228,7 +228,7 @@ export default function Show({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
@@ -240,7 +240,7 @@ export default function Show({
                             )}
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconGift size={18} className="text-primary-500" />
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -252,7 +252,7 @@ export default function Show({
                                     {rewardHistory.map((history) => (
                                         <div
                                             key={history.id}
-                                            className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/50"
+                                            className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/50"
                                         >
                                             <div className="flex items-center justify-between gap-3">
                                                 <div>
@@ -267,8 +267,8 @@ export default function Show({
                                                     <p
                                                         className={`text-sm font-bold ${
                                                             history.points_delta >= 0
-                                                                ? "text-emerald-600 dark:text-emerald-300"
-                                                                : "text-rose-600 dark:text-rose-300"
+                                                                ? "text-success-600 dark:text-success-300"
+                                                                : "text-danger-600 dark:text-danger-300"
                                                         }`}
                                                     >
                                                         {history.points_delta >= 0 ? "+" : ""}
@@ -286,7 +286,7 @@ export default function Show({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
@@ -300,7 +300,7 @@ export default function Show({
                     </div>
 
                     <div className="space-y-6">
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Informasi
                             </h2>
@@ -338,7 +338,7 @@ export default function Show({
                             </div>
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconTags size={18} className="text-primary-500" />
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -390,7 +390,7 @@ export default function Show({
                                         ))}
                                     </div>
                                     {segmentForm.errors.segment_ids && (
-                                        <p className="text-sm text-rose-600">
+                                        <p className="text-sm text-danger-600">
                                             {segmentForm.errors.segment_ids}
                                         </p>
                                     )}
@@ -405,7 +405,7 @@ export default function Show({
                                     </Button>
                                 </form>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
@@ -417,7 +417,7 @@ export default function Show({
                             )}
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Produk Favorit
                             </h2>
@@ -433,7 +433,7 @@ export default function Show({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
@@ -445,7 +445,7 @@ export default function Show({
                             )}
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Voucher
                             </h2>
@@ -454,7 +454,7 @@ export default function Show({
                                     {vouchers.map((voucher) => (
                                         <div
                                             key={voucher.id}
-                                            className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
+                                            className="rounded-xl border border-slate-200 p-4 dark:border-slate-800"
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div>
@@ -475,7 +475,7 @@ export default function Show({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
+                                <div className="rounded-xl bg-slate-50 px-4 py-8 text-center dark:bg-slate-800/50">
                                     <IconDatabaseOff
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"

@@ -8,7 +8,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
     return (
         <Table.Card title="Repeat Customer Metrics">
             <div className="mb-4 grid gap-3 md:grid-cols-3">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Repeat Revenue
                     </p>
@@ -18,7 +18,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                         )}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Revenue Member
                     </p>
@@ -28,7 +28,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                         )}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Revenue Non-Member
                     </p>
@@ -72,7 +72,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                                     <span
                                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
                                             item.is_loyalty_member
-                                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                                ? "bg-success-100 text-success-700 dark:bg-success-950/50 dark:text-success-300"
                                                 : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                         }`}
                                     >

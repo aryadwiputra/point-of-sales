@@ -15,7 +15,7 @@ export default function PosCashPayment({
     if (!isCashPayment) return null;
 
     return (
-        <div className="space-y-3 rounded-2xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
+        <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
             <div className="flex items-center justify-between gap-3">
                 <div>
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">
@@ -26,7 +26,7 @@ export default function PosCashPayment({
                     </p>
                 </div>
                 {cash < payable && payable > 0 && (
-                    <span className="text-right text-xs font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="text-right text-xs font-semibold text-warning-600 dark:text-warning-400">
                         Kurang {formatCurrency(payable - cash)}
                     </span>
                 )}
@@ -86,7 +86,7 @@ export default function PosCashPayment({
                 </div>
             </div>
 
-            <div className={`flex items-center justify-between rounded-xl p-3 ${
+            <div className={`flex items-center justify-between rounded-lg p-3 ${
                 cash >= payable && payable > 0
                     ? "bg-success-100/70 dark:bg-success-950/30"
                     : "bg-white/70 dark:bg-slate-900/50"

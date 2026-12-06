@@ -28,8 +28,8 @@ export default function PosShiftGate({ warehouses, errors, canOpenShift }) {
             <Head title="Buka Shift Kasir" />
 
             <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-3xl items-center justify-center px-4 py-10">
-                <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-                    <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+                    <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300">
                         <IconWallet size={28} />
                     </div>
                     <PageHeader
@@ -44,7 +44,7 @@ export default function PosShiftGate({ warehouses, errors, canOpenShift }) {
                                 min="0"
                                 value={openingCashInput}
                                 onChange={(event) => setOpeningCashInput(event.target.value)}
-                                className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 placeholder="0"
                             />
                         </Field>
@@ -53,7 +53,7 @@ export default function PosShiftGate({ warehouses, errors, canOpenShift }) {
                                 type="text"
                                 value={shiftNotesInput}
                                 onChange={(event) => setShiftNotesInput(event.target.value)}
-                                className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                 placeholder="Opsional"
                             />
                         </Field>
@@ -87,7 +87,7 @@ export default function PosShiftGate({ warehouses, errors, canOpenShift }) {
                                 type="button"
                                 size="lg"
                                 onClick={handleOpenShift}
-                                className="rounded-2xl px-5"
+                                className="rounded-lg px-5"
                             >
                                 <IconWallet size={18} />
                                 <span>Buka Shift Sekarang</span>
@@ -98,7 +98,7 @@ export default function PosShiftGate({ warehouses, errors, canOpenShift }) {
                             size="lg"
                             variant="secondary"
                             onClick={() => router.visit(route("cashier-shifts.index"))}
-                            className="rounded-2xl px-5"
+                            className="rounded-lg px-5"
                         >
                             <span>Lihat Histori Shift</span>
                         </Button>

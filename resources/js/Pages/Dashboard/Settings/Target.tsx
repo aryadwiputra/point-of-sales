@@ -36,7 +36,7 @@ export default function Target({ settings }) {
                 />
 
                 {/* Form Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                     <form onSubmit={submit} className="space-y-6">
                         <div className="flex items-start gap-4">
                             <div className="p-3 rounded-xl bg-primary-100 dark:bg-primary-900/30">

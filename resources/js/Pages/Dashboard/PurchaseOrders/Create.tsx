@@ -92,7 +92,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
 
             <form onSubmit={submit} className="max-w-5xl">
                 <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Informasi PO</h2>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                             <Field label="Supplier">
@@ -140,7 +140,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Item Pembelian</h2>
                         <div className="mb-4 flex gap-3">
                             <Field label="Cari Produk" className="flex-1">

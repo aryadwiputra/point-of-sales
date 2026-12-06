@@ -161,7 +161,7 @@ export default function PrintInvoiceView({
                             {transaction.payment_method ===
                                 "pay_later" &&
                                 transaction.receivable && (
-                                    <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                                    <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400">
                                         Jatuh tempo:{" "}
                                         {transaction.receivable
                                             ?.due_date || "-"}
@@ -253,7 +253,7 @@ export default function PrintInvoiceView({
                                                 }
                                             </p>
                                             {hasPromo && (
-                                                <p className="text-xs font-medium text-rose-500 dark:text-rose-400">
+                                                <p className="text-xs font-medium text-danger-500 dark:text-danger-400">
                                                     {item.pricing_group_label ||
                                                         item.pricing_rule_name ||
                                                         "Promo aktif"}

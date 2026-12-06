@@ -101,7 +101,7 @@ export default function Printer({ settings }) {
                     description="Atur printer thermal untuk cetak struk otomatis"
                 />
 
-                <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
+                <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
                     <Field label="Ukuran Kertas" error={errors.printer_paper_size}>
                         <Select
                             value={data.printer_paper_size}

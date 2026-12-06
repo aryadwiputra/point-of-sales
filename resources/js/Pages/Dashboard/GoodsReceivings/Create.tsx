@@ -93,7 +93,7 @@ export default function Create({ orders }) {
 
             <form onSubmit={submit} className="max-w-4xl">
                 <div className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Pilih Purchase Order</h2>
                         <Field label="Purchase Order" error={errors.purchase_order_id}>
                             <Select
@@ -112,7 +112,7 @@ export default function Create({ orders }) {
                     </div>
 
                     {selectedOrder && data.items.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Item Diterima
                             </h2>
@@ -170,7 +170,7 @@ export default function Create({ orders }) {
                     )}
 
                     {selectedOrder && data.items.length > 0 && (
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Catatan Penerimaan</h2>
                             <Field label="Catatan Penerimaan">
                                 <Textarea

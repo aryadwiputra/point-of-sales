@@ -113,7 +113,7 @@ export default function PrintToolbar({
                 )}
 
                 {showQris && (
-                    <div className="flex flex-col items-center gap-2 p-4 rounded-2xl border border-primary-200 dark:border-primary-800 bg-primary-50/60 dark:bg-primary-950/30 w-full sm:w-auto print:hidden">
+                    <div className="flex flex-col items-center gap-2 p-4 rounded-xl border border-primary-200 dark:border-primary-800 bg-primary-50/60 dark:bg-primary-950/30 w-full sm:w-auto print:hidden">
                         <img
                             src={route("transactions.qr", transaction.invoice)}
                             alt="QRIS"
@@ -188,7 +188,7 @@ export default function PrintToolbar({
                         href={route("pdf.transactions.shipping", transaction.invoice)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-success-600 hover:bg-success-700 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
                     >
                         <IconPrinter size={18} />
                         PDF Resi

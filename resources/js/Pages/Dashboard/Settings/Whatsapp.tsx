@@ -91,9 +91,9 @@ export default function Whatsapp({ settings, waStatus }) {
                 />
 
                 {/* Status Card */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
                     <div className="flex items-center gap-3 mb-4">
-                        <div className={`w-3 h-3 rounded-full ${status.connected ? "bg-emerald-500" : status.starting ? "bg-amber-400 animate-pulse" : "bg-slate-300"}`} />
+                        <div className={`w-3 h-3 rounded-full ${status.connected ? "bg-success-500" : status.starting ? "bg-warning-400 animate-pulse" : "bg-slate-300"}`} />
                         <span className="font-medium text-slate-800 dark:text-white">
                             {status.connected
                                 ? `Terhubung (${status.phone})`
@@ -127,7 +127,7 @@ export default function Whatsapp({ settings, waStatus }) {
                 </div>
 
                 {/* Settings Form */}
-                <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
+                <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
                     <Field
                         label="URL Service WhatsApp"
                         hint="Alamat Node.js service whatsapp-web.js"
@@ -172,7 +172,7 @@ export default function Whatsapp({ settings, waStatus }) {
 
                 {/* Test Send */}
                 {status.connected && (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Test Kirim Pesan</h3>
                         <div className="flex items-end gap-2">
                             <Field label="Nomor Tujuan" className="flex-1">

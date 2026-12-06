@@ -54,12 +54,12 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
 
                 <form
                     onSubmit={submit}
-                    className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                    className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
                 >
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <section className="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+                        <section className="rounded-xl border border-slate-200 p-5 dark:border-slate-800">
                             <div className="mb-4 flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
                                     <IconGift size={22} />
                                 </div>
                                 <div>
@@ -133,9 +133,9 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                             </div>
                         </section>
 
-                        <section className="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+                        <section className="rounded-xl border border-slate-200 p-5 dark:border-slate-800">
                             <div className="mb-4 flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning-100 text-warning-600 dark:bg-warning-950/40 dark:text-warning-300">
                                     <IconMedal size={22} />
                                 </div>
                                 <div>

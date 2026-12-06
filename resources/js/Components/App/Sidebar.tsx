@@ -125,7 +125,7 @@ export default function Sidebar({ sidebarOpen }) {
                         <IconHeartFilled
                             size={10}
                             aria-hidden="true"
-                            className="text-rose-500"
+                            className="text-danger-500"
                         />
                         <a
                             href="https://aryadwip.com"

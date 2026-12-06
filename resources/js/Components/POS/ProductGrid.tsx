@@ -55,7 +55,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
             }}
             className={`
                 group relative flex flex-col bg-white dark:bg-slate-900 text-left
-                rounded-2xl border border-slate-200 dark:border-slate-800
+                rounded-xl border border-slate-200 dark:border-slate-800
                 overflow-hidden transition-all duration-200
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
                 ${
@@ -86,7 +86,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 )}
 
                 {showBadge && (
-                    <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-semibold text-white shadow-lg">
+                    <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full bg-danger-500 px-2 py-0.5 text-[11px] font-semibold text-white shadow-lg">
                         {promoBadge.label}
                     </span>
                 )}

@@ -73,7 +73,7 @@ export default function ProductComponentsSection({
             className={
                 embedded
                     ? "mt-4"
-                    : "bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5"
+                    : "bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5"
             }
         >
             <div className="flex items-center justify-between mb-4">

@@ -215,7 +215,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                 {showFilters && (
                     <div
                         data-tour="reports-filters"
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up"
+                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up"
                     >
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -350,7 +350,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                         </Table.Card>
                     </div>
                 ) : (
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
                         <EmptyState
                             icon={IconDatabaseOff}
                             title="Tidak Ada Data"

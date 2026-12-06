@@ -124,7 +124,7 @@ export default function Index({
                 {!activeShift && canOpenShift && (
                     <div
                         data-tour="shifts-open"
-                        className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                        className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
                     >
                         <div className="mb-4">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -177,23 +177,23 @@ export default function Index({
 
                 {activeShift && (
                     <div data-tour="shifts-active" className="grid gap-4 md:grid-cols-4">
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/30">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                        <div className="rounded-xl border border-success-200 bg-success-50 p-4 dark:border-success-900/50 dark:bg-success-950/30">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-success-700 dark:text-success-300">
                                 Shift Aktif
                             </p>
-                            <p className="mt-2 text-lg font-semibold text-emerald-900 dark:text-emerald-100">
+                            <p className="mt-2 text-lg font-semibold text-success-900 dark:text-success-100">
                                 {activeShift.user?.name}
                             </p>
-                            <p className="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
+                            <p className="mt-1 text-sm text-success-700 dark:text-success-300">
                                 {activeShift.warehouse?.name || formatDateTime(activeShift.opened_at, { dateStyle: "medium", timeStyle: "short" })}
                             </p>
                             {activeShift.warehouse && (
-                                <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                                <p className="text-xs text-success-600 dark:text-success-400">
                                     {activeShift.warehouse.code}
                                 </p>
                             )}
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Modal Awal
                             </p>
@@ -201,7 +201,7 @@ export default function Index({
                                 {formatCurrency(activeShift.opening_cash)}
                             </p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Expected Cash
                             </p>
@@ -209,7 +209,7 @@ export default function Index({
                                 {formatCurrency(activeShift.expected_cash)}
                             </p>
                         </div>
-                        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Total Transaksi
                             </p>
@@ -244,7 +244,7 @@ export default function Index({
                             <Button
                                 variant="secondary"
                                 onClick={() => setCashModal("out")}
-                                className="border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-300 dark:hover:bg-rose-950/30"
+                                className="border-danger-200 text-danger-700 hover:bg-danger-50 dark:border-danger-900/50 dark:text-danger-300 dark:hover:bg-danger-950/30"
                             >
                                 <IconCashBanknote size={18} />
                                 <span>Kas Keluar</span>
@@ -313,7 +313,7 @@ export default function Index({
 
                 <div
                     data-tour="shifts-filters"
-                    className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
+                    className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
                 >
                     {cashiers.length > 1 ? (
                         <Field label="Kasir">

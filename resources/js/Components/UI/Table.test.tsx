@@ -28,7 +28,7 @@ describe('Table', () => {
         expect(screen.getByText('Daftar Hutang')).toBeInTheDocument();
         expect(screen.getByText('Hutang supplier')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
-        expect(screen.getByText('Daftar Hutang').closest('div.rounded-2xl')).toHaveClass(
+        expect(screen.getByText('Daftar Hutang').closest('div.rounded-xl')).toHaveClass(
             'border',
             'shadow-sm',
             'overflow-hidden',

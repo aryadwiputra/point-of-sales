@@ -15,17 +15,17 @@ export default function PosPricingAdjustments({
     return (
         <>
             {promoDiscount > 0 && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                <div className="rounded-xl border border-success-200 bg-success-50 p-3 dark:border-success-900/40 dark:bg-success-950/20">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                            <p className="text-sm font-semibold text-success-700 dark:text-success-300">
                                 Promo otomatis aktif
                             </p>
-                            <p className="text-xs text-emerald-600/80 dark:text-emerald-400/80">
+                            <p className="text-xs text-success-600/80 dark:text-success-400/80">
                                 Harga item sudah disesuaikan berdasarkan rule promo yang berlaku.
                             </p>
                         </div>
-                        <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                        <span className="text-sm font-bold text-success-700 dark:text-success-300">
                             -{formatCurrency(promoDiscount)}
                         </span>
                     </div>

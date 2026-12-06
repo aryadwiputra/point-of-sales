@@ -73,7 +73,7 @@ export default function SearchInput({
                         type="button"
                         onClick={clear}
                         aria-label="Bersihkan pencarian"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <IconX size={16} aria-hidden="true" />
                     </button>

@@ -93,7 +93,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                 {canManageSuppliers && (
                     <form
                         onSubmit={submit}
-                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
+                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
                     >
                         <Field label="Nama" className="md:col-span-1">
                             <Input
@@ -143,7 +143,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                     </form>
                 )}
 
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
                     {suppliers.length ? (
                         suppliers.map((sup) => (
                             <div

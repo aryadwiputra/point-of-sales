@@ -249,7 +249,7 @@ export default function SalesReturnForm({
                     onSubmit={submit}
                     className="grid gap-6 xl:grid-cols-[1.7fr_1fr]"
                 >
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                                 Item Retur
@@ -362,7 +362,7 @@ export default function SalesReturnForm({
                     </div>
 
                     <div className="space-y-6">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Penyelesaian Retur
                             </h2>
@@ -399,7 +399,7 @@ export default function SalesReturnForm({
                                         </p>
                                     )}
                                     {transaction.payment_method === "split" && (
-                                        <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                                        <p className="mt-2 text-xs text-warning-600 dark:text-warning-400">
                                             Transaksi split hanya dapat direfund
                                             sebagai refund tunai pada versi ini.
                                         </p>
@@ -426,7 +426,7 @@ export default function SalesReturnForm({
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
                                 Preview Dampak
                             </h2>
@@ -511,7 +511,7 @@ export default function SalesReturnForm({
 
 function InfoCard({ label, value }) {
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 {label}
             </p>

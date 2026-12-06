@@ -76,7 +76,7 @@ export default function PayablesIndex({
                 {/* Create form */}
                 <form
                     onSubmit={submitCreate}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
                 >
                     <Field label="Supplier">
                         <Select
@@ -133,7 +133,7 @@ export default function PayablesIndex({
                 {/* Filters */}
                 <form
                     onSubmit={applyFilter}
-                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
                 >
                     <Field label="Pencarian">
                         <SearchInput

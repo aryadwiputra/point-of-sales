@@ -90,7 +90,7 @@ export default function PublicLayout({ children, active = "" }) {
                                 rel="noopener noreferrer"
                                 className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-primary-300 dark:hover:border-primary-700 transition-colors"
                             >
-                                <IconStar size={15} className="text-amber-400" />
+                                <IconStar size={15} className="text-warning-400" />
                                 {t("nav.star")}
                             </a>
                             <Link
@@ -117,7 +117,7 @@ export default function PublicLayout({ children, active = "" }) {
 
             {/* ============ FOOTER ============ */}
             <footer className="px-4 sm:px-6 pb-6 pt-4">
-                <div className="max-w-7xl mx-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl">
+                <div className="max-w-7xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl">
                     <div className="p-8 sm:p-10 grid grid-cols-2 md:grid-cols-12 gap-10">
                         <div className="col-span-2 md:col-span-6">
                             <BrandLogo height={38} />

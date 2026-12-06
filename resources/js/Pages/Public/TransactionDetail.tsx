@@ -52,11 +52,11 @@ export default function TransactionDetail({ transaction, token }) {
                         )}
 
                         {transaction.receivable && transaction.receivable.status !== "paid" && (
-                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
-                                <p className="text-sm font-semibold text-amber-800">Sisa Pembayaran</p>
+                            <div className="bg-warning-50 border border-warning-200 rounded-xl p-4 space-y-3">
+                                <p className="text-sm font-semibold text-warning-800">Sisa Pembayaran</p>
                                 <div className="flex justify-between text-sm">
-                                    <span className="text-amber-700">Jatuh tempo: {formatDateTime(transaction.receivable.due_date)}</span>
-                                    <span className="font-bold text-amber-900">{formatCurrency(transaction.receivable.remaining)}</span>
+                                    <span className="text-warning-700">Jatuh tempo: {formatDateTime(transaction.receivable.due_date)}</span>
+                                    <span className="font-bold text-warning-900">{formatCurrency(transaction.receivable.remaining)}</span>
                                 </div>
                                 <a
                                     href={route("portal.receivable.pay", [transaction.receivable.id, { token }])}

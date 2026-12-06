@@ -77,7 +77,7 @@ export default function Show({ auditLog }) {
                 />
 
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             Waktu
                         </p>
@@ -85,7 +85,7 @@ export default function Show({ auditLog }) {
                             {formatDateTime(auditLog.created_at, { dateStyle: "medium", timeStyle: "short" })}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             <IconUser size={14} />
                             Aktor
@@ -97,7 +97,7 @@ export default function Show({ auditLog }) {
                             {auditLog.user?.email || "-"}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             Target
                         </p>
@@ -108,7 +108,7 @@ export default function Show({ auditLog }) {
                             {auditLog.auditable_type || "-"}#{auditLog.auditable_id || "-"}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                             <IconDeviceDesktopAnalytics size={14} />
                             Client
@@ -122,7 +122,7 @@ export default function Show({ auditLog }) {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
                         Deskripsi
                     </p>

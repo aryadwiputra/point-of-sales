@@ -238,4 +238,38 @@ describe('frontend architecture', () => {
 
         expect(removed.filter((file) => existsSync(join(sourceRoot, file)))).toEqual([]);
     });
+
+    it('keeps radius within the documented scale', () => {
+        const marketing = new Set([
+            'Pages/Public/Contributing.tsx',
+            'Pages/Welcome.tsx',
+        ]);
+        const violations = sourceFiles
+            .flatMap((file) => {
+                const source = readFileSync(file, 'utf8');
+                const rel = relative(sourceRoot, file);
+                const radii = [...source.matchAll(/rounded-(md|sm|3xl)/g)].map((match) => match[0]);
+                const allowed = marketing.has(rel);
+
+                return radii.filter(() => !allowed).map(() => rel);
+            });
+
+        expect(violations).toEqual([]);
+    });
+
+    it('keeps dark surfaces within the 3-tier contract', () => {
+        const allowed = /^(dark:bg-slate-(100|200|600|700|800|900|950)(\/\d+)?|dark:bg-(primary|success|warning|danger|accent)-\d+(\/\d+)?)$/;
+        const violations = sourceFiles
+            .flatMap((file) => {
+                const source = readFileSync(file, 'utf8');
+                const rel = relative(sourceRoot, file);
+                const surfaces = [...source.matchAll(/dark:bg-[a-z]+-\d+(?:\/\d+)?/g)]
+                    .map((match) => match[0])
+                    .filter((surface) => !allowed.test(surface));
+
+                return surfaces.map(() => rel);
+            });
+
+        expect(violations).toEqual([]);
+    });
 });

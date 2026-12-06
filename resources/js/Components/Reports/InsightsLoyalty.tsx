@@ -8,7 +8,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
     return (
         <Table.Card title="Loyalty Performance Summary">
             <div className="mb-4 grid gap-3 md:grid-cols-2">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Total Member
                     </p>
@@ -16,7 +16,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         {(loyaltySummary.total_members ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Saldo Poin
                     </p>
@@ -24,7 +24,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         {(loyaltySummary.points_balance_total ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Poin Earned
                     </p>
@@ -32,7 +32,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         {(loyaltySummary.points_earned ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Poin Redeemed
                     </p>
@@ -55,7 +55,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                 ))}
             </div>
             <div className="mb-4 grid gap-3 md:grid-cols-3">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Voucher Aktif
                     </p>
@@ -66,7 +66,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         ).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Voucher Digunakan
                     </p>
@@ -77,7 +77,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         ).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Nominal Voucher
                     </p>

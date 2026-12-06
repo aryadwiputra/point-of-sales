@@ -23,9 +23,9 @@ const STATUS_DESCRIPTIONS = {
 
 const TONE_STYLES = {
     primary: "bg-primary-100 text-primary-700",
-    warning: "bg-amber-100 text-amber-700",
-    success: "bg-emerald-100 text-emerald-700",
-    danger: "bg-rose-100 text-rose-700",
+    warning: "bg-warning-100 text-warning-700",
+    success: "bg-success-100 text-success-700",
+    danger: "bg-danger-100 text-danger-700",
     slate: "bg-slate-100 text-slate-500",
 };
 

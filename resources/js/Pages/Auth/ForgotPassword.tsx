@@ -76,7 +76,7 @@ export default function ForgotPassword({ status, botGuard }) {
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData("email", e.target.value)}
-                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                                        className="h-12 rounded-lg pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                         placeholder="nama@email.com"
                                     />
                                 </Field>
@@ -111,7 +111,7 @@ export default function ForgotPassword({ status, botGuard }) {
 
                 <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-12">
                     <div className="max-w-md text-center text-white">
-                        <div className="w-24 h-24 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-8">
+                        <div className="w-24 h-24 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-8">
                             <IconMail size={48} />
                         </div>
                         <h2 className="text-3xl font-bold mb-4">Pemulihan Akun Aman</h2>

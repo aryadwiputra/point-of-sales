@@ -54,7 +54,7 @@ export default function Index({ salesReturns, filters }) {
 
                 <form
                     onSubmit={submit}
-                    className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2 xl:grid-cols-5 dark:border-slate-800 dark:bg-slate-900"
+                    className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2 xl:grid-cols-5 dark:border-slate-800 dark:bg-slate-900"
                 >
                     <Field label="Kode Retur">
                         <Input

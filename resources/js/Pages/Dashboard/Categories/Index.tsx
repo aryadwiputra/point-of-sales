@@ -284,7 +284,7 @@ export default function Index({ categories }) {
                     icon={IconDatabaseOff}
                     title="Belum Ada Kategori"
                     description="Tambahkan kategori pertama Anda."
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         <Link
                             href={route("categories.create")}

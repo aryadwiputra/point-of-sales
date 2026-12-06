@@ -43,7 +43,7 @@ export default function Show({ transfer }) {
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Detail Transfer</h2>
                         <div className="mt-5 grid gap-4 sm:grid-cols-2">
                             <div>
@@ -98,7 +98,7 @@ export default function Show({ transfer }) {
 
                     <div className="space-y-4">
                         {transfer.status === "draft" && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Aksi</h2>
                                 <div className="mt-4 space-y-3">
                                     {can("stock-transfers-send") && (
@@ -116,7 +116,7 @@ export default function Show({ transfer }) {
                         )}
 
                         {transfer.status === "in_transit" && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Aksi</h2>
                                 <div className="mt-4 space-y-3">
                                     {can("stock-transfers-receive") && (

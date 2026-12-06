@@ -41,7 +41,7 @@ export function ThemeToggle() {
             className={BUTTON_CLASS}
         >
             {darkMode ? (
-                <IconSun size={20} strokeWidth={1.5} className="text-amber-500" />
+                <IconSun size={20} strokeWidth={1.5} className="text-warning-500" />
             ) : (
                 <IconMoon size={20} strokeWidth={1.5} />
             )}

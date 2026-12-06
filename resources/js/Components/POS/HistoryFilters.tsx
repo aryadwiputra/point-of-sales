@@ -19,7 +19,7 @@ export default function HistoryFilters({
     if (!showFilters) return null;
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
             <form onSubmit={onApply}>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     <Field label="Nomor Invoice">

@@ -21,7 +21,7 @@ export default function ProductModifiersSection({
     };
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
             <div className="mb-4">
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                     Modifier

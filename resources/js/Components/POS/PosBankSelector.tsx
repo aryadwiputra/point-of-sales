@@ -23,7 +23,7 @@ export default function PosBankSelector({
                             type="button"
                             variant="ghost"
                             onClick={() => onSelect(bank)}
-                            className={`p-3 !h-auto !rounded-xl !justify-start border-2 transition-colors flex items-center gap-3 text-left ${
+                            className={`p-3 !h-auto !rounded-lg !justify-start border-2 transition-colors flex items-center gap-3 text-left ${
                                 isActive
                                     ? "!border-primary-500 bg-primary-50 dark:bg-primary-950/30"
                                     : "border-slate-200 dark:border-slate-700 hover:border-primary-200 dark:hover:border-primary-800"

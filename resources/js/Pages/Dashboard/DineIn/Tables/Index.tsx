@@ -260,7 +260,7 @@ export default function Index({
                             ? "Coba ubah filter area atau status."
                             : "Tambahkan meja dine-in pertama Anda."
                     }
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         canCreate &&
                         !filterArea &&
@@ -310,7 +310,7 @@ export default function Index({
                                 >
                                     <Table.Td>
                                         <div className="flex items-center gap-2">
-                                            <span className={`inline-block w-3 h-3 rounded-sm ${table.shape === "circle" ? "rounded-full" : ""} ${table.is_active ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"}`} />
+                                            <span className={`inline-block w-3 h-3 rounded-full ${table.shape === "circle" ? "rounded-full" : ""} ${table.is_active ? "bg-primary-500" : "bg-slate-300 dark:bg-slate-600"}`} />
                                             <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                                                 {table.name}
                                             </span>
@@ -381,7 +381,7 @@ export default function Index({
                     icon={IconDatabaseOff}
                     title="Belum Ada Meja"
                     description="Tambahkan meja dine-in pertama Anda."
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800"
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         canCreate && (
                             <Button onClick={openCreate}>

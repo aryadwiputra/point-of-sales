@@ -103,8 +103,8 @@ function UpdatedBadge({ label, commit, fallbackDate, lang }) {
             }`}
         >
             <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-success-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-success-500" />
             </span>
             {label}
             <span aria-hidden="true">·</span>
@@ -134,7 +134,7 @@ function ReleaseCard({ meta, tag, items, lang, labels, isLatest }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-slate-900 dark:text-white">
-                        <IconCircleCheck size={15} className="text-emerald-500" />
+                        <IconCircleCheck size={15} className="text-success-500" />
                         {meta.version}
                     </span>
                     {isLatest && (

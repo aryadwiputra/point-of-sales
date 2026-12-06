@@ -35,7 +35,7 @@ export default function Index({ stockMutations, products, warehouses = [], filte
                 description="Histori perubahan stok dari stock opname dan initial stock produk."
             />
 
-            <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
+            <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-5">
                 <Field label="Produk">
                     <Select
                         value={filters.product_id || ""}

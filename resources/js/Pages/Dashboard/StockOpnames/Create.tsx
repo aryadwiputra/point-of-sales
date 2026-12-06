@@ -40,7 +40,7 @@ export default function Create({ warehouses = [] }) {
             </div>
 
             <form onSubmit={submit} className="max-w-3xl">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4">
                         <Field label="Gudang / Cabang">
                             <Select

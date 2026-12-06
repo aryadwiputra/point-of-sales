@@ -65,9 +65,9 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                 </div>
 
                 <form onSubmit={submit} className="space-y-6">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
                                 <IconBroadcast size={22} />
                             </div>
                             <div>
@@ -111,7 +111,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Audience Builder</h2>
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="md:col-span-2">
@@ -180,7 +180,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <Field label="Template Pesan" error={errors.message_template}>
                             <Textarea
                                 rows={5}

@@ -14,7 +14,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
     return (
         <Table.Card title="Promo Active Monitor">
             <div className="mb-4 grid gap-3 md:grid-cols-2">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Promo Aktif
                     </p>
@@ -22,7 +22,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                         {(promoSummary.active ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Promo Terjadwal
                     </p>
@@ -137,7 +137,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                     promoRecentAudits.map((audit) => (
                         <div
                             key={audit.id}
-                            className="rounded-2xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60"
+                            className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60"
                         >
                             <p className="font-medium text-slate-800 dark:text-slate-100">
                                 {audit.description}

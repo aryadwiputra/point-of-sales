@@ -34,7 +34,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
     const buttonClass = `${
         hasActiveChild
             ? "border-r-2 border-r-primary-500 bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-400 dark:border-r-primary-400"
-            : "text-gray-500 hover:border-r-gray-700 hover:text-gray-900 dark:text-gray-500 dark:hover:border-r-gray-50 dark:hover:text-gray-100"
+            : "text-slate-500 hover:border-r-slate-700 hover:text-slate-900 dark:text-slate-500 dark:hover:border-r-slate-50 dark:hover:text-slate-100"
     } ${
         sidebarOpen
             ? "min-w-full flex items-center font-medium gap-x-3.5 px-4 py-3 hover:border-r-2 capitalize hover:cursor-pointer text-sm justify-between"
@@ -77,7 +77,7 @@ export default function LinkItemDropdown({ icon, title, data, access, sidebarOpe
                         className={`${
                             activeHref === item.href
                                 ? "border-r-2 border-r-primary-500 bg-primary-50 text-primary-700 dark:border-r-primary-400 dark:bg-primary-950/50 dark:text-primary-400"
-                                : "text-gray-500 hover:border-r-gray-700 hover:text-gray-900 dark:text-gray-500 dark:hover:border-r-gray-50 dark:hover:text-gray-100"
+                                : "text-slate-500 hover:border-r-slate-700 hover:text-slate-900 dark:text-slate-500 dark:hover:border-r-slate-50 dark:hover:text-slate-100"
                         } ${
                             sidebarOpen
                                 ? "min-w-full flex items-center font-medium gap-x-3.5 px-5 py-3 capitalize hover:cursor-pointer text-sm line-clamp-1"

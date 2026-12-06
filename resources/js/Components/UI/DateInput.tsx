@@ -164,7 +164,7 @@ export default function DateInput({
                             onClick={() =>
                                 setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))
                             }
-                            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+                            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                             <IconChevronLeft size={18} aria-hidden="true" />
                         </button>
@@ -177,7 +177,7 @@ export default function DateInput({
                             onClick={() =>
                                 setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))
                             }
-                            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+                            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                             <IconChevronRight size={18} aria-hidden="true" />
                         </button>
@@ -202,7 +202,7 @@ export default function DateInput({
                                     type="button"
                                     onClick={() => selectDay(day)}
                                     className={cn(
-                                        'flex h-8 items-center justify-center rounded-md text-sm transition',
+                                        'flex h-8 items-center justify-center rounded-lg text-sm transition',
                                         isSelected
                                             ? 'bg-primary-600 text-white'
                                             : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700',

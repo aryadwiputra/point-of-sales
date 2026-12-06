@@ -121,7 +121,7 @@ export default function Create() {
 
             <form onSubmit={submit}>
                 <div className="max-w-3xl">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Field label="Nama Pelanggan" error={errors.name}>
                                 <Input
@@ -145,7 +145,7 @@ export default function Create() {
                             </Field>
                         </div>
 
-                        <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
+                        <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
                             <div className="flex items-center justify-between gap-4">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -199,7 +199,7 @@ export default function Create() {
                         </div>
 
                         {provinces.length === 0 && (
-                            <p className="text-xs text-amber-600 dark:text-amber-400">
+                            <p className="text-xs text-warning-600 dark:text-warning-400">
                                 Data wilayah belum tersedia di server. Kolom wilayah bersifat opsional, pelanggan tetap bisa disimpan.
                             </p>
                         )}

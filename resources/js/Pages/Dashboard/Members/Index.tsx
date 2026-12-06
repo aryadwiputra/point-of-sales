@@ -73,7 +73,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                     }
                 />
 
-                <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-3 md:flex-row md:items-end">
                         <div className="w-full md:max-w-md">
                             <SearchInput
@@ -124,7 +124,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                     {summaryCards.map((card) => (
                         <div
                             key={card.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
                         >
                             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                                 {card.label}
@@ -199,7 +199,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                         <Table.Td className="text-center">
                                             <Link
                                                 href={route("members.edit", member.id)}
-                                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
+                                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-warning-200 bg-warning-50 text-warning-600 hover:bg-warning-100 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-300"
                                             >
                                                 <IconPencil size={16} />
                                             </Link>
@@ -221,9 +221,9 @@ export default function Index({ members, filters, tierOptions, summary }) {
                 </Table.Card>
 
                 {summary?.top_member ? (
-                    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
                                 <IconCrown size={20} />
                             </div>
                             <div>
@@ -240,7 +240,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
 
                 {members.last_page > 1 ? <Pagination links={members.links} /> : null}
 
-                <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+                <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
                     <div className="flex items-start gap-3">
                         <div className="rounded-xl bg-white p-2 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
                             <IconFileSearch size={18} />

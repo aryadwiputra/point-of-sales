@@ -45,7 +45,7 @@ export default function Index({ receivings, filters }) {
                 }
             />
 
-            <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                 <SearchInput
                     value={filters.search || ""}
                     onChange={(e) => handleFilterChange("search", e.target.value)}

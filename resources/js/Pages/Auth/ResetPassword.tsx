@@ -31,7 +31,7 @@ export default function ResetPassword({ token, email }) {
             <Head title="Reset Password" />
 
             <div className="mx-auto max-w-md px-4 py-12">
-                <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <PageHeader
                         title="Reset Password"
                         description="Choose a new password for your account."

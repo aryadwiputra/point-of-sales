@@ -158,7 +158,7 @@ export default function Welcome() {
                                 <div className="flex gap-2">
                                     <div className="w-3 h-3 rounded-full bg-red-400" />
                                     <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                                    <div className="w-3 h-3 rounded-full bg-green-400" />
+                                    <div className="w-3 h-3 rounded-full bg-success-400" />
                                 </div>
                                 <div className="flex-1 text-center text-xs text-slate-500">
                                     dikasir.web.id
@@ -285,11 +285,11 @@ export default function Welcome() {
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6 mt-16">
-                        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 p-6">
+                        <div className="rounded-2xl border border-success-200 dark:border-success-900 bg-success-50/60 dark:bg-success-950/20 p-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <IconCircleCheck
                                     size={20}
-                                    className="text-emerald-600 dark:text-emerald-400"
+                                    className="text-success-600 dark:text-success-400"
                                 />
                                 <h3 className="font-semibold text-slate-900 dark:text-white">
                                     {t("workflow.fitsTitle")}
@@ -300,7 +300,7 @@ export default function Welcome() {
                                     <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
                                         <IconCheck
                                             size={16}
-                                            className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                                            className="mt-0.5 shrink-0 text-success-600 dark:text-success-400"
                                         />
                                         <span>{item}</span>
                                     </li>
@@ -308,11 +308,11 @@ export default function Welcome() {
                             </ul>
                         </div>
 
-                        <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/20 p-6">
+                        <div className="rounded-2xl border border-danger-200 dark:border-danger-900 bg-danger-50/60 dark:bg-danger-950/20 p-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <IconCircleX
                                     size={20}
-                                    className="text-rose-600 dark:text-rose-400"
+                                    className="text-danger-600 dark:text-danger-400"
                                 />
                                 <h3 className="font-semibold text-slate-900 dark:text-white">
                                     {t("workflow.doesNotFitTitle")}
@@ -321,7 +321,7 @@ export default function Welcome() {
                             <ul className="space-y-3">
                                 {doesNotFit.map((item) => (
                                     <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
-                                        <span className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-rose-500" />
+                                        <span className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-danger-500" />
                                         <span>{item}</span>
                                     </li>
                                 ))}

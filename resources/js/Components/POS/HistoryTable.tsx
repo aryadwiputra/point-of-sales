@@ -114,7 +114,7 @@ export default function HistoryTable({
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label="Bagikan ke WhatsApp"
-                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-600 transition-colors hover:bg-green-100 hover:text-green-700 dark:bg-green-900/30 dark:hover:bg-green-900/50"
+                                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-success-50 text-success-600 transition-colors hover:bg-success-100 hover:text-success-700 dark:bg-success-900/30 dark:hover:bg-success-900/50"
                                             title="Bagikan ke WhatsApp"
                                         >
                                             <IconBrandWhatsapp size={18} />

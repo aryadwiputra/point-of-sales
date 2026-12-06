@@ -175,7 +175,7 @@ export default function ModifierModal({
                                     return (
                                         <label
                                             key={option.id}
-                                            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 cursor-pointer ${
+                                            className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 cursor-pointer ${
                                                 checked
                                                     ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
                                                     : "border-slate-200 dark:border-slate-800"

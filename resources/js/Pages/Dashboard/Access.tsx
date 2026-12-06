@@ -78,7 +78,7 @@ function AccessPage() {
                             <Link
                                 key={card.title}
                                 href={route(card.route)}
-                                className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-start gap-3 hover:border-primary-300 dark:hover:border-primary-700 transition-colors shadow-sm"
+                                className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex items-start gap-3 hover:border-primary-300 dark:hover:border-primary-700 transition-colors shadow-sm"
                             >
                                 <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 flex items-center justify-center">
                                     {card.icon}

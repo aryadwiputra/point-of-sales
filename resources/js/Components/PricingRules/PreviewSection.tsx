@@ -36,7 +36,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                 Promo discount
                             </p>
-                            <p className="mt-1 text-lg font-semibold text-rose-600 dark:text-rose-300">
+                            <p className="mt-1 text-lg font-semibold text-danger-600 dark:text-danger-300">
                                 Rp {Number(previewState.data.summary.promo_discount_total || 0).toLocaleString("id-ID")}
                             </p>
                         </div>
@@ -64,7 +64,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                                         <span className="font-medium text-slate-700 dark:text-slate-200">
                                             {group.label}
                                         </span>
-                                        <span className="text-rose-600 dark:text-rose-300">
+                                        <span className="text-danger-600 dark:text-danger-300">
                                             -Rp {Number(group.discount_total || 0).toLocaleString("id-ID")}
                                         </span>
                                     </div>

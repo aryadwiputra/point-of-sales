@@ -62,7 +62,7 @@ export default function Store({ settings }) {
                     description="Atur identitas toko yang muncul di struk dan laporan."
                 />
 
-                <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+                <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
                     <div className="flex flex-col lg:flex-row gap-6">
                         {/* Logo */}
                         <div className="lg:w-1/3">
@@ -70,7 +70,7 @@ export default function Store({ settings }) {
                                 <IconPhoto size={18} />
                                 Logo Toko
                             </h3>
-                            <div className="w-32 h-32 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden mb-3">
+                            <div className="w-32 h-32 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden mb-3">
                                 {logoPreview ? (
                                     <img
                                         src={logoPreview.startsWith("http") || logoPreview.startsWith("/storage")

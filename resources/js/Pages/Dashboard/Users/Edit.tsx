@@ -81,7 +81,7 @@ export default function Edit() {
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
                             Informasi Akun
                         </h3>
@@ -177,7 +177,7 @@ export default function Edit() {
 
                     <Fieldset
                         legend="Outlet yang Diizinkan"
-                        className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+                        className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
                     >
                         <div className="space-y-3">
                             {outlets.map((outlet) => (
@@ -242,7 +242,7 @@ export default function Edit() {
                             </span>
                         }
                         error={errors.selectedRoles}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6"
+                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6"
                     >
                         <div className="flex flex-wrap gap-4">
                             {roles.map((role, i) => (

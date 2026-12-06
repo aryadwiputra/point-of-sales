@@ -18,7 +18,7 @@ export default function InsightsCustomerSummary({
                 value={(repeatSummary.active_customers ?? 0).toLocaleString("id-ID")}
                 description={`${repeatSummary.new_customers ?? 0} pelanggan baru`}
                 icon={IconUsers}
-                gradient="from-sky-500 to-sky-700"
+                gradient="from-accent-500 to-accent-700"
             />
             <SummaryCard
                 title="Repeat Rate"
@@ -44,7 +44,7 @@ export default function InsightsCustomerSummary({
                 ).toLocaleString("id-ID")}
                 description={`${stockCoverageSummary.window_days ?? 0} hari jendela analisa`}
                 icon={IconClock}
-                gradient="from-rose-500 to-rose-700"
+                gradient="from-danger-500 to-danger-700"
             />
         </div>
     );

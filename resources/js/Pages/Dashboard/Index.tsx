@@ -14,8 +14,6 @@ import {
     IconCoin,
     IconReceipt,
     IconTrendingUp,
-    IconArrowUpRight,
-    IconArrowDownRight,
     IconShoppingCart,
     IconChartBar,
     IconClock,
@@ -25,97 +23,7 @@ import {
     IconMapPin,
     IconWallet,
 } from "@tabler/icons-react";
-import type { IconProps } from "@tabler/icons-react";
 import { formatCurrency } from "@/Utils/format";
-
-// Stat Card Component
-function StatCard({ title, value, subtitle, icon: Icon, gradient, trend }: { title: string; value: string; subtitle?: string; icon: React.ComponentType<IconProps>; gradient: string; trend?: "up" | "down" }) {
-    return (
-        <div
-            className={`
-            relative overflow-hidden rounded-2xl p-5
-            bg-gradient-to-br ${gradient}
-            text-white shadow-lg
-        `}
-        >
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-32 h-32 opacity-20">
-                <Icon
-                    size={128}
-                    strokeWidth={0.5}
-                    className="transform translate-x-8 -translate-y-8"
-                />
-            </div>
-
-            <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                    <div className="p-2 rounded-xl bg-white/20">
-                        <Icon size={20} strokeWidth={1.5} />
-                    </div>
-                    <span className="text-sm font-medium opacity-90">
-                        {title}
-                    </span>
-                </div>
-
-                <p className="text-3xl font-bold">{value}</p>
-
-                {subtitle && (
-                    <p className="mt-2 text-sm opacity-80 flex items-center gap-1">
-                        {trend === "up" && <IconArrowUpRight size={14} />}
-                        {trend === "down" && <IconArrowDownRight size={14} />}
-                        {subtitle}
-                    </p>
-                )}
-            </div>
-        </div>
-    );
-}
-
-// Target Progress Card Component
-function TargetCard({ title, current, target, icon: Icon }) {
-    const percentage = target > 0 ? Math.min((current / target) * 100, 100) : 0;
-    const isAchieved = percentage >= 100;
-
-    return (
-        <div className="relative overflow-hidden rounded-2xl p-5 bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg">
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-32 h-32 opacity-20">
-                <Icon
-                    size={128}
-                    strokeWidth={0.5}
-                    className="transform translate-x-8 -translate-y-8"
-                />
-            </div>
-
-            <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                    <div className="p-2 rounded-xl bg-white/20">
-                        <Icon size={20} strokeWidth={1.5} />
-                    </div>
-                    <span className="text-sm font-medium opacity-90">
-                        {title}
-                    </span>
-                </div>
-
-                <p className="text-2xl font-bold">{percentage.toFixed(0)}%</p>
-
-                {/* Progress Bar */}
-                <div className="mt-3 w-full h-2 bg-white/30 rounded-full overflow-hidden">
-                    <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                            isAchieved ? "bg-green-400" : "bg-white"
-                        }`}
-                        style={{ width: `${percentage}%` }}
-                    />
-                </div>
-
-                <p className="mt-2 text-xs opacity-80">
-                    {formatCurrency(current)} / {formatCurrency(target)}
-                </p>
-            </div>
-        </div>
-    );
-}
 
 // List Card Component
 function ListCard({ title, subtitle, icon: Icon, children, emptyMessage, ...rest }) {
@@ -292,14 +200,14 @@ export default function Dashboard({
                     data-tour="dashboard-stats"
                     className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
                 >
-                    <StatCard
+                    <UIStatCard
                         title="Penjualan Hari Ini"
                         value={formatCurrency(todaySales)}
                         subtitle="Total penjualan hari ini"
                         icon={IconCoin}
                         gradient="from-primary-500 to-primary-700"
                     />
-                    <StatCard
+                    <UIStatCard
                         title="Profit Hari Ini"
                         value={formatCurrency(todayProfit)}
                         subtitle="Profit bersih hari ini"
@@ -307,13 +215,14 @@ export default function Dashboard({
                         gradient="from-success-500 to-success-700"
                         trend="up"
                     />
-                    <TargetCard
+                    <UIStatCard
                         title="Target Bulan Ini"
-                        current={currentMonthSales}
-                        target={monthlyTarget}
                         icon={IconTarget}
+                        gradient="from-indigo-500 to-indigo-700"
+                        progress={{ current: currentMonthSales, target: monthlyTarget }}
+                        subtitle={`${formatCurrency(currentMonthSales)} / ${formatCurrency(monthlyTarget)}`}
                     />
-                    <StatCard
+                    <UIStatCard
                         title="Transaksi Hari Ini"
                         value={todayTransactions}
                         subtitle="Transaksi"
@@ -396,7 +305,7 @@ export default function Dashboard({
                                                     {shift.transactions_count} transaksi
                                                 </p>
                                             </div>
-                                            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                            <span className="text-xs font-medium text-success-600 dark:text-success-400">
                                                 {formatCurrency(shift.expected_cash)}
                                             </span>
                                         </div>
@@ -588,17 +497,17 @@ export default function Dashboard({
                             {lowStockProducts.map((product, index) => (
                                 <div
                                     key={index}
-                                    className="flex items-center justify-between p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-800"
+                                    className="flex items-center justify-between p-3 rounded-xl bg-danger-50 dark:bg-danger-900/20 border border-danger-100 dark:border-danger-800"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <span className="w-7 h-7 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-center justify-center">
+                                        <span className="w-7 h-7 rounded-full bg-danger-100 dark:bg-danger-900/40 text-danger-700 dark:text-danger-300 text-sm font-semibold flex items-center justify-center">
                                             {index + 1}
                                         </span>
-                                        <span className="text-sm font-semibold text-rose-800 dark:text-rose-200 truncate max-w-[140px]">
+                                        <span className="text-sm font-semibold text-danger-800 dark:text-danger-200 truncate max-w-[140px]">
                                             {product.name}
                                         </span>
                                     </div>
-                                    <span className="text-xs font-semibold text-rose-700 dark:text-rose-200">
+                                    <span className="text-xs font-semibold text-danger-700 dark:text-danger-200">
                                         {product.stock} pcs
                                     </span>
                                 </div>

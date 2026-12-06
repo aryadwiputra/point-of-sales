@@ -150,7 +150,7 @@ export default function AddCustomerModal({
                     />
                 </Field>
 
-                <div className="rounded-2xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
+                <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-start gap-3">
                             <div className="mt-0.5 rounded-xl bg-white/80 p-2 text-primary-600 dark:bg-slate-900/70 dark:text-primary-300">

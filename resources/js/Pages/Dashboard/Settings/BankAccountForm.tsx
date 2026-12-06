@@ -65,7 +65,7 @@ export default function BankAccountForm({ bankAccount = null }) {
 
                 <form
                     onSubmit={handleSubmit}
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-4"
+                    className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-4"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Field label="Nama Bank" error={errors.bank_name}>

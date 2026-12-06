@@ -80,7 +80,7 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     <div
                         ref={printRef}
-                        className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-4 print:border-0 print:shadow-none"
+                        className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4 print:border-0 print:shadow-none"
                     >
                         <div className="grid grid-cols-2 gap-4 text-sm">
                             <div>
@@ -114,9 +114,9 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                     {formatCurrency(payable.paid)}
                                 </p>
                             </div>
-                            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
-                                <p className="text-xs text-amber-700">Sisa</p>
-                                <p className="text-lg font-bold text-amber-700">
+                            <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-100 dark:border-warning-800">
+                                <p className="text-xs text-warning-700">Sisa</p>
+                                <p className="text-lg font-bold text-warning-700">
                                     {formatCurrency(payable.remaining)}
                                 </p>
                             </div>
@@ -166,7 +166,7 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 print:hidden">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 print:hidden">
                         <p className="text-sm font-semibold text-slate-800 dark:text-white mb-3">
                             Detail Hutang
                         </p>
@@ -293,10 +293,10 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                     </a>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-900 p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 print-area">
+                    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 print-area">
                         <div className="flex items-start justify-between gap-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 border border-slate-200 rounded-md flex items-center justify-center overflow-hidden dark:border-slate-700">
+                                        <div className="w-12 h-12 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden dark:border-slate-700">
                                             {storeProfile?.logo ? (
                                                 <img
                                                     src={storeProfile.logo}
@@ -364,9 +364,9 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                             {formatCurrency(payable.paid)}
                                         </p>
                                     </div>
-                                    <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800">
-                                        <p className="text-xs text-amber-700">Sisa</p>
-                                        <p className="text-lg font-bold text-amber-700">
+                                    <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-100 dark:border-warning-800">
+                                        <p className="text-xs text-warning-700">Sisa</p>
+                                        <p className="text-lg font-bold text-warning-700">
                                             {formatCurrency(payable.remaining)}
                                         </p>
                                     </div>

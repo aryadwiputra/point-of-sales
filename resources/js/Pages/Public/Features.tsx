@@ -117,7 +117,7 @@ export default function Features() {
                                             <li key={f} className="flex items-start gap-2.5">
                                                 <IconCheck
                                                     size={16}
-                                                    className="text-emerald-500 mt-0.5 shrink-0"
+                                                    className="text-success-500 mt-0.5 shrink-0"
                                                 />
                                                 <span className="text-sm text-slate-700 dark:text-slate-300">
                                                     {f}

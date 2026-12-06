@@ -98,32 +98,32 @@ export default function HeldTransactions({
                 variant="ghost"
                 fullWidth
                 onClick={() => setIsExpanded(true)}
-                className="justify-between rounded-none border-b border-amber-200 bg-amber-50 px-3 py-2 hover:bg-amber-100 dark:border-amber-800/50 dark:bg-amber-950/30 dark:hover:bg-amber-900/40"
+                className="justify-between rounded-none border-b border-warning-200 bg-warning-50 px-3 py-2 hover:bg-warning-100 dark:border-warning-800/50 dark:bg-warning-950/30 dark:hover:bg-warning-900/40"
             >
                 <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-md bg-amber-500 flex items-center justify-center text-white text-xs font-bold">
+                    <div className="w-6 h-6 rounded-full bg-warning-500 flex items-center justify-center text-white text-xs font-bold">
                         {heldCarts.length}
                     </div>
-                    <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                    <span className="text-sm font-medium text-warning-700 dark:text-warning-300">
                         Transaksi Ditahan
                     </span>
-                    <span className="text-xs text-amber-600 dark:text-amber-400">
+                    <span className="text-xs text-warning-600 dark:text-warning-400">
                         • {formatCurrency(totalHeldAmount)}
                     </span>
                 </div>
-                <IconChevronDown size={16} className="text-amber-600" />
+                <IconChevronDown size={16} className="text-warning-600" />
             </Button>
         );
     } else {
         content = (
-            <div className="border-b border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/30">
+            <div className="border-b border-warning-200 dark:border-warning-800/50 bg-warning-50 dark:bg-warning-950/30">
                 {/* Header */}
-                <div className="flex items-center justify-between px-3 py-2 border-b border-amber-200/50 dark:border-amber-800/30">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-warning-200/50 dark:border-warning-800/30">
                     <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-md bg-amber-500 flex items-center justify-center text-white text-xs font-bold">
+                        <div className="w-6 h-6 rounded-full bg-warning-500 flex items-center justify-center text-white text-xs font-bold">
                             {heldCarts.length}
                         </div>
-                        <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
+                        <span className="text-sm font-medium text-warning-700 dark:text-warning-300">
                             Transaksi Ditahan
                         </span>
                     </div>
@@ -132,7 +132,7 @@ export default function HeldTransactions({
                         variant="ghost"
                         size="sm"
                         onClick={() => setIsExpanded(false)}
-                        className="text-amber-600 hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                        className="text-warning-600 hover:bg-warning-200 dark:hover:bg-warning-900/50"
                     >
                         <IconChevronUp size={16} />
                     </IconButton>
@@ -143,13 +143,13 @@ export default function HeldTransactions({
                     {heldCarts.map((hold) => (
                         <div
                             key={hold.hold_id}
-                            className="px-3 py-2 border-b border-amber-100/50 dark:border-amber-900/30 last:border-0 flex items-center justify-between gap-2"
+                            className="px-3 py-2 border-b border-warning-100/50 dark:border-warning-900/30 last:border-0 flex items-center justify-between gap-2"
                         >
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium text-amber-800 dark:text-amber-200 truncate">
+                                <p className="text-xs font-medium text-warning-800 dark:text-warning-200 truncate">
                                     {hold.label}
                                 </p>
-                                <p className="text-xs text-amber-600 dark:text-amber-400">
+                                <p className="text-xs text-warning-600 dark:text-warning-400">
                                     {hold.items_count} item •{" "}
                                     {formatCurrency(hold.total)}
                                 </p>
@@ -162,7 +162,7 @@ export default function HeldTransactions({
                                     disabled={
                                         resumingId === hold.hold_id || hasActiveCart
                                     }
-                                    className="bg-amber-500 text-white hover:bg-amber-600"
+                                    className="bg-warning-500 text-white hover:bg-warning-600"
                                     title={
                                         hasActiveCart
                                             ? "Kosongkan keranjang dulu"
@@ -181,7 +181,7 @@ export default function HeldTransactions({
                                     size="sm"
                                     onClick={() => handleDelete(hold)}
                                     disabled={deletingId === hold.hold_id}
-                                    className="text-amber-600 hover:bg-amber-200 dark:hover:bg-amber-900/50"
+                                    className="text-warning-600 hover:bg-warning-200 dark:hover:bg-warning-900/50"
                                 >
                                     <IconTrash size={12} />
                                 </IconButton>
@@ -242,7 +242,7 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
                     size="sm"
                     onClick={handleHold}
                     disabled={isHolding}
-                    className="bg-amber-500 text-white hover:bg-amber-600"
+                    className="bg-warning-500 text-white hover:bg-warning-600"
                 >
                     {isHolding ? "..." : "OK"}
                 </Button>
@@ -263,7 +263,7 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
             variant="secondary"
             fullWidth
             onClick={() => setShowLabelInput(true)}
-            className="border border-dashed border-amber-400 py-2 text-xs text-amber-600 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-400 dark:hover:bg-amber-950/30"
+            className="border border-dashed border-warning-400 py-2 text-xs text-warning-600 hover:bg-warning-50 dark:border-warning-700 dark:text-warning-400 dark:hover:bg-warning-950/30"
         >
             <IconClock size={14} />
             Tahan

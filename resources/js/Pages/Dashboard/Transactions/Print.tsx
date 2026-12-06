@@ -131,7 +131,7 @@ export default function Print({ transaction }) {
         pending:
             "bg-warning-100 text-warning-700 dark:bg-warning-900/50 dark:text-warning-400",
         unpaid:
-            "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
+            "bg-warning-100 text-warning-700 dark:bg-warning-900/40 dark:text-warning-400",
         partial:
             "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-400",
         failed: "bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-400",

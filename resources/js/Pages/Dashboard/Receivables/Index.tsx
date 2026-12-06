@@ -118,25 +118,25 @@ export default function ReceivablesIndex({
                         ) : agingData ? (
                             <>
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total Piutang</p>
                                         <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                                             {formatCurrency(agingData.collection_rate?.total_receivables_amount || 0)}
                                         </p>
                                     </div>
-                                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Sudah Dibayar</p>
                                         <p className="mt-2 text-2xl font-bold text-success-600">
                                             {formatCurrency(agingData.collection_rate?.total_paid_amount || 0)}
                                         </p>
                                     </div>
-                                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Collection Rate</p>
                                         <p className="mt-2 text-2xl font-bold text-primary-600">
                                             {agingData.collection_rate?.collection_rate || 0}%
                                         </p>
                                     </div>
-                                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Lunas / Total</p>
                                         <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                                             {agingData.collection_rate?.paid_count || 0} / {agingData.collection_rate?.total_count || 0}
@@ -145,7 +145,7 @@ export default function ReceivablesIndex({
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                                    <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="md:col-span-2 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Aging Piutang</h3>
                                         <div className="space-y-3">
                                             {agingData.aging_summary?.map((bucket) => {
@@ -153,7 +153,7 @@ export default function ReceivablesIndex({
                                                     current: "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
                                                     "0-30": "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400",
                                                     "31-60": "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-300",
-                                                    "61-90": "bg-orange-100 text-orange-700 dark:bg-orange-950/30 dark:text-orange-300",
+                                                    "61-90": "bg-warning-100 text-warning-700 dark:bg-warning-950/30 dark:text-warning-300",
                                                     "90+": "bg-danger-100 text-danger-700 dark:bg-danger-950/30 dark:text-danger-300",
                                                 };
                                                 const bucketLabels = {
@@ -178,7 +178,7 @@ export default function ReceivablesIndex({
                                         </div>
                                     </div>
 
-                                    <div className="md:col-span-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                    <div className="md:col-span-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                         <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                             <IconUsers size={20} />
                                             Pelanggan Terbesar
@@ -210,7 +210,7 @@ export default function ReceivablesIndex({
                     <>
                         <form
                             onSubmit={applyFilter}
-                            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
+                            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
                         >
                             <Field label="Pencarian">
                                 <SearchInput

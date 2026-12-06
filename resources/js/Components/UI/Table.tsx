@@ -8,7 +8,7 @@ function Card({ icon, title, description, actions, className, children }: { icon
     return (
         <div
             className={cn(
-                'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900',
+                'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900',
                 className
             )}
         >

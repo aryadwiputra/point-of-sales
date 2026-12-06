@@ -103,7 +103,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                             setData("email", e.target.value)
                                         }
                                         placeholder={t("auth.login.emailPlaceholder")}
-                                        className="h-12 rounded-xl pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                                        className="h-12 rounded-lg pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
                             </div>
@@ -128,7 +128,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                             setData("password", e.target.value)
                                         }
                                         placeholder={t("auth.login.passwordPlaceholder")}
-                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                                        className="h-12 rounded-lg pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
                                 <IconButton
@@ -182,7 +182,7 @@ export default function Login({ status, canResetPassword, canRegister, botGuard 
                                 type="submit"
                                 disabled={processing}
                                 fullWidth
-                                className="h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
+                                className="h-12 rounded-lg bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
                             >
                                 {processing ? (
                                     <>

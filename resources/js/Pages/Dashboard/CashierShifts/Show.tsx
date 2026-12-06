@@ -115,7 +115,7 @@ export default function Show({ cashierShift, canForceClose = false }) {
                 </div>
 
                 <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                             Ringkasan Shift
                         </h2>
@@ -159,11 +159,11 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         </div>
 
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
-                            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                            <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Catatan Shift</p>
                                 <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.notes || "Tidak ada catatan pembukaan."}</p>
                             </div>
-                            <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                            <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Catatan Closing</p>
                                 <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.close_notes || "Tidak ada catatan penutupan."}</p>
                             </div>
@@ -171,7 +171,7 @@ export default function Show({ cashierShift, canForceClose = false }) {
                     </div>
 
                     <div className="space-y-6">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                                 Cash Closing
                             </h2>
@@ -196,7 +196,7 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         </div>
 
                         {canCloseShift && (
-                            <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                            <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                                     Tutup Shift
                                 </h2>
@@ -224,8 +224,8 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                         <div
                                             className={`rounded-xl px-4 py-3 text-sm ${
                                                 difference === 0
-                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
-                                                    : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"
+                                                    ? "bg-success-50 text-success-700 dark:bg-success-950/30 dark:text-success-300"
+                                                    : "bg-warning-50 text-warning-700 dark:bg-warning-950/30 dark:text-warning-300"
                                             }`}
                                         >
                                             Selisih closing: {formatCurrency(difference)}

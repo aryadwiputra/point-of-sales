@@ -9,7 +9,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
     return (
         <Table.Card title="Stock Coverage Analysis">
             <div className="mb-4 grid gap-3 md:grid-cols-4">
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Stok Kritis
                     </p>
@@ -17,7 +17,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                         {(stockCoverageSummary.critical ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Stok Rendah
                     </p>
@@ -25,7 +25,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                         {(stockCoverageSummary.low ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Stok Sehat
                     </p>
@@ -33,7 +33,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                         {(stockCoverageSummary.healthy ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
                         Tidak Bergerak
                     </p>

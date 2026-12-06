@@ -149,7 +149,7 @@ export default function PosCartTable({
                                             × {item.qty}
                                         </p>
                                         {pricingRule && (
-                                            <p className="mt-0.5 text-[11px] font-medium text-rose-500">
+                                            <p className="mt-0.5 text-[11px] font-medium text-danger-500">
                                                 {pricingRule.name}
                                             </p>
                                         )}

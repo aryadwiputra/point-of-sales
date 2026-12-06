@@ -54,14 +54,14 @@ export default function AuthDropdown({ auth, isMobile }) {
                         leaveFrom="transform scale-100 opacity-100"
                         leaveTo="transform scale-95 opacity-0"
                     >
-                        <Menu.Items className="absolute rounded-lg w-48 border mt-2 py-2 right-0 z-[100] bg-white dark:bg-gray-950 dark:border-gray-900">
-                            <div className="flex flex-col gap-1.5 divide-y divide-gray-100 dark:divide-gray-900">
+                        <Menu.Items className="absolute rounded-lg w-48 border mt-2 py-2 right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900">
+                            <div className="flex flex-col gap-1.5 divide-y divide-slate-100 dark:divide-slate-900">
                                 <Menu.Item>
                                     <Button
                                         type="button"
                                         variant="ghost"
                                         onClick={resetTours}
-                                        className="!h-auto justify-start gap-2 px-3 py-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
+                                        className="!h-auto justify-start gap-2 px-3 py-1.5 text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         <IconRotate
                                             strokeWidth={"1.5"}
@@ -75,7 +75,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                                         type="button"
                                         variant="ghost"
                                         onClick={logout}
-                                        className="!h-auto justify-start gap-2 px-3 py-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
+                                        className="!h-auto justify-start gap-2 px-3 py-1.5 text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                                     >
                                         <IconLogout
                                             strokeWidth={"1.5"}

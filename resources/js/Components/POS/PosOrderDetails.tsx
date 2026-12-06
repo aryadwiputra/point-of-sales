@@ -57,7 +57,7 @@ export default function PosOrderDetails({
                 </Field>
             )}
 
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">
                     Detail Pesanan
                 </p>

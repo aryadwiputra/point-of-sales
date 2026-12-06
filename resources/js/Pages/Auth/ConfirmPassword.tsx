@@ -50,7 +50,7 @@ export default function ConfirmPassword({ challenge = null }) {
                             <Link href="/" className="inline-flex items-center mb-6">
                                 <BrandLogo height={48} />
                             </Link>
-                            <div className="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-950/50 flex items-center justify-center mb-5">
+                            <div className="w-14 h-14 rounded-lg bg-primary-100 dark:bg-primary-950/50 flex items-center justify-center mb-5">
                                 <IconShieldLock size={28} className="text-primary-600 dark:text-primary-400" />
                             </div>
                             <PageHeader
@@ -70,7 +70,7 @@ export default function ConfirmPassword({ challenge = null }) {
                                         type={showPassword ? "text" : "password"}
                                         value={data.password}
                                         onChange={(e) => setData("password", e.target.value)}
-                                        className="h-12 rounded-xl pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                                        className="h-12 rounded-lg pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                         autoFocus
                                         placeholder="Masukkan password Anda"
                                     />
@@ -91,7 +91,7 @@ export default function ConfirmPassword({ challenge = null }) {
                                 type="submit"
                                 disabled={processing}
                                 fullWidth
-                                className="h-12 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
+                                className="h-12 rounded-lg bg-gradient-to-r from-primary-500 to-primary-600 font-semibold hover:from-primary-600 hover:to-primary-700 focus:ring-4 focus:ring-primary-500/30"
                             >
                                 {processing ? (
                                     <>
@@ -108,7 +108,7 @@ export default function ConfirmPassword({ challenge = null }) {
 
                 <div className="hidden lg:flex flex-1 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-12">
                     <div className="max-w-md text-center text-white">
-                        <div className="w-24 h-24 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-8">
+                        <div className="w-24 h-24 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-8">
                             <IconShieldLock size={48} />
                         </div>
                         <h2 className="text-3xl font-bold mb-4">Proteksi Aksi Admin</h2>

@@ -52,7 +52,7 @@ export default function PriceListItems({ priceList, products }) {
                     }
                 />
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
                     <h3 className="font-semibold mb-3">Tambah Harga</h3>
                     <SearchInput
                         value={search}
@@ -70,7 +70,7 @@ export default function PriceListItems({ priceList, products }) {
                     ))}
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                     {priceList.items.length > 0 ? (
                         <div className="divide-y">
                             {priceList.items.map(item => (

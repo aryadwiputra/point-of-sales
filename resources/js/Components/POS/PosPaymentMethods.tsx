@@ -30,7 +30,7 @@ export default function PosPaymentMethods({
                             setPaymentMethod(method.value)
                         }
                         disabled={payLater}
-                        className={`p-3 !h-auto !rounded-xl !justify-start border-2 transition-all flex items-center gap-2 ${
+                        className={`p-3 !h-auto !rounded-lg !justify-start border-2 transition-all flex items-center gap-2 ${
                             paymentMethod === method.value && !payLater
                                 ? "!border-primary-500 bg-primary-50 dark:bg-primary-950/30"
                                 : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
@@ -76,7 +76,7 @@ export default function PosPaymentMethods({
                     type="button"
                     variant="ghost"
                     onClick={onToggleSplit}
-                    className={`mt-2 w-full !h-auto !rounded-xl border-2 border-dashed p-2 text-xs font-semibold transition-colors ${
+                    className={`mt-2 w-full !h-auto !rounded-lg border-2 border-dashed p-2 text-xs font-semibold transition-colors ${
                         splitMode
                             ? "!border-primary-400 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-950/30 dark:text-primary-300"
                             : "border-slate-300 text-slate-500 hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:text-slate-400"
