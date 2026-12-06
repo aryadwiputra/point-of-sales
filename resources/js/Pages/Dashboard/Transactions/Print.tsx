@@ -1,0 +1,371 @@
+import { useEffect, useMemo, useState } from "react";
+import { Head, router, usePage } from "@inertiajs/react";
+import ThermalReceipt, {
+    ThermalReceipt58mm,
+} from "@/Components/Receipt/ThermalReceipt";
+import ShippingLabel from "@/Components/Receipt/ShippingLabel";
+import PrintToolbar from "@/Components/Receipt/PrintToolbar";
+import PrintInvoiceView from "@/Components/Receipt/PrintInvoiceView";
+import PrintPaymentModal from "@/Components/Receipt/PrintPaymentModal";
+import { useAuthorization } from "@/Utils/authorization";
+import { hasCachedPrinter, kickDrawer, printReceipt } from "@/Utils/escpos";
+import toast from "react-hot-toast";
+import {
+    formatCurrency,
+    formatDate,
+    formatTime,
+} from "@/Utils/format";
+
+export default function Print({ transaction }) {
+    const { storeProfile, printerSettings } = usePage().props;
+    const { can } = useAuthorization();
+    const [printMode, setPrintMode] = useState("invoice");
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [isConfirming, setIsConfirming] = useState(false);
+    const [liveStatus, setLiveStatus] = useState(
+        transaction?.payment_status || "pending"
+    );
+    const canConfirmPayment = can("transactions-confirm-payment");
+
+    const showQris =
+        Boolean(transaction?.qr_string) && liveStatus === "pending";
+
+    useEffect(() => {
+        if (!showQris) return undefined;
+        const timer = setInterval(async () => {
+            try {
+                const res = await fetch(
+                    route("transactions.status", transaction.invoice),
+                    { headers: { Accept: "application/json" } }
+                );
+                const data = await res.json();
+                if (data.payment_status && data.payment_status !== liveStatus) {
+                    setLiveStatus(data.payment_status);
+                    if (data.payment_status === "paid") {
+                        toast.success("Pembayaran QRIS diterima!");
+                        router.reload({ only: ["transaction"] });
+                    }
+                }
+            } catch {
+                // ignore transient network errors
+            }
+        }, 4000);
+        return () => clearInterval(timer);
+    }, [showQris, transaction?.invoice, liveStatus]);
+
+    const items = useMemo(
+        () => transaction?.details ?? [],
+        [transaction?.details]
+    );
+    const promoDiscountTotal = useMemo(
+        () =>
+            items.reduce(
+                (sum, item) => sum + Number(item.discount_total || 0),
+                0
+            ),
+        [items]
+    );
+    const loyaltyDiscountTotal = Number(
+        transaction?.loyalty_discount_total || 0
+    );
+    const voucherDiscountTotal = Number(
+        transaction?.customer_voucher_discount || 0
+    );
+    const baseSubtotal =
+        (transaction?.grand_total || 0) +
+        (transaction?.discount || 0) -
+        (transaction?.shipping_cost || 0) -
+        (transaction?.tax_total || 0) +
+        promoDiscountTotal +
+        loyaltyDiscountTotal +
+        voucherDiscountTotal;
+
+    const store = useMemo(
+        () => ({
+            name: storeProfile?.name || "Dikasir",
+            logo: storeProfile?.logo || null,
+            address: storeProfile?.address || "",
+            phone: storeProfile?.phone || "",
+            email: storeProfile?.email || "",
+            website: storeProfile?.website || "",
+        }),
+        [storeProfile]
+    );
+
+    const paymentLabels = {
+        cash: "Tunai",
+        bank_transfer: "Transfer Bank",
+        midtrans: "Midtrans",
+        xendit: "Xendit",
+        qris: "QRIS",
+        split: "Split Pembayaran",
+        pay_later: "Piutang",
+    };
+    const paymentMethodKey = (
+        transaction?.payment_method || "cash"
+    ).toLowerCase();
+    const paymentMethodLabel = paymentLabels[paymentMethodKey] ?? "Tunai";
+    const tenderLabels = {
+        cash: "Tunai",
+        bank_transfer: "Transfer Bank",
+        midtrans: "Midtrans",
+        xendit: "Xendit",
+        qris: "QRIS",
+    };
+
+    const paymentStatuses = {
+        paid: "Lunas",
+        pending: transaction?.payment_method === "pay_later" ? "Belum Lunas" : "Menunggu",
+        failed: "Gagal",
+        expired: "Kedaluwarsa",
+        unpaid: "Belum Lunas",
+        partial: "Parsial",
+    };
+    const paymentStatusKey = (transaction?.payment_status || "").toLowerCase();
+    const paymentStatusLabel =
+        paymentStatuses[paymentStatusKey] ??
+        (paymentMethodKey === "cash" ? "Lunas" : "Menunggu");
+
+    const statusColors = {
+        paid: "bg-success-100 text-success-700 dark:bg-success-900/50 dark:text-success-400",
+        pending:
+            "bg-warning-100 text-warning-700 dark:bg-warning-900/50 dark:text-warning-400",
+        unpaid:
+            "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
+        partial:
+            "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-400",
+        failed: "bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-400",
+        expired:
+            "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400",
+    };
+    const paymentStatusColor =
+        statusColors[paymentStatusKey] ?? statusColors.paid;
+
+    const isNonCash = paymentMethodKey !== "cash";
+    const showPaymentLink = isNonCash && transaction.payment_url;
+
+    const receiptData = useMemo(() => {
+        const orderTypeLabels = {
+            in_store: "Di Tempat",
+            takeaway: "Bawa Pulang",
+            delivery: "Diantar",
+        };
+        const discountTotal =
+            Number(transaction.discount || 0) +
+            promoDiscountTotal +
+            loyaltyDiscountTotal +
+            voucherDiscountTotal;
+
+        return {
+            store_name: store.name,
+            store_address: store.address,
+            store_phone: store.phone,
+            invoice: transaction.invoice,
+            created_at: `${formatDate(transaction.created_at)}, ${formatTime(transaction.created_at)}`,
+            cashier: transaction.cashier?.name,
+            customer_name: transaction.customer?.name,
+            order_type_label:
+                orderTypeLabels[transaction.order_type] ?? transaction.order_type,
+            items: items.map((item) => ({
+                qty: Number(item.qty),
+                name: item.product?.title ?? item.product?.name ?? "Item",
+                price: Number(item.price),
+            })),
+            money: formatCurrency,
+            subtotal: baseSubtotal,
+            discount_total: discountTotal,
+            tax_total: Number(transaction.tax_total || 0),
+            shipping_cost: Number(transaction.shipping_cost || 0),
+            grand_total: Number(transaction.grand_total || 0),
+            payment_method_label: paymentMethodLabel,
+            cash_received: isNonCash ? null : Number(transaction.cash || 0),
+            change: Number(transaction.change || 0),
+            note: transaction.note,
+            footer: "Terima kasih!",
+        };
+    }, [
+        store,
+        transaction,
+        items,
+        baseSubtotal,
+        promoDiscountTotal,
+        loyaltyDiscountTotal,
+        voucherDiscountTotal,
+        paymentMethodLabel,
+        isNonCash,
+    ]);
+
+    const openThermalFallback = async (popup) => {
+        const target = popup || window.open("", "_blank", "width=400,height=600");
+        if (!target) {
+            throw new Error("Popup print diblokir. Izinkan popup untuk mencetak struk.");
+        }
+
+        try {
+            const response = await fetch(
+                route("pdf.transactions.thermal", transaction.invoice)
+            );
+            if (!response.ok) throw new Error("Preview thermal tidak tersedia.");
+            target.document.open();
+            target.document.write(await response.text());
+            target.document.close();
+            target.focus();
+            window.setTimeout(() => target.print(), 150);
+        } catch (error) {
+            target.close();
+            throw error;
+        }
+    };
+
+    const handleThermalPrint = async () => {
+        const paperSize = printMode === "thermal58" ? "58mm" : "80mm";
+        const fallbackWindow = window.open("", "_blank", "width=400,height=600");
+
+        try {
+            await printReceipt(receiptData, paperSize);
+            fallbackWindow?.close();
+            toast.success("Struk tercetak langsung ke printer thermal.");
+            if (!isNonCash) {
+                await kickDrawer().catch((error) => {
+                    const message = error instanceof Error ? error.message : "";
+                    toast.error(`Struk tercetak, tetapi laci gagal dibuka: ${message}`);
+                });
+            }
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "";
+            toast.error(`${message} Membuka dialog print browser.`);
+            try {
+                await openThermalFallback(fallbackWindow);
+            } catch (fallbackError) {
+                const message = fallbackError instanceof Error ? fallbackError.message : "";
+                toast.error(message || "Gagal membuka preview thermal.");
+            }
+        }
+    };
+
+    useEffect(() => {
+        if (!printerSettings?.autoPrint) return;
+        if (!hasCachedPrinter()) return;
+        if (!transaction?.details?.length) return;
+        if (showQris) return;
+        (async () => {
+            try {
+                await printReceipt(receiptData, printerSettings.paperSize);
+                toast.success("Struk tercetak otomatis.");
+                if (!isNonCash) {
+                    await kickDrawer().catch((error) => {
+                        toast.error(`Struk tercetak, tetapi laci gagal dibuka: ${error.message}`);
+                    });
+                }
+            } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                toast.error(`Cetak otomatis gagal: ${message}`);
+            }
+        })();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [transaction?.id, printerSettings?.autoPrint, receiptData]);
+
+    const handleConfirmPayment = () => {
+        setIsConfirming(true);
+        router.patch(
+            route(
+                "transactions.confirm-payment",
+                transaction.id
+            ),
+            {},
+            {
+                onSuccess: () => {
+                    setShowConfirmModal(false);
+                    setIsConfirming(false);
+                },
+                onError: () => {
+                    setIsConfirming(false);
+                },
+            }
+        );
+    };
+
+    return (
+        <>
+            <Head title="Invoice Penjualan" />
+
+            <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-8 px-4 print:bg-white print:p-0">
+                <div className="max-w-4xl mx-auto space-y-6">
+                    <PrintToolbar
+                        transaction={transaction}
+                        printMode={printMode}
+                        setPrintMode={setPrintMode}
+                        onThermalPrint={handleThermalPrint}
+                        showPaymentLink={showPaymentLink}
+                        showQris={showQris}
+                        canConfirmPayment={canConfirmPayment}
+                        paymentMethodKey={paymentMethodKey}
+                        paymentStatusKey={paymentStatusKey}
+                        onOpenConfirm={() => setShowConfirmModal(true)}
+                    />
+
+                    {(printMode === "thermal80" || printMode === "thermal58") && (
+                        <div className="flex justify-center print:block">
+                            <div className="bg-white rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl p-4 print:shadow-none print:border-0 print:p-0 print:rounded-none">
+                                {printMode === "thermal80" ? (
+                                    <ThermalReceipt
+                                        transaction={transaction}
+                                        storeName={store.name}
+                                        storeAddress={store.address}
+                                        storePhone={store.phone}
+                                        storeEmail={store.email}
+                                        storeWebsite={store.website}
+                                    />
+                                ) : (
+                                    <ThermalReceipt58mm
+                                        transaction={transaction}
+                                        storeName={store.name}
+                                        storePhone={store.phone}
+                                        storeEmail={store.email}
+                                        storeWebsite={store.website}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {printMode === "shipping" && (
+                        <div className="flex justify-center items-center py-10 print:py-0 print:block">
+                            <div className="w-full max-w-[150mm] mx-auto transition-all duration-300 transform scale-100 md:scale-110 lg:scale-125 print:scale-100">
+                                <ShippingLabel
+                                    transaction={transaction}
+                                    store={store}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {printMode === "invoice" && (
+                        <PrintInvoiceView
+                            transaction={transaction}
+                            store={store}
+                            items={items}
+                            baseSubtotal={baseSubtotal}
+                            promoDiscountTotal={promoDiscountTotal}
+                            paymentStatusColor={paymentStatusColor}
+                            paymentStatusLabel={paymentStatusLabel}
+                            paymentMethodLabel={paymentMethodLabel}
+                            paymentMethodKey={paymentMethodKey}
+                            tenderLabels={tenderLabels}
+                        />
+                    )}
+                </div>
+            </div>
+
+            {showConfirmModal && canConfirmPayment && (
+                <PrintPaymentModal
+                    open={showConfirmModal}
+                    transaction={transaction}
+                    isConfirming={isConfirming}
+                    onClose={() => setShowConfirmModal(false)}
+                    onConfirm={handleConfirmPayment}
+                />
+            )}
+        </>
+    );
+}

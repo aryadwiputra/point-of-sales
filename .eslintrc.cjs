@@ -1,7 +1,13 @@
 module.exports = {
   root: true,
   env: { browser: true, es2022: true },
-  extends: ['eslint:recommended', 'plugin:react/recommended', 'plugin:react-hooks/recommended'],
+  extends: [
+    'eslint:recommended',
+    'plugin:react/recommended',
+    'plugin:react-hooks/recommended',
+    'plugin:@typescript-eslint/recommended',
+  ],
+  parser: '@typescript-eslint/parser',
   parserOptions: { ecmaVersion: 'latest', sourceType: 'module', ecmaFeatures: { jsx: true } },
   settings: { react: { version: 'detect' } },
   globals: { route: 'readonly' },
@@ -16,11 +22,14 @@ module.exports = {
     'react-hooks/rules-of-hooks': 'warn',
     'no-prototype-builtins': 'warn',
     'no-empty': 'warn',
-    'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    'no-unused-vars': 'off',
+    '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none', varsIgnorePattern: '^_' }],
+    '@typescript-eslint/no-explicit-any': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'off',
   },
   overrides: [
     {
-      files: ['resources/js/Components/UI/**/*.{js,jsx}'],
+      files: ['resources/js/Components/UI/**/*.{ts,tsx}'],
       rules: {
         'no-restricted-imports': [
           'error',
