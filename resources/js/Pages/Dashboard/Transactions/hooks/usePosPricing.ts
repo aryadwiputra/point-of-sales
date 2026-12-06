@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { pricingPreview } from "@/Services/transactions";
 import {
     summarizePricing,
@@ -12,6 +13,7 @@ export default function usePosPricing({
     selectedCustomer,
     initialPricingPreview,
 }) {
+    const { t } = useTranslation();
     const [activePricingPreview, setActivePricingPreview] = useState(initialPricingPreview);
     const [isLoadingPricing, setIsLoadingPricing] = useState(false);
     const [discountInput, setDiscountInput] = useState("");
@@ -94,7 +96,7 @@ export default function usePosPricing({
             })
             .catch(() => {
                 if (!cancelled) {
-                    toast.error("Gagal memuat promo aktif");
+                    toast.error(t("transactions.promoFailed"));
                 }
             })
             .finally(() => {
@@ -115,6 +117,7 @@ export default function usePosPricing({
         shipping,
         redeemPointsInput,
         selectedVoucherId,
+        t,
     ]);
 
     useEffect(() => {

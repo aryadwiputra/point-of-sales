@@ -1,5 +1,6 @@
 import React from "react";
 import type { RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { IconShoppingBag } from "@tabler/icons-react";
 import type { ProductEntity, NamedEntity } from "@/Types";
 import Button from "@/Components/UI/Button";
@@ -9,6 +10,7 @@ import { formatCurrency } from "@/Utils/format";
 
 // Single Product Card
 function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
+    const { t } = useTranslation();
     const tracksStock = product.track_stock !== false;
     const hasStock = !tracksStock || Number(product.stock) > 0;
     const lowStock = tracksStock && Number(product.stock) > 0 && Number(product.stock) <= 5;
@@ -45,7 +47,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
             role="button"
             tabIndex={canAdd ? 0 : -1}
             aria-disabled={!canAdd}
-            aria-label={`Tambah ${product.title} ke keranjang`}
+            aria-label={t("transactions.addToCartAria", { title: product.title })}
             onClick={handleAdd}
             onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -81,7 +83,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 {/* Stock Badge */}
                 {lowStock && (
                     <span className="absolute top-2 right-2 px-2 py-0.5 text-xs font-medium bg-warning-100 text-warning-700 dark:bg-warning-900/50 dark:text-warning-400 rounded-full">
-                        Sisa {product.stock}
+                        {t("transactions.stockRemaining", { stock: product.stock })}
                     </span>
                 )}
 
@@ -95,7 +97,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 {!hasStock && (
                     <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
                         <span className="px-3 py-1 bg-danger-500 text-white text-xs font-semibold rounded-full">
-                            Habis
+                            {t("transactions.outOfStock")}
                         </span>
                     </div>
                 )}
@@ -104,7 +106,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 {hasStock && (
                     <div className="absolute inset-0 bg-primary-500/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none flex items-center justify-center">
                         <div className="bg-primary-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
-                            + Tambah
+                            {t("transactions.addToCartShort")}
                         </div>
                     </div>
                 )}
@@ -203,6 +205,7 @@ function SearchInput({
     label,
     inputRef,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="relative">
             <Input
@@ -211,10 +214,10 @@ function SearchInput({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && onSearch?.()}
-                aria-label={label ?? "Cari produk atau scan barcode"}
+                aria-label={label ?? t("transactions.searchProductLabel")}
                 placeholder={
                     placeholder ||
-                    "Cari produk atau scan barcode... (/ untuk fokus)"
+                    t("transactions.searchProductFocusHint")
                 }
                 className="w-full h-12 pl-4 pr-12 rounded-xl border border-slate-200 dark:border-slate-700
                     bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200
@@ -264,6 +267,7 @@ export default function ProductGrid({
     addingProductId,
     searchInputRef,
 }: ProductGridProps) {
+    const { t } = useTranslation();
     const normalizedSelectedCategory =
         selectedCategory === null ? null : Number(selectedCategory);
 
@@ -291,8 +295,8 @@ export default function ProductGrid({
                     onChange={onSearchChange}
                     onSearch={onSearch}
                     isSearching={isSearching}
-                    label="Cari produk atau scan barcode"
-                    placeholder="Cari produk atau scan barcode... (tekan / untuk fokus)"
+                    label={t("transactions.searchProductLabel")}
+                    placeholder={t("transactions.searchProductFocusHint")}
                     inputRef={searchInputRef}
                 />
             </div>
@@ -301,7 +305,7 @@ export default function ProductGrid({
             <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-hide">
                 <div className="flex gap-2">
                     <CategoryTab
-                        category={{ id: null, name: "Semua" }}
+                        category={{ id: null, name: t("common.labels.all") }}
                         isActive={normalizedSelectedCategory === null}
                         onClick={() => onCategoryChange(null)}
                     />
@@ -342,8 +346,8 @@ export default function ProductGrid({
                         />
                         <p className="text-sm">
                             {searchQuery
-                                ? "Produk tidak ditemukan"
-                                : "Tidak ada produk"}
+                                ? t("transactions.productNotFound")
+                                : t("transactions.noProducts")}
                         </p>
                     </div>
                 )}

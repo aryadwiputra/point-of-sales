@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
     IconHistory,
     IconCoin,
@@ -23,10 +24,10 @@ export default function CustomerHistoryPanel({
     customerName,
     onClose,
 }: { customerId: number; customerName: string; onClose?: () => void }) {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
-
     useEffect(() => {
         if (!customerId) return;
 
@@ -54,18 +55,18 @@ export default function CustomerHistoryPanel({
                 if (result.success) {
                     setData(result);
                 } else {
-                    setError(result.message || "Gagal memuat data");
+                    setError(result.message || t("common.messages.loadFailed"));
                 }
             } catch (err) {
                 console.error("Customer history error:", err);
-                setError("Gagal memuat data pelanggan");
+                setError(t("transactions.customerHistoryError"));
             } finally {
                 setLoading(false);
             }
         };
 
         fetchHistory();
-    }, [customerId]);
+    }, [customerId, t]);
 
     if (loading) {
         return (
@@ -104,12 +105,12 @@ export default function CustomerHistoryPanel({
                 <div className="flex items-center gap-2 text-white">
                     <IconHistory size={18} />
                     <span className="font-semibold text-sm">
-                        Riwayat Pelanggan
+                        {t("transactions.customerHistory")}
                     </span>
                 </div>
                 {onClose && (
                     <IconButton
-                        label="Tutup riwayat"
+                        label={t("transactions.closeHistory")}
                         variant="ghost"
                         size="sm"
                         onClick={onClose}
@@ -311,6 +312,7 @@ export function CustomerHistoryButton({
     customerName,
     className = "",
 }) {
+    const { t } = useTranslation();
     const [showHistory, setShowHistory] = useState(false);
 
     if (!customerId) return null;
@@ -318,7 +320,7 @@ export function CustomerHistoryButton({
     return (
         <>
             <IconButton
-                label="Lihat riwayat"
+                label={t("transactions.viewHistory")}
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowHistory(true)}
@@ -330,7 +332,7 @@ export function CustomerHistoryButton({
             <Modal
                 open={showHistory}
                 onClose={() => setShowHistory(false)}
-                title="Riwayat Pelanggan"
+                title={t("transactions.customerHistory")}
                 size="sm"
             >
                 <CustomerHistoryPanel

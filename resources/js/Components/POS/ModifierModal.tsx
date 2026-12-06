@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Button from "@/Components/UI/Button";
 import Radio from "@/Components/UI/Radio";
 import Checkbox from "@/Components/UI/Checkbox";
@@ -18,6 +19,7 @@ export default function ModifierModal({
     onClose,
     onConfirm,
 }) {
+    const { t } = useTranslation();
     const groups = useMemo(() => groupsFor(product), [product]);
     const [selected, setSelected] = useState<Record<string, number[]>>({});
     const [note, setNote] = useState("");
@@ -215,13 +217,13 @@ export default function ModifierModal({
                     );
                 })}
 
-                <Field label="Catatan">
+                <Field label={t("common.labels.note")}>
                     <Textarea
                         value={note}
                         onChange={(event) => setNote(event.target.value)}
                         rows={2}
                         maxLength={255}
-                        placeholder="Contoh: tanpa es, gula setengah"
+                        placeholder={t("transactions.noteExample")}
                     />
                 </Field>
             </div>

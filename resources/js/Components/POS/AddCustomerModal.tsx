@@ -50,9 +50,9 @@ export default function AddCustomerModal({
 
         // Basic validation
         const newErrors: Record<string, string> = {};
-        if (!form.name.trim()) newErrors.name = "Nama wajib diisi";
-        if (!form.no_telp.trim()) newErrors.no_telp = "No. telepon wajib diisi";
-        if (!form.address.trim()) newErrors.address = "Alamat wajib diisi";
+        if (!form.name.trim()) newErrors.name = t("customers.nameRequired");
+        if (!form.no_telp.trim()) newErrors.no_telp = t("customers.phoneRequired");
+        if (!form.address.trim()) newErrors.address = t("customers.addressRequired");
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
@@ -68,7 +68,7 @@ export default function AddCustomerModal({
             );
 
             if (response.data.success) {
-                toast.success("Pelanggan berhasil ditambahkan");
+                toast.success(t("customers.addedSuccess"));
                 setForm({
                     name: "",
                     no_telp: "",
@@ -82,7 +82,7 @@ export default function AddCustomerModal({
             } else {
                 setErrors(response.data.errors || {});
                 toast.error(
-                    response.data.message || "Gagal menambahkan pelanggan"
+                    response.data.message || t("customers.addFailed")
                 );
                 setIsSubmitting(false);
             }
@@ -92,7 +92,7 @@ export default function AddCustomerModal({
                 setErrors(axiosError.response.data.errors);
             }
             toast.error(
-                axiosError.response?.data?.message || "Gagal menambahkan pelanggan"
+                axiosError.response?.data?.message || t("customers.addFailed")
             );
             setIsSubmitting(false);
         }
@@ -114,38 +114,38 @@ export default function AddCustomerModal({
         <Modal
             open={isOpen}
             onClose={handleClose}
-            title="Tambah Pelanggan"
-            description="Daftarkan pelanggan baru atau aktifkan sebagai member"
+            title={t("customers.addCustomer")}
+            description={t("customers.addDescription")}
             size="md"
         >
             <form onSubmit={handleSubmit} className="space-y-4">
-                <Field label="Nama Pelanggan" error={errors.name} required>
+                <Field label={t("customers.customerName")} error={errors.name} required>
                     <Input
                         type="text"
                         name="name"
                         value={form.name}
                         onChange={handleChange}
-                        placeholder="Masukkan nama lengkap"
+                        placeholder={t("customers.namePlaceholder")}
                         autoFocus
                     />
                 </Field>
 
-                <Field label="No. Telepon" error={errors.no_telp} required>
+                <Field label={t("customers.phone")} error={errors.no_telp} required>
                     <Input
                         type="tel"
                         name="no_telp"
                         value={form.no_telp}
                         onChange={handleChange}
-                        placeholder="Contoh: 08123456789"
+                        placeholder={t("customers.phonePlaceholder")}
                     />
                 </Field>
 
-                <Field label="Alamat" error={errors.address} required>
+                <Field label={t("customers.address")} error={errors.address} required>
                     <Textarea
                         name="address"
                         value={form.address}
                         onChange={handleChange}
-                        placeholder="Masukkan alamat lengkap"
+                        placeholder={t("customers.addressPlaceholder")}
                         rows={3}
                     />
                 </Field>
@@ -181,7 +181,7 @@ export default function AddCustomerModal({
                     </div>
 
                     {form.is_loyalty_member ? (
-                        <Field label="Tier Awal" className="mt-4">
+                        <Field label={t("customers.initialTier")} className="mt-4">
                             <Select
                                 value={form.loyalty_tier}
                                 onChange={(event) =>
@@ -236,7 +236,7 @@ export function AddCustomerButton({ onClick, className = "" }) {
             variant="secondary"
             onClick={onClick}
             className={`border-2 border-dashed border-primary-300 text-primary-600 hover:bg-primary-50 dark:border-primary-700 dark:text-primary-400 dark:hover:bg-primary-950/30 ${className}`}
-            title="Tambah pelanggan baru"
+            title={t("customers.addCustomerShort")}
         >
             <IconUserPlus size={18} />
             <span className="hidden sm:inline">{t("common.buttons.add")}</span>

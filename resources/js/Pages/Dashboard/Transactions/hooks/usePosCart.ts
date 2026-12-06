@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { router } from "@inertiajs/react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import useBarcodeScanner from "@/Hooks/useBarcodeScanner";
 import type { ProductEntity } from "@/Types";
 
@@ -16,47 +17,19 @@ type CartItem = {
 };
 
 export default function usePosCart({ products, carts }: { products: ProductEntity[]; carts: CartItem[] }) {
+    const { t } = useTranslation();
     const [addingProductId, setAddingProductId] = useState(null);
     const [, setRemovingItemId] = useState(null);
     const [modifierTarget, setModifierTarget] = useState(null);
     const [, setUpdatingCartId] = useState(null);
     const [isHolding, setIsHolding] = useState(false);
 
-    const handleBarcodeScan = useCallback(
-        (barcode) => {
-            const product = products.find(
-                (p) => p.barcode?.toLowerCase() === barcode.toLowerCase()
-            );
-
-            if (product) {
-                if (product.track_stock === false || product.stock > 0) {
-                    if (product.has_modifiers) {
-                        handleSelectModifiers(product);
-                    } else {
-                        handleAddToCart(product);
-                        toast.success(`${product.title} ditambahkan (barcode)`);
-                    }
-                } else {
-                    toast.error(`${product.title} stok habis`);
-                }
-            } else {
-                toast.error(`Produk tidak ditemukan: ${barcode}`);
-            }
-        },
-        [products]
-    );
-
-    useBarcodeScanner(handleBarcodeScan, {
-        enabled: true,
-        minLength: 3,
-    });
-
-    const handleAddToCart = async (product: ProductEntity, unit: CartUnit | null = null, extras: CartExtras = {}) => {
+    const handleAddToCart = useCallback(async (product: ProductEntity, unit: CartUnit | null = null, extras: CartExtras = {}) => {
         if (!product?.id) return;
 
         if (!navigator.onLine) {
             toast.error(
-                "Tidak ada koneksi internet — produk belum masuk keranjang. Coba lagi setelah tersambung."
+                t("transactions.offlineNote")
             );
             return;
         }
@@ -66,7 +39,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
             targetUrl = route("transactions.addToCart");
         } catch (error) {
             console.error("Gagal membangun URL add to cart", error);
-            toast.error("Aplikasi gagal memuat ulang. Muat ulang halaman lalu coba lagi.");
+            toast.error(t("transactions.reloadFailed"));
             return;
         }
 
@@ -85,13 +58,13 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success(`${product.title}${unit ? ` (${unit.code})` : ""} ditambahkan`);
+                    toast.success(t("transactions.addedProduct", { title: product.title, code: unit?.code }));
                 },
                 onError: (errors) => {
                     const message =
                         errors?.cart?.[0] ||
                         errors?.message ||
-                        "Gagal menambahkan produk";
+                        t("transactions.addFailed");
                     toast.error(message);
                 },
                 onFinish: () => {
@@ -99,11 +72,40 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
                 },
             }
         );
-    };
+    }, [t]);
 
-    const handleSelectModifiers = (product, unit = null) => {
+    const handleSelectModifiers = useCallback((product, unit = null) => {
         setModifierTarget({ product, unit, modifierIds: [], note: null });
-    };
+    }, []);
+
+    const handleBarcodeScan = useCallback(
+        (barcode) => {
+            const product = products.find(
+                (p) => p.barcode?.toLowerCase() === barcode.toLowerCase()
+            );
+
+            if (product) {
+                if (product.track_stock === false || product.stock > 0) {
+                    if (product.has_modifiers) {
+                        handleSelectModifiers(product);
+                    } else {
+                        handleAddToCart(product);
+                        toast.success(t("transactions.addedBarcode", { title: product.title }));
+                    }
+                } else {
+                    toast.error(t("transactions.outOfStock", { title: product.title }));
+                }
+            } else {
+                toast.error(t("transactions.notFoundProduct", { barcode }));
+            }
+        },
+        [products, handleAddToCart, handleSelectModifiers, t]
+    );
+
+    useBarcodeScanner(handleBarcodeScan, {
+        enabled: true,
+        minLength: 3,
+    });
 
     const handleConfirmModifiers = ({ product, unit, modifierIds, note }) => {
         handleAddToCart(product, unit, { modifier_ids: modifierIds, note });
@@ -116,7 +118,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
         );
 
         if (!fullProduct) {
-            toast.error("Produk tidak ditemukan");
+            toast.error(t("transactions.productNotFound"));
             return;
         }
 
@@ -144,7 +146,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
                 });
             },
             onError: () => {
-                toast.error("Gagal mengubah item");
+                toast.error(t("transactions.editFailed"));
                 setRemovingItemId(null);
             },
         });
@@ -163,7 +165,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
                     setUpdatingCartId(null);
                 },
                 onError: (errors) => {
-                    toast.error(errors?.message || "Gagal update quantity");
+                    toast.error(errors?.message || t("transactions.qtyFailed"));
                     setUpdatingCartId(null);
                 },
             }
@@ -172,7 +174,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
 
     const handleHoldCart = async (label = null) => {
         if (carts.length === 0) {
-            toast.error("Keranjang kosong");
+            toast.error(t("transactions.cartEmptyNoPeriod"));
             return;
         }
 
@@ -184,11 +186,11 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Transaksi ditahan");
+                    toast.success(t("transactions.heldSuccess"));
                     setIsHolding(false);
                 },
                 onError: (errors) => {
-                    toast.error(errors?.message || "Gagal menahan transaksi");
+                    toast.error(errors?.message || t("transactions.holdFailed"));
                     setIsHolding(false);
                 },
             }
@@ -201,7 +203,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
         router.delete(route("transactions.destroyCart", cartId), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Item dihapus dari keranjang");
+                toast.success(t("transactions.removedFromCart"));
                 setRemovingItemId(null);
             },
             onError: () => {

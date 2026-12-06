@@ -12,6 +12,7 @@ import Button, { IconButton } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import Input from "@/Components/UI/Input";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 
 /**
@@ -22,6 +23,7 @@ export default function HeldTransactions({
     heldCarts = [],
     hasActiveCart = false,
 }) {
+    const { t } = useTranslation();
     const [isExpanded, setIsExpanded] = useState(false);
     const [resumingId, setResumingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
@@ -34,7 +36,7 @@ export default function HeldTransactions({
     const handleResume = (holdId) => {
         if (hasActiveCart) {
             toast.error(
-                "Selesaikan atau tahan transaksi aktif terlebih dahulu"
+                t("transactions.resolveActiveFirst")
             );
             return;
         }
@@ -47,13 +49,13 @@ export default function HeldTransactions({
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Transaksi dilanjutkan");
+                    toast.success(t("transactions.resumeSuccess"));
                     setResumingId(null);
                     setIsExpanded(false);
                 },
                 onError: (errors) => {
                     toast.error(
-                        errors.message || "Gagal melanjutkan transaksi"
+                        errors.message || t("transactions.resumeFailed")
                     );
                     setResumingId(null);
                 },
@@ -73,12 +75,12 @@ export default function HeldTransactions({
         router.delete(route("transactions.clearHold", confirmingHold.hold_id), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Transaksi dihapus");
+                toast.success(t("transactions.deleteSuccess"));
                 setDeletingId(null);
                 setConfirmingHold(null);
             },
             onError: () => {
-                toast.error("Gagal menghapus transaksi");
+                toast.error(t("transactions.deleteFailed"));
                 setDeletingId(null);
                 setConfirmingHold(null);
             },
@@ -105,7 +107,7 @@ export default function HeldTransactions({
                         {heldCarts.length}
                     </div>
                     <span className="text-sm font-medium text-warning-700 dark:text-warning-300">
-                        Transaksi Ditahan
+                        {t("transactions.heldTransactions")}
                     </span>
                     <span className="text-xs text-warning-600 dark:text-warning-400">
                         • {formatCurrency(totalHeldAmount)}
@@ -124,11 +126,11 @@ export default function HeldTransactions({
                             {heldCarts.length}
                         </div>
                         <span className="text-sm font-medium text-warning-700 dark:text-warning-300">
-                            Transaksi Ditahan
+                            {t("transactions.heldTransactions")}
                         </span>
                     </div>
                     <IconButton
-                        label="Tutup daftar transaksi ditahan"
+                        label={t("transactions.closeHoldList")}
                         variant="ghost"
                         size="sm"
                         onClick={() => setIsExpanded(false)}
@@ -150,7 +152,7 @@ export default function HeldTransactions({
                                     {hold.label}
                                 </p>
                                 <p className="text-xs text-warning-600 dark:text-warning-400">
-                                    {hold.items_count} item •{" "}
+                                    {t("transactions.heldItemCount", { count: hold.items_count })} •{" "}
                                     {formatCurrency(hold.total)}
                                 </p>
                             </div>
@@ -165,8 +167,8 @@ export default function HeldTransactions({
                                     className="bg-warning-500 text-white hover:bg-warning-600"
                                     title={
                                         hasActiveCart
-                                            ? "Kosongkan keranjang dulu"
-                                            : "Lanjutkan"
+                                            ? t("transactions.heldEmpty")
+                                            : t("transactions.resume")
                                     }
                                 >
                                     {resumingId === hold.hold_id ? (
@@ -176,7 +178,7 @@ export default function HeldTransactions({
                                     )}
                                 </Button>
                                 <IconButton
-                                    label={`Hapus ${hold.label ?? "transaksi"}`}
+                                    label={t("transactions.deleteHeld", { label: hold.label ?? t("transactions.product") })}
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handleDelete(hold)}
@@ -200,8 +202,8 @@ export default function HeldTransactions({
                 open={Boolean(confirmingHold)}
                 onClose={() => setConfirmingHold(null)}
                 onConfirm={confirmDelete}
-                title="Hapus Transaksi Ditahan"
-                description="Hapus transaksi yang ditahan ini?"
+                title={t("transactions.heldDelete")}
+                description={t("transactions.heldDeleteDesc")}
             />
         </>
     );
@@ -211,6 +213,7 @@ export default function HeldTransactions({
  * HoldButton - Compact button to hold current transaction
  */
 export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
+    const { t } = useTranslation();
     const [showLabelInput, setShowLabelInput] = useState(false);
     const [label, setLabel] = useState("");
 
@@ -229,8 +232,8 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
                     type="text"
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
-                    placeholder="Label (opsional)"
-                    aria-label="Label transaksi ditahan"
+                    placeholder={t("transactions.labelOptional")}
+                    aria-label={t("transactions.labelHeld")}
                     className="h-8 flex-1 px-3"
                     autoFocus
                     onKeyDown={(e) => {
@@ -244,10 +247,10 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
                     disabled={isHolding}
                     className="bg-warning-500 text-white hover:bg-warning-600"
                 >
-                    {isHolding ? "..." : "OK"}
+                    {isHolding ? "..." : t("common.buttons.confirm")}
                 </Button>
                 <IconButton
-                    label="Batal tahan transaksi"
+                    label={t("transactions.cancelHold")}
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowLabelInput(false)}
@@ -266,7 +269,7 @@ export function HoldButton({ hasItems = false, onHold, isHolding = false }) {
             className="border border-dashed border-warning-400 py-2 text-xs text-warning-600 hover:bg-warning-50 dark:border-warning-700 dark:text-warning-400 dark:hover:bg-warning-950/30"
         >
             <IconClock size={14} />
-            Tahan
+            {t("transactions.hold")}
         </Button>
     );
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
 import { Toaster } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import { useOnlineStatus } from "@/Context/OnlineStatusContext";
 import {
@@ -29,6 +30,7 @@ import {
 import { formatDate, formatNumber, formatTime } from "@/Utils/format";
 
 export default function POSLayout({ children }) {
+    const { t } = useTranslation();
     const { auth, activeCashierShift, appVersion } = usePage().props;
     const { darkMode, themeSwitcher } = useTheme();
     const { start: startTour, isActive: tourActive } = useTour("pos");
@@ -87,7 +89,7 @@ export default function POSLayout({ children }) {
                 <div className="flex items-center gap-4 lg:gap-6">
                     {/* Mobile Menu Toggle */}
                     <IconButton
-                        label={showMobileMenu ? "Tutup menu" : "Buka menu"}
+                        label={showMobileMenu ? t("common.closeMenu") : t("common.openMenu")}
                         variant="ghost"
                         onClick={() => setShowMobileMenu(!showMobileMenu)}
                         className="lg:hidden min-w-touch min-h-touch"
@@ -134,14 +136,14 @@ export default function POSLayout({ children }) {
                             className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
                         >
                             <IconHome size={18} />
-                            <span>Dashboard</span>
+                            <span>{t("common.dashboard")}</span>
                         </Link>
                         <Link
                             href={route("transactions.history")}
                             className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
                         >
                             <IconHistory size={18} />
-                            <span>Riwayat</span>
+                            <span>{t("common.history")}</span>
                         </Link>
                     </nav>
 
@@ -171,7 +173,7 @@ export default function POSLayout({ children }) {
 
                     {/* Fullscreen Toggle */}
                     <IconButton
-                        label={isFullscreen ? "Keluar Fullscreen" : "Fullscreen"}
+                        label={isFullscreen ? t("common.exitFullscreen") : t("common.fullscreen")}
                         variant="ghost"
                         onClick={toggleFullscreen}
                         className="min-w-touch min-h-touch"
@@ -185,7 +187,7 @@ export default function POSLayout({ children }) {
 
                     {/* Theme Toggle */}
                     <IconButton
-                        label={darkMode ? "Light Mode" : "Dark Mode"}
+                        label={darkMode ? t("common.lightMode") : t("common.darkMode")}
                         variant="ghost"
                         onClick={themeSwitcher}
                         className="min-w-touch min-h-touch"
@@ -229,7 +231,7 @@ export default function POSLayout({ children }) {
                         method="post"
                         as="button"
                         className="hidden lg:flex p-2.5 rounded-lg text-slate-500 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 transition-colors min-w-touch min-h-touch items-center justify-center"
-                        title="Logout"
+                        title={t("common.logout")}
                     >
                         <IconLogout size={20} />
                     </Link>
@@ -244,7 +246,7 @@ export default function POSLayout({ children }) {
 
             {isOnline && pendingSyncCount > 0 && (
                 <div className="bg-warning-100 dark:bg-warning-900/40 text-warning-800 dark:text-warning-200 text-center text-xs font-medium py-1 px-4">
-                    {pendingSyncCount} transaksi menunggu sinkronisasi
+                    {t("transactions.pendingSync", { count: pendingSyncCount })}
                 </div>
             )}
 
@@ -264,7 +266,7 @@ export default function POSLayout({ children }) {
                                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <IconHome size={20} />
-                                <span className="font-medium">Dashboard</span>
+                                <span className="font-medium">{t("common.dashboard")}</span>
                             </Link>
                             <Link
                                 href={route("transactions.history")}
@@ -272,7 +274,7 @@ export default function POSLayout({ children }) {
                             >
                                 <IconHistory size={20} />
                                 <span className="font-medium">
-                                    Riwayat Transaksi
+                                    {t("transactions.historyTitle")}
                                 </span>
                             </Link>
                             <Link
@@ -280,7 +282,7 @@ export default function POSLayout({ children }) {
                                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
                             >
                                 <IconUser size={20} />
-                                <span className="font-medium">Profil</span>
+                                <span className="font-medium">{t("common.profile")}</span>
                             </Link>
                             <hr className="border-slate-200 dark:border-slate-700" />
                             <Link
@@ -290,7 +292,7 @@ export default function POSLayout({ children }) {
                                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 transition-colors w-full"
                             >
                                 <IconLogout size={20} />
-                                <span className="font-medium">Keluar</span>
+                                <span className="font-medium">{t("common.keluar")}</span>
                             </Link>
                         </nav>
                     </div>

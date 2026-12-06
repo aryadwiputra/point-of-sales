@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { IconBackspace, IconCheck } from "@tabler/icons-react";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Modal from "@/Components/UI/Modal";
@@ -19,12 +20,14 @@ export default function NumpadModal({
     isOpen,
     onClose,
     onConfirm,
-    title = "Masukkan Angka",
+    title,
     initialValue = 0,
     minValue = 0,
     maxValue = 999999999,
     isCurrency = false,
 }) {
+    const { t } = useTranslation();
+    const effectiveTitle = title ?? t("transactions.numpadTitle");
     const [value, setValue] = useState(String(initialValue || ""));
 
     // Reset value when modal opens
@@ -113,7 +116,7 @@ export default function NumpadModal({
     const isValid = numValue >= minValue && numValue <= maxValue;
 
     return (
-        <Modal open={isOpen} onClose={onClose} title={title} size="sm">
+        <Modal open={isOpen} onClose={onClose} title={effectiveTitle} size="sm">
             <div className="space-y-4">
                 <div className="rounded-xl bg-slate-50 px-4 py-5 dark:bg-slate-800/50">
                     <div className="text-right">
@@ -168,7 +171,7 @@ export default function NumpadModal({
                     </Button>
 
                     <IconButton
-                        label="Hapus digit"
+                        label={t("transactions.clearDigit")}
                         variant="secondary"
                         onClick={handleBackspace}
                         className="h-14 w-full"

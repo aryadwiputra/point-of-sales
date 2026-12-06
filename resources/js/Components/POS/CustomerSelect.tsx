@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
+import { useTranslation } from "react-i18next";
 import { post } from "@/Services/http";
 import type { CustomerEntity } from "@/Types";
 import {
@@ -31,12 +32,14 @@ export default function CustomerSelect({
     customers = [],
     selected,
     onSelect,
-    placeholder = "Pilih pelanggan...",
+    placeholder,
     error,
     label,
     onCustomerAdded,
     tierOptions = [],
 }: CustomerSelectProps) {
+    const { t } = useTranslation();
+    const effectivePlaceholder = placeholder ?? t("transactions.customerPlaceholder");
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState("");
     const [showAddModal, setShowAddModal] = useState(false);
@@ -178,13 +181,13 @@ export default function CustomerSelect({
                                     ) : null}
                                     <p className="text-[11px] text-primary-500 dark:text-primary-300 truncate">
                                         {selected.is_loyalty_member
-                                            ? `${selected.loyalty_tier} • ${selected.loyalty_points || 0} poin`
-                                            : "Non-member"}
+                                            ? `${selected.loyalty_tier} • ${t("customers.loyaltyPointsShort", { points: selected.loyalty_points || 0 })}`
+                                            : t("transactions.nonMember")}
                                     </p>
                                 </>
                             ) : (
                                 <p className="text-sm text-slate-400 dark:text-slate-500">
-                                    {placeholder}
+                                    {effectivePlaceholder}
                                 </p>
                             )}
                         </div>
@@ -211,7 +214,7 @@ export default function CustomerSelect({
                                 variant="secondary"
                                 onClick={handleUpgradeMember}
                                 className="min-w-0 flex-1 border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100 dark:border-primary-800 dark:bg-primary-950/30 dark:text-primary-300"
-                                title="Upgrade pelanggan menjadi member"
+                                title={t("transactions.upgradeMember")}
                             >
                                 <IconCrown size={16} className="shrink-0" />
                                 <span className="truncate text-sm font-semibold">
@@ -225,11 +228,11 @@ export default function CustomerSelect({
                             variant="secondary"
                             onClick={() => setShowAddModal(true)}
                             className="min-w-10 flex-1 border-2 border-dashed border-primary-300 text-primary-500 hover:bg-primary-50 dark:border-primary-700 dark:hover:bg-primary-950/30"
-                            title="Tambah pelanggan baru"
+                            title={t("transactions.newCustomer")}
                         >
                             <IconUserPlus size={18} className="shrink-0" />
                             <span className="truncate text-sm font-semibold">
-                                Tambah pelanggan
+                                {t("transactions.addCustomerShortLabel")}
                             </span>
                         </Button>
                     </div>
@@ -255,8 +258,8 @@ export default function CustomerSelect({
                                     type="text"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Cari nama/telepon/nomor anggota..."
-                                    aria-label="Cari pelanggan"
+                                    placeholder={t("transactions.searchMember")}
+                                    aria-label={t("transactions.searchCustomer")}
                                     className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                 />
                             </div>
@@ -321,8 +324,8 @@ export default function CustomerSelect({
                                                     ) : null}
                                                     <p className="text-[11px] text-primary-500 dark:text-primary-300 truncate">
                                                         {customer.is_loyalty_member
-                                                            ? `${customer.loyalty_tier} • ${customer.loyalty_points || 0} poin`
-                                                            : "Non-member"}
+                                                            ? `${customer.loyalty_tier} • ${t("customers.loyaltyPointsShort", { points: customer.loyalty_points || 0 })}`
+                                                            : t("transactions.nonMember")}
                                                     </p>
                                                 </div>
                                             </Button>
@@ -347,7 +350,7 @@ export default function CustomerSelect({
                                         }}
                                         className="mt-2 text-primary-500 hover:text-primary-600"
                                     >
-                                        + Tambah pelanggan baru
+                                        + {t("transactions.newCustomer")}
                                     </Button>
                                 </div>
                             )}

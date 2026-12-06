@@ -1,5 +1,6 @@
 import Button from "@/Components/UI/Button";
 import Label from "@/Components/UI/Label";
+import { useTranslation } from "react-i18next";
 import { IconBuildingBank } from "@tabler/icons-react";
 
 export default function PosBankSelector({
@@ -7,10 +8,11 @@ export default function PosBankSelector({
     selectedBankAccount,
     onSelect,
 }) {
+    const { t } = useTranslation();
     return (
         <div>
             <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                Rekening Tujuan
+                {t("transactions.targetAccount")}
             </Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {bankAccounts.map((bank) => {

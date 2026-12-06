@@ -1,6 +1,7 @@
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 
 export default function PosPricingAdjustments({
@@ -12,6 +13,7 @@ export default function PosPricingAdjustments({
     selectedVoucherId,
     setSelectedVoucherId,
 }) {
+    const { t } = useTranslation();
     return (
         <>
             {promoDiscount > 0 && (
@@ -52,7 +54,7 @@ export default function PosPricingAdjustments({
             )}
 
             {selectedCustomer?.is_loyalty_member && (
-                <Field label="Redeem Poin">
+                <Field label={t("transactions.redeemPoints")}>
                     <Input
                         type="text"
                         inputMode="numeric"
@@ -77,7 +79,7 @@ export default function PosPricingAdjustments({
             {selectedCustomer?.is_loyalty_member &&
                 (activePricingPreview?.eligible_vouchers || [])
                     .length > 0 && (
-                    <Field label="Voucher Customer">
+                    <Field label={t("transactions.voucherCustomer")}>
                         <Select
                             value={selectedVoucherId}
                             onChange={(e) =>

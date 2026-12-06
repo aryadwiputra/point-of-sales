@@ -1,5 +1,6 @@
 import Button from "@/Components/UI/Button";
 import Label from "@/Components/UI/Label";
+import { useTranslation } from "react-i18next";
 import {
     IconCash,
     IconCreditCard,
@@ -14,6 +15,7 @@ export default function PosPaymentMethods({
     splitMode,
     onToggleSplit,
 }) {
+    const { t } = useTranslation();
     return (
         <div>
             <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
@@ -83,8 +85,8 @@ export default function PosPaymentMethods({
                     }`}
                 >
                     {splitMode
-                        ? "Batalkan Split Pembayaran"
-                        : "Split Pembayaran (2 metode)"}
+                        ? t("transactions.cancelSplit")
+                        : t("transactions.splitPayment")}
                 </Button>
             )}
         </div>

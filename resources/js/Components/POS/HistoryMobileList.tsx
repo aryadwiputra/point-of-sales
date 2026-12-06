@@ -1,4 +1,5 @@
 import { Link } from "@inertiajs/react";
+import { useTranslation } from "react-i18next";
 import Button from "@/Components/UI/Button";
 import { formatCurrency } from "@/Utils/format";
 import { IconCheck } from "@tabler/icons-react";
@@ -12,6 +13,7 @@ export default function HistoryMobileList({
     canCreateCrmCampaign,
     onConfirmPayment,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="sm:hidden flex flex-col gap-3 px-1">
             {rows.map((transaction, index) => (
@@ -93,7 +95,7 @@ export default function HistoryMobileList({
                             </p>
                             <p className="font-medium">
                                 {transaction.customer?.name ??
-                                    "Umum"}
+                                    t("transactions.umum")}
                             </p>
                         </div>
                         <div>

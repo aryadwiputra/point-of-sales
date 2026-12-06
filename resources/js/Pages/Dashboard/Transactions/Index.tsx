@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Head, usePage } from "@inertiajs/react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import POSLayout from "@/Layouts/POSLayout";
 import ProductGrid from "@/Components/POS/ProductGrid";
 import ModifierModal from "@/Components/POS/ModifierModal";
@@ -38,6 +39,7 @@ export default function Index({
     dineTables = [],
     dineSessions = [],
 }) {
+    const { t } = useTranslation();
     const {
         auth,
         errors,
@@ -160,7 +162,7 @@ export default function Index({
 
     return (
         <>
-            <Head title="Transaksi" />
+            <Head title={t("transactions.title")} />
 
             <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
                 <PosMobileTabs
@@ -235,9 +237,9 @@ export default function Index({
                             customers={customers}
                             selected={selectedCustomer}
                             onSelect={setSelectedCustomer}
-                            placeholder="Pilih pelanggan..."
+                            placeholder={t("transactions.customerPlaceholder")}
                             error={errors?.customer_id}
-                            label="Pelanggan"
+                            label={t("transactions.customer")}
                             tierOptions={loyaltyTierOptions}
                         />
                     </div>
@@ -286,7 +288,7 @@ export default function Index({
                 isOpen={numpadOpen}
                 onClose={() => setNumpadOpen(false)}
                 onConfirm={handleNumpadConfirm}
-                title="Jumlah Bayar"
+                title={t("transactions.numpad")}
                 initialValue={Number(checkout.cashInput) || 0}
                 isCurrency={true}
             />

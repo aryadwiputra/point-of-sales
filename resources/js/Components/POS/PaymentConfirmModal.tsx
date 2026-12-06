@@ -28,10 +28,10 @@ export default function PaymentConfirmModal({
             title={
                 <span className="flex items-center gap-2">
                     <IconBuildingBank size={20} />
-                    Konfirmasi Pembayaran
+                    {t("transactions.confirmPayment")}
                 </span>
             }
-            description="Transfer Bank"
+            description={t("transactions.paymentMethods.bankTransfer")}
             size="md"
             footer={
                 <div className="flex w-full gap-3">
@@ -49,11 +49,11 @@ export default function PaymentConfirmModal({
                         onClick={onConfirm}
                     >
                         {isConfirming ? (
-                            "Memproses..."
+                            t("transactions.processing")
                         ) : (
                             <>
                                 <IconCheck size={18} />
-                                Konfirmasi Lunas
+                                {t("transactions.confirmPaid")}
                             </>
                         )}
                     </Button>
@@ -72,10 +72,10 @@ export default function PaymentConfirmModal({
                     </div>
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-sm text-slate-500 dark:text-slate-400">
-                            Pelanggan
+                            {t("transactions.customer")}
                         </span>
                         <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                            {transaction.customer?.name ?? "Umum"}
+                            {transaction.customer?.name ?? t("transactions.umum")}
                         </span>
                     </div>
                     <div className="flex justify-between items-center">

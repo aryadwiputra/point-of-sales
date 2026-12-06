@@ -1,4 +1,5 @@
 import { Link } from "@inertiajs/react";
+import { useTranslation } from "react-i18next";
 import Badge from "@/Components/UI/Badge";
 import Button from "@/Components/UI/Button";
 import Table from "@/Components/UI/Table";
@@ -18,8 +19,9 @@ export default function HistoryTable({
     canCreateCrmCampaign,
     onConfirmPayment,
 }) {
+    const { t } = useTranslation();
     return (
-        <Table.Card title="Riwayat Transaksi" className="hidden sm:block">
+        <Table.Card title={t("transactions.historyTitle")} className="hidden sm:block">
             <Table>
                 <Table.Thead>
                     <Table.Tr>
@@ -50,7 +52,7 @@ export default function HistoryTable({
                                 <Table.Td>{transaction.cashier?.name ?? "-"}</Table.Td>
                                 <Table.Td>
                                     <Badge tone="slate">
-                                        {transaction.customer?.name ?? "Umum"}
+                                        {transaction.customer?.name ?? t("transactions.umum")}
                                     </Badge>
                                 </Table.Td>
                                 <Table.Td align="center">
@@ -94,9 +96,9 @@ export default function HistoryTable({
                                                         transaction.id
                                                     )}
                                                     className="inline-flex items-center justify-center rounded-lg bg-warning-50 px-3 py-2 text-xs font-semibold text-warning-700 hover:bg-warning-100 dark:bg-warning-950/30 dark:text-warning-300"
-                                                    title="Buat retur"
+                                                    title={t("transactions.createReturn")}
                                                 >
-                                                    Retur
+                                                    {t("transactions.returnShort")}
                                                 </Link>
                                             ) : (
                                                 <span className="inline-flex items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -113,9 +115,9 @@ export default function HistoryTable({
                                             )}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            aria-label="Bagikan ke WhatsApp"
+                                            aria-label={t("transactions.shareWhatsapp")}
                                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-success-50 text-success-600 transition-colors hover:bg-success-100 hover:text-success-700 dark:bg-success-900/30 dark:hover:bg-success-900/50"
-                                            title="Bagikan ke WhatsApp"
+                                            title={t("transactions.shareWhatsapp")}
                                         >
                                             <IconBrandWhatsapp size={18} />
                                         </a>
@@ -127,9 +129,9 @@ export default function HistoryTable({
                                                 )}
                                                 method="post"
                                                 as="button"
-                                                aria-label="Buat campaign share"
+                                                aria-label={t("transactions.campaignShare")}
                                                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-600 transition-colors hover:bg-primary-100 hover:text-primary-700 dark:bg-primary-950/30 dark:hover:bg-primary-950/50"
-                                                title="Buat campaign share"
+                                                title={t("transactions.campaignShare")}
                                             >
                                                 <IconBuildingBank size={18} />
                                             </Link>
@@ -139,9 +141,9 @@ export default function HistoryTable({
                                                 "transactions.print",
                                                 transaction.invoice
                                             )}
-                                            aria-label="Cetak Struk"
+                                            aria-label={t("transactions.printReceipt")}
                                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-950/50"
-                                            title="Cetak Struk"
+                                            title={t("transactions.printReceipt")}
                                         >
                                             <IconPrinter size={18} />
                                         </Link>
@@ -150,7 +152,7 @@ export default function HistoryTable({
                             </Table.Tr>
                         ))
                     ) : (
-                        <Table.Empty colSpan={9} message="Belum ada transaksi." />
+                        <Table.Empty colSpan={9} message={t("transactions.noTransactions")} />
                     )}
                 </Table.Tbody>
             </Table>

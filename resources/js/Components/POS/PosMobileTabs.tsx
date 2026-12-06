@@ -1,4 +1,5 @@
 import Button from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 import { IconShoppingCart, IconReceipt } from "@tabler/icons-react";
 
 export default function PosMobileTabs({
@@ -6,6 +7,7 @@ export default function PosMobileTabs({
     setMobileView,
     cartCount,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="lg:hidden flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <Button
@@ -19,7 +21,7 @@ export default function PosMobileTabs({
                 }`}
             >
                 <IconShoppingCart size={18} />
-                <span>Produk</span>
+                <span>{t("transactions.product")}</span>
             </Button>
             <Button
                 type="button"
@@ -33,7 +35,7 @@ export default function PosMobileTabs({
             >
                 <IconReceipt size={18} />
                 <span className="relative inline-flex items-center gap-1">
-                    Keranjang
+                    {t("transactions.cart")}
                     {cartCount > 0 && (
                         <span className="inline-flex items-center justify-center px-1.5 min-w-[20px] h-5 text-[11px] font-bold bg-primary-500 text-white rounded-full">
                             {cartCount}

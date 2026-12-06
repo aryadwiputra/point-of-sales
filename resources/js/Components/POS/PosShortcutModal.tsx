@@ -12,7 +12,7 @@ export default function PosShortcutModal({ open, onClose }) {
             title={
                 <span className="flex items-center gap-2">
                     <IconKeyboard size={24} />
-                    Keyboard Shortcuts
+                    {t("transactions.keyboardShortcuts")}
                 </span>
             }
             size="sm"
@@ -28,11 +28,11 @@ export default function PosShortcutModal({ open, onClose }) {
         >
             <div className="space-y-3">
                 {[
-                    ["F1", "Buka Numpad"],
-                    ["F2", "Selesaikan Transaksi"],
-                    ["F3", "Toggle Produk/Keranjang"],
-                    ["F4", "Tampilkan Bantuan"],
-                    ["Esc", "Tutup Modal"],
+                    ["F1", t("transactions.shortcutNumpad")],
+                    ["F2", t("transactions.shortcutComplete")],
+                    ["F3", t("transactions.shortcutToggle")],
+                    ["F4", t("transactions.shortcutHelp")],
+                    ["Esc", t("transactions.shortcutClose")],
                 ].map(([key, desc]) => (
                     <div
                         key={key}

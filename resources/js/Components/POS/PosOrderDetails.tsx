@@ -5,6 +5,7 @@ import Button from "@/Components/UI/Button";
 import Label from "@/Components/UI/Label";
 import Input from "@/Components/UI/Input";
 import Textarea from "@/Components/UI/Textarea";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 
 export default function PosOrderDetails({
@@ -24,15 +25,16 @@ export default function PosOrderDetails({
     orderNote,
     setOrderNote,
 }) {
+    const { t } = useTranslation();
     return (
         <>
             <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                 <div>
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                        Bayar Belakangan (Nota Barang)
+                        {t("transactions.payLaterNota")}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Tidak perlu bayar sekarang, catat sebagai piutang.
+                        {t("transactions.payLaterDesc")}
                     </p>
                 </div>
                 <Switch
@@ -48,7 +50,7 @@ export default function PosOrderDetails({
             </div>
 
             {payLater && (
-                <Field label="Tanggal Jatuh Tempo">
+                <Field label={t("transactions.dueDateLabel")}>
                     <DateInput
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
@@ -59,7 +61,7 @@ export default function PosOrderDetails({
 
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/40">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                    Detail Pesanan
+                    {t("transactions.orderDetails")}
                 </p>
 
                 <div>
@@ -68,9 +70,9 @@ export default function PosOrderDetails({
                     </Label>
                     <div className="grid grid-cols-3 gap-2">
                         {[
-                            { value: "in_store", label: "Di Tempat" },
-                            { value: "takeaway", label: "Bawa Pulang" },
-                            { value: "delivery", label: "Diantar" },
+                            { value: "in_store", label: t("transactions.orderDineIn") },
+                            { value: "takeaway", label: t("transactions.orderTakeaway") },
+                            { value: "delivery", label: t("transactions.orderDelivery") },
                         ].map((type) => (
                             <Button
                                 key={type.value}
@@ -95,7 +97,7 @@ export default function PosOrderDetails({
                             <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
                                 Rp
                             </span>
-                            <Field label="Ongkos Kirim">
+                            <Field label={t("transactions.shippingCost")}>
                                 <Input
                                     type="text"
                                     inputMode="numeric"
@@ -133,7 +135,7 @@ export default function PosOrderDetails({
                         <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
                             Rp
                         </span>
-                        <Field label="Diskon Manual (Rp)">
+                        <Field label={t("transactions.manualDiscount")}>
                             <Input
                                 type="text"
                                 inputMode="numeric"
@@ -148,13 +150,13 @@ export default function PosOrderDetails({
                     </div>
                 </div>
 
-                <Field label="Catatan">
+                <Field label={t("common.labels.note")}>
                     <Textarea
                         value={orderNote}
                         onChange={(e) => setOrderNote(e.target.value)}
                         rows={2}
                         maxLength={1000}
-                        placeholder="Catatan pesanan (opsional)"
+                        placeholder={t("transactions.orderNote")}
                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     />
                 </Field>

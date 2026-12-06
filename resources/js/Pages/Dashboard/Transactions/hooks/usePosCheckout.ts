@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { router } from "@inertiajs/react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 import { queueTransaction } from "@/Utils/offlineDb";
 import { quickCashAmounts as buildQuickCashAmounts } from "../posMath";
@@ -32,6 +33,7 @@ export default function usePosCheckout({
     initialPricingPreview,
     setActivePricingPreview,
 }) {
+    const { t } = useTranslation();
     const [cashInput, setCashInput] = useState("");
     const [orderType, setOrderType] = useState("in_store");
     const [orderNote, setOrderNote] = useState("");
@@ -62,12 +64,12 @@ export default function usePosCheckout({
         return [
             {
                 value: "cash",
-                label: "Tunai",
-                description: "Pembayaran tunai langsung di kasir.",
+                label: t("transactions.paymentMethods.cash"),
+                description: t("transactions.cashDescription"),
             },
             ...options,
         ];
-    }, [paymentGateways]);
+    }, [paymentGateways, t]);
 
     const isCashPayment = !payLater && !splitMode && paymentMethod === "cash";
     const isDelivery = orderType === "delivery";
@@ -128,45 +130,45 @@ export default function usePosCheckout({
 
     const handleSubmitTransaction = useCallback(() => {
         if (carts.length === 0) {
-            toast.error("Keranjang masih kosong");
+            toast.error(t("transactions.cartEmptyToast"));
             return;
         }
 
         if (payLater && !selectedCustomer?.id) {
-            toast.error("Nota barang memerlukan pelanggan");
+            toast.error(t("transactions.notaBarangCustomer"));
             return;
         }
 
         if (payLater && !dueDate) {
-            toast.error("Isi tanggal jatuh tempo untuk nota barang");
+            toast.error(t("transactions.dueDateRequired"));
             return;
         }
 
         if (!payLater && isCashPayment && cash < payable) {
-            toast.error("Jumlah pembayaran kurang dari total");
+            toast.error(t("transactions.paymentLessThanTotal"));
             return;
         }
 
         const isBankTransfer = paymentMethod === "bank_transfer";
         if (!splitMode && isBankTransfer && !selectedBankAccount) {
-            toast.error("Pilih rekening bank tujuan");
+            toast.error(t("transactions.selectBankAccount"));
             return;
         }
 
         if (splitMode) {
             if (payLater) {
-                toast.error("Pembayaran split tidak berlaku untuk nota barang");
+                toast.error(t("transactions.splitNotForNota"));
                 return;
             }
             if (activeSplitTenders.length < 2) {
-                toast.error("Split pembayaran memerlukan 2 metode");
+                toast.error(t("transactions.splitNeeds2"));
                 return;
             }
             if (splitRemaining !== 0) {
                 toast.error(
                     splitRemaining > 0
-                        ? `Kurang ${formatCurrency(splitRemaining)} untuk melengkapi pembayaran`
-                        : `Kelebihan ${formatCurrency(-splitRemaining)} dari total`
+                        ? t("transactions.shortfallToComplete", { amount: formatCurrency(splitRemaining) })
+                        : t("transactions.excessFromTotal", { amount: formatCurrency(-splitRemaining) })
                 );
                 return;
             }
@@ -174,7 +176,7 @@ export default function usePosCheckout({
                 (t) => t.method === "bank_transfer"
             );
             if (bankTender && !bankTender.bank_account_id) {
-                toast.error("Pilih rekening bank tujuan untuk tender transfer");
+                toast.error(t("transactions.selectBankForTransfer"));
                 return;
             }
             const cashTender = activeSplitTenders.find(
@@ -184,7 +186,7 @@ export default function usePosCheckout({
                 cashTender &&
                 Number(cashTender.cash_received || 0) < Number(cashTender.amount)
             ) {
-                toast.error("Uang tunai split kurang dari nominal tender");
+                toast.error(t("transactions.cashSplitLess"));
                 return;
             }
         }
@@ -192,7 +194,7 @@ export default function usePosCheckout({
         setIsSubmitting(true);
 
         if (!navigator.onLine && splitMode) {
-            toast.error("Split pembayaran tidak tersedia saat offline");
+            toast.error(t("transactions.splitOffline"));
             setIsSubmitting(false);
             return;
         }
@@ -229,7 +231,7 @@ export default function usePosCheckout({
             queueTransaction(payload, offlineScopeKey).then(() => {
                 refreshPendingCount();
                 setActivePricingPreview(initialPricingPreview);
-                toast.success("Transaksi disimpan offline. Akan dikirim saat online.");
+                toast.success(t("transactions.savedOffline"));
             });
             setIsSubmitting(false);
             return;
@@ -291,11 +293,11 @@ export default function usePosCheckout({
                     setOrderType("in_store");
                     setOrderNote("");
                     setIsSubmitting(false);
-                    toast.success("Transaksi berhasil!");
+                    toast.success(t("transactions.transactionSuccess"));
                 },
                 onError: () => {
                     setIsSubmitting(false);
-                    toast.error("Gagal menyimpan transaksi");
+                    toast.error(t("transactions.saveFailed"));
                 },
             }
         );
@@ -329,15 +331,16 @@ export default function usePosCheckout({
         setSelectedCustomer,
         setShippingInput,
         setSelectedVoucherId,
+        t,
     ]);
 
     const handleSendToTable = () => {
         if (!selectedDineBillId) {
-            toast.error("Pilih bill tujuan terlebih dahulu.");
+            toast.error(t("transactions.selectBill"));
             return;
         }
         if (!carts.length) {
-            toast.error("Keranjang kosong.");
+            toast.error(t("transactions.cartEmptyShort"));
             return;
         }
 
@@ -364,11 +367,11 @@ export default function usePosCheckout({
                     setSelectedDineTable(null);
                     setSelectedDineBillId(null);
                     setIsSubmitting(false);
-                    toast.success("Pesanan dikirim ke meja.");
+                    toast.success(t("transactions.sentToTable"));
                 },
                 onError: () => {
                     setIsSubmitting(false);
-                    toast.error("Gagal mengirim ke meja.");
+                    toast.error(t("transactions.sendToTableFailed"));
                 },
             }
         );

@@ -1,4 +1,5 @@
 import { IconAdjustments } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import FieldError from "@/Components/UI/FieldError";
@@ -18,6 +19,7 @@ export default function ModifierSelector({
     onChangeOverride,
     error,
 }) {
+    const { t } = useTranslation();
     if (groups.length === 0) {
         return (
             <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 dark:text-slate-400">
@@ -57,7 +59,7 @@ export default function ModifierSelector({
                                 {group.name}
                             </span>
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                                {group.selection_type === "single" ? "Pilih satu" : "Pilih banyak"}
+                                {group.selection_type === "single" ? t("transactions.selectOne") : t("transactions.selectMany")}
                             </span>
                         </Label>
 
@@ -83,7 +85,7 @@ export default function ModifierSelector({
                                             </span>
                                         </div>
                                         <Field
-                                            label="Harga khusus"
+                                            label={t("transactions.specialPrice")}
                                             className="w-40"
                                         >
                                             <Input

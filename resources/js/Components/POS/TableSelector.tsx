@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { IconArmchair, IconX } from "@tabler/icons-react";
 import Button from "@/Components/UI/Button";
 import Label from "@/Components/UI/Label";
@@ -14,6 +15,7 @@ export default function TableSelector({
     onSelectBill,
     onClear,
 }) {
+    const { t } = useTranslation();
     const openSessions = useMemo(
         () => Object.fromEntries((sessions ?? []).map((session) => [session.dine_table_id, session])),
         [sessions]
@@ -44,14 +46,14 @@ export default function TableSelector({
                     onSelectTable(table ?? null);
                 }}
                 className="w-full"
-                aria-label="Mode Meja (Dine-In)"
+                aria-label={t("transactions.tableMode")}
             >
-                <option value="">Transaksi biasa (tanpa meja)</option>
+                <option value="">{t("transactions.regularTransaction")}</option>
                 {tables.map((table) => {
                     const session = openSessions[table.id];
                     return (
                         <option key={table.id} value={table.id}>
-                            {table.name} · {session ? "Terisi" : "Tersedia"}
+                            {table.name} · {session ? t("transactions.occupied") : t("transactions.available")}
                         </option>
                     );
                 })}
@@ -78,9 +80,9 @@ export default function TableSelector({
                         value={selectedBillId ?? ""}
                         onChange={(event) => onSelectBill(Number(event.target.value) || null)}
                         className="w-full"
-                        aria-label="Kirim ke Bill"
+                        aria-label={t("transactions.sendToBill")}
                     >
-                        <option value="">Pilih bill</option>
+                        <option value="">{t("transactions.selectBillOption")}</option>
                         {openBills.map((bill) => (
                             <option key={bill.id} value={bill.id}>
                                 Bill {bill.sequence} · {formatCurrency(bill.grand_total)}

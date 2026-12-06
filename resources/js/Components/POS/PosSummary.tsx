@@ -1,4 +1,5 @@
 import Button from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 import { IconReceipt } from "@tabler/icons-react";
 
@@ -9,11 +10,12 @@ export default function PosSummary({
     selectedCustomer,
     isLoadingPricing,
 }) {
+    const { t } = useTranslation();
     return (
         <>
             <div className="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3">
                 <div className="flex justify-between items-center mb-2 text-sm">
-                    <span className="text-slate-500">Subtotal Dasar</span>
+                    <span className="text-slate-500">{t("transactions.subtotalBase")}</span>
                     <span className="font-medium">
                         {formatCurrency(pricing.baseSubtotal)}
                     </span>
@@ -96,7 +98,7 @@ export default function PosSummary({
                 )}
                 <div className="flex justify-between items-center mb-3">
                     <span className="font-semibold text-slate-800 dark:text-white">
-                        Total
+                        {t("transactions.total")}
                     </span>
                     <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
                         {formatCurrency(pricing.payable)}
@@ -145,17 +147,15 @@ export default function PosSummary({
                             <IconReceipt size={18} />
                             <span>
                                 {!carts.length
-                                    ? "Keranjang Kosong"
+                                    ? t("transactions.emptyCart")
                                     : !selectedCustomer
-                                    ? "Pilih Pelanggan"
+                                    ? t("transactions.selectCustomer")
                                     : checkout.paymentMethod === "cash" &&
                                       checkout.cash < pricing.payable
-                                    ? `Kurang ${formatCurrency(
-                                          pricing.payable - checkout.cash
-                                      )}`
+                                    ? t("transactions.shortfall", { amount: formatCurrency(pricing.payable - checkout.cash) })
                                     : isLoadingPricing
-                                    ? "Menghitung Promo..."
-                                    : "Selesaikan Transaksi"}
+                                    ? t("transactions.calculatingPromo")
+                                    : t("transactions.completeTransaction")}
                             </span>
                         </>
                     )}

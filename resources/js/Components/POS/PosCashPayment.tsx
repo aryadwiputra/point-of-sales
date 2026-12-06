@@ -2,6 +2,7 @@ import Button from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 
 export default function PosCashPayment({
@@ -12,6 +13,7 @@ export default function PosCashPayment({
     setCashInput,
     quickCashAmounts,
 }) {
+    const { t } = useTranslation();
     if (!isCashPayment) return null;
 
     return (
@@ -37,7 +39,7 @@ export default function PosCashPayment({
                     <span className="absolute left-3 top-[3.125rem] -translate-y-1/2 text-sm text-slate-400">
                         Rp
                     </span>
-                    <Field label="Jumlah Bayar">
+                    <Field label={t("transactions.numpad")}>
                         <Input
                             type="text"
                             inputMode="numeric"

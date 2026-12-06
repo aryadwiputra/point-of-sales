@@ -1,5 +1,6 @@
 import Select from "@/Components/UI/Select";
 import Input from "@/Components/UI/Input";
+import { useTranslation } from "react-i18next";
 import { formatCurrency } from "@/Utils/format";
 
 export default function PosSplitTender({
@@ -9,6 +10,7 @@ export default function PosSplitTender({
     bankAccounts,
     onUpdateTender,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
             <div className="flex items-center justify-between">
@@ -23,8 +25,8 @@ export default function PosSplitTender({
                     }`}
                 >
                     {splitRemaining === 0
-                        ? "Lengkap"
-                        : `Sisa ${formatCurrency(splitRemaining)}`}
+                        ? t("transactions.complete")
+                        : t("transactions.remaining", { amount: formatCurrency(splitRemaining) })}
                 </span>
             </div>
             {splitTenders.map((tender, index) => (
@@ -33,7 +35,7 @@ export default function PosSplitTender({
                     className="space-y-2 rounded-xl bg-white p-3 dark:bg-slate-900"
                 >
                     <Select
-                        aria-label="Metode pembayaran"
+                        aria-label={t("transactions.paymentMethod")}
                         value={tender.method}
                         onChange={(e) =>
                             onUpdateTender(index, {
@@ -64,7 +66,7 @@ export default function PosSplitTender({
                             <Input
                                 type="text"
                                 inputMode="numeric"
-                                aria-label="Nominal pembayaran"
+                                aria-label={t("transactions.paymentAmount")}
                                 value={tender.amount}
                                 onChange={(e) =>
                                     onUpdateTender(
@@ -78,7 +80,7 @@ export default function PosSplitTender({
                                         }
                                     )
                                 }
-                                placeholder="Nominal"
+                                placeholder={t("transactions.nominal")}
                                 className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             />
                         </div>
@@ -87,7 +89,7 @@ export default function PosSplitTender({
                         <Input
                             type="text"
                             inputMode="numeric"
-                            aria-label="Uang diterima"
+                            aria-label={t("transactions.received")}
                             value={tender.cash_received}
                             onChange={(e) =>
                                 onUpdateTender(index, {
@@ -98,14 +100,14 @@ export default function PosSplitTender({
                                         ) || "",
                                 })
                             }
-                            placeholder="Uang diterima (opsional)"
+                            placeholder={t("transactions.receivedOptional")}
                             className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         />
                     )}
                     {tender.method === "bank_transfer" &&
                         bankAccounts.length > 0 && (
                             <Select
-                                aria-label="Rekening tujuan"
+                                aria-label={t("transactions.targetAccount")}
                                 value={
                                     tender.bank_account_id ?? ""
                                 }

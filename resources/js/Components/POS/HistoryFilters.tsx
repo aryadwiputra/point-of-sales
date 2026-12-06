@@ -22,7 +22,7 @@ export default function HistoryFilters({
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
             <form onSubmit={onApply}>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <Field label="Nomor Invoice">
+                    <Field label={t("transactions.invoice")}>
                         <Input
                             type="text"
                             placeholder="TRX-..."
@@ -36,7 +36,7 @@ export default function HistoryFilters({
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Tanggal Mulai">
+                    <Field label={t("transactions.dateFrom")}>
                         <DateInput
                             value={filterData.start_date}
                             onChange={(e) =>
@@ -48,7 +48,7 @@ export default function HistoryFilters({
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Tanggal Akhir">
+                    <Field label={t("transactions.dateTo")}>
                         <DateInput
                             value={filterData.end_date}
                             onChange={(e) =>
@@ -60,7 +60,7 @@ export default function HistoryFilters({
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Gudang / Cabang">
+                    <Field label={t("transactions.warehouseBranch")}>
                         <Select
                             value={filterData.warehouse_id}
                             onChange={(e) => onChange("warehouse_id", e.target.value)}
@@ -79,7 +79,7 @@ export default function HistoryFilters({
                         </Button>
                         {hasActiveFilters && (
                             <IconButton
-                                label="Reset filter"
+                                label={t("common.buttons.reset")}
                                 variant="secondary"
                                 onClick={onReset}
                             >
