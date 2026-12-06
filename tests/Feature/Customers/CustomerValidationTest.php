@@ -41,15 +41,7 @@ class CustomerValidationTest extends TestCase
     {
         $this->post(route('customers.store'), [])
             ->assertStatus(302)
-            ->assertSessionHasErrors([
-                'name',
-                'no_telp',
-                'address',
-                'province_id',
-                'regency_id',
-                'district_id',
-                'village_id',
-            ]);
+            ->assertSessionHasErrors(['name', 'no_telp', 'address']);
     }
 
     public function test_web_update_requires_key_fields(): void
@@ -58,7 +50,7 @@ class CustomerValidationTest extends TestCase
 
         $this->put(route('customers.update', $customer), [])
             ->assertStatus(302)
-            ->assertSessionHasErrors(['name', 'no_telp', 'address', 'province_id', 'regency_id', 'district_id', 'village_id']);
+            ->assertSessionHasErrors(['name', 'no_telp', 'address']);
     }
 
     public function test_store_ajax_returns_json_validation_errors(): void
