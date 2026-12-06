@@ -29,6 +29,7 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 - Radius scale (one source): controls `rounded-lg`, cards/surfaces `rounded-xl`, modals, drawers, and hero/gradient cards `rounded-2xl`, badges/pills/dots `rounded-full`. No `rounded-md`, `rounded-sm`, `rounded-3xl` outside documented marketing CTAs; full-width row overrides (`!rounded-none`) are the only `rounded-none` usage.
 - Dark surface contract (3 tiers): page background `slate-950`, card/surface `slate-900`, elevated (dropdown, popover, nested panel, hover row) `slate-800`. Borders `slate-800`. Public light-only pages stay `bg-slate-50`.
 - Stat tiles use `UI/StatCard`: flat `tone` variant or `gradient` variant (`gradient` + optional `trend` + `progress`). Local gradient stat cards inside pages are not allowed.
+- Date controls use `UI/DateInput` (headlessui `Popover` for the panel: focus trap, escape, outside-click) with roving-tabindex arrow-key navigation (`←→` ±1 day, `↑↓` ±7 days, `Home`/`End`) and `aria-selected`/`aria-current` on day cells. The panel and grid are `role="grid"`/`columnheader`; day cells stay native buttons.
 
 ## Consequences
 

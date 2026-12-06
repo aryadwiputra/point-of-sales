@@ -1,3 +1,4 @@
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from './cn';
@@ -59,32 +60,13 @@ export default function DateInput({
     const currentValue = String(isControlled ? (value ?? '') : internalValue);
     const selectedDate = parseDate(currentValue);
     const selectedTime = timeOf(currentValue, mode);
-    const [open, setOpen] = useState(false);
     const [viewDate, setViewDate] = useState(() => selectedDate ?? new Date());
-    const rootRef = useRef(null);
+    const dayRefs = useRef(new Map<number, HTMLButtonElement>());
 
     useEffect(() => {
         const next = parseDate(currentValue);
         if (next) setViewDate(new Date(next.getFullYear(), next.getMonth(), 1));
     }, [currentValue]);
-
-    useEffect(() => {
-        if (!open) return undefined;
-
-        const handlePointerDown = (event) => {
-            if (!rootRef.current?.contains(event.target)) setOpen(false);
-        };
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') setOpen(false);
-        };
-
-        document.addEventListener('mousedown', handlePointerDown);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handlePointerDown);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [open]);
 
     const cells = useMemo(() => {
         const year = viewDate.getFullYear();
@@ -114,12 +96,12 @@ export default function DateInput({
         });
     };
 
-    const selectDay = (day) => {
+    const selectDay = (day, close) => {
         const nextDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
         const nextDateValue = toDateValue(nextDate);
         const nextValue = mode === 'datetime' ? `${nextDateValue}T${selectedTime || '00:00'}` : nextDateValue;
         emitChange(nextValue);
-        if (mode !== 'datetime') setOpen(false);
+        if (mode !== 'datetime') close();
     };
 
     const changeTime = (event) => {
@@ -127,19 +109,43 @@ export default function DateInput({
         emitChange(`${toDateValue(selectedDate)}T${event.target.value || '00:00'}`);
     };
 
+    const handleGridKeyDown = (event) => {
+        const active = (event.target as HTMLElement | null)?.closest('[data-day]') as HTMLElement | null;
+        const activeDay = active?.dataset.day ? Number(active.dataset.day) : null;
+        if (activeDay === null) return;
+
+        let nextDay: number | null = null;
+
+        if (event.key === 'ArrowLeft') nextDay = activeDay - 1;
+        else if (event.key === 'ArrowRight') nextDay = activeDay + 1;
+        else if (event.key === 'ArrowUp') nextDay = activeDay - 7;
+        else if (event.key === 'ArrowDown') nextDay = activeDay + 7;
+        else if (event.key === 'Home') nextDay = 1;
+        else if (event.key === 'End') nextDay = cells.filter((day) => day !== null).length;
+
+        if (nextDay === null) return;
+
+        event.preventDefault();
+
+        if (nextDay < 1 || nextDay > 42) return;
+
+        const target = dayRefs.current.get(nextDay);
+        if (target) {
+            target.focus();
+            target.scrollIntoView?.({ block: 'nearest' });
+        }
+    };
+
     return (
-        <div ref={rootRef} className="relative">
+        <Popover className="relative">
             {name && <input type="hidden" name={name} value={currentValue} />}
-            <button
+            <PopoverButton
                 {...props}
                 type="button"
                 id={id}
                 disabled={disabled}
-                aria-haspopup="dialog"
-                aria-expanded={open}
                 aria-invalid={invalid || undefined}
                 aria-required={required || undefined}
-                onClick={() => setOpen((current) => !current)}
                 className={cn(
                     'flex w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2 text-left text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:bg-slate-50 disabled:text-slate-500 dark:bg-slate-800 dark:focus:border-primary-400 dark:disabled:bg-slate-900 dark:disabled:text-slate-500',
                     selectedDate ? 'text-slate-900 dark:text-slate-100' : 'text-slate-400',
@@ -149,130 +155,144 @@ export default function DateInput({
             >
                 <span className="block truncate">{displayValue}</span>
                 <IconCalendar size={16} aria-hidden="true" className="shrink-0 text-slate-400" />
-            </button>
+            </PopoverButton>
 
-            {open && (
-                <div
-                    role="dialog"
-                    aria-label="Pilih tanggal"
-                    className="absolute z-50 mt-1 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-800"
-                >
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                        <button
-                            type="button"
-                            aria-label="Bulan sebelumnya"
-                            onClick={() =>
-                                setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))
-                            }
-                            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
-                        >
-                            <IconChevronLeft size={18} aria-hidden="true" />
-                        </button>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            {new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(viewDate)}
-                        </p>
-                        <button
-                            type="button"
-                            aria-label="Bulan berikutnya"
-                            onClick={() =>
-                                setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))
-                            }
-                            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
-                        >
-                            <IconChevronRight size={18} aria-hidden="true" />
-                        </button>
-                    </div>
-
-                    <div className="grid grid-cols-7 gap-1 text-center">
-                        {weekdayLabels.map((label) => (
-                            <span key={label} className="py-1 text-[11px] font-medium text-slate-400">
-                                {label}
-                            </span>
-                        ))}
-                        {cells.map((day, index) => {
-                            if (!day) return <span key={`empty-${index}`} />;
-                            const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
-                            const isSelected =
-                                selectedDate && toDateValue(selectedDate) === toDateValue(date);
-                            const isToday = toDateValue(new Date()) === toDateValue(date);
-
-                            return (
-                                <button
-                                    key={toDateValue(date)}
-                                    type="button"
-                                    onClick={() => selectDay(day)}
-                                    className={cn(
-                                        'flex h-8 items-center justify-center rounded-lg text-sm transition',
-                                        isSelected
-                                            ? 'bg-primary-600 text-white'
-                                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700',
-                                        !isSelected && isToday && 'ring-1 ring-primary-400',
-                                    )}
-                                >
-                                    {day}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {mode === 'datetime' && (
-                        <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
-                            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                                Waktu
-                            </label>
-                            <Input
-                                type="time"
-                                value={selectedTime}
-                                onChange={changeTime}
-                                disabled={!selectedDate}
-                                className="h-9"
-                            />
-                        </div>
-                    )}
-
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
-                        <div className="flex items-center gap-3">
+            <PopoverPanel
+                anchor="bottom start"
+                className="z-50 mt-1 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-800"
+            >
+                {({ close }) => (
+                    <>
+                        <div className="mb-3 flex items-center justify-between gap-2">
                             <button
                                 type="button"
-                                onClick={() => {
-                                    const today = new Date();
-                                    const todayValue = toDateValue(today);
-                                    const nextValue =
-                                        mode === 'datetime'
-                                            ? `${todayValue}T${selectedTime || '00:00'}`
-                                            : todayValue;
-                                    setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
-                                    emitChange(nextValue);
-                                    if (mode !== 'datetime') setOpen(false);
-                                }}
-                                className="text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
+                                aria-label="Bulan sebelumnya"
+                                onClick={() =>
+                                    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))
+                                }
+                                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
                             >
-                                Hari ini
+                                <IconChevronLeft size={18} aria-hidden="true" />
                             </button>
-                            {selectedDate && (
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                {new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(viewDate)}
+                            </p>
+                            <button
+                                type="button"
+                                aria-label="Bulan berikutnya"
+                                onClick={() =>
+                                    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))
+                                }
+                                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+                            >
+                                <IconChevronRight size={18} aria-hidden="true" />
+                            </button>
+                        </div>
+
+                        <div
+                            role="grid"
+                            aria-label="Pilih tanggal"
+                            onKeyDown={handleGridKeyDown}
+                            className="grid grid-cols-7 gap-1 text-center"
+                        >
+                            {weekdayLabels.map((label) => (
+                                <span key={label} role="columnheader" className="py-1 text-[11px] font-medium text-slate-400">
+                                    {label}
+                                </span>
+                            ))}
+                            {cells.map((day, index) => {
+                                if (!day) return <span key={`empty-${index}`} />;
+                                const date = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
+                                const isSelected =
+                                    selectedDate && toDateValue(selectedDate) === toDateValue(date);
+                                const isToday = toDateValue(new Date()) === toDateValue(date);
+
+                                return (
+                                    <button
+                                        key={toDateValue(date)}
+                                        ref={(element) => {
+                                            if (element) dayRefs.current.set(day, element);
+                                            else dayRefs.current.delete(day);
+                                        }}
+                                        type="button"
+                                        data-day={day}
+                                        aria-selected={Boolean(isSelected)}
+                                        aria-current={isToday ? 'date' : undefined}
+                                        tabIndex={isSelected || isToday ? 0 : -1}
+                                        onClick={() => selectDay(day, close)}
+                                        className={cn(
+                                            'flex h-8 items-center justify-center rounded-lg text-sm transition',
+                                            isSelected
+                                                ? 'bg-primary-600 text-white'
+                                                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700',
+                                            !isSelected && isToday && 'ring-1 ring-primary-400',
+                                        )}
+                                    >
+                                        {day}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {mode === 'datetime' && (
+                            <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+                                <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                                    Waktu
+                                </label>
+                                <Input
+                                    type="time"
+                                    value={selectedTime}
+                                    onChange={changeTime}
+                                    disabled={!selectedDate}
+                                    className="h-9"
+                                />
+                            </div>
+                        )}
+
+                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                            <div className="flex items-center gap-3">
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        emitChange('');
-                                        setOpen(false);
+                                        const today = new Date();
+                                        const todayValue = toDateValue(today);
+                                        const nextValue =
+                                            mode === 'datetime'
+                                                ? `${todayValue}T${selectedTime || '00:00'}`
+                                                : todayValue;
+                                        setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
+                                        emitChange(nextValue);
+                                        if (mode !== 'datetime') close();
                                     }}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-danger-600 dark:text-slate-400"
+                                    className="text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                 >
-                                    <IconX size={12} aria-hidden="true" />
-                                    Kosongkan
+                                    Hari ini
                                 </button>
-                            )}
+                                {selectedDate && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            emitChange('');
+                                            close();
+                                        }}
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-danger-600 dark:text-slate-400"
+                                    >
+                                        <IconX size={12} aria-hidden="true" />
+                                        Kosongkan
+                                    </button>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => close()}
+                                className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                            >
+                                Tutup
+                            </button>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setOpen(false)}
-                            className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        >
-                            Tutup
-                        </button>
-                    </div>
-                </div>
-            )}
-        </div>
+                    </>
+                )}
+            </PopoverPanel>
+        </Popover>
     );
 }

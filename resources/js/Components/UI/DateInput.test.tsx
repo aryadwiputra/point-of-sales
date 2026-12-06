@@ -17,6 +17,21 @@ describe('date and radio controls', () => {
         );
     });
 
+    it('navigates days with arrow keys', () => {
+        render(<DateInput aria-label="Tanggal" value="2026-11-15" />);
+
+        fireEvent.click(screen.getByLabelText('Tanggal'));
+
+        const selected = screen.getByRole('button', { name: '15' });
+        expect(selected).toHaveAttribute('aria-selected', 'true');
+
+        fireEvent.keyDown(selected, { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: '16' }));
+
+        fireEvent.keyDown(screen.getByRole('button', { name: '16' }), { key: 'ArrowDown' });
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: '23' }));
+    });
+
     it('shows the date and time for a datetime value', () => {
         render(<DateTimeInput aria-label="Waktu" value="2026-11-29T14:30" />);
 
