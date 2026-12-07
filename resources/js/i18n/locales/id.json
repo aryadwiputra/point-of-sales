@@ -3022,6 +3022,7 @@
     },
     "lightMode": "Mode Terang",
     "darkMode": "Mode Gelap",
-    "status": "Status {{status}}"
+    "status": "Status {{status}}",
+    "errorState": "Error State"
   }
 }

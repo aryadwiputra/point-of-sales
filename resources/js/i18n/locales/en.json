@@ -3022,6 +3022,7 @@
     },
     "lightMode": "Light Mode",
     "darkMode": "Dark Mode",
-    "status": "Status {{status}}"
+    "status": "Status {{status}}",
+    "errorState": "Error State"
   }
 }
