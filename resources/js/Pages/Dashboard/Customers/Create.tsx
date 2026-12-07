@@ -99,44 +99,42 @@ export default function Create() {
     const submit = (e) => {
         e.preventDefault();
         post(route("customers.store"), {
-            onSuccess: () => toast.success("Pelanggan berhasil ditambahkan"),
-            onError: () => toast.error("Gagal menyimpan pelanggan"),
+            onSuccess: () => toast.success(t("customers.addedSuccess")),
+            onError: () => toast.error(t("customers.addFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Tambah Pelanggan" />
+            <Head title={t("customers.addCustomer")} />
 
             <div className="mb-6">
                 <Link
                     href={route("customers.index")}
                     className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke Pelanggan
-                </Link>
-                <PageHeader title="Tambah Pelanggan Baru" />
+                    <IconArrowLeft size={16} />{t("customers.back")}</Link>
+                <PageHeader title={t("customers.createTitle")} />
             </div>
 
             <form onSubmit={submit}>
                 <div className="max-w-3xl">
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="Nama Pelanggan" error={errors.name}>
+                            <Field label={t("customers.customerName")} error={errors.name}>
                                 <Input
                                     type="text"
-                                    placeholder="Masukkan nama lengkap"
+                                    placeholder={t("common.placeholders.fullName")}
                                     onChange={(e) =>
                                         setData("name", e.target.value)
                                     }
                                     value={data.name}
                                 />
                             </Field>
-                            <Field label="No. Handphone" error={errors.no_telp}>
+                            <Field label={t("customers.phoneLabel")} error={errors.no_telp}>
                                 <Input
                                     type="text"
-                                    placeholder="08xxxxxxxxxx"
+                                    placeholder={t("customers.phonePlaceholder")}
                                     onChange={(e) =>
                                         setData("no_telp", e.target.value)
                                     }
@@ -148,12 +146,8 @@ export default function Create() {
                         <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
                             <div className="flex items-center justify-between gap-4">
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                        Aktivasi Loyalty Member
-                                    </p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Member mendapat poin, voucher, dan harga khusus.
-                                    </p>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("customers.activateLoyalty")}</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("customers.loyaltyHint")}</p>
                                 </div>
                                 <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                                     <Checkbox
@@ -165,14 +159,12 @@ export default function Create() {
                                                 e.target.checked
                                             )
                                         }
-                                    />
-                                    Member
-                                </label>
+                                    />{t("common.labels.member")}</label>
                             </div>
 
                             {data.is_loyalty_member && (
                                 <Field
-                                    label="Tier Awal"
+                                    label={t("customers.initialTier")}
                                     error={errors.loyalty_tier}
                                     className="mt-4"
                                 >
@@ -205,12 +197,12 @@ export default function Create() {
                         )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="Provinsi (opsional)" error={errors.province_id}>
+                            <Field label={t("customers.provinceOptional")} error={errors.province_id}>
                                 <Select
                                     value={data.province_id}
                                     onChange={(e) => setData("province_id", e.target.value)}
                                 >
-                                    <option value="">Pilih Provinsi</option>
+                                    <option value="">{t("customers.selectProvince")}</option>
                                     {provinces.map((prov) => (
                                         <option key={prov.code} value={prov.code}>
                                             {prov.name}
@@ -218,13 +210,13 @@ export default function Create() {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Kota/Kabupaten (opsional)" error={errors.regency_id}>
+                            <Field label={t("customers.cityOptional")} error={errors.regency_id}>
                                 <Select
                                     value={data.regency_id}
                                     onChange={(e) => setData("regency_id", e.target.value)}
                                     disabled={!data.province_id}
                                 >
-                                    <option value="">Pilih Kota/Kabupaten</option>
+                                    <option value="">{t("customers.selectCity")}</option>
                                     {regencies.map((item) => (
                                         <option key={item.code} value={item.code}>
                                             {item.name}
@@ -235,13 +227,13 @@ export default function Create() {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="Kecamatan (opsional)" error={errors.district_id}>
+                            <Field label={t("customers.districtOptional")} error={errors.district_id}>
                                 <Select
                                     value={data.district_id}
                                     onChange={(e) => setData("district_id", e.target.value)}
                                     disabled={!data.regency_id}
                                 >
-                                    <option value="">Pilih Kecamatan</option>
+                                    <option value="">{t("customers.selectDistrict")}</option>
                                     {districts.map((item) => (
                                         <option key={item.code} value={item.code}>
                                             {item.name}
@@ -249,7 +241,7 @@ export default function Create() {
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Kelurahan (opsional)" error={errors.village_id}>
+                            <Field label={t("customers.villageOptional")} error={errors.village_id}>
                                 <Select
                                     value={data.village_id}
                                     onChange={(e) => {
@@ -258,7 +250,7 @@ export default function Create() {
                                     }}
                                     disabled={!data.district_id}
                                 >
-                                    <option value="">Pilih Kelurahan</option>
+                                    <option value="">{t("customers.selectVillage")}</option>
                                     {villages.map((item) => (
                                         <option
                                             key={item.code}
@@ -271,9 +263,9 @@ export default function Create() {
                             </Field>
                         </div>
 
-                        <Field label="Alamat Detail" error={errors.address}>
+                        <Field label={t("common.labels.addressDetail")} error={errors.address}>
                             <Textarea
-                                placeholder="Alamat lengkap pelanggan"
+                                placeholder={t("customers.addressPlaceholderFull")}
                                 onChange={(e) => setData("address", e.target.value)}
                                 value={data.address}
                                 rows={3}

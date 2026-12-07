@@ -18,7 +18,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
         name: campaign?.name ?? "",
         type: campaign?.type ?? "promo_broadcast",
         channel: campaign?.channel ?? "whatsapp_link",
-        message_template: campaign?.message_template ?? "Halo {{name}}, ada promo spesial untuk Anda.",
+        message_template: campaign?.message_template ?? t("campaigns.defaultMessage"),
         save_as_draft: true,
         audience_filters: {
             segment_ids: campaign?.audience_filters?.segment_ids ?? [],
@@ -55,12 +55,10 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                             className: "mb-3 px-0",
                         })}
                     >
-                        <IconArrowLeft size={18} />
-                        Kembali ke CRM campaigns
-                    </Link>
+                        <IconArrowLeft size={18} />{t("campaigns.back")}</Link>
                     <PageHeader
                         title={isEdit ? "Edit CRM Campaign" : "Buat CRM Campaign"}
-                        description="Bangun audience dari segment dan siapkan campaign WhatsApp/manual follow-up."
+                        description={t("campaigns.formDescription")}
                     />
                 </div>
 
@@ -71,38 +69,38 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                                 <IconBroadcast size={22} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Informasi Campaign</h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("campaigns.infoTitle")}</h2>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">Campaign disimpan sebagai draft dan dapat diproses menjadi audience nyata.</p>
                             </div>
                         </div>
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Nama Campaign" error={errors.name}>
+                            <Field label={t("campaigns.campaignName")} error={errors.name}>
                                 <Input
                                     type="text"
                                     value={data.name}
                                     onChange={(event) => setData("name", event.target.value)}
                                 />
                             </Field>
-                            <Field label="Tipe Campaign" error={errors.type}>
+                            <Field label={t("campaigns.campaignType")} error={errors.type}>
                                 <Select
                                     value={data.type}
                                     onChange={(event) => setData("type", event.target.value)}
                                 >
-                                    <option value="promo_broadcast">Promo Broadcast</option>
-                                    <option value="due_date_reminder">Due Date Reminder</option>
-                                    <option value="repeat_order_reminder">Repeat Order Reminder</option>
+                                    <option value="promo_broadcast">{t("campaigns.types.promoBroadcast")}</option>
+                                    <option value="due_date_reminder">{t("campaigns.types.dueDate")}</option>
+                                    <option value="repeat_order_reminder">{t("campaigns.types.repeatOrder")}</option>
                                 </Select>
                             </Field>
-                            <Field label="Channel" error={errors.channel}>
+                            <Field label={t("campaigns.channel")} error={errors.channel}>
                                 <Select
                                     value={data.channel}
                                     onChange={(event) => setData("channel", event.target.value)}
                                 >
-                                    <option value="internal">Internal</option>
-                                    <option value="whatsapp_link">WhatsApp Link</option>
+                                    <option value="internal">{t("campaigns.channelInternal")}</option>
+                                    <option value="whatsapp_link">{t("campaigns.channelWhatsAppLink")}</option>
                                 </Select>
                             </Field>
-                            <Field label="Simpan sebagai draft">
+                            <Field label={t("campaigns.saveDraft")}>
                                 <Checkbox
                                     checked={data.save_as_draft}
                                     onChange={(event) => setData("save_as_draft", event.target.checked)}
@@ -112,10 +110,10 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Audience Builder</h2>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("campaigns.audienceBuilder")}</h2>
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="md:col-span-2">
-                                <Label id="segment-label" className="mb-2 dark:text-slate-300">Segment Customer</Label>
+                                <Label id="segment-label" className="mb-2 dark:text-slate-300">{t("campaigns.segmentCustomer")}</Label>
                                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-labelledby="segment-label">
                                     {audienceOptions.segment_options.map((segment) => {
                                         const checked = data.audience_filters.segment_ids.includes(segment.value);
@@ -139,7 +137,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                             </div>
 
                             <Field
-                                label="Customer Type"
+                                label={t("campaigns.customerType")}
                                 error={errors["audience_filters.customer_type"]}
                             >
                                 <Select
@@ -152,7 +150,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                                 </Select>
                             </Field>
                             <Field
-                                label="Status Piutang"
+                                label={t("campaigns.receivableStatus")}
                                 error={errors["audience_filters.receivable_status"]}
                             >
                                 <Select
@@ -165,7 +163,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                                 </Select>
                             </Field>
                             <Field
-                                label="Voucher Filter"
+                                label={t("campaigns.voucherFilter")}
                                 error={errors["audience_filters.voucher_filter"]}
                             >
                                 <Select
@@ -181,7 +179,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <Field label="Template Pesan" error={errors.message_template}>
+                        <Field label={t("campaigns.messageTemplate")} error={errors.message_template}>
                             <Textarea
                                 rows={5}
                                 value={data.message_template}
@@ -201,7 +199,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                             <IconDeviceFloppy size={18} />
                             {processing
                                 ? t("common.buttons.saving")
-                                : "Simpan Campaign"}
+                                : t("campaigns.saveCampaign")}
                         </FormButton>
                     </div>
                 </form>

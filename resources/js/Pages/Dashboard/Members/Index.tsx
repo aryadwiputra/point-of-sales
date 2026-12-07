@@ -15,8 +15,10 @@ import {
     IconUsers,
 } from "@tabler/icons-react";
 import { formatCurrency, formatDate } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ members, filters, tierOptions, summary }) {
+    const { t } = useTranslation();
     const handleFilterChange = (key, value) => {
         router.get(
             route("members.index"),
@@ -27,39 +29,39 @@ export default function Index({ members, filters, tierOptions, summary }) {
 
     const summaryCards = [
         {
-            label: "Total Member",
+            label: t("members.totalMember"),
             value: summary?.total_members || 0,
-            helper: "Seluruh member yang pernah terdaftar",
+            helper: t("members.totalMemberHelper"),
         },
         {
-            label: "Member Aktif",
+            label: t("members.active"),
             value: summary?.active_members || 0,
-            helper: "Masih menerima benefit member",
+            helper: t("members.activeHelper"),
         },
         {
-            label: "Omzet Member",
+            label: t("members.omzet"),
             value: formatCurrency(summary?.member_revenue || 0),
-            helper: "Kontribusi transaksi dari member",
+            helper: t("members.omzetHelper"),
         },
         {
-            label: "Repeat Rate",
+            label: t("members.repeatRate"),
             value: `${summary?.repeat_rate || 0}%`,
             helper:
                 summary?.top_member?.name
-                    ? `Top member: ${summary.top_member.name}`
-                    : "Belum ada top member",
+                    ? t("members.topMember", { name: summary.top_member.name })
+                    : t("members.noTopMember"),
         },
     ];
 
     return (
         <>
-            <Head title="Member" />
+            <Head title={t("members.title")} />
 
             <div className="w-full">
                 <PageHeader
                     className="mb-6"
-                    title="Member"
-                    description="Kelola pendaftaran, status, dan performa member tanpa memisahkan data dari customer inti."
+                    title={t("members.title")}
+                    description={t("members.description")}
                     actions={
                         <Link
                             href={route("members.create")}
@@ -67,9 +69,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 className: "shadow-lg shadow-primary-500/30",
                             })}
                         >
-                            <IconCirclePlus size={18} />
-                            Daftarkan Member
-                        </Link>
+                            <IconCirclePlus size={18} />{t("members.register")}</Link>
                     }
                 />
 
@@ -81,13 +81,13 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 onChange={(event) =>
                                     handleFilterChange("search", event.target.value)
                                 }
-                                label="Cari member"
-                                placeholder="Cari nama member atau nomor anggota..."
+                                label={t("members.searchLabel")}
+                                placeholder={t("members.searchPlaceholder")}
                                 inputClassName="h-11"
                             />
                         </div>
 
-                        <Field label="Tier" className="w-full md:w-48">
+                        <Field label={t("members.tier")} className="w-full md:w-48">
                             <Select
                                 value={filters.tier || ""}
                                 onChange={(event) =>
@@ -95,7 +95,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 }
                                 className="h-11"
                             >
-                                <option value="">Semua Tier</option>
+                                <option value="">{t("members.allTiers")}</option>
                                 {tierOptions.map((tier) => (
                                     <option key={tier.value} value={tier.value}>
                                         {tier.label}
@@ -104,7 +104,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                             </Select>
                         </Field>
 
-                        <Field label="Status" className="w-full md:w-48">
+                        <Field label={t("common.labels.status")} className="w-full md:w-48">
                             <Select
                                 value={filters.status || "active"}
                                 onChange={(event) =>
@@ -112,9 +112,9 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 }
                                 className="h-11"
                             >
-                                <option value="active">Member Aktif</option>
-                                <option value="inactive">Member Nonaktif</option>
-                                <option value="all">Semua Status</option>
+                                <option value="active">{t("members.active")}</option>
+                                <option value="inactive">{t("members.inactive")}</option>
+                                <option value="all">{t("common.labels.allStatus")}</option>
                             </Select>
                         </Field>
                     </div>
@@ -139,19 +139,17 @@ export default function Index({ members, filters, tierOptions, summary }) {
                     ))}
                 </div>
 
-                <Table.Card title="Daftar Member">
+                <Table.Card title={t("members.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Member</Table.Th>
-                                <Table.Th>Tier</Table.Th>
-                                <Table.Th>Poin</Table.Th>
-                                <Table.Th>Total Belanja</Table.Th>
-                                <Table.Th>Transaksi</Table.Th>
-                                <Table.Th>Terakhir Belanja</Table.Th>
-                                <Table.Th className="w-28 text-center">
-                                    Aksi
-                                </Table.Th>
+                                <Table.Th>{t("common.labels.member")}</Table.Th>
+                                <Table.Th>{t("members.tier")}</Table.Th>
+                                <Table.Th>{t("common.labels.points")}</Table.Th>
+                                <Table.Th>{t("common.labels.totalSpending")}</Table.Th>
+                                <Table.Th>{t("common.labels.transactions")}</Table.Th>
+                                <Table.Th>{t("members.lastPurchase")}</Table.Th>
+                                <Table.Th className="w-28 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -166,7 +164,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                                 {member.name}
                                             </Link>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                {member.member_code || "Belum ada nomor anggota"}
+                                                {member.member_code || t("members.noMemberCode")}
                                             </p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                                 {member.no_telp || "-"}
@@ -178,8 +176,8 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                             </span>
                                             <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                                                 {member.is_loyalty_member
-                                                    ? "Aktif"
-                                                    : "Nonaktif"}
+                                                    ? t("common.labels.active")
+                                                    : t("common.labels.inactive")}
                                             </p>
                                         </Table.Td>
                                         <Table.Td>{member.loyalty_points || 0}</Table.Td>
@@ -209,7 +207,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                             ) : (
                                 <Table.Empty
                                     colSpan={7}
-                                    message="Belum ada member yang sesuai dengan filter."
+                                    message={t("members.emptyFiltered")}
                                 >
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconUsers size={28} className="text-slate-400" />
@@ -227,9 +225,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                                 <IconCrown size={20} />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                    Top Member by Spending
-                                </p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.topBySpending")}</p>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
                                     {summary.top_member.name} • {formatCurrency(summary.top_member.total_spent)}
                                 </p>
@@ -246,9 +242,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                             <IconFileSearch size={18} />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                Bantuan cepat
-                            </p>
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.quickHelp")}</p>
                             <p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
                                 Daftarkan member baru dari halaman ini atau langsung dari POS. Untuk upgrade pelanggan biasa menjadi member, gunakan tombol upgrade di detail pelanggan atau picker pelanggan di POS.
                             </p>

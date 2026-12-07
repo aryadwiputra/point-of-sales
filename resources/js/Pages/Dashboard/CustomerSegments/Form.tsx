@@ -59,12 +59,10 @@ export default function Form({ mode = "create", segment = null }) {
                             className: "mb-3 px-0",
                         })}
                     >
-                        <IconArrowLeft size={18} />
-                        Kembali ke segment customer
-                    </Link>
+                        <IconArrowLeft size={18} />{t("segments.back")}</Link>
                     <PageHeader
                         title={isEdit ? "Edit Segment Customer" : "Buat Segment Customer"}
-                        description="Kelompokkan customer secara manual atau otomatis berdasarkan perilaku bisnis."
+                        description={t("segments.formDescription")}
                     />
                 </div>
 
@@ -75,9 +73,7 @@ export default function Form({ mode = "create", segment = null }) {
                                 <IconUsersGroup size={22} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Informasi Segment
-                                </h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("segments.infoTitle")}</h2>
                                 <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Segment manual bisa diatur per customer, segment otomatis dihitung oleh sistem.
                                 </p>
@@ -85,20 +81,20 @@ export default function Form({ mode = "create", segment = null }) {
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Nama Segment" error={errors.name}>
+                            <Field label={t("segments.segmentName")} error={errors.name}>
                                 <Input
                                     type="text"
                                     value={data.name}
                                     onChange={(event) => setData("name", event.target.value)}
                                 />
                             </Field>
-                            <Field label="Tipe Segment">
+                            <Field label={t("segments.segmentType")}>
                                 <Select
                                     value={data.type}
                                     onChange={(event) => setData("type", event.target.value)}
                                 >
-                                    <option value="manual">Manual Tag</option>
-                                    <option value="auto">Auto Segment</option>
+                                    <option value="manual">{t("segments.manualTag")}</option>
+                                    <option value="auto">{t("segments.autoSegment")}</option>
                                 </Select>
                             </Field>
                             <Field label="Deskripsi" className="md:col-span-2">
@@ -108,7 +104,7 @@ export default function Form({ mode = "create", segment = null }) {
                                     onChange={(event) => setData("description", event.target.value)}
                                 />
                             </Field>
-                            <Field label="Segment aktif">
+                            <Field label={t("segments.activeToggle")}>
                                 <Checkbox
                                     checked={data.is_active}
                                     onChange={(event) => setData("is_active", event.target.checked)}
@@ -119,23 +115,21 @@ export default function Form({ mode = "create", segment = null }) {
 
                     {data.type === "auto" && (
                         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Rule Auto Segment
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("segments.ruleTitle")}</h2>
                             <div className="grid gap-4 md:grid-cols-2">
-                                <Field label="Rule Type">
+                                <Field label={t("segments.ruleType")}>
                                     <Select
                                         value={data.auto_rule_type}
                                         onChange={(event) => setData("auto_rule_type", event.target.value)}
                                     >
-                                        <option value="spending">Spending</option>
-                                        <option value="purchase_frequency">Purchase Frequency</option>
-                                        <option value="receivable_behavior">Receivable Behavior</option>
+                                        <option value="spending">{t("segments.rule.spending")}</option>
+                                        <option value="purchase_frequency">{t("segments.rule.frequency")}</option>
+                                        <option value="receivable_behavior">{t("segments.rule.receivable")}</option>
                                     </Select>
                                 </Field>
 
                                 {data.auto_rule_type === "spending" && (
-                                    <Field label="Minimum Total Belanja">
+                                    <Field label={t("segments.minSpending")}>
                                         <Input
                                             type="number"
                                             min="0"
@@ -147,7 +141,7 @@ export default function Form({ mode = "create", segment = null }) {
 
                                 {data.auto_rule_type === "purchase_frequency" && (
                                     <>
-                                        <Field label="Minimum Jumlah Transaksi">
+                                        <Field label={t("segments.minTransactions")}>
                                             <Input
                                                 type="number"
                                                 min="0"
@@ -155,7 +149,7 @@ export default function Form({ mode = "create", segment = null }) {
                                                 onChange={(event) => setRuleConfig("min_transaction_count", event.target.value)}
                                             />
                                         </Field>
-                                        <Field label="Recent Days / Inactivity Days">
+                                        <Field label={t("segments.days")}>
                                             <Input
                                                 type="number"
                                                 min="1"
@@ -179,13 +173,13 @@ export default function Form({ mode = "create", segment = null }) {
 
                                 {data.auto_rule_type === "receivable_behavior" && (
                                     <div className="md:col-span-2 space-y-3">
-                                        <Field label="Harus punya piutang outstanding">
+                                        <Field label={t("segments.hasReceivable")}>
                                             <Checkbox
                                                 checked={data.rule_config.require_outstanding_receivable}
                                                 onChange={(event) => setRuleConfig("require_outstanding_receivable", event.target.checked)}
                                             />
                                         </Field>
-                                        <Field label="Hanya piutang overdue">
+                                        <Field label={t("segments.overdueOnly")}>
                                             <Checkbox
                                                 checked={data.rule_config.overdue_only}
                                                 onChange={(event) => setRuleConfig("overdue_only", event.target.checked)}
@@ -208,7 +202,7 @@ export default function Form({ mode = "create", segment = null }) {
                             <IconDeviceFloppy size={18} />
                             {processing
                                 ? t("common.buttons.saving")
-                                : "Simpan Segment"}
+                                : t("customers.saveSegment")}
                         </FormButton>
                     </div>
                 </form>

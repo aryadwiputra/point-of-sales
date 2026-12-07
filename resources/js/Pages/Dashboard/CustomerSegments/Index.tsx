@@ -12,8 +12,10 @@ import Select from "@/Components/UI/Select";
 import { IconCirclePlus, IconPencil, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ segments, filters }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [confirming, setConfirming] = useState(null);
     const handleFilterChange = (key, value) => {
@@ -22,19 +24,19 @@ export default function Index({ segments, filters }) {
 
     const handleDelete = () => {
         router.delete(route("customer-segments.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="Customer Segments" />
+            <Head title={t("segments.pageTitle")} />
 
             <div className="w-full">
                 <PageHeader
                     className="mb-6"
-                    title="Customer Segments"
-                    description="Kelola tag manual dan auto segment untuk CRM dan automation."
+                    title={t("segments.pageTitle")}
+                    description={t("segments.description")}
                     actions={
                         can("customer-segments-create") && (
                             <Link
@@ -43,9 +45,7 @@ export default function Index({ segments, filters }) {
                                     className: "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} />
-                                Buat Segment
-                            </Link>
+                                <IconCirclePlus size={18} />{t("segments.createSegment")}</Link>
                         )
                     }
                 />
@@ -56,34 +56,34 @@ export default function Index({ segments, filters }) {
                             <SearchInput
                                 value={filters.search || ""}
                                 onChange={(event) => handleFilterChange("search", event.target.value)}
-                                label="Cari segment"
-                                placeholder="Cari nama segment..."
+                                label={t("segments.searchLabel")}
+                                placeholder={t("segments.searchPlaceholder")}
                                 inputClassName="h-11"
                             />
                         </div>
-                        <Field label="Tipe" className="w-full md:w-48">
+                        <Field label={t("common.labels.type")} className="w-full md:w-48">
                             <Select
                                 value={filters.type || ""}
                                 onChange={(event) => handleFilterChange("type", event.target.value)}
                                 className="h-11"
                             >
-                                <option value="">Semua Tipe</option>
-                                <option value="manual">Manual</option>
-                                <option value="auto">Auto</option>
+                                <option value="">{t("common.labels.allTypes")}</option>
+                                <option value="manual">{t("segments.typeManual")}</option>
+                                <option value="auto">{t("segments.typeAutoShort")}</option>
                             </Select>
                         </Field>
                     </div>
                 </div>
 
-                <Table.Card title="Daftar Segment">
+                <Table.Card title={t("segments.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
                                 <Table.Th>Segment</Table.Th>
-                                <Table.Th>Tipe</Table.Th>
-                                <Table.Th>Anggota</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th className="w-36 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("common.labels.type")}</Table.Th>
+                                <Table.Th>{t("segments.members")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
+                                <Table.Th className="w-36 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -109,7 +109,7 @@ export default function Index({ segments, filters }) {
                                         <Table.Td>{segment.memberships_count}</Table.Td>
                                         <Table.Td>
                                             <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${segment.is_active ? "bg-success-100 text-success-700 dark:bg-success-950/30 dark:text-success-400" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"}`}>
-                                                {segment.is_active ? "Aktif" : "Nonaktif"}
+                                                {segment.is_active ? t("common.labels.active") : t("common.labels.inactive")}
                                             </span>
                                         </Table.Td>
                                         <Table.Td className="text-center">
@@ -137,7 +137,7 @@ export default function Index({ segments, filters }) {
                                     </Table.Tr>
                                 ))
                             ) : (
-                                <Table.Empty colSpan={5} message="Belum ada segment customer.">
+                                <Table.Empty colSpan={5} message={t("segments.empty")}>
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconUsersGroup size={28} className="text-slate-400" />
                                     </div>
@@ -154,7 +154,7 @@ export default function Index({ segments, filters }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Segment Customer"
+                title={t("segments.deleteTitle")}
                 description={`Hapus segment "${confirming?.name}"?`}
             />
         </>

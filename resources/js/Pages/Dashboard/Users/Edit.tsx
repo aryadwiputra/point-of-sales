@@ -55,43 +55,39 @@ export default function Edit() {
     const submit = (e) => {
         e.preventDefault();
         post(route("users.update", user.id), {
-            onSuccess: () => toast.success("Pengguna berhasil diperbarui"),
-            onError: () => toast.error("Gagal memperbarui pengguna"),
+            onSuccess: () => toast.success(t("users.updated")),
+            onError: () => toast.error(t("users.updateFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Edit Pengguna" />
+            <Head title={t("users.editUser")} />
 
             <PageHeader
                 className="mb-6"
-                title="Edit Pengguna"
+                title={t("users.editUser")}
                 description={`${user.name} • ${user.email}`}
                 actions={
                     <Link
                         href={route("users.index")}
                         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                     >
-                        <IconArrowLeft size={16} />
-                        Kembali ke Pengguna
-                    </Link>
+                        <IconArrowLeft size={16} />{t("users.back")}</Link>
                 }
             />
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                            Informasi Akun
-                        </h3>
+                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">{t("users.accountInfo")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2 flex items-center gap-3">
                                 <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-600 font-semibold shrink-0">
                                     {avatarPreview ? (
                                         <img
                                             src={avatarPreview}
-                                            alt="Preview"
+                                            alt={t("common.labels.preview")}
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
@@ -105,7 +101,7 @@ export default function Edit() {
                                     )}
                                 </div>
                                 <div className="flex-1">
-                                    <Field label="Avatar" error={errors.avatar}>
+                                    <Field label={t("common.labels.avatar")} error={errors.avatar}>
                                         <Input
                                             type="file"
                                             accept="image/*"
@@ -122,17 +118,17 @@ export default function Edit() {
                                     </Field>
                                 </div>
                             </div>
-                            <Field label="Nama Lengkap" error={errors.name}>
+                            <Field label={t("users.fullName")} error={errors.name}>
                                 <Input
                                     type="text"
-                                    placeholder="Nama pengguna"
+                                    placeholder={t("users.namePlaceholder")}
                                     value={data.name}
                                     onChange={(e) =>
                                         setData("name", e.target.value)
                                     }
                                 />
                             </Field>
-                            <Field label="Email" error={errors.email}>
+                            <Field label={t("common.labels.email")} error={errors.email}>
                                 <Input
                                     type="email"
                                     value={data.email}
@@ -144,12 +140,12 @@ export default function Edit() {
                                 />
                             </Field>
                             <Field
-                                label="Kata Sandi Baru"
+                                label={t("users.newPasswordKata")}
                                 error={errors.password}
                             >
                                 <Input
                                     type="password"
-                                    placeholder="Kosongkan jika tidak diubah"
+                                    placeholder={t("users.passwordKeepHint")}
                                     value={data.password}
                                     onChange={(e) =>
                                         setData("password", e.target.value)
@@ -157,12 +153,12 @@ export default function Edit() {
                                 />
                             </Field>
                             <Field
-                                label="Konfirmasi Kata Sandi"
+                                label={t("users.confirmPasswordLabel")}
                                 error={errors.password_confirmation}
                             >
                                 <Input
                                     type="password"
-                                    placeholder="Ulangi kata sandi baru"
+                                    placeholder={t("users.confirmNewPlaceholder")}
                                     value={data.password_confirmation}
                                     onChange={(e) =>
                                         setData(
@@ -176,7 +172,7 @@ export default function Edit() {
                     </div>
 
                     <Fieldset
-                        legend="Outlet yang Diizinkan"
+                        legend={t("users.allowedOutlets")}
                         className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
                     >
                         <div className="space-y-3">
@@ -209,7 +205,7 @@ export default function Edit() {
                                 </Label>
                             ))}
                         </div>
-                        <Field label="Outlet Default" className="mt-4">
+                        <Field label={t("users.defaultOutlet")} className="mt-4">
                             <Select
                                 id="default_outlet_id"
                                 value={data.default_outlet_id ?? ""}
@@ -222,9 +218,7 @@ export default function Edit() {
                                     )
                                 }
                             >
-                                <option value="">
-                                    Outlet default (opsional)
-                                </option>
+                                <option value="">{t("users.defaultOutletOptional")}</option>
                                 {outlets.map((outlet) => (
                                     <option key={outlet.id} value={outlet.id}>
                                         {outlet.name}
@@ -237,9 +231,7 @@ export default function Edit() {
                     <Fieldset
                         legend={
                             <span className="flex items-center gap-2">
-                                <IconShield size={16} aria-hidden="true" />
-                                Akses Group
-                            </span>
+                                <IconShield size={16} aria-hidden="true" />{t("users.accessGroup")}</span>
                         }
                         error={errors.selectedRoles}
                         className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6"

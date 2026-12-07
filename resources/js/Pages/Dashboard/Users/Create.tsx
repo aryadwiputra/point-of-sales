@@ -50,42 +50,38 @@ export default function Create() {
     const submit = (e) => {
         e.preventDefault();
         post(route("users.store"), {
-            onSuccess: () => toast.success("Pengguna berhasil ditambahkan"),
-            onError: () => toast.error("Gagal menyimpan pengguna"),
+            onSuccess: () => toast.success(t("users.created")),
+            onError: () => toast.error(t("users.createFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Tambah Pengguna" />
+            <Head title={t("users.addUser")} />
 
             <PageHeader
                 className="mb-6"
-                title="Tambah Pengguna Baru"
+                title={t("users.createTitle")}
                 actions={
                     <Link
                         href={route("users.index")}
                         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                     >
-                        <IconArrowLeft size={16} />
-                        Kembali ke Pengguna
-                    </Link>
+                        <IconArrowLeft size={16} />{t("users.back")}</Link>
                 }
             />
 
             <form onSubmit={submit}>
                 <div className="max-w-2xl space-y-6">
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                            Informasi Akun
-                        </h3>
+                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">{t("users.accountInfo")}</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2 flex items-center gap-3">
                                 <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex items-center justify-center text-slate-600 font-semibold shrink-0">
                                     {avatarPreview ? (
                                         <img
                                             src={avatarPreview}
-                                            alt="Preview"
+                                            alt={t("common.labels.preview")}
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
@@ -99,7 +95,7 @@ export default function Create() {
                                     )}
                                 </div>
                                 <div className="flex-1">
-                                    <Field label="Avatar" error={errors.avatar}>
+                                    <Field label={t("common.labels.avatar")} error={errors.avatar}>
                                         <Input
                                             type="file"
                                             accept="image/*"
@@ -116,30 +112,30 @@ export default function Create() {
                                     </Field>
                                 </div>
                             </div>
-                            <Field label="Nama Lengkap" error={errors.name}>
+                            <Field label={t("users.fullName")} error={errors.name}>
                                 <Input
                                     type="text"
-                                    placeholder="Masukkan nama"
+                                    placeholder={t("common.placeholders.name")}
                                     value={data.name}
                                     onChange={(e) =>
                                         setData("name", e.target.value)
                                     }
                                 />
                             </Field>
-                            <Field label="Email" error={errors.email}>
+                            <Field label={t("common.labels.email")} error={errors.email}>
                                 <Input
                                     type="email"
-                                    placeholder="email@example.com"
+                                    placeholder={t("users.emailPlaceholder")}
                                     value={data.email}
                                     onChange={(e) =>
                                         setData("email", e.target.value)
                                     }
                                 />
                             </Field>
-                            <Field label="Kata Sandi" error={errors.password}>
+                            <Field label={t("users.password")} error={errors.password}>
                                 <Input
                                     type="password"
-                                    placeholder="Minimal 8 karakter"
+                                    placeholder={t("auth.register.passwordHint")}
                                     value={data.password}
                                     onChange={(e) =>
                                         setData("password", e.target.value)
@@ -147,12 +143,12 @@ export default function Create() {
                                 />
                             </Field>
                             <Field
-                                label="Konfirmasi Kata Sandi"
+                                label={t("users.confirmPasswordLabel")}
                                 error={errors.password_confirmation}
                             >
                                 <Input
                                     type="password"
-                                    placeholder="Ulangi kata sandi"
+                                    placeholder={t("users.confirmPlaceholder")}
                                     value={data.password_confirmation}
                                     onChange={(e) =>
                                         setData(
@@ -166,7 +162,7 @@ export default function Create() {
                     </div>
 
                     <Fieldset
-                        legend="Outlet yang Diizinkan"
+                        legend={t("users.allowedOutlets")}
                         className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
                     >
                         <div className="space-y-3">
@@ -199,7 +195,7 @@ export default function Create() {
                                 </Label>
                             ))}
                         </div>
-                        <Field label="Outlet Default" className="mt-4">
+                        <Field label={t("users.defaultOutlet")} className="mt-4">
                             <Select
                                 id="default_outlet_id"
                                 value={data.default_outlet_id ?? ""}
@@ -212,9 +208,7 @@ export default function Create() {
                                     )
                                 }
                             >
-                                <option value="">
-                                    Outlet default (opsional)
-                                </option>
+                                <option value="">{t("users.defaultOutletOptional")}</option>
                                 {outlets.map((outlet) => (
                                     <option key={outlet.id} value={outlet.id}>
                                         {outlet.name}
@@ -227,9 +221,7 @@ export default function Create() {
                     <Fieldset
                         legend={
                             <span className="flex items-center gap-2">
-                                <IconShield size={16} aria-hidden="true" />
-                                Akses Group
-                            </span>
+                                <IconShield size={16} aria-hidden="true" />{t("users.accessGroup")}</span>
                         }
                         error={errors.selectedRoles}
                         className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6"

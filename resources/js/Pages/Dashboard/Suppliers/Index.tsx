@@ -75,17 +75,15 @@ export default function SuppliersIndex({ suppliers = [] }) {
 
     return (
         <>
-            <Head title="Supplier" />
+            <Head title={t("suppliers.title")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="Supplier"
-                    description="Data pemasok untuk pencatatan hutang."
+                    title={t("suppliers.title")}
+                    description={t("suppliers.description")}
                     actions={
                         canManageSuppliers && (
                             <Button onClick={cancel}>
-                                <IconPlus size={16} />
-                                Tambah Supplier
-                            </Button>
+                                <IconPlus size={16} />{t("suppliers.add")}</Button>
                         )
                     }
                 />
@@ -95,7 +93,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                         onSubmit={submit}
                         className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
                     >
-                        <Field label="Nama" className="md:col-span-1">
+                        <Field label={t("common.labels.name")} className="md:col-span-1">
                             <Input
                                 value={data.name}
                                 onChange={(e) =>
@@ -104,7 +102,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                                 required
                             />
                         </Field>
-                        <Field label="Telepon">
+                        <Field label={t("customers.phone")}>
                             <Input
                                 value={data.phone}
                                 onChange={(e) =>
@@ -112,7 +110,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                                 }
                             />
                         </Field>
-                        <Field label="Email">
+                        <Field label={t("common.labels.email")}>
                             <Input
                                 type="email"
                                 value={data.email}
@@ -121,7 +119,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                                 }
                             />
                         </Field>
-                        <Field label="Alamat" className="md:col-span-1">
+                        <Field label={t("customers.address")} className="md:col-span-1">
                             <Textarea
                                 rows={1}
                                 value={data.address}
@@ -190,8 +188,8 @@ export default function SuppliersIndex({ suppliers = [] }) {
                         ))
                     ) : (
                         <EmptyState
-                            title="Belum ada supplier."
-                            description="Belum ada supplier."
+                            title={t("suppliers.empty")}
+                            description={t("suppliers.empty")}
                         />
                     )}
                 </div>
@@ -200,7 +198,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={remove}
-                    title="Hapus Supplier"
+                    title={t("suppliers.deleteTitle")}
                     description={`Hapus supplier "${confirming?.name}"?`}
                 />
             </div>

@@ -156,14 +156,14 @@ export default function Form({ mode = "create", member = null }) {
                 onSuccess: () =>
                     toast.success(
                         isEdit
-                            ? "Data member berhasil diperbarui"
-                            : "Member baru berhasil didaftarkan"
+                            ? t("members.updatedMsg")
+                            : t("members.registeredMsg")
                     ),
                 onError: () =>
                     toast.error(
                         isEdit
-                            ? "Gagal memperbarui data member"
-                            : "Gagal mendaftarkan member"
+                            ? t("members.updateFailedMsg")
+                            : t("members.registerFailedMsg")
                     ),
             }
         );
@@ -179,15 +179,13 @@ export default function Form({ mode = "create", member = null }) {
                         href={route("members.index")}
                         className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                     >
-                        <IconArrowLeft size={16} />
-                        Kembali ke Member
-                    </Link>
+                        <IconArrowLeft size={16} />{t("members.back")}</Link>
                     <PageHeader
                         title={isEdit ? "Edit Member" : "Daftarkan Member Baru"}
                         description={
                             isEdit
-                                ? "Kelola status, tier, dan data dasar member tanpa memutus histori transaksi maupun reward."
-                                : "Daftarkan pelanggan sebagai member agar langsung mendapatkan poin, benefit harga member, dan voucher personal."
+                                ? t("members.editHint")
+                                : t("members.registerHint")
                         }
                     />
                 </div>
@@ -199,9 +197,7 @@ export default function Form({ mode = "create", member = null }) {
                                 <IconInfoCircle size={18} />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                    Cara kerja member
-                                </p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.howItWorks")}</p>
                                 <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-300">
                                     Member otomatis memakai pricing khusus member, earn/redeem poin dari loyalty settings, dan bisa menerima voucher personal di CRM.
                                 </p>
@@ -215,20 +211,16 @@ export default function Form({ mode = "create", member = null }) {
                                 <IconCrown size={22} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Profil Member
-                                </h2>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Lengkapi identitas dasar member untuk pencarian dan histori CRM.
-                                </p>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("members.profile")}</h2>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">{t("members.profileDescription")}</p>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Field label="Nama Member" error={errors.name}>
+                            <Field label={t("members.memberName")} error={errors.name}>
                                 <Input
                                     type="text"
-                                    placeholder="Masukkan nama lengkap"
+                                    placeholder={t("common.placeholders.fullName")}
                                     onChange={(event) =>
                                         setData("name", event.target.value)
                                     }
@@ -236,12 +228,12 @@ export default function Form({ mode = "create", member = null }) {
                                 />
                             </Field>
                             <Field
-                                label="No. Handphone"
+                                label={t("customers.phoneLabel")}
                                 error={errors.no_telp}
                             >
                                 <Input
                                     type="text"
-                                    placeholder="08xxxxxxxxxx"
+                                    placeholder={t("customers.phonePlaceholder")}
                                     onChange={(event) =>
                                         setData("no_telp", event.target.value)
                                     }
@@ -253,9 +245,7 @@ export default function Form({ mode = "create", member = null }) {
                         <div className="mt-4 rounded-xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
                             <div className="flex items-center justify-between gap-4">
                                 <div>
-                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                        Status Member
-                                    </p>
+                                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.statusLabel")}</p>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
                                         Nonaktifkan member jika benefit member perlu dihentikan tanpa menghapus histori.
                                     </p>
@@ -269,14 +259,12 @@ export default function Form({ mode = "create", member = null }) {
                                                 event.target.checked
                                             )
                                         }
-                                    />
-                                    Aktif
-                                </label>
+                                    />{t("common.labels.active")}</label>
                             </div>
 
                             <div className="mt-4">
                                 <Field
-                                    label="Tier Member"
+                                    label={t("customers.loyaltyTier")}
                                     error={errors.loyalty_tier}
                                 >
                                     <Select
@@ -303,19 +291,17 @@ export default function Form({ mode = "create", member = null }) {
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                            Wilayah & Alamat
-                        </h2>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.region")}</h2>
 
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Field label="Provinsi" error={errors.province_id}>
+                            <Field label={t("customers.province")} error={errors.province_id}>
                                 <Select
                                     value={data.province_id}
                                     onChange={(event) =>
                                         setData("province_id", event.target.value)
                                     }
                                 >
-                                    <option value="">Pilih Provinsi</option>
+                                    <option value="">{t("customers.selectProvince")}</option>
                                     {provinces.map((province) => (
                                         <option
                                             key={province.code}
@@ -327,7 +313,7 @@ export default function Form({ mode = "create", member = null }) {
                                 </Select>
                             </Field>
 
-                            <Field label="Kota/Kabupaten" error={errors.regency_id}>
+                            <Field label={t("customers.city")} error={errors.regency_id}>
                                 <Select
                                     value={data.regency_id}
                                     onChange={(event) =>
@@ -335,7 +321,7 @@ export default function Form({ mode = "create", member = null }) {
                                     }
                                     disabled={!data.province_id}
                                 >
-                                    <option value="">Pilih Kota/Kabupaten</option>
+                                    <option value="">{t("customers.selectCity")}</option>
                                     {regencyList.map((regency) => (
                                         <option key={regency.code} value={regency.code}>
                                             {regency.name}
@@ -346,7 +332,7 @@ export default function Form({ mode = "create", member = null }) {
                         </div>
 
                         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Field label="Kecamatan" error={errors.district_id}>
+                            <Field label={t("customers.district")} error={errors.district_id}>
                                 <Select
                                     value={data.district_id}
                                     onChange={(event) =>
@@ -354,7 +340,7 @@ export default function Form({ mode = "create", member = null }) {
                                     }
                                     disabled={!data.regency_id}
                                 >
-                                    <option value="">Pilih Kecamatan</option>
+                                    <option value="">{t("customers.selectDistrict")}</option>
                                     {districtList.map((district) => (
                                         <option key={district.code} value={district.code}>
                                             {district.name}
@@ -363,7 +349,7 @@ export default function Form({ mode = "create", member = null }) {
                                 </Select>
                             </Field>
 
-                            <Field label="Kelurahan" error={errors.village_id}>
+                            <Field label={t("customers.village")} error={errors.village_id}>
                                 <Select
                                     value={data.village_id}
                                     onChange={(event) =>
@@ -371,7 +357,7 @@ export default function Form({ mode = "create", member = null }) {
                                     }
                                     disabled={!data.district_id}
                                 >
-                                    <option value="">Pilih Kelurahan</option>
+                                    <option value="">{t("customers.selectVillage")}</option>
                                     {villageList.map((village) => (
                                         <option key={village.code} value={village.code}>
                                             {village.name}
@@ -382,9 +368,9 @@ export default function Form({ mode = "create", member = null }) {
                         </div>
 
                         <div className="mt-4">
-                            <Field label="Alamat Detail" error={errors.address}>
+                            <Field label={t("common.labels.addressDetail")} error={errors.address}>
                                 <Textarea
-                                    placeholder="Alamat lengkap member"
+                                    placeholder={t("members.addressPlaceholder")}
                                     onChange={(event) =>
                                         setData("address", event.target.value)
                                     }
@@ -415,7 +401,7 @@ export default function Form({ mode = "create", member = null }) {
                                 ? t("common.buttons.saving")
                                 : isEdit
                                 ? t("common.buttons.saveChanges")
-                                : "Daftarkan Member"}
+                                : t("members.register")}
                         </Button>
                     </div>
                 </form>

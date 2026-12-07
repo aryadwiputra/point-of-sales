@@ -13,8 +13,10 @@ import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 import Badge from "@/Components/UI/Badge";
 import { crmCampaignStatus } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ campaigns, filters }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [confirming, setConfirming] = useState(null);
     const handleFilterChange = (key, value) => {
@@ -23,18 +25,18 @@ export default function Index({ campaigns, filters }) {
 
     const handleDelete = () => {
         router.delete(route("crm-campaigns.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="CRM Campaigns" />
+            <Head title={t("campaigns.pageTitle")} />
             <div className="w-full">
                 <PageHeader
                     className="mb-6"
-                    title="CRM Campaigns"
-                    description="Kelola promo broadcast, reminder, dan share invoice berbasis audience CRM."
+                    title={t("campaigns.pageTitle")}
+                    description={t("campaigns.description")}
                     actions={
                         can("crm-campaigns-create") && (
                             <Link
@@ -43,53 +45,51 @@ export default function Index({ campaigns, filters }) {
                                     className: "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} />
-                                Buat Campaign
-                            </Link>
+                                <IconCirclePlus size={18} />{t("campaigns.createCampaign")}</Link>
                         )
                     }
                 />
 
                 <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                     <div className="flex flex-col gap-3 md:flex-row md:items-end">
-                        <Field label="Tipe" className="w-full md:w-48">
+                        <Field label={t("common.labels.type")} className="w-full md:w-48">
                             <Select
                                 value={filters.type || ""}
                                 onChange={(event) => handleFilterChange("type", event.target.value)}
                                 className="h-11"
                             >
-                                <option value="">Semua Tipe</option>
-                                <option value="promo_broadcast">Promo Broadcast</option>
-                                <option value="invoice_share">Invoice Share</option>
-                                <option value="due_date_reminder">Due Date Reminder</option>
-                                <option value="repeat_order_reminder">Repeat Order Reminder</option>
+                                <option value="">{t("common.labels.allTypes")}</option>
+                                <option value="promo_broadcast">{t("campaigns.types.promoBroadcast")}</option>
+                                <option value="invoice_share">{t("campaigns.types.invoiceShare")}</option>
+                                <option value="due_date_reminder">{t("campaigns.types.dueDate")}</option>
+                                <option value="repeat_order_reminder">{t("campaigns.types.repeatOrder")}</option>
                             </Select>
                         </Field>
-                        <Field label="Status" className="w-full md:w-48">
+                        <Field label={t("common.labels.status")} className="w-full md:w-48">
                             <Select
                                 value={filters.status || ""}
                                 onChange={(event) => handleFilterChange("status", event.target.value)}
                                 className="h-11"
                             >
-                                <option value="">Semua Status</option>
-                                <option value="draft">Draft</option>
-                                <option value="ready">Ready</option>
-                                <option value="processed">Processed</option>
-                                <option value="cancelled">Cancelled</option>
+                                <option value="">{t("common.labels.allStatus")}</option>
+                                <option value="draft">{t("campaigns.status.draft")}</option>
+                                <option value="ready">{t("campaigns.status.ready")}</option>
+                                <option value="processed">{t("campaigns.status.processed")}</option>
+                                <option value="cancelled">{t("campaigns.status.cancelled")}</option>
                             </Select>
                         </Field>
                     </div>
                 </div>
 
-                <Table.Card title="Daftar CRM Campaign">
+                <Table.Card title={t("campaigns.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Campaign</Table.Th>
-                                <Table.Th>Tipe</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th>Log</Table.Th>
-                                <Table.Th className="w-36 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("common.labels.campaign")}</Table.Th>
+                                <Table.Th>{t("common.labels.type")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
+                                <Table.Th>{t("campaigns.log")}</Table.Th>
+                                <Table.Th className="w-36 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -136,7 +136,7 @@ export default function Index({ campaigns, filters }) {
                                     </Table.Tr>
                                 ))
                             ) : (
-                                <Table.Empty colSpan={5} message="Belum ada campaign CRM.">
+                                <Table.Empty colSpan={5} message={t("campaigns.empty")}>
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconBroadcast size={28} className="text-slate-400" />
                                     </div>
@@ -153,7 +153,7 @@ export default function Index({ campaigns, filters }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus CRM Campaign"
+                title={t("campaigns.deleteTitle")}
                 description={`Hapus campaign "${confirming?.name}"?`}
             />
         </>

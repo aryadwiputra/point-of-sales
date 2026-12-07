@@ -79,7 +79,7 @@ function RoleCard({ role, onEdit, onDelete, canUpdate, canDelete }) {
                             className="flex-1 !h-auto !rounded-none py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50"
                         >
                             <IconPencilCog size={16} />
-                            <span>Edit</span>
+                            <span>{t("common.buttons.edit")}</span>
                         </Button>
                     )}
                     {canUpdate && canDelete && (
@@ -190,12 +190,12 @@ export default function Index() {
 
     return (
         <>
-            <Head title="Akses Group" />
+            <Head title={t("users.accessGroup")} />
 
             {/* Header */}
             <PageHeader
                 className="mb-6"
-                title="Akses Group"
+                title={t("users.accessGroup")}
                 description={`${roles.total || roles.data?.length || 0} group terdaftar`}
                 actions={
                     canCreateRoles && (
@@ -203,9 +203,7 @@ export default function Index() {
                             className="shadow-lg shadow-primary-500/30"
                             onClick={() => setData("isOpen", true)}
                         >
-                            <IconCirclePlus size={18} strokeWidth={1.5} />
-                            Tambah Group
-                        </Button>
+                            <IconCirclePlus size={18} strokeWidth={1.5} />{t("roles.addGroup")}</Button>
                     )
                 }
             />
@@ -215,8 +213,8 @@ export default function Index() {
                 <SearchInput
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    label="Cari akses group"
-                    placeholder="Cari akses group..."
+                    label={t("roles.searchLabel")}
+                    placeholder={t("roles.searchPlaceholder")}
                 />
             </form>
 
@@ -235,24 +233,24 @@ export default function Index() {
                 title={
                     <span className="flex items-center gap-2">
                         <IconUserShield size={20} strokeWidth={1.5} />
-                        {data.isUpdate ? "Ubah Akses Group" : "Tambah Akses Group"}
+                        {data.isUpdate ? t("roles.updateGroupTitle") : t("roles.addGroupTitle")}
                     </span>
                 }
                 size="2xl"
             >
                 <form onSubmit={data.isUpdate ? updateRole : saveRole}>
                     <div className="mb-4">
-                        <Field label="Nama group" error={errors.name} required>
+                        <Field label={t("roles.groupName")} error={errors.name} required>
                             <Input
                                 type="text"
-                                placeholder="Masukan nama group"
+                                placeholder={t("roles.groupNamePlaceholder")}
                                 value={data.name}
                                 onChange={(e) => setData("name", e.target.value)}
                             />
                         </Field>
                     </div>
                     <div className="mb-4">
-                        <Field label="Pilih hak akses" error={errors.selectedPermission}>
+                        <Field label={t("roles.selectPermissions")} error={errors.selectedPermission}>
                             <Select
                                 multiple
                                 value={data.selectedPermission.map((permission) => String(permission.id))}
@@ -284,8 +282,8 @@ export default function Index() {
                 open={Boolean(confirmingRole)}
                 onClose={() => setConfirmingRole(null)}
                 onConfirm={confirmDeleteRole}
-                title="Hapus Role"
-                description="Hapus role ini?"
+                title={t("roles.deleteRole")}
+                description={t("roles.deleteConfirm")}
             />
 
             {/* Content */}
@@ -311,16 +309,10 @@ export default function Index() {
                             strokeWidth={1.5}
                         />
                     </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Group
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Tambahkan group akses pertama.
-                    </p>
+                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">{t("roles.emptyTitle")}</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t("roles.emptyDescription")}</p>
                     <Button onClick={() => setData("isOpen", true)}>
-                        <IconCirclePlus size={18} />
-                        Tambah Group
-                    </Button>
+                        <IconCirclePlus size={18} />{t("roles.addGroup")}</Button>
                 </div>
             )}
 

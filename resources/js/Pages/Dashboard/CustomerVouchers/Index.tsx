@@ -22,6 +22,7 @@ import toast from "react-hot-toast";
 import Badge from "@/Components/UI/Badge";
 import { formatCurrency } from "@/Utils/format";
 import { voucherStatus } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function Index({
     vouchers,
@@ -30,6 +31,7 @@ export default function Index({
     vouchers: Paginated<CustomerVoucherEntity>;
     filters?: { search?: string; status?: string };
 }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [confirming, setConfirming] = useState(null);
     const hasData = vouchers.data.length > 0;
@@ -44,19 +46,19 @@ export default function Index({
 
     const handleDelete = () => {
         router.delete(route("customer-vouchers.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="Voucher Customer" />
+            <Head title={t("vouchers.customerVouchers")} />
 
             <div className="w-full">
                 <PageHeader
                     className="mb-6"
-                    title="Voucher Customer"
-                    description="Voucher personal untuk promosi retensi dan reward pelanggan."
+                    title={t("vouchers.customerVouchers")}
+                    description={t("vouchers.description")}
                     actions={
                         can("customer-vouchers-create") && (
                             <Link
@@ -65,9 +67,7 @@ export default function Index({
                                     className: "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} />
-                                Buat Voucher
-                            </Link>
+                                <IconCirclePlus size={18} />{t("vouchers.createVoucher")}</Link>
                         )
                     }
                 />
@@ -80,12 +80,12 @@ export default function Index({
                                 onChange={(event) =>
                                     handleFilterChange("search", event.target.value)
                                 }
-                                label="Cari voucher"
-                                placeholder="Cari kode, voucher, pelanggan..."
+                                label={t("vouchers.searchLabel")}
+                                placeholder={t("vouchers.searchPlaceholder")}
                                 inputClassName="h-11"
                             />
                         </div>
-                        <Field label="Status" className="w-full md:w-48">
+                        <Field label={t("common.labels.status")} className="w-full md:w-48">
                             <Select
                                 value={filters.status || ""}
                                 onChange={(event) =>
@@ -93,27 +93,27 @@ export default function Index({
                                 }
                                 className="h-11"
                             >
-                                <option value="">Semua Status</option>
-                                <option value="active">Aktif</option>
-                                <option value="scheduled">Terjadwal</option>
-                                <option value="expired">Expired</option>
-                                <option value="used">Sudah Dipakai</option>
-                                <option value="inactive">Nonaktif</option>
+                                <option value="">{t("common.labels.allStatus")}</option>
+                                <option value="active">{t("common.labels.active")}</option>
+                                <option value="scheduled">{t("vouchers.status.scheduled")}</option>
+                                <option value="expired">{t("vouchers.status.expired")}</option>
+                                <option value="used">{t("vouchers.usedStatus")}</option>
+                                <option value="inactive">{t("common.labels.inactive")}</option>
                             </Select>
                         </Field>
                     </div>
                 </div>
 
-                <Table.Card title="Daftar Voucher">
+                <Table.Card title={t("vouchers.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Kode</Table.Th>
-                                <Table.Th>Pelanggan</Table.Th>
-                                <Table.Th>Benefit</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th>Kedaluwarsa</Table.Th>
-                                <Table.Th className="w-28 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("common.labels.code")}</Table.Th>
+                                <Table.Th>{t("customers.title")}</Table.Th>
+                                <Table.Th>{t("vouchers.benefit")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
+                                <Table.Th>{t("common.labels.expiry")}</Table.Th>
+                                <Table.Th className="w-28 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -197,7 +197,7 @@ export default function Index({
                                     </Table.Tr>
                                 ))
                             ) : (
-                                <Table.Empty colSpan={6} message="Belum ada voucher customer.">
+                                <Table.Empty colSpan={6} message={t("vouchers.empty")}>
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconDatabaseOff
                                             size={28}
@@ -217,7 +217,7 @@ export default function Index({
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Voucher Customer"
+                title={t("vouchers.deleteTitle")}
                 description={`Hapus voucher "${confirming?.code}"?`}
             />
         </>

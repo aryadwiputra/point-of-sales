@@ -53,9 +53,7 @@ export default function Show({
                         href={route("customers.index")}
                         className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                     >
-                        <IconArrowLeft size={16} />
-                        Kembali ke Pelanggan
-                    </Link>
+                        <IconArrowLeft size={16} />{t("customers.back")}</Link>
 
                     <PageHeader
                         title={customer.name}
@@ -85,9 +83,7 @@ export default function Show({
                                                 "rounded-full px-3 font-semibold",
                                         })}
                                     >
-                                        <IconCrown size={14} />
-                                        Jadikan Member
-                                    </Link>
+                                        <IconCrown size={14} />{t("customers.makeMember")}</Link>
                                 ) : null}
                             </div>
                         }
@@ -111,30 +107,22 @@ export default function Show({
                 <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                     <div className="space-y-6">
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Ringkasan Pelanggan
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("customers.summary")}</h2>
                             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Total Transaksi
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("common.labels.totalTransactions")}</p>
                                     <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                                         {stats?.total_transactions || 0}
                                     </p>
                                 </div>
                                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Total Belanja
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("common.labels.totalSpending")}</p>
                                     <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
                                         {formatCurrency(stats?.total_spent || 0)}
                                     </p>
                                 </div>
                                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Member Sejak
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("customers.memberSince")}</p>
                                     <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
                                         {customer.loyalty_member_since
                                             ? new Date(
@@ -144,9 +132,7 @@ export default function Show({
                                     </p>
                                 </div>
                                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Kunjungan Terakhir
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("customers.lastVisit")}</p>
                                     <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
                                         {stats?.last_visit
                                             ? new Date(
@@ -161,9 +147,7 @@ export default function Show({
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconTags size={18} className="text-primary-500" />
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Segment Customer
-                                </h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("campaigns.segmentCustomer")}</h2>
                             </div>
                             {hasSegments ? (
                                 <div className="flex flex-wrap gap-2">
@@ -189,9 +173,7 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Customer belum memiliki segment.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("customers.noSegments")}</p>
                                 </div>
                             )}
                         </section>
@@ -199,9 +181,7 @@ export default function Show({
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconReceipt size={18} className="text-primary-500" />
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Transaksi Terakhir
-                                </h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("customers.recentTransactions")}</h2>
                             </div>
                             {hasRecentTransactions ? (
                                 <div className="space-y-3">
@@ -233,9 +213,7 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Belum ada transaksi pelanggan.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("customers.noTransactions")}</p>
                                 </div>
                             )}
                         </section>
@@ -243,9 +221,7 @@ export default function Show({
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconGift size={18} className="text-primary-500" />
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Histori Reward
-                                </h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.rewardHistory")}</h2>
                             </div>
                             {hasRewardHistory ? (
                                 <div className="space-y-3">
@@ -291,9 +267,7 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Belum ada histori reward.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.noRewardHistory")}</p>
                                 </div>
                             )}
                         </section>
@@ -301,32 +275,24 @@ export default function Show({
 
                     <div className="space-y-6">
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Informasi
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.information")}</h2>
                             <div className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Tier Loyalty
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("members.loyaltyTier")}</p>
                                     <p className="mt-1 font-semibold text-slate-900 dark:text-white">
                                         {customer.is_loyalty_member
                                             ? customer.loyalty_tier
-                                            : "Belum menjadi member"}
+                                            : t("customers.notMember")}
                                     </p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Saldo Poin
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("common.labels.pointsBalance")}</p>
                                     <p className="mt-1 font-semibold text-slate-900 dark:text-white">
                                         {customer.loyalty_points} poin
                                     </p>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                                    <p className="text-xs uppercase tracking-wide text-slate-500">
-                                        Total Nilai Transaksi
-                                    </p>
+                                    <p className="text-xs uppercase tracking-wide text-slate-500">{t("common.labels.totalTransactionValue")}</p>
                                     <p className="mt-1 font-semibold text-slate-900 dark:text-white">
                                         {formatCurrency(
                                             customer.total_spent ||
@@ -341,9 +307,7 @@ export default function Show({
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <div className="mb-4 flex items-center gap-2">
                                 <IconTags size={18} className="text-primary-500" />
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Tag Manual
-                                </h2>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("customers.manualTag")}</h2>
                             </div>
                             {manualSegmentOptions.length > 0 ? (
                                 <form onSubmit={submitSegments} className="space-y-4">
@@ -401,7 +365,7 @@ export default function Show({
                                     >
                                         {segmentForm.processing
                                             ? t("common.buttons.saving")
-                                            : "Simpan Segment"}
+                                            : t("customers.saveSegment")}
                                     </Button>
                                 </form>
                             ) : (
@@ -410,17 +374,13 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Belum ada segment manual yang tersedia.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("customers.noManualSegments")}</p>
                                 </div>
                             )}
                         </section>
 
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Produk Favorit
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.favoriteProducts")}</h2>
                             {hasFrequentProducts ? (
                                 <div className="flex flex-wrap gap-2">
                                     {frequentProducts.map((product) => (
@@ -438,17 +398,13 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Belum ada data produk favorit.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.noFavoriteProducts")}</p>
                                 </div>
                             )}
                         </section>
 
                         <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Voucher
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.voucher")}</h2>
                             {hasVouchers ? (
                                 <div className="space-y-3">
                                     {vouchers.map((voucher) => (
@@ -480,9 +436,7 @@ export default function Show({
                                         size={28}
                                         className="mx-auto mb-3 text-slate-400"
                                     />
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Belum ada voucher untuk pelanggan ini.
-                                    </p>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("customers.noVouchers")}</p>
                                 </div>
                             )}
                         </section>

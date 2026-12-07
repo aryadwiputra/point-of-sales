@@ -53,7 +53,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
         <>
             <Head
                 title={
-                    isEdit ? "Edit Voucher Customer" : "Buat Voucher Customer"
+                    isEdit ? t("vouchers.editTitle") : t("vouchers.createTitle")
                 }
             />
 
@@ -66,16 +66,14 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                             className: "mb-3 px-0",
                         })}
                     >
-                        <IconArrowLeft size={18} />
-                        Kembali ke voucher customer
-                    </Link>
+                        <IconArrowLeft size={18} />{t("vouchers.back")}</Link>
                     <PageHeader
                         title={
                             isEdit
-                                ? "Edit Voucher Customer"
-                                : "Buat Voucher Customer"
+                                ? t("vouchers.editTitle")
+                                : t("vouchers.createTitle")
                         }
-                        description="Distribusikan voucher promosi untuk pelanggan tertentu."
+                        description={t("vouchers.formDescription")}
                     />
                 </div>
 
@@ -86,18 +84,14 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 <IconCreditCard size={22} />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Informasi Voucher
-                                </h2>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Tentukan pelanggan, kode, dan identitas voucher personal.
-                                </p>
+                                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("vouchers.infoTitle")}</h2>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">{t("vouchers.infoDescription")}</p>
                             </div>
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <Field
-                                label="Pelanggan"
+                                label={t("customers.title")}
                                 error={errors.customer_id}
                                 className="md:col-span-2"
                             >
@@ -107,7 +101,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                         setData("customer_id", event.target.value)
                                     }
                                 >
-                                    <option value="">Pilih pelanggan</option>
+                                    <option value="">{t("common.placeholders.selectCustomer")}</option>
                                     {customers.map((customer) => (
                                         <option key={customer.id} value={customer.id}>
                                             {customer.name} | {customer.no_telp || "-"} |{" "}
@@ -119,7 +113,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 </Select>
                             </Field>
 
-                            <Field label="Kode Voucher" error={errors.code}>
+                            <Field label={t("vouchers.voucherCode")} error={errors.code}>
                                 <Input
                                     type="text"
                                     value={data.code}
@@ -129,42 +123,40 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                             event.target.value.toUpperCase()
                                         )
                                     }
-                                    placeholder="Kosongkan untuk generate otomatis"
+                                    placeholder={t("vouchers.codeHint")}
                                 />
                             </Field>
 
-                            <Field label="Nama Voucher" error={errors.name}>
+                            <Field label={t("vouchers.voucherName")} error={errors.name}>
                                 <Input
                                     type="text"
                                     value={data.name}
                                     onChange={(event) =>
                                         setData("name", event.target.value)
                                     }
-                                    placeholder="Contoh: Voucher Member Mei"
+                                    placeholder={t("vouchers.namePlaceholder")}
                                 />
                             </Field>
                         </div>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                            Benefit & Periode
-                        </h2>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("vouchers.benefitPeriod")}</h2>
 
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Tipe Diskon" error={errors.discount_type}>
+                            <Field label={t("vouchers.discountType")} error={errors.discount_type}>
                                 <Select
                                     value={data.discount_type}
                                     onChange={(event) =>
                                         setData("discount_type", event.target.value)
                                     }
                                 >
-                                    <option value="fixed_amount">Potongan Nominal</option>
-                                    <option value="percentage">Persentase (%)</option>
+                                    <option value="fixed_amount">{t("common.labels.fixedAmount")}</option>
+                                    <option value="percentage">{t("common.labels.percentage")}</option>
                                 </Select>
                             </Field>
 
-                            <Field label="Nilai Diskon" error={errors.discount_value}>
+                            <Field label={t("vouchers.discountValue")} error={errors.discount_value}>
                                 <Input
                                     type="number"
                                     min="0"
@@ -176,7 +168,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 />
                             </Field>
 
-                            <Field label="Minimum Belanja" error={errors.minimum_order}>
+                            <Field label={t("common.labels.minPurchase")} error={errors.minimum_order}>
                                 <Input
                                     type="number"
                                     min="0"
@@ -187,7 +179,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 />
                             </Field>
 
-                            <Field label="Voucher aktif">
+                            <Field label={t("vouchers.activeToggle")}>
                                 <Checkbox
                                     checked={data.is_active}
                                     onChange={(event) =>
@@ -196,7 +188,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 />
                             </Field>
 
-                            <Field label="Mulai Berlaku" error={errors.starts_at}>
+                            <Field label={t("common.labels.validFrom")} error={errors.starts_at}>
                                 <DateTimeInput
                                     
                                     value={data.starts_at}
@@ -206,7 +198,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                                 />
                             </Field>
 
-                            <Field label="Berakhir Pada" error={errors.expires_at}>
+                            <Field label={t("common.labels.validUntil")} error={errors.expires_at}>
                                 <DateTimeInput
                                     
                                     value={data.expires_at}
@@ -217,7 +209,7 @@ export default function Form({ mode = "create", voucher = null, customers = [] }
                             </Field>
 
                             <Field
-                                label="Catatan"
+                                label={t("common.labels.note")}
                                 error={errors.notes}
                                 className="md:col-span-2"
                             >

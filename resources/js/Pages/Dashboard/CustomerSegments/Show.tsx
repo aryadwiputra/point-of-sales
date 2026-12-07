@@ -10,8 +10,10 @@ import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconDatabaseOff, IconTrash, IconUsersGroup } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { formatDateTime } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function Show({ segment, customers = [] }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing } = useForm({
         customer_id: "",
     });
@@ -30,7 +32,7 @@ export default function Show({ segment, customers = [] }) {
                 confirming.customer.id,
             ])
         );
-        toast.success("Anggota segment berhasil dihapus!");
+        toast.success(t("segments.memberRemoved"));
         setConfirming(null);
     };
 
@@ -40,25 +42,23 @@ export default function Show({ segment, customers = [] }) {
 
             <div className="mb-6">
                 <Link href={route("customer-segments.index")} className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600">
-                    <IconArrowLeft size={16} />
-                    Kembali ke segment customer
-                </Link>
+                    <IconArrowLeft size={16} />{t("segments.back")}</Link>
 
                 <PageHeader
                     title={segment.name}
-                    description={segment.description || "Segment CRM customer"}
+                    description={segment.description || t("segments.crmFallback")}
                     actions={
                         <div className="grid gap-3 sm:grid-cols-3">
                             <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                                <p className="text-xs uppercase tracking-wide text-slate-500">Total</p>
+                                <p className="text-xs uppercase tracking-wide text-slate-500">{t("common.labels.total")}</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.total_members}</p>
                             </div>
                             <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                                <p className="text-xs uppercase tracking-wide text-slate-500">Manual</p>
+                                <p className="text-xs uppercase tracking-wide text-slate-500">{t("segments.typeManual")}</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.manual_members}</p>
                             </div>
                             <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-                                <p className="text-xs uppercase tracking-wide text-slate-500">Auto</p>
+                                <p className="text-xs uppercase tracking-wide text-slate-500">{t("segments.typeAutoShort")}</p>
                                 <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">{segment.stats.auto_members}</p>
                             </div>
                         </div>
@@ -73,14 +73,14 @@ export default function Show({ segment, customers = [] }) {
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
-                <Table.Card title="Anggota Segment">
+                <Table.Card title={t("segments.membersTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Customer</Table.Th>
-                                <Table.Th>Source</Table.Th>
-                                <Table.Th>Matched</Table.Th>
-                                <Table.Th align="center" className="w-28">Aksi</Table.Th>
+                                <Table.Th>{t("common.labels.customer")}</Table.Th>
+                                <Table.Th>{t("segments.source")}</Table.Th>
+                                <Table.Th>{t("segments.matched")}</Table.Th>
+                                <Table.Th align="center" className="w-28">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -117,7 +117,7 @@ export default function Show({ segment, customers = [] }) {
                                     </Table.Tr>
                                 ))
                             ) : (
-                                <Table.Empty colSpan={4} message="Belum ada anggota segment.">
+                                <Table.Empty colSpan={4} message={t("segments.noMembers")}>
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconDatabaseOff size={28} className="text-slate-400" />
                                     </div>
@@ -130,15 +130,15 @@ export default function Show({ segment, customers = [] }) {
                 <div className="space-y-6">
                     {isManual && (
                         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Tambah Anggota Manual</h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("segments.addMemberTitle")}</h2>
                             <form onSubmit={submit} className="space-y-4">
-                                <Field label="Customer">
+                                <Field label={t("common.labels.customer")}>
                                     <Select
                                         value={data.customer_id}
                                         onChange={(event) => setData("customer_id", event.target.value)}
                                         className="h-11"
                                     >
-                                        <option value="">Pilih customer</option>
+                                        <option value="">{t("common.placeholders.selectCustomer")}</option>
                                         {customers.map((customer) => (
                                             <option key={customer.id} value={customer.id}>
                                                 {customer.name} | {customer.no_telp || "-"} | {customer.is_loyalty_member ? customer.loyalty_tier : "non-member"}
@@ -146,9 +146,7 @@ export default function Show({ segment, customers = [] }) {
                                         ))}
                                     </Select>
                                 </Field>
-                                <Button type="submit" fullWidth disabled={processing}>
-                                    Tambahkan ke Segment
-                                </Button>
+                                <Button type="submit" fullWidth disabled={processing}>{t("segments.addToSegment")}</Button>
                             </form>
                         </div>
                     )}
@@ -156,19 +154,19 @@ export default function Show({ segment, customers = [] }) {
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center gap-2">
                             <IconUsersGroup size={18} className="text-primary-500" />
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Ringkasan Rule</h2>
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("segments.ruleSummary")}</h2>
                         </div>
                         <dl className="space-y-3 text-sm">
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Slug</dt>
+                                <dt className="text-slate-500">{t("segments.slug")}</dt>
                                 <dd className="font-medium text-slate-800 dark:text-slate-200">{segment.slug}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Rule Type</dt>
+                                <dt className="text-slate-500">{t("segments.ruleType")}</dt>
                                 <dd className="font-medium text-slate-800 dark:text-slate-200">{segment.auto_rule_type || "-"}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Status</dt>
+                                <dt className="text-slate-500">{t("common.labels.status")}</dt>
                                 <dd className="font-medium text-slate-800 dark:text-slate-200">{segment.is_active ? "Aktif" : "Nonaktif"}</dd>
                             </div>
                         </dl>
@@ -180,7 +178,7 @@ export default function Show({ segment, customers = [] }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Anggota Segment"
+                title={t("segments.deleteMemberTitle")}
                 description={`Hapus "${confirming?.customer?.name}" dari segment ini?`}
             />
         </>

@@ -107,7 +107,7 @@ function UserCard({
                             className="flex-1 flex items-center justify-center gap-1.5 py-3 text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50 text-sm font-medium transition-colors"
                         >
                             <IconPencilCog size={16} />
-                            <span>Edit</span>
+                            <span>{t("common.buttons.edit")}</span>
                         </Link>
                     )}
                     {canUpdate && canDelete && (
@@ -162,20 +162,20 @@ export default function Index() {
 
     const deleteData = async (id) => {
         Swal.fire({
-            title: "Hapus Pengguna?",
-            text: "Data yang dihapus tidak dapat dikembalikan!",
+            title: t("users.deleteConfirmTitle"),
+            text: t("users.deleteConfirmText"),
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#ef4444",
             cancelButtonColor: "#64748b",
-            confirmButtonText: "Ya, Hapus!",
+            confirmButtonText: t("users.deleteConfirmYes"),
             cancelButtonText: t("common.buttons.cancel"),
         }).then((result) => {
             if (result.isConfirmed) {
                 destroy(route("users.destroy", [id]));
                 Swal.fire({
-                    title: "Berhasil!",
-                    text: "Data berhasil dihapus!",
+                    title: t("users.deleteSuccessTitle"),
+                    text: t("users.deleteSuccessText"),
                     icon: "success",
                     showConfirmButton: false,
                     timer: 1500,
@@ -187,11 +187,11 @@ export default function Index() {
 
     return (
         <>
-            <Head title="Pengguna" />
+            <Head title={t("users.title")} />
 
             <PageHeader
                 className="mb-6"
-                title="Pengguna"
+                title={t("users.title")}
                 description={`${users.total || users.data?.length || 0} pengguna terdaftar`}
                 actions={
                     <>
@@ -214,9 +214,7 @@ export default function Index() {
                                         "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Pengguna
-                            </Link>
+                                <IconCirclePlus size={18} strokeWidth={1.5} />{t("users.addUser")}</Link>
                         )}
                     </>
                 }
@@ -228,20 +226,20 @@ export default function Index() {
                     <SearchInput
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        label="Cari pengguna"
-                        placeholder="Cari pengguna..."
+                        label={t("users.searchLabel")}
+                        placeholder={t("users.searchPlaceholder")}
                     />
                 </form>
                 <div className="flex items-center gap-2">
                     <IconButton
-                        label="Grid View"
+                        label={t("common.view.grid")}
                         variant={viewMode === "grid" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("grid")}
                     >
                         <IconLayoutGrid size={20} />
                     </IconButton>
                     <IconButton
-                        label="List View"
+                        label={t("common.view.list")}
                         variant={viewMode === "list" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("list")}
                     >
@@ -292,13 +290,13 @@ export default function Index() {
                                                     data.selectedUser.length ===
                                                     users.data.length
                                                 }
-                                                aria-label="Pilih semua pengguna"
+                                                aria-label={t("users.selectAllAria")}
                                             />
                                         )}
                                     </Table.Th>
-                                    <Table.Th className={"w-10"}>No</Table.Th>
-                                    <Table.Th>Pengguna</Table.Th>
-                                    <Table.Th>Group Akses</Table.Th>
+                                    <Table.Th className={"w-10"}>{t("common.labels.no")}</Table.Th>
+                                    <Table.Th>{t("users.title")}</Table.Th>
+                                    <Table.Th>{t("users.accessGroupTable")}</Table.Th>
                                     <Table.Th></Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
@@ -417,8 +415,8 @@ export default function Index() {
             ) : (
                 <EmptyState
                     icon={IconDatabaseOff}
-                    title="Belum Ada Pengguna"
-                    description="Tambahkan pengguna pertama Anda."
+                    title={t("users.emptyTitle")}
+                    description={t("users.emptyDescription")}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         canCreateUsers && (
@@ -426,9 +424,7 @@ export default function Index() {
                                 href={route("users.create")}
                                 className={buttonStyles()}
                             >
-                                <IconCirclePlus size={18} />
-                                Tambah Pengguna
-                            </Link>
+                                <IconCirclePlus size={18} />{t("users.addUser")}</Link>
                         )
                     }
                 />

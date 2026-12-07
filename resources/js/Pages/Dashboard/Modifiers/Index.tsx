@@ -82,10 +82,10 @@ export default function Index({ groups }) {
         const options = {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success(editingGroup ? "Grup modifier diperbarui." : "Grup modifier ditambahkan.");
+                toast.success(editingGroup ? t("modifiers.groupUpdated") : t("modifiers.groupCreated"));
                 setGroupModal(false);
             },
-            onError: () => toast.error("Gagal menyimpan grup modifier."),
+            onError: () => toast.error(t("modifiers.groupSaveFailed")),
         };
 
         if (editingGroup) {
@@ -122,10 +122,10 @@ export default function Index({ groups }) {
         const options = {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success(editingOption ? "Opsi modifier diperbarui." : "Opsi modifier ditambahkan.");
+                toast.success(editingOption ? t("modifiers.optionUpdated") : t("modifiers.optionCreated"));
                 setOptionModal(false);
             },
-            onError: () => toast.error("Gagal menyimpan opsi modifier."),
+            onError: () => toast.error(t("modifiers.optionSaveFailed")),
         };
 
         if (editingOption) {
@@ -149,8 +149,8 @@ export default function Index({ groups }) {
         if (confirming.type === "group") {
             router.delete(route("modifiers.groups.destroy", confirming.item.id), {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Grup modifier dihapus."),
-                onError: () => toast.error("Gagal menghapus grup modifier."),
+                onSuccess: () => toast.success(t("modifiers.groupDeleted")),
+                onError: () => toast.error(t("modifiers.groupDeleteFailed")),
                 onFinish: () => setConfirming(null),
             });
             return;
@@ -158,29 +158,27 @@ export default function Index({ groups }) {
 
         router.delete(route("modifiers.options.destroy", confirming.item.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Opsi modifier dihapus."),
-            onError: () => toast.error("Gagal menghapus opsi modifier."),
+            onSuccess: () => toast.success(t("modifiers.optionDeleted")),
+            onError: () => toast.error(t("modifiers.optionDeleteFailed")),
             onFinish: () => setConfirming(null),
         });
     };
 
     return (
         <>
-            <Head title="Modifier Menu" />
+            <Head title={t("modifiers.pageTitle")} />
 
             <div className="mb-6">
                 <PageHeader
-                    title="Modifier Menu"
-                    description="Grup opsi seperti ukuran, tingkat gula, dan topping untuk menu F&B."
+                    title={t("modifiers.pageTitle")}
+                    description={t("modifiers.description")}
                     actions={
                         canCreate && (
                             <Button
                                 className="shadow-lg shadow-primary-500/30"
                                 onClick={openCreateGroup}
                             >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Grup
-                            </Button>
+                                <IconCirclePlus size={18} strokeWidth={1.5} />{t("modifiers.addGroup")}</Button>
                         )
                     }
                 />
@@ -201,9 +199,7 @@ export default function Index({ groups }) {
                                             {group.name}
                                         </h2>
                                         {!group.is_active && (
-                                            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                                Nonaktif
-                                            </span>
+                                            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">{t("common.labels.inactive")}</span>
                                         )}
                                     </div>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -252,14 +248,10 @@ export default function Index({ groups }) {
                                                     {formatDelta(option.price_delta)}
                                                 </span>
                                                 {option.is_default && (
-                                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">
-                                                        Default
-                                                    </span>
+                                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300">{t("modifiers.defaultOption")}</span>
                                                 )}
                                                 {!option.is_active && (
-                                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                                        Nonaktif
-                                                    </span>
+                                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">{t("common.labels.inactive")}</span>
                                                 )}
                                             </div>
                                             <div className="flex gap-1">
@@ -289,9 +281,7 @@ export default function Index({ groups }) {
                                         </div>
                                     ))
                                 ) : (
-                                    <p className="text-sm text-slate-400 dark:text-slate-500">
-                                        Belum ada opsi.
-                                    </p>
+                                    <p className="text-sm text-slate-400 dark:text-slate-500">{t("modifiers.noOptions")}</p>
                                 )}
                             </div>
 
@@ -302,9 +292,7 @@ export default function Index({ groups }) {
                                     className="mt-3 text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                     onClick={() => openCreateOption(group)}
                                 >
-                                    <IconCirclePlus size={16} strokeWidth={1.5} />
-                                    Tambah Opsi
-                                </Button>
+                                    <IconCirclePlus size={16} strokeWidth={1.5} />{t("modifiers.addOption")}</Button>
                             )}
                         </div>
                     ))}
@@ -314,17 +302,11 @@ export default function Index({ groups }) {
                     <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
                         <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
                     </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Grup Modifier
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Buat grup seperti Ukuran atau Topping untuk dipasang ke menu.
-                    </p>
+                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">{t("modifiers.emptyTitle")}</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t("modifiers.emptyDescription")}</p>
                     {canCreate && (
                         <Button onClick={openCreateGroup}>
-                            <IconCirclePlus size={18} />
-                            Tambah Grup
-                        </Button>
+                            <IconCirclePlus size={18} />{t("modifiers.addGroup")}</Button>
                     )}
                 </div>
             )}
@@ -336,25 +318,25 @@ export default function Index({ groups }) {
                 size="2xl"
             >
                 <form onSubmit={submitGroup} className="space-y-4">
-                    <Field label="Nama Grup" error={groupForm.errors.name} required>
+                    <Field label={t("modifiers.groupName")} error={groupForm.errors.name} required>
                         <Input
                             value={groupForm.data.name}
                             onChange={(event) => groupForm.setData("name", event.target.value)}
-                            placeholder="Contoh: Ukuran, Level Gula, Topping"
+                            placeholder={t("modifiers.groupNamePlaceholder")}
                             required
                         />
                     </Field>
-                    <Field label="Tipe Pilihan" error={groupForm.errors.selection_type}>
+                    <Field label={t("modifiers.selectionType")} error={groupForm.errors.selection_type}>
                         <Select
                             value={groupForm.data.selection_type}
                             onChange={(event) => groupForm.setData("selection_type", event.target.value)}
                         >
-                            <option value="single">Pilih satu</option>
-                            <option value="multiple">Pilih banyak</option>
+                            <option value="single">{t("modifiers.single")}</option>
+                            <option value="multiple">{t("modifiers.multiple")}</option>
                         </Select>
                     </Field>
                     <div className="grid grid-cols-2 gap-3">
-                        <Field label="Minimal Dipilih" error={groupForm.errors.min_select}>
+                        <Field label={t("modifiers.minSelect")} error={groupForm.errors.min_select}>
                             <Input
                                 type="number"
                                 min="0"
@@ -362,7 +344,7 @@ export default function Index({ groups }) {
                                 onChange={(event) => groupForm.setData("min_select", parseInt(event.target.value) || 0)}
                             />
                         </Field>
-                        <Field label="Maksimal Dipilih" error={groupForm.errors.max_select}>
+                        <Field label={t("modifiers.maxSelect")} error={groupForm.errors.max_select}>
                             <Input
                                 type="number"
                                 min="1"
@@ -372,7 +354,7 @@ export default function Index({ groups }) {
                             />
                         </Field>
                     </div>
-                    <Field label="Urutan" error={groupForm.errors.sort_order}>
+                    <Field label={t("common.labels.sortOrder")} error={groupForm.errors.sort_order}>
                         <Input
                             type="number"
                             min="0"
@@ -385,9 +367,7 @@ export default function Index({ groups }) {
                             checked={groupForm.data.is_active}
                             onChange={(event) => groupForm.setData("is_active", event.target.checked)}
                         />
-                        <span className="text-sm text-slate-700 dark:text-slate-300">
-                            Grup aktif
-                        </span>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">{t("modifiers.groupActive")}</span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button variant="secondary" onClick={() => setGroupModal(false)}>
@@ -407,23 +387,23 @@ export default function Index({ groups }) {
                 size="2xl"
             >
                 <form onSubmit={submitOption} className="space-y-4">
-                    <Field label="Nama Opsi" error={optionForm.errors.name} required>
+                    <Field label={t("modifiers.optionName")} error={optionForm.errors.name} required>
                         <Input
                             value={optionForm.data.name}
                             onChange={(event) => optionForm.setData("name", event.target.value)}
-                            placeholder="Contoh: Large, Less Sugar, Boba"
+                            placeholder={t("modifiers.optionNamePlaceholder")}
                             required
                         />
                     </Field>
-                    <Field label="Selisih Harga (Rp)" error={optionForm.errors.price_delta}>
+                    <Field label={t("modifiers.priceDelta")} error={optionForm.errors.price_delta}>
                         <Input
                             type="number"
                             value={optionForm.data.price_delta}
                             onChange={(event) => optionForm.setData("price_delta", parseInt(event.target.value) || 0)}
-                            placeholder="Contoh: 5000 atau -2000"
+                            placeholder={t("modifiers.priceDeltaPlaceholder")}
                         />
                     </Field>
-                    <Field label="Urutan" error={optionForm.errors.sort_order}>
+                    <Field label={t("common.labels.sortOrder")} error={optionForm.errors.sort_order}>
                         <Input
                             type="number"
                             min="0"
@@ -436,18 +416,14 @@ export default function Index({ groups }) {
                             checked={optionForm.data.is_default}
                             onChange={(event) => optionForm.setData("is_default", event.target.checked)}
                         />
-                        <span className="text-sm text-slate-700 dark:text-slate-300">
-                            Terpilih otomatis
-                        </span>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">{t("modifiers.defaultAuto")}</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                         <Checkbox
                             checked={optionForm.data.is_active}
                             onChange={(event) => optionForm.setData("is_active", event.target.checked)}
                         />
-                        <span className="text-sm text-slate-700 dark:text-slate-300">
-                            Opsi aktif
-                        </span>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">{t("modifiers.optionActive")}</span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button variant="secondary" onClick={() => setOptionModal(false)}>

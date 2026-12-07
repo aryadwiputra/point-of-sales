@@ -103,7 +103,7 @@ function CustomerCard({ customer, canUpdate, canDelete, onDelete }) {
                             })}
                         >
                             <IconPencilCog size={16} />
-                            <span>Edit</span>
+                            <span>{t("common.buttons.edit")}</span>
                         </Link>
                     )}
                     {canDelete && (
@@ -123,6 +123,7 @@ function CustomerCard({ customer, canUpdate, canDelete, onDelete }) {
 }
 
 export default function Index({ customers }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [viewMode, setViewMode] = useState("grid");
     const [search, setSearch] = useState("");
@@ -138,18 +139,18 @@ export default function Index({ customers }) {
 
     const handleDelete = () => {
         router.delete(route("customers.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="Pelanggan" />
+            <Head title={t("customers.title")} />
 
             {/* Header */}
             <div className="mb-6">
                 <PageHeader
-                    title="Pelanggan"
+                    title={t("customers.title")}
                     description={`${customers.total || customers.data?.length || 0} pelanggan terdaftar`}
                     actions={
                         canCreateCustomers && (
@@ -158,9 +159,7 @@ export default function Index({ customers }) {
                                     href={route("export.customers")}
                                     className={buttonStyles({ variant: "secondary" })}
                                 >
-                                    <IconDownload size={18} />
-                                    Export
-                                </Link>
+                                    <IconDownload size={18} />{t("common.buttons.export")}</Link>
                                 <Button
                                     variant="secondary"
                                     onClick={() =>
@@ -169,10 +168,8 @@ export default function Index({ customers }) {
                                             ?.click()
                                     }
                                 >
-                                    <IconUpload size={18} />
-                                    Import
-                                </Button>
-                                <Input id="import-customers-input" type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label="Import pelanggan"
+                                    <IconUpload size={18} />{t("common.buttons.import")}</Button>
+                                <Input id="import-customers-input" type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label={t("customers.importTitle")}
                                     onChange={function(e) {
                                         const file = e.target.files && e.target.files[0];
                                         if (file) router.post(route("import.customers"), { file });
@@ -185,9 +182,7 @@ export default function Index({ customers }) {
                                             "shadow-lg shadow-primary-500/30",
                                     })}
                                 >
-                                    <IconCirclePlus size={18} strokeWidth={1.5} />
-                                    Tambah Pelanggan
-                                </Link>
+                                    <IconCirclePlus size={18} strokeWidth={1.5} />{t("customers.addCustomer")}</Link>
                             </div>
                         )
                     }
@@ -200,20 +195,20 @@ export default function Index({ customers }) {
                     <SearchInput
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        label="Cari pelanggan"
-                        placeholder="Cari pelanggan..."
+                        label={t("customers.searchLabel")}
+                        placeholder={t("customers.searchPlaceholder")}
                     />
                 </form>
                 <div className="flex items-center gap-2">
                     <IconButton
-                        label="Grid View"
+                        label={t("common.view.grid")}
                         variant={viewMode === "grid" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("grid")}
                     >
                         <IconLayoutGrid size={20} />
                     </IconButton>
                     <IconButton
-                        label="List View"
+                        label={t("common.view.list")}
                         variant={viewMode === "list" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("list")}
                     >
@@ -243,11 +238,11 @@ export default function Index({ customers }) {
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>
-                                    <Table.Th className="w-10">No</Table.Th>
-                                    <Table.Th>Pelanggan</Table.Th>
-                                    <Table.Th>Loyalty</Table.Th>
-                                    <Table.Th>No. Telepon</Table.Th>
-                                    <Table.Th>Alamat</Table.Th>
+                                    <Table.Th className="w-10">{t("common.labels.no")}</Table.Th>
+                                    <Table.Th>{t("customers.title")}</Table.Th>
+                                    <Table.Th>{t("customers.loyalty")}</Table.Th>
+                                    <Table.Th>{t("customers.phoneTable")}</Table.Th>
+                                    <Table.Th>{t("customers.address")}</Table.Th>
                                     <Table.Th></Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
@@ -362,17 +357,15 @@ export default function Index({ customers }) {
                 /* Empty State */
                 <EmptyState
                     icon={IconDatabaseOff}
-                    title="Belum Ada Pelanggan"
-                    description="Tambahkan pelanggan pertama Anda."
+                    title={t("customers.emptyTitle")}
+                    description={t("customers.emptyDescription")}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         <Link
                             href={route("customers.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} />
-                            Tambah Pelanggan
-                        </Link>
+                            <IconCirclePlus size={18} />{t("customers.addCustomer")}</Link>
                     }
                 />
             )}
@@ -385,7 +378,7 @@ export default function Index({ customers }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Pelanggan"
+                title={t("customers.deleteTitle")}
                 description={`Hapus pelanggan "${confirming?.name}"?`}
             />
         </>
