@@ -24,7 +24,7 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 - Tables use `UI/Table`; page headers, cards, empty states, and stat tiles use `PageHeader`, `Card`, `EmptyState`, and `StatCard`. List tables use `Table.Card` for the header/container and `Table.Empty` for the in-table empty row; `EmptyState` is for grid-only views.
 - Tables use one visual shell. `Table.Card` owns the border, radius, shadow, and header spacing (`border-b px-5 py-4`); the inner `Table` is flush with no border, radius, or padding. Tables nested inside an existing card stay bare and use `mt-4`/`mt-3` spacing instead of adding another `Table.Card`.
 - Page headings are text-only. Icons belong in actions, cards, stats, and empty states, never inside an `<h1>`.
-- Currency, date, and number formatting live in `Utils/format.js`.
+- Currency, date, and number formatting live in `Utils/format.ts`.
 - Colors use slate, primary, success, warning, and danger only.
 - Radius scale (one source): controls `rounded-lg`, cards/surfaces `rounded-xl`, modals, drawers, and hero/gradient cards `rounded-2xl`, badges/pills/dots `rounded-full`. No `rounded-md`, `rounded-sm`, `rounded-3xl` outside documented marketing CTAs; full-width row overrides (`!rounded-none`) are the only `rounded-none` usage.
 - Dark surface contract (3 tiers): page background `slate-950`, card/surface `slate-900`, elevated (dropdown, popover, nested panel, hover row) `slate-800`. Borders `slate-800`. Public light-only pages stay `bg-slate-50`.
@@ -39,11 +39,19 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 ## Follow-up hardening (2026-11-29)
 
 - Every dashboard, auth, profile, and setup page uses `PageHeader`; headings remain text-only. `PageHeader` itself owns the only page-title `<h1>`, alongside the dashboard navbar title and the documented Welcome/Error/Public marketing heroes.
-- Status labels and tones live in `Utils/status.js`; `Badge` renders them. Cashier shift, stock opname, aging bucket, dine order, sales return, purchasing, receivable, payable, and campaign statuses share one source.
+- Status labels and tones live in `Utils/status.ts`; `Badge` renders them. Cashier shift, stock opname, aging bucket, dine order, sales return, purchasing, receivable, payable, and campaign statuses share one source.
 - Report summary cards use `Components/Reports/SummaryCard`. Entity cards may keep local layout but use `UI/Card` as their shell.
-- `Utils/format.js` owns currency, number, percentage, date, datetime, and time formatting. Local formatter definitions are not allowed.
+- `Utils/format.ts` owns currency, number, percentage, date, datetime, and time formatting. Local formatter definitions are not allowed.
 - App chrome lives in `Components/App`; the old `Components/Dashboard` primitive folder and Breeze component set are removed.
 - Common action labels use `common.buttons.*` from `react-i18next`; `id` and `en` locales stay key-for-key aligned.
-- `architecture.test.js` enforces UI import boundaries, PageHeader adoption, shared formatters/statuses, no raw form controls, no raw tables outside the UI layer, no legacy imports, no native blocking dialogs, no raw modal shells outside UI/layouts, locale parity, and removal of dead legacy files.
+- `architecture.test.ts` enforces UI import boundaries, PageHeader adoption, shared formatters/statuses, no raw form controls, no raw tables outside the UI layer, no legacy imports, no native blocking dialogs, no raw modal shells outside UI/layouts, locale parity, and removal of dead legacy files.
 - Every application, detail, report, and editable line-item table uses `UI/Table` primitives (`Table.Card`, `Table.Thead`, `Table.Tbody`, `Table.Tr`, `Table.Th`, `Table.Td`, `Table.Empty`). Numeric and action columns use `align`.
-- Accepted exceptions remain print-only templates (`PrintInvoiceView`), the static public Contributing table, WebUSB/ESC-POS, popup print, camera mount, the SVG floor map, the custom keypad, multiple-value native selects, and marketing/error hero headings.
+- Accepted exceptions remain print-only templates (`PrintInvoiceView`), the static public Contributing table, WebUSB/ESC-POS byte encoding, popup print, camera mount, the SVG floor map, the custom keypad, multiple-value native selects, and marketing/error hero headings.
+
+## Follow-up hardening (2026-12-07)
+
+- Fase 4 i18n complete: every user-facing string in `Pages`, `Components`, `Layouts`, and render-side utils resolves through `react-i18next`; only brand names, author credit, static code samples, and database-provided names stay literal.
+- `Utils/status.ts` stores i18n keys, not labels. `statusMeta(statusMap, value, t)` and `voucherStatus(voucher, t)` translate at the call site, so all badge statuses across modules follow the active locale. Status keys live in the `status.*` namespace.
+- `Utils/escpos.ts` uses the shared i18n instance for receipt labels and printer errors, since it is not a React component.
+- `Components/Reports/insightsConfig.ts` stores label keys; helper `coverageStatusLabel`/`promoStatusLabel` translate them. Pricing rule constants store keys consumed by `t(option.key)`.
+- New locale keys are added to `id.json` and `en.json` together; `architecture.test.ts` keeps the two files key-for-key aligned.
