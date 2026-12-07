@@ -91,7 +91,11 @@ export default function Warehouses({ warehouses = [] }) {
     };
 
     const typeLabel = (type) => {
-        const labels = { main: "Utama", branch: "Cabang", warehouse: "Gudang" };
+        const labels = {
+            main: t("settings.warehouse.types.main"),
+            branch: t("settings.warehouse.types.branch"),
+            warehouse: t("settings.warehouse.types.general"),
+        };
         return labels[type] || type;
     };
 
@@ -106,12 +110,12 @@ export default function Warehouses({ warehouses = [] }) {
 
     return (
         <>
-            <Head title="Pengaturan Gudang" />
+            <Head title={t("settings.warehouse.pageTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Gudang / Cabang"
-                description="Kelola gudang dan cabang untuk pemisahan stok per lokasi"
+                title={t("settings.warehouse.title")}
+                description={t("settings.warehouse.description")}
             />
 
             <div className="max-w-4xl space-y-6">
@@ -125,9 +129,7 @@ export default function Warehouses({ warehouses = [] }) {
                                 size="sm"
                                 onClick={() => { resetForm(); setShowForm(true); }}
                             >
-                                <IconPlus size={18} />
-                                Tambah Gudang
-                            </Button>
+                                <IconPlus size={18} />{t("settings.warehouse.addWarehouse")}</Button>
                         )}
                     </div>
 
@@ -185,7 +187,7 @@ export default function Warehouses({ warehouses = [] }) {
                     ) : (
                         <div className="p-8 text-center">
                             <IconBuildingWarehouse size={48} className="mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-                            <p className="text-slate-500 dark:text-slate-400">Belum ada gudang</p>
+                            <p className="text-slate-500 dark:text-slate-400">{t("settings.warehouse.empty")}</p>
                         </div>
                     )}
                 </div>
@@ -193,38 +195,38 @@ export default function Warehouses({ warehouses = [] }) {
                 {showForm && (
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-4">
                         <h3 className="font-semibold text-slate-800 dark:text-white">
-                            {editing ? "Edit Gudang" : "Tambah Gudang Baru"}
+                            {editing ? t("settings.warehouse.editTitle") : t("settings.warehouse.createTitle")}
                         </h3>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <Field label="Kode" error={errors.code}>
+                                <Field label={t("common.labels.code")} error={errors.code}>
                                     <Input
-                                        placeholder="WH-002"
+                                        placeholder={t("settings.warehouse.codePlaceholder")}
                                         value={form.code}
                                         onChange={(e) => setForm({ ...form, code: e.target.value })}
                                         disabled={!!editing}
                                     />
                                 </Field>
-                                <Field label="Nama Gudang" error={errors.name}>
+                                <Field label={t("settings.warehouse.warehouseName")} error={errors.name}>
                                     <Input
-                                        placeholder="Gudang Cabang A"
+                                        placeholder={t("settings.warehouse.namePlaceholder")}
                                         value={form.name}
                                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                                     />
                                 </Field>
-                                <Field label="Tipe" error={errors.type}>
+                                <Field label={t("common.labels.type")} error={errors.type}>
                                     <Select
                                         value={form.type}
                                         onChange={(e) => setForm({ ...form, type: e.target.value })}
                                         className="h-11"
                                     >
-                                        <option value="branch">Cabang</option>
-                                        <option value="warehouse">Gudang</option>
+                                        <option value="branch">{t("settings.warehouse.types.branch")}</option>
+                                        <option value="warehouse">{t("settings.warehouse.types.general")}</option>
                                     </Select>
                                 </Field>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <Field label="Alamat" error={errors.address}>
+                                <Field label={t("customers.address")} error={errors.address}>
                                     <Textarea
                                         value={form.address}
                                         onChange={(e) => setForm({ ...form, address: e.target.value })}
@@ -232,7 +234,7 @@ export default function Warehouses({ warehouses = [] }) {
                                     />
                                 </Field>
                                 <div className="space-y-4">
-                                    <Field label="Telepon" error={errors.phone}>
+                                    <Field label={t("customers.phone")} error={errors.phone}>
                                         <Input
                                             placeholder="021-12345678"
                                             value={form.phone}
@@ -240,7 +242,7 @@ export default function Warehouses({ warehouses = [] }) {
                                         />
                                     </Field>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Field label="Urutan" error={errors.sort_order}>
+                                        <Field label={t("common.labels.sortOrder")} error={errors.sort_order}>
                                             <Input
                                                 type="number"
                                                 value={form.sort_order}
@@ -251,7 +253,7 @@ export default function Warehouses({ warehouses = [] }) {
                                             <Switch
                                                 checked={form.is_active}
                                                 onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-                                                label="Aktif"
+                                                label={t("common.labels.active")}
                                             />
                                         </div>
                                     </div>
@@ -273,7 +275,7 @@ export default function Warehouses({ warehouses = [] }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
-                    title="Hapus Gudang"
+                    title={t("settings.warehouse.deleteTitle")}
                     description={`Hapus gudang ${confirming?.name}?`}
                 />
             </div>

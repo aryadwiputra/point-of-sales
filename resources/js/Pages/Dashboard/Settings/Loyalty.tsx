@@ -37,19 +37,19 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
         event.preventDefault();
         post(route("settings.loyalty.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Pengaturan loyalty disimpan"),
-            onError: () => toast.error("Gagal menyimpan pengaturan loyalty"),
+            onSuccess: () => toast.success(t("settings.loyalty.saved")),
+            onError: () => toast.error(t("settings.loyalty.saveFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Pengaturan Loyalty" />
+            <Head title={t("settings.loyalty.title")} />
 
             <div className="space-y-6">
                 <PageHeader
-                    title="Loyalty Settings"
-                    description="Atur earn rate, redeem value, dan threshold tier member."
+                    title={t("settings.loyalty.subtitle")}
+                    description={t("settings.loyalty.description")}
                 />
 
                 <form
@@ -63,12 +63,8 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                                     <IconGift size={22} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                        Earn & Redeem
-                                    </h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Kontrol perolehan dan penggunaan poin.
-                                    </p>
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("settings.loyalty.earnRedeem")}</h2>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("settings.loyalty.earnRedeemDescription")}</p>
                                 </div>
                             </div>
 
@@ -79,7 +75,7 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                                         onChange={(event) =>
                                             setData("enable_earn", event.target.checked)
                                         }
-                                        label="Aktifkan earn points"
+                                        label={t("settings.loyalty.enableEarn")}
                                     />
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
@@ -91,12 +87,12 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                                                 event.target.checked
                                             )
                                         }
-                                        label="Aktifkan redeem points"
+                                        label={t("settings.loyalty.enableRedeem")}
                                     />
                                 </div>
 
                                 <Field
-                                    label="Nominal belanja untuk 1 poin"
+                                    label={t("settings.loyalty.earnRateLabel")}
                                     error={errors.earn_rate_amount}
                                 >
                                     <Input
@@ -114,7 +110,7 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                                 </Field>
 
                                 <Field
-                                    label="Nilai rupiah per 1 poin redeem"
+                                    label={t("settings.loyalty.redeemRateLabel")}
                                     error={errors.redeem_point_value}
                                 >
                                     <Input
@@ -139,12 +135,8 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                                     <IconMedal size={22} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                        Threshold Tier
-                                    </h2>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                                        Threshold ini akan menentukan upgrade dan downgrade tier.
-                                    </p>
+                                    <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("settings.loyalty.tierThreshold")}</h2>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("settings.loyalty.tierThresholdDescription")}</p>
                                 </div>
                             </div>
 

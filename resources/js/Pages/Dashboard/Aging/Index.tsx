@@ -10,8 +10,10 @@ import {
     IconReceipt,
     IconTruck,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function AgingIndex() {
+    const { t } = useTranslation();
     const { payableAgingSummary, receivableAgingSummary, payableNotifications, receivableNotifications } = usePage().props;
 
     const payableTotalOutstanding = payableAgingSummary?.reduce((s, b) => s + (b.remaining || 0), 0) || 0;
@@ -22,11 +24,11 @@ export default function AgingIndex() {
 
     return (
         <>
-            <Head title="Aging & Pengingat" />
+            <Head title={t("aging.pageTitle")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="Aging & Pengingat"
-                    description="Ringkasan piutang dan hutang berdasarkan aging bucket, plus pengingat jatuh tempo."
+                    title={t("aging.pageTitle")}
+                    description={t("aging.subtitle")}
                 />
 
                 {/* Summary Cards */}
@@ -36,7 +38,7 @@ export default function AgingIndex() {
                             <div className="p-2 rounded-lg bg-danger-50 dark:bg-danger-950/30">
                                 <IconTruck size={20} className="text-danger-500" />
                             </div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Hutang</p>
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("aging.totalPayable")}</p>
                         </div>
                         <p className="text-2xl font-bold text-slate-900 dark:text-white">
                             {formatCurrency(payableTotalOutstanding)}
@@ -49,7 +51,7 @@ export default function AgingIndex() {
                             <div className="p-2 rounded-lg bg-primary-50 dark:bg-primary-950/30">
                                 <IconReceipt size={20} className="text-primary-500" />
                             </div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Piutang</p>
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("aging.totalReceivable")}</p>
                         </div>
                         <p className="text-2xl font-bold text-slate-900 dark:text-white">
                             {formatCurrency(receivableTotalOutstanding)}
@@ -62,7 +64,7 @@ export default function AgingIndex() {
                             <div className="p-2 rounded-lg bg-warning-50 dark:bg-warning-950/30">
                                 <IconAlertTriangle size={20} className="text-warning-500" />
                             </div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Hutang Overdue</p>
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("aging.payableOverdue")}</p>
                         </div>
                         <p className="text-2xl font-bold text-warning-600">
                             {formatCurrency(
@@ -78,7 +80,7 @@ export default function AgingIndex() {
                             <div className="p-2 rounded-lg bg-danger-50 dark:bg-danger-950/30">
                                 <IconReceipt size={20} className="text-danger-500" />
                             </div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Piutang Overdue</p>
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t("aging.receivableOverdue")}</p>
                         </div>
                         <p className="text-2xl font-bold text-danger-600">
                             {formatCurrency(
@@ -95,9 +97,7 @@ export default function AgingIndex() {
                     <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                         <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                                <IconTruck size={20} className="text-danger-500" />
-                                Aging Hutang Supplier
-                            </h2>
+                                <IconTruck size={20} className="text-danger-500" />{t("aging.payableAging")}</h2>
                         </div>
                         <div className="p-5">
                             <div className="space-y-3 mb-6">
@@ -119,9 +119,7 @@ export default function AgingIndex() {
                             {payableNotifications?.length > 0 && (
                                 <div>
                                     <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-1.5">
-                                        <IconClock size={16} className="text-warning-500" />
-                                        Akan Jatuh Tempo
-                                    </h3>
+                                        <IconClock size={16} className="text-warning-500" />{t("aging.dueSoon")}</h3>
                                     <div className="space-y-2">
                                         {payableNotifications.map((item) => (
                                             <Link
@@ -148,9 +146,7 @@ export default function AgingIndex() {
                     <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                         <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                                <IconReceipt size={20} className="text-primary-500" />
-                                Aging Piutang Pelanggan
-                            </h2>
+                                <IconReceipt size={20} className="text-primary-500" />{t("aging.receivableAging")}</h2>
                         </div>
                         <div className="p-5">
                             <div className="space-y-3 mb-6">
@@ -172,9 +168,7 @@ export default function AgingIndex() {
                             {receivableNotifications?.length > 0 && (
                                 <div>
                                     <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-1.5">
-                                        <IconClock size={16} className="text-warning-500" />
-                                        Akan Jatuh Tempo
-                                    </h3>
+                                        <IconClock size={16} className="text-warning-500" />{t("aging.dueSoon")}</h3>
                                     <div className="space-y-2">
                                         {receivableNotifications.map((item) => (
                                             <Link

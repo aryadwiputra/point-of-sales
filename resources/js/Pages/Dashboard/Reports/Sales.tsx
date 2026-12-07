@@ -22,6 +22,7 @@ import {
     IconX,
     IconSearch,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 const defaultFilterState = {
     start_date: "",
@@ -36,6 +37,7 @@ const castFilterString = (value) =>
     typeof value === "number" ? String(value) : value ?? "";
 
 const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
+    const { t } = useTranslation();
     const [showFilters, setShowFilters] = useState(false);
     const [filterData, setFilterData] = useState({
         ...defaultFilterState,
@@ -143,32 +145,34 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
 
     const summaryCards = [
         {
-            title: "Pendapatan Bersih",
+            title: t("reports.sales.netRevenue"),
             value: formatCurrency(safeSummary.revenue_total),
-            description: "Total setelah diskon",
+            description: t("reports.sales.afterDiscount"),
             icon: <IconReceipt2 />,
             gradient: "from-primary-500 to-primary-700",
         },
         {
-            title: "Total Profit",
+            title: t("reports.sales.totalProfit"),
             value: formatCurrency(safeSummary.profit_total),
-            description: `Rata-rata ${formatCurrency(
-                safeSummary.average_order
-            )}`,
+            description: t("reports.sales.averageOrder", {
+                value: formatCurrency(safeSummary.average_order),
+            }),
             icon: <IconCoin />,
             gradient: "from-success-500 to-success-700",
         },
         {
-            title: "Item Terjual",
+            title: t("reports.sales.itemsSold"),
             value: safeSummary.items_sold.toLocaleString("id-ID"),
-            description: `${safeSummary.orders_count} transaksi`,
+            description: t("reports.sales.ordersCount", {
+                count: safeSummary.orders_count,
+            }),
             icon: <IconShoppingBag />,
             gradient: "from-accent-500 to-accent-700",
         },
         {
-            title: "Diskon Diberikan",
+            title: t("reports.sales.discountGiven"),
             value: formatCurrency(safeSummary.discount_total),
-            description: "Akumulasi promo",
+            description: t("reports.sales.promoAccumulated"),
             icon: <IconDiscount2 />,
             gradient: "from-warning-500 to-warning-600",
         },
@@ -176,14 +180,14 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
 
     return (
         <>
-            <Head title="Laporan Penjualan" />
+            <Head title={t("reports.sales.title")} />
 
             <div className="space-y-6">
                 {/* Header */}
                 <div data-tour="reports-header">
                     <PageHeader
-                        title="Laporan Penjualan"
-                        description="Analisis dan ringkasan penjualan"
+                        title={t("reports.sales.title")}
+                        description={t("reports.sales.subtitle")}
                         actions={
                             <Button
                                 variant="secondary"
@@ -195,7 +199,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                 }
                             >
                                 <IconFilter size={18} />
-                                <span>Filter</span>
+                                <span>{t("common.buttons.filter")}</span>
                                 {hasActiveFilters && (
                                     <span className="w-2 h-2 rounded-full bg-primary-500"></span>
                                 )}
@@ -219,7 +223,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                     >
                         <form onSubmit={applyFilters}>
                             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-                                <Field label="Tanggal Mulai">
+                                <Field label={t("reports.sales.startDate")}>
                                     <DateInput
                                         
                                         value={filterData.start_date}
@@ -232,7 +236,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                         className="h-11"
                                     />
                                 </Field>
-                                <Field label="Tanggal Akhir">
+                                <Field label={t("reports.sales.endDate")}>
                                     <DateInput
                                         
                                         value={filterData.end_date}
@@ -245,10 +249,10 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                         className="h-11"
                                     />
                                 </Field>
-                                <Field label="Invoice">
+                                <Field label={t("common.labels.invoice")}>
                                     <Input
                                         type="text"
-                                        placeholder="TRX-..."
+                                        placeholder={t("reports.invoicePlaceholder")}
                                         value={filterData.invoice}
                                         onChange={(e) =>
                                             handleChange(
@@ -260,28 +264,28 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                     />
                                 </Field>
                                 <Combobox
-                                    label="Kasir"
+                                    label={t("common.labels.cashier")}
                                     options={cashiers}
                                     value={selectedCashier}
                                     onChange={handleSelectCashier}
                                     displayValue={(option) => option?.name ?? ""}
                                     getKey={(option) => option.id}
-                                    placeholder="Semua kasir"
+                                    placeholder={t("reports.allCashiers")}
                                 />
                                 <Combobox
-                                    label="Pelanggan"
+                                    label={t("customers.title")}
                                     options={customers}
                                     value={selectedCustomer}
                                     onChange={handleSelectCustomer}
                                     displayValue={(option) => option?.name ?? ""}
                                     getKey={(option) => option.id}
-                                    placeholder="Semua pelanggan"
+                                    placeholder={t("reports.allCustomers")}
                                 />
                             </div>
                             <div className="flex justify-end gap-2 mt-4">
                                 {hasActiveFilters && (
                                     <IconButton
-                                        label="Reset filter"
+                                        label={t("reports.resetFilter")}
                                         variant="secondary"
                                         onClick={resetFilters}
                                     >
@@ -289,9 +293,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                     </IconButton>
                                 )}
                                 <Button type="submit">
-                                    <IconSearch size={18} />
-                                    Terapkan
-                                </Button>
+                                    <IconSearch size={18} />{t("common.buttons.apply")}</Button>
                             </div>
                         </form>
                     </div>
@@ -304,14 +306,14 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>
-                                    <Table.Th>No</Table.Th>
-                                    <Table.Th>Invoice</Table.Th>
-                                    <Table.Th>Tanggal</Table.Th>
-                                    <Table.Th>Pelanggan</Table.Th>
-                                    <Table.Th>Kasir</Table.Th>
-                                    <Table.Th className="text-center">Item</Table.Th>
-                                    <Table.Th className="text-right">Total</Table.Th>
-                                    <Table.Th className="text-right">Profit</Table.Th>
+                                    <Table.Th>{t("common.labels.no")}</Table.Th>
+                                    <Table.Th>{t("common.labels.invoice")}</Table.Th>
+                                    <Table.Th>{t("common.labels.date")}</Table.Th>
+                                    <Table.Th>{t("customers.title")}</Table.Th>
+                                    <Table.Th>{t("common.labels.cashier")}</Table.Th>
+                                    <Table.Th className="text-center">{t("common.labels.item")}</Table.Th>
+                                    <Table.Th className="text-right">{t("common.labels.total")}</Table.Th>
+                                    <Table.Th className="text-right">{t("reports.profitAmount")}</Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
@@ -353,8 +355,8 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
                         <EmptyState
                             icon={IconDatabaseOff}
-                            title="Tidak Ada Data"
-                            description="Tidak ada transaksi sesuai filter."
+                            title={t("common.labels.noDataTitle")}
+                            description={t("reports.noTransactionsFilter")}
                         />
                     </div>
                 )}

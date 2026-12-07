@@ -48,19 +48,24 @@ export default function PriceLists({ priceLists }) {
         setConfirming(null);
     };
 
-    const scopeLabel = { all: "Semua", walk_in: "Walk-in", registered: "Terdaftar", member: "Member", segment: "Segmen" };
+    const scopeLabel = {
+        all: t("common.labels.all"),
+        walk_in: t("priceLists.walkIn"),
+        registered: t("priceLists.registered"),
+        member: t("common.labels.member"),
+        segment: t("priceLists.segment"),
+    };
 
     return (
         <>
-            <Head title="Price List" />
+            <Head title={t("priceLists.pageTitle")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="Price List"
-                    description="Harga khusus per kelompok pelanggan"
+                    title={t("priceLists.pageTitle")}
+                    description={t("priceLists.subtitle")}
                     actions={
                         <Button onClick={() => { resetForm(); setShowForm(true); }}>
-                            <IconPlus size={18} /> Baru
-                        </Button>
+                            <IconPlus size={18} />{t("common.labels.new")}</Button>
                     }
                 />
 
@@ -69,27 +74,27 @@ export default function PriceLists({ priceLists }) {
                         <h3 className="font-semibold mb-4">{editing ? "Edit Price List" : "Price List Baru"}</h3>
                         <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
                             <div className="grid grid-cols-2 gap-4">
-                                <Field label="Nama" required>
+                                <Field label={t("common.labels.name")} required>
                                     <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="h-11" required />
                                 </Field>
-                                <Field label="Slug" required>
+                                <Field label={t("common.labels.slug")} required>
                                     <Input value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="h-11" required disabled={!!editing} />
                                 </Field>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
-                                <Field label="Kelompok">
+                                <Field label={t("priceLists.group")}>
                                     <Select value={form.customer_scope} onChange={e => setForm({...form, customer_scope: e.target.value})} className="h-11">
-                                        <option value="all">Semua Pelanggan</option>
-                                        <option value="walk_in">Walk-in</option>
-                                        <option value="registered">Terdaftar</option>
-                                        <option value="member">Member</option>
+                                        <option value="all">{t("priceLists.allCustomers")}</option>
+                                        <option value="walk_in">{t("priceLists.walkIn")}</option>
+                                        <option value="registered">{t("priceLists.registered")}</option>
+                                        <option value="member">{t("common.labels.member")}</option>
                                     </Select>
                                 </Field>
-                                <Field label="Prioritas">
+                                <Field label={t("priceLists.priority")}>
                                     <Input type="number" value={form.priority} onChange={e => setForm({...form, priority: parseInt(e.target.value) || 0})} className="h-11" />
                                 </Field>
                             </div>
-                            <Field label="Catatan">
+                            <Field label={t("common.labels.note")}>
                                 <Textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} rows={2} />
                             </Field>
                             <div className="flex gap-3">
@@ -137,7 +142,7 @@ export default function PriceLists({ priceLists }) {
                             ))}
                         </div>
                     ) : (
-                        <div className="p-8 text-center text-slate-400">Belum ada price list.</div>
+                        <div className="p-8 text-center text-slate-400">{t("priceLists.empty")}</div>
                     )}
                 </div>
 
@@ -145,7 +150,7 @@ export default function PriceLists({ priceLists }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
-                    title="Hapus Price List"
+                    title={t("priceLists.deleteTitle")}
                     description={`Hapus price list ${confirming?.name}?`}
                 />
             </div>

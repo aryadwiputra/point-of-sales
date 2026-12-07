@@ -29,9 +29,9 @@ export default function Printer({ settings }) {
         try {
             await requestPrinter();
             setPrinterConnected(true);
-            toast.success("Printer terhubung");
+            toast.success(t("settings.printer.connected"));
         } catch (e) {
-            toast.error((e as { message?: string }).message || "Gagal menghubungkan printer");
+            toast.error((e as { message?: string }).message || t("settings.printer.connectFailed"));
         } finally {
             setPrinterBusy(false);
         }
@@ -45,22 +45,22 @@ export default function Printer({ settings }) {
                     store_name: "TEST PRINT",
                     invoice: "TEST-001",
                     created_at: new Date().toLocaleString("id-ID"),
-                    items: [{ qty: 1, name: "Produk Uji Cetak", price: 1000 }],
+                    items: [{ qty: 1, name: t("settings.printer.testProductName"), price: 1000 }],
                     money: (v) => `Rp${Number(v || 0).toLocaleString("id-ID")}`,
                     subtotal: 1000,
                     discount_total: 0,
                     tax_total: 0,
                     shipping_cost: 0,
                     grand_total: 1000,
-                    payment_method_label: "Tunai",
+                    payment_method_label: t("transactions.paymentMethods.cash"),
                     cash_received: 1000,
                     change: 0,
                 },
                 data.printer_paper_size
             );
-            toast.success("Test print terkirim");
+            toast.success(t("settings.printer.testSent"));
         } catch (e) {
-            toast.error((e as { message?: string }).message || "Gagal test print");
+            toast.error((e as { message?: string }).message || t("settings.printer.testFailed"));
         } finally {
             setPrinterBusy(false);
         }
@@ -70,9 +70,9 @@ export default function Printer({ settings }) {
         setPrinterBusy(true);
         try {
             await kickDrawer();
-            toast.success("Drawer dikick");
+            toast.success(t("settings.printer.drawerKicked"));
         } catch (e) {
-            toast.error((e as { message?: string }).message || "Gagal kick drawer");
+            toast.error((e as { message?: string }).message || t("settings.printer.drawerFailed"));
         } finally {
             setPrinterBusy(false);
         }
@@ -87,22 +87,22 @@ export default function Printer({ settings }) {
         e.preventDefault();
         post(route("settings.printer.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Pengaturan printer disimpan"),
-            onError: () => toast.error("Gagal menyimpan"),
+            onSuccess: () => toast.success(t("settings.printer.saved")),
+            onError: () => toast.error(t("common.messages.saveFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Pengaturan Printer" />
+            <Head title={t("settings.printer.title")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="Pengaturan Printer"
-                    description="Atur printer thermal untuk cetak struk otomatis"
+                    title={t("settings.printer.title")}
+                    description={t("settings.printer.subtitle")}
                 />
 
                 <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
-                    <Field label="Ukuran Kertas" error={errors.printer_paper_size}>
+                    <Field label={t("settings.printer.paperSize")} error={errors.printer_paper_size}>
                         <Select
                             value={data.printer_paper_size}
                             onChange={(e) => setData("printer_paper_size", e.target.value)}
@@ -116,11 +116,11 @@ export default function Printer({ settings }) {
                     <Switch
                         checked={data.printer_auto_print}
                         onChange={(e) => setData("printer_auto_print", e.target.checked)}
-                        label="Cetak otomatis setelah transaksi"
+                        label={t("settings.printer.autoPrintDescription")}
                     />
 
                     <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                        <p className="text-sm text-slate-500">Printer thermal terhubung via WebUSB (Chrome/Edge)</p>
+                        <p className="text-sm text-slate-500">{t("settings.printer.webusbNote")}</p>
                         <div className="flex flex-wrap gap-2">
                             {!printerConnected ? (
                                 <Button
@@ -128,9 +128,7 @@ export default function Printer({ settings }) {
                                     onClick={handleConnect}
                                     disabled={printerBusy}
                                     className="text-primary-600"
-                                >
-                                    Hubungkan Printer
-                                </Button>
+                                >{t("settings.printer.connectPrinter")}</Button>
                             ) : (
                                 <>
                                     <Button
@@ -138,23 +136,17 @@ export default function Printer({ settings }) {
                                         onClick={handleTestPrint}
                                         disabled={printerBusy}
                                         className="text-primary-600"
-                                    >
-                                        Test Print
-                                    </Button>
+                                    >{t("settings.printer.testPrint")}</Button>
                                     <Button
                                         variant="secondary"
                                         onClick={handleKickDrawer}
                                         disabled={printerBusy}
-                                    >
-                                        Buka Laci (Kick)
-                                    </Button>
+                                    >{t("settings.printer.openDrawer")}</Button>
                                     <Button
                                         variant="secondary"
                                         onClick={handleDisconnect}
                                         className="text-danger-600"
-                                    >
-                                        Putuskan
-                                    </Button>
+                                    >{t("settings.printer.disconnect")}</Button>
                                 </>
                             )}
                         </div>

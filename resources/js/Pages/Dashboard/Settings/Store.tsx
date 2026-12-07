@@ -45,21 +45,21 @@ export default function Store({ settings }) {
         post(route("settings.store.update"), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Profil toko disimpan");
+                toast.success(t("settings.storeProfile.saved"));
                 reset("store_logo");
             },
-            onError: () => toast.error("Gagal menyimpan profil toko"),
+            onError: () => toast.error(t("settings.storeProfile.saveFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Profil Toko" />
+            <Head title={t("settings.storeProfile.title")} />
 
             <div className="space-y-6">
                 <PageHeader
-                    title="Pengaturan Toko"
-                    description="Atur identitas toko yang muncul di struk dan laporan."
+                    title={t("settings.storeProfile.pageTitle")}
+                    description={t("settings.storeProfile.description")}
                 />
 
                 <form onSubmit={submit} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
@@ -67,23 +67,21 @@ export default function Store({ settings }) {
                         {/* Logo */}
                         <div className="lg:w-1/3">
                             <h3 className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                                <IconPhoto size={18} />
-                                Logo Toko
-                            </h3>
+                                <IconPhoto size={18} />{t("settings.storeProfile.storeLogo")}</h3>
                             <div className="w-32 h-32 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center overflow-hidden mb-3">
                                 {logoPreview ? (
                                     <img
                                         src={logoPreview.startsWith("http") || logoPreview.startsWith("/storage")
                                             ? logoPreview
                                             : `/storage/${logoPreview}`}
-                                        alt="Logo"
+                                        alt={t("settings.storeProfile.logo")}
                                         className="w-full h-full object-cover"
                                     />
                                 ) : (
                                     <IconBuildingStore size={36} className="text-slate-300" />
                                 )}
                             </div>
-                            <Field label="Upload Logo" error={errors.store_logo}>
+                            <Field label={t("settings.storeProfile.uploadLogo")} error={errors.store_logo}>
                                 <Input
                                     type="file"
                                     accept="image/*"
@@ -100,14 +98,14 @@ export default function Store({ settings }) {
 
                         {/* Info */}
                         <div className="lg:flex-1 space-y-4">
-                            <Field label="Nama Toko" error={errors.store_name}>
+                            <Field label={t("settings.storeProfile.storeName")} error={errors.store_name}>
                                 <Input
                                     value={data.store_name}
                                     onChange={(e) => setData("store_name", e.target.value)}
-                                    placeholder="Nama toko"
+                                    placeholder={t("settings.storeProfile.storeNamePlaceholder")}
                                 />
                             </Field>
-                            <Field label="Alamat Lengkap" error={errors.store_address}>
+                            <Field label={t("settings.storeProfile.fullAddress")} error={errors.store_address}>
                                 <Textarea
                                     value={data.store_address}
                                     onChange={(e) => setData("store_address", e.target.value)}
@@ -115,35 +113,35 @@ export default function Store({ settings }) {
                                 />
                             </Field>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <Field label="Kota/Kabupaten" error={errors.store_city}>
+                                <Field label={t("settings.storeProfile.city")} error={errors.store_city}>
                                     <Input
                                         value={data.store_city}
                                         onChange={(e) => setData("store_city", e.target.value)}
-                                        placeholder="contoh: Surabaya"
+                                        placeholder={t("settings.storeProfile.cityPlaceholder")}
                                     />
                                 </Field>
-                                <Field label="Nomor Telepon" error={errors.store_phone}>
+                                <Field label={t("settings.storeProfile.phone")} error={errors.store_phone}>
                                     <Input
                                         value={data.store_phone}
                                         onChange={(e) => setData("store_phone", e.target.value)}
-                                        placeholder="0812xxxxxxx"
+                                        placeholder={t("settings.storeProfile.phonePlaceholder")}
                                     />
                                 </Field>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <Field label="Email" error={errors.store_email}>
+                                <Field label={t("common.labels.email")} error={errors.store_email}>
                                     <Input
                                         type="email"
                                         value={data.store_email}
                                         onChange={(e) => setData("store_email", e.target.value)}
-                                        placeholder="email@toko.com"
+                                        placeholder={t("settings.storeProfile.emailPlaceholder")}
                                     />
                                 </Field>
-                                <Field label="Website / Sosial Media" error={errors.store_website}>
+                                <Field label={t("settings.storeProfile.websiteSocial")} error={errors.store_website}>
                                     <Input
                                         value={data.store_website}
                                         onChange={(e) => setData("store_website", e.target.value)}
-                                        placeholder="https://"
+                                        placeholder={t("settings.storeProfile.websitePlaceholder")}
                                     />
                                 </Field>
                             </div>
@@ -153,30 +151,28 @@ export default function Store({ settings }) {
                     {/* Tax & Legal Section */}
                     <div className="border-t border-slate-100 dark:border-slate-800 pt-6">
                         <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-                            <IconReceiptTax size={20} className="text-primary-500" />
-                            Informasi Pajak & Legal
-                        </h2>
+                            <IconReceiptTax size={20} className="text-primary-500" />{t("settings.storeProfile.taxLegal")}</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Field label="NPWP Toko" error={errors.store_npwp}>
+                            <Field label={t("settings.storeProfile.npwpLabel")} error={errors.store_npwp}>
                                 <Input
                                     value={data.store_npwp}
                                     onChange={(e) => setData("store_npwp", e.target.value)}
-                                    placeholder="XX.XXX.XXX.X-XXX.XXX"
+                                    placeholder={t("settings.storeProfile.npwpPlaceholder")}
                                 />
                             </Field>
-                            <Field label="NIB" error={errors.store_nib}>
+                            <Field label={t("settings.storeProfile.nib")} error={errors.store_nib}>
                                 <Input
                                     value={data.store_nib}
                                     onChange={(e) => setData("store_nib", e.target.value)}
-                                    placeholder="Nomor Induk Berusaha"
+                                    placeholder={t("settings.storeProfile.nibDescription")}
                                 />
                             </Field>
                         </div>
                         <div className="mt-4">
                             <Field
-                                label="Tarif PPN Default (%)"
+                                label={t("settings.storeProfile.defaultTaxRate")}
                                 error={errors.tax_default_rate}
-                                hint="Tarif default untuk produk baru. Dapat diubah per produk."
+                                hint={t("settings.storeProfile.defaultTaxRateHint")}
                             >
                                 <Input
                                     type="number"
@@ -194,7 +190,7 @@ export default function Store({ settings }) {
                     <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
                         <Button type="submit" disabled={processing} loading={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? t("common.buttons.saving") : "Simpan Profil"}
+                            {processing ? t("common.buttons.saving") : t("settings.storeProfile.saveProfile")}
                         </Button>
                     </div>
                 </form>

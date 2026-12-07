@@ -47,11 +47,11 @@ export default function BankAccountForm({ bankAccount = null }) {
 
     return (
         <>
-            <Head title={isEdit ? "Edit Rekening Bank" : "Tambah Rekening Bank"} />
+            <Head title={isEdit ? t("settings.bankAccounts.editTitle") : t("settings.bankAccounts.createTitle")} />
             <div className="max-w-3xl space-y-6">
                 <PageHeader
-                    title={isEdit ? "Edit Rekening Bank" : "Tambah Rekening Bank"}
-                    description="Masukkan detail rekening bank untuk pembayaran transfer."
+                    title={isEdit ? t("settings.bankAccounts.editTitle") : t("settings.bankAccounts.createTitle")}
+                    description={t("settings.bankAccounts.formDescription")}
                     actions={
                         <Link
                             href={route("settings.bank-accounts.index")}
@@ -68,15 +68,15 @@ export default function BankAccountForm({ bankAccount = null }) {
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-4"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Field label="Nama Bank" error={errors.bank_name}>
+                        <Field label={t("settings.bankAccounts.bankName")} error={errors.bank_name}>
                             <Input
-                                placeholder="BCA, Mandiri, BNI..."
+                                placeholder={t("settings.bankAccounts.bankNamePlaceholder")}
                                 value={data.bank_name}
                                 onChange={(e) => setData("bank_name", e.target.value)}
                                 disabled={!canUpdatePaymentSettings}
                             />
                         </Field>
-                        <Field label="Nomor Rekening" error={errors.account_number}>
+                        <Field label={t("settings.bankAccounts.accountNumber")} error={errors.account_number}>
                             <Input
                                 placeholder="1234567890"
                                 value={data.account_number}
@@ -85,9 +85,9 @@ export default function BankAccountForm({ bankAccount = null }) {
                             />
                         </Field>
                     </div>
-                    <Field label="Atas Nama" error={errors.account_name}>
+                    <Field label={t("settings.bankAccounts.holderName")} error={errors.account_name}>
                         <Input
-                            placeholder="Nama pemilik rekening"
+                            placeholder={t("settings.bankAccounts.holderPlaceholder")}
                             value={data.account_name}
                             onChange={(e) => setData("account_name", e.target.value)}
                             disabled={!canUpdatePaymentSettings}
@@ -95,7 +95,7 @@ export default function BankAccountForm({ bankAccount = null }) {
                     </Field>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Field label="Logo Bank (opsional)" error={errors.logo}>
+                        <Field label={t("settings.bankAccounts.logoOptional")} error={errors.logo}>
                             <Input
                                 type="file"
                                 accept="image/*"
@@ -111,7 +111,7 @@ export default function BankAccountForm({ bankAccount = null }) {
                                 checked={data.is_active}
                                 onChange={(e) => setData("is_active", e.target.checked)}
                                 disabled={!canUpdatePaymentSettings}
-                                label="Aktif"
+                                label={t("common.labels.active")}
                             />
                         </div>
                     </div>

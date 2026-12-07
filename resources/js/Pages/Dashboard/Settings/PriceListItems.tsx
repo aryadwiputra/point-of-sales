@@ -9,8 +9,10 @@ import PageHeader from "@/Components/UI/PageHeader";
 import PromptDialog from "@/Components/UI/PromptDialog";
 import SearchInput from "@/Components/UI/SearchInput";
 import { formatNumber } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function PriceListItems({ priceList, products }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const [search, setSearch] = useState("");
     const [promptProduct, setPromptProduct] = useState(null);
@@ -44,7 +46,7 @@ export default function PriceListItems({ priceList, products }) {
                     actions={
                         <Link
                             href={route("price-lists.index")}
-                            aria-label="Kembali ke price list"
+                            aria-label={t("priceLists.backToPriceList")}
                             className={buttonStyles({ variant: "ghost", size: "sm", iconOnly: true })}
                         >
                             <IconArrowLeft size={20} />
@@ -53,12 +55,12 @@ export default function PriceListItems({ priceList, products }) {
                 />
 
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
-                    <h3 className="font-semibold mb-3">Tambah Harga</h3>
+                    <h3 className="font-semibold mb-3">{t("priceLists.addPrice")}</h3>
                     <SearchInput
                         value={search}
                         onChange={e => setSearch(e.target.value)}
-                        label="Cari produk"
-                        placeholder="Cari produk..."
+                        label={t("priceLists.searchProduct")}
+                        placeholder={t("priceLists.searchProductPlaceholder")}
                         className="mb-3"
                         inputClassName="h-11"
                     />
@@ -93,7 +95,7 @@ export default function PriceListItems({ priceList, products }) {
                             ))}
                         </div>
                     ) : (
-                        <div className="p-8 text-center text-slate-400">Belum ada item. Cari produk di atas untuk menambah.</div>
+                        <div className="p-8 text-center text-slate-400">{t("priceLists.emptyItems")}</div>
                     )}
                 </div>
 
@@ -101,7 +103,7 @@ export default function PriceListItems({ priceList, products }) {
                     open={Boolean(promptProduct)}
                     onClose={() => setPromptProduct(null)}
                     onSubmit={submitPrice}
-                    title="Tambah Harga"
+                    title={t("priceLists.addPrice")}
                     label={`Harga untuk ${promptProduct?.title ?? ""}`}
                     defaultValue={String(promptProduct?.sell_price ?? "")}
                 />
@@ -110,7 +112,7 @@ export default function PriceListItems({ priceList, products }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={removeItem}
-                    title="Hapus Item"
+                    title={t("priceLists.deleteItem")}
                     description={`Hapus ${confirming?.product?.title} dari price list?`}
                 />
             </div>

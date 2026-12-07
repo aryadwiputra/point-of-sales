@@ -21,6 +21,7 @@ import {
     IconPrinter,
     IconUser,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Index({
     shifts,
@@ -29,6 +30,7 @@ export default function Index({
     activeShift = null,
     warehouses = [],
 }) {
+    const { t } = useTranslation();
     const { auth, errors } = usePage().props;
     const { can } = useAuthorization();
     const [openingCash, setOpeningCash] = useState("");
@@ -100,13 +102,13 @@ export default function Index({
 
     return (
         <>
-            <Head title="Shift Kasir" />
+            <Head title={t("cashierShifts.pageTitle")} />
 
             <div className="space-y-6">
                 <div data-tour="shifts-header">
                     <PageHeader
-                        title="Shift Kasir"
-                        description="Buka shift, pantau shift aktif, dan review cash closing."
+                        title={t("cashierShifts.pageTitle")}
+                        description={t("cashierShifts.subtitle")}
                         actions={
                             activeShift && (
                                 <Link
@@ -114,7 +116,7 @@ export default function Index({
                                     className={buttonStyles({ variant: "primary" })}
                                 >
                                     <IconEye size={18} />
-                                    <span>Lihat Shift Aktif</span>
+                                    <span>{t("cashierShifts.viewActiveShift")}</span>
                                 </Link>
                             )
                         }
@@ -127,16 +129,12 @@ export default function Index({
                         className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
                     >
                         <div className="mb-4">
-                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                Buka Shift Baru
-                            </h2>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
-                                Shift aktif diperlukan sebelum kasir dapat memproses transaksi.
-                            </p>
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("cashierShifts.openNewShift")}</h2>
+                            <p className="text-sm text-slate-500 dark:text-slate-400">{t("cashierShifts.activeShiftRequired")}</p>
                         </div>
 
                         <form onSubmit={handleOpenShift} className="grid gap-4 md:grid-cols-4">
-                            <Field label="Modal Awal" error={errors?.opening_cash}>
+                            <Field label={t("cashierShifts.openingCash")} error={errors?.opening_cash}>
                                 <Input
                                     type="number"
                                     min="0"
@@ -145,7 +143,7 @@ export default function Index({
                                     placeholder="0"
                                 />
                             </Field>
-                            <Field label="Gudang / Cabang">
+                            <Field label={t("cashierShifts.warehouse")}>
                                 <Select
                                     value={warehouseId}
                                     onChange={(event) => setWarehouseId(event.target.value)}
@@ -157,18 +155,18 @@ export default function Index({
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Catatan" className="md:col-span-2">
+                            <Field label={t("cashierShifts.notes")} className="md:col-span-2">
                                 <Input
                                     type="text"
                                     value={notes}
                                     onChange={(event) => setNotes(event.target.value)}
-                                    placeholder="Opsional"
+                                    placeholder={t("cashierShifts.optional")}
                                 />
                             </Field>
                             <div className="md:col-span-4">
                                 <Button type="submit">
                                     <IconCashBanknote size={18} />
-                                    <span>Buka Shift</span>
+                                    <span>{t("cashierShifts.openShift")}</span>
                                 </Button>
                             </div>
                         </form>
@@ -178,9 +176,7 @@ export default function Index({
                 {activeShift && (
                     <div data-tour="shifts-active" className="grid gap-4 md:grid-cols-4">
                         <div className="rounded-xl border border-success-200 bg-success-50 p-4 dark:border-success-900/50 dark:bg-success-950/30">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-success-700 dark:text-success-300">
-                                Shift Aktif
-                            </p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-success-700 dark:text-success-300">{t("cashierShifts.activeShift")}</p>
                             <p className="mt-2 text-lg font-semibold text-success-900 dark:text-success-100">
                                 {activeShift.user?.name}
                             </p>
@@ -194,25 +190,19 @@ export default function Index({
                             )}
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Modal Awal
-                            </p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("cashierShifts.openingCash")}</p>
                             <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
                                 {formatCurrency(activeShift.opening_cash)}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Expected Cash
-                            </p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("cashierShifts.expectedCash")}</p>
                             <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
                                 {formatCurrency(activeShift.expected_cash)}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Total Transaksi
-                            </p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("cashierShifts.totalTransactions")}</p>
                             <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-white">
                                 {activeShift.transactions_count}
                             </p>
@@ -231,7 +221,7 @@ export default function Index({
                                 }
                             >
                                 <IconPrinter size={18} />
-                                <span>Cetak Laporan X</span>
+                                <span>{t("cashierShifts.printXReport")}</span>
                             </Button>
                             <Button
                                 variant="secondary"
@@ -239,7 +229,7 @@ export default function Index({
                                 className="border-success-200 text-success-700 hover:bg-success-50 dark:border-success-900/50 dark:text-success-300 dark:hover:bg-success-950/30"
                             >
                                 <IconCashBanknote size={18} />
-                                <span>Kas Masuk</span>
+                                <span>{t("cashierShifts.cashIn")}</span>
                             </Button>
                             <Button
                                 variant="secondary"
@@ -247,7 +237,7 @@ export default function Index({
                                 className="border-danger-200 text-danger-700 hover:bg-danger-50 dark:border-danger-900/50 dark:text-danger-300 dark:hover:bg-danger-950/30"
                             >
                                 <IconCashBanknote size={18} />
-                                <span>Kas Keluar</span>
+                                <span>{t("cashierShifts.cashOut")}</span>
                             </Button>
                         </div>
                     </div>
@@ -257,12 +247,12 @@ export default function Index({
                     <Modal
                         open={Boolean(cashModal)}
                         onClose={() => setCashModal(null)}
-                        title={cashModal === "in" ? "Catat Kas Masuk" : "Catat Kas Keluar"}
+                        title={cashModal === "in" ? t("cashierShifts.recordCashIn") : t("cashierShifts.recordCashOut")}
                         size="sm"
                         initialFocus={cashAmountRef}
                     >
                         <form onSubmit={handleCashMovement} className="space-y-3">
-                            <Field label="Nominal" required>
+                            <Field label={t("cashierShifts.amount")} required>
                                 <Input
                                     type="number"
                                     min="1"
@@ -273,15 +263,15 @@ export default function Index({
                                     ref={cashAmountRef}
                                 />
                             </Field>
-                            <Field label="Keterangan (opsional)">
+                            <Field label={t("cashierShifts.descriptionOptional")}>
                                 <Input
                                     type="text"
                                     value={cashNote}
                                     onChange={(event) => setCashNote(event.target.value)}
                                     placeholder={
                                         cashModal === "in"
-                                            ? "Misal: setoran tambahan modal"
-                                            : "Misal: beli galon, kirim uang ke kasir pusat"
+                                            ? t("cashierShifts.cashInPlaceholder")
+                                            : t("cashierShifts.cashOutPlaceholder")
                                     }
                                     maxLength={255}
                                 />
@@ -292,9 +282,7 @@ export default function Index({
                                     variant="secondary"
                                     fullWidth
                                     onClick={() => setCashModal(null)}
-                                >
-                                    Batal
-                                </Button>
+                                >{t("common.buttons.cancel")}</Button>
                                 <Button
                                     type="submit"
                                     fullWidth
@@ -303,9 +291,7 @@ export default function Index({
                                             ? "bg-success-500 hover:bg-success-600"
                                             : "bg-danger-500 hover:bg-danger-600"
                                     }
-                                >
-                                    Simpan
-                                </Button>
+                                >{t("common.buttons.save")}</Button>
                             </div>
                         </form>
                     </Modal>
@@ -316,13 +302,13 @@ export default function Index({
                     className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-4"
                 >
                     {cashiers.length > 1 ? (
-                        <Field label="Kasir">
+                        <Field label={t("cashierShifts.cashier")}>
                             <Select
                                 value={currentFilters.cashier_id}
                                 onChange={(event) => handleFilterChange("cashier_id", event.target.value)}
                                 className="h-11"
                             >
-                                <option value="">Semua Kasir</option>
+                                <option value="">{t("cashierShifts.allCashiers")}</option>
                                 {cashiers.map((cashier) => (
                                     <option key={cashier.id} value={cashier.id}>
                                         {cashier.name}
@@ -336,25 +322,25 @@ export default function Index({
                             {cashiers[0]?.name || auth?.user?.name}
                         </div>
                     )}
-                    <Field label="Status">
+                    <Field label={t("cashierShifts.status")}>
                         <Select
                             value={currentFilters.status}
                             onChange={(event) => handleFilterChange("status", event.target.value)}
                             className="h-11"
                         >
-                            <option value="">Semua Status</option>
-                            <option value="open">Open</option>
-                            <option value="closed">Closed</option>
-                            <option value="force_closed">Force Closed</option>
+                            <option value="">{t("cashierShifts.statusAll")}</option>
+                            <option value="open">{t("cashierShifts.statusOpen")}</option>
+                            <option value="closed">{t("cashierShifts.statusClosed")}</option>
+                            <option value="force_closed">{t("cashierShifts.statusForceClosed")}</option>
                         </Select>
                     </Field>
-                    <Field label="Dari Tanggal">
+                    <Field label={t("cashierShifts.fromDate")}>
                         <DateInput
                             value={currentFilters.opened_from}
                             onChange={(event) => handleFilterChange("opened_from", event.target.value)}
                         />
                     </Field>
-                    <Field label="Sampai Tanggal">
+                    <Field label={t("cashierShifts.toDate")}>
                         <DateInput
                             value={currentFilters.opened_to}
                             onChange={(event) => handleFilterChange("opened_to", event.target.value)}
@@ -363,17 +349,17 @@ export default function Index({
                 </div>
 
                 <div data-tour="shifts-history">
-                    <Table.Card title="Histori Shift Kasir">
+                    <Table.Card title={t("cashierShifts.historyTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Kasir</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th>Buka</Table.Th>
-                                <Table.Th>Tutup</Table.Th>
-                                <Table.Th>Expected Cash</Table.Th>
-                                <Table.Th>Selisih</Table.Th>
-                                <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("cashierShifts.cashier")}</Table.Th>
+                                <Table.Th>{t("cashierShifts.status")}</Table.Th>
+                                <Table.Th>{t("cashierShifts.open")}</Table.Th>
+                                <Table.Th>{t("cashierShifts.close")}</Table.Th>
+                                <Table.Th>{t("cashierShifts.expectedCash")}</Table.Th>
+                                <Table.Th>{t("cashierShifts.difference")}</Table.Th>
+                                <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -406,7 +392,7 @@ export default function Index({
                                         <Table.Td className="text-center">
                                             <Link
                                                 href={route("cashier-shifts.show", shift.id)}
-                                                aria-label="Lihat shift"
+                                                aria-label={t("cashierShifts.viewShift")}
                                                 className={buttonStyles({
                                                     variant: "secondary",
                                                     size: "sm",
@@ -422,9 +408,7 @@ export default function Index({
                                 <Table.Empty
                                     colSpan={7}
                                     message={
-                                        <div className="text-slate-500 dark:text-slate-400">
-                                            Belum ada histori shift kasir.
-                                        </div>
+                                        <div className="text-slate-500 dark:text-slate-400">{t("cashierShifts.empty")}</div>
                                     }
                                 >
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">

@@ -15,6 +15,7 @@ import {
     IconReceipt,
     IconFilter,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 const defaultFilters = {
     invoice: "",
@@ -24,6 +25,7 @@ const defaultFilters = {
 };
 
 const History = ({ transactions, filters, warehouses = [] }) => {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const canCreateSalesReturn = can("sales-returns-create");
     const canConfirmPayment = can("transactions-confirm-payment");
@@ -111,11 +113,11 @@ const History = ({ transactions, filters, warehouses = [] }) => {
 
     return (
         <>
-            <Head title="Riwayat Transaksi" />
+            <Head title={t("transactions.historyTitle")} />
 
             <div className="space-y-6">
                 <PageHeader
-                    title="Riwayat Transaksi"
+                    title={t("transactions.historyTitle")}
                     description={`${transactions?.total || 0} transaksi tercatat`}
                     actions={
                         <>
@@ -129,7 +131,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                 }
                             >
                                 <IconFilter size={18} />
-                                <span>Filter</span>
+                                <span>{t("common.buttons.filter")}</span>
                                 {hasActiveFilters && (
                                     <span className="w-2 h-2 rounded-full bg-primary-500"></span>
                                 )}
@@ -139,7 +141,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                 className={buttonStyles({ className: "shadow-lg shadow-primary-500/30" })}
                             >
                                 <IconReceipt size={18} />
-                                <span>Transaksi Baru</span>
+                                <span>{t("transactions.newTransaction")}</span>
                             </Link>
                         </>
                     }
@@ -177,7 +179,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                         />
                     </>
                 ) : (
-                    <Table.Card title="Riwayat Transaksi">
+                    <Table.Card title={t("transactions.historyTitle")}>
                         <Table>
                             <Table.Tbody>
                                 <Table.Empty
@@ -195,9 +197,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                             strokeWidth={1.5}
                                         />
                                     </div>
-                                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200">
-                                        Belum Ada Transaksi
-                                    </h3>
+                                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200">{t("transactions.emptyHistory")}</h3>
                                 </Table.Empty>
                             </Table.Tbody>
                         </Table>

@@ -73,12 +73,12 @@ export default function Units({ units = [] }) {
 
     return (
         <>
-            <Head title="Pengaturan Satuan" />
+            <Head title={t("settings.units.pageTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Satuan"
-                description="Master satuan produk (pcs, box, karton, dll) untuk penjualan multi-satuan"
+                title={t("settings.units.title")}
+                description={t("settings.units.description")}
             />
 
             <div className="max-w-4xl space-y-6">
@@ -92,9 +92,7 @@ export default function Units({ units = [] }) {
                                 size="sm"
                                 onClick={() => { resetForm(); setShowForm(true); }}
                             >
-                                <IconPlus size={18} />
-                                Tambah Satuan
-                            </Button>
+                                <IconPlus size={18} />{t("settings.units.addUnit")}</Button>
                         )}
                     </div>
 
@@ -148,7 +146,7 @@ export default function Units({ units = [] }) {
                     ) : (
                         <div className="p-8 text-center">
                             <IconRulerMeasure size={48} className="mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-                            <p className="text-slate-500 dark:text-slate-400">Belum ada satuan</p>
+                            <p className="text-slate-500 dark:text-slate-400">{t("settings.units.empty")}</p>
                         </div>
                     )}
                 </div>
@@ -156,27 +154,27 @@ export default function Units({ units = [] }) {
                 {showForm && (
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-4">
                         <h3 className="font-semibold text-slate-800 dark:text-white">
-                            {editing ? "Edit Satuan" : "Tambah Satuan Baru"}
+                            {editing ? t("settings.units.editTitle") : t("settings.units.createTitle")}
                         </h3>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <Field label="Kode" error={errors.code}>
+                                <Field label={t("common.labels.code")} error={errors.code}>
                                     <Input
-                                        placeholder="PCS"
+                                        placeholder={t("settings.units.codePlaceholder")}
                                         value={form.code}
                                         onChange={(e) => setForm({ ...form, code: e.target.value })}
                                     />
                                 </Field>
-                                <Field label="Nama Satuan" error={errors.name}>
+                                <Field label={t("settings.units.unitName")} error={errors.name}>
                                     <Input
-                                        placeholder="Pieces"
+                                        placeholder={t("settings.units.namePlaceholder")}
                                         value={form.name}
                                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                                     />
                                 </Field>
-                                <Field label="Simbol" error={errors.symbol}>
+                                <Field label={t("settings.units.symbol")} error={errors.symbol}>
                                     <Input
-                                        placeholder="pcs"
+                                        placeholder={t("settings.units.symbolPlaceholder")}
                                         value={form.symbol}
                                         onChange={(e) => setForm({ ...form, symbol: e.target.value })}
                                     />
@@ -198,7 +196,7 @@ export default function Units({ units = [] }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
-                    title="Hapus Satuan"
+                    title={t("settings.units.deleteTitle")}
                     description={`Hapus satuan ${confirming?.name}?`}
                 />
             </div>

@@ -9,8 +9,10 @@ import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
 import { get, post as httpPost } from "@/Services/http";
 import { IconPlugConnected, IconPlugConnectedX } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Whatsapp({ settings, waStatus }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing } = useForm({
         wa_service_url: settings.wa_service_url || "",
         wa_enabled: settings.wa_enabled || false,
@@ -48,7 +50,7 @@ export default function Whatsapp({ settings, waStatus }) {
             setPolling(true);
             setStatus((s) => ({ ...s, starting: true }));
         } catch (e) {
-            toast.error("Gagal menghubungkan");
+            toast.error(t("settings.whatsapp.connectFailed"));
         }
     };
 
@@ -56,9 +58,9 @@ export default function Whatsapp({ settings, waStatus }) {
         try {
             await post(route("settings.whatsapp.disconnect"));
             setStatus({ connected: false, phone: null, qr: null, starting: false });
-            toast.success("Koneksi diputuskan");
+            toast.success(t("settings.whatsapp.disconnected"));
         } catch (e) {
-            toast.error("Gagal memutuskan koneksi");
+            toast.error(t("settings.whatsapp.disconnectFailed"));
         }
     };
 
@@ -66,28 +68,28 @@ export default function Whatsapp({ settings, waStatus }) {
         e.preventDefault();
         post(route("settings.whatsapp.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Pengaturan WhatsApp disimpan"),
-            onError: () => toast.error("Gagal menyimpan"),
+            onSuccess: () => toast.success(t("settings.whatsapp.saved")),
+            onError: () => toast.error(t("common.messages.saveFailed")),
         });
     };
 
     const handleTest = async () => {
-        if (!testNumber) return toast.error("Masukkan nomor tujuan");
+        if (!testNumber) return toast.error(t("settings.whatsapp.enterTarget"));
         try {
             await httpPost(route("settings.whatsapp.test"), { target: testNumber });
-            toast.success("Pesan test terkirim!");
+            toast.success(t("settings.whatsapp.testSent"));
         } catch (e) {
-            toast.error("Gagal mengirim");
+            toast.error(t("settings.whatsapp.sendFailed"));
         }
     };
 
     return (
         <>
-            <Head title="Pengaturan WhatsApp" />
+            <Head title={t("settings.whatsapp.title")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="WhatsApp Gateway"
-                    description="Hubungkan WhatsApp untuk kirim pesan otomatis via campaign CRM"
+                    title={t("settings.whatsapp.gatewayTitle")}
+                    description={t("settings.whatsapp.description")}
                 />
 
                 {/* Status Card */}
@@ -98,95 +100,87 @@ export default function Whatsapp({ settings, waStatus }) {
                             {status.connected
                                 ? `Terhubung (${status.phone})`
                                 : status.starting
-                                    ? "Menghubungkan..."
-                                    : "Terputus"}
+                                    ? t("settings.whatsapp.status.connecting")
+                                    : t("settings.whatsapp.status.disconnected")}
                         </span>
                     </div>
 
                     {status.qr && !status.connected && (
                         <div className="mb-4 text-center">
-                            <img src={status.qr} alt="QR Code" className="mx-auto w-48 h-48" />
-                            <p className="text-xs text-slate-400 mt-2">
-                                Scan dengan WhatsApp &gt; Perangkat Tertaut &gt; Perangkat Baru
-                            </p>
+                            <img src={status.qr} alt={t("settings.whatsapp.qrCode")} className="mx-auto w-48 h-48" />
+                            <p className="text-xs text-slate-400 mt-2">{t("settings.whatsapp.scanInstructions")}</p>
                         </div>
                     )}
 
                     {!status.connected && (
                         <Button onClick={handleConnect} disabled={processing || status.starting}>
                             <IconPlugConnected size={18} />
-                            {status.starting ? "Menghubungkan..." : "Hubungkan WhatsApp"}
+                            {status.starting ? t("settings.whatsapp.status.connecting") : t("settings.whatsapp.connectWhatsApp")}
                         </Button>
                     )}
                     {status.connected && (
                         <Button variant="danger" onClick={handleDisconnect} disabled={processing}>
-                            <IconPlugConnectedX size={18} />
-                            Putuskan Koneksi
-                        </Button>
+                            <IconPlugConnectedX size={18} />{t("settings.whatsapp.disconnectConnection")}</Button>
                     )}
                 </div>
 
                 {/* Settings Form */}
                 <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 max-w-lg">
                     <Field
-                        label="URL Service WhatsApp"
-                        hint="Alamat Node.js service whatsapp-web.js"
+                        label={t("settings.whatsapp.serviceUrlLabel")}
+                        hint={t("settings.whatsapp.serviceUrlHint")}
                     >
                         <Input
                             type="text"
                             value={data.wa_service_url}
                             onChange={(e) => setData("wa_service_url", e.target.value)}
                             className="h-11"
-                            placeholder="http://localhost:3001"
+                            placeholder={t("settings.whatsapp.urlPlaceholder")}
                         />
                     </Field>
 
                     <Switch
                         checked={data.wa_enabled}
                         onChange={(e) => setData("wa_enabled", e.target.checked)}
-                        label="Aktifkan WhatsApp Gateway"
+                        label={t("settings.whatsapp.enableGateway")}
                     />
 
                     <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Kirim Otomatis</h3>
+                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">{t("settings.whatsapp.autoSend")}</h3>
                         <div className="space-y-2">
                             <Switch
                                 checked={data.wa_auto_reminder}
                                 onChange={(e) => setData("wa_auto_reminder", e.target.checked)}
-                                label="Kirim reminder piutang otomatis"
+                                label={t("settings.whatsapp.reminderDescription")}
                             />
                             <Switch
                                 checked={data.wa_auto_invoice}
                                 onChange={(e) => setData("wa_auto_invoice", e.target.checked)}
-                                label="Kirim invoice setelah transaksi"
+                                label={t("settings.whatsapp.invoiceDescription")}
                             />
                         </div>
                     </div>
 
                     <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
-                        <Button type="submit" disabled={processing} loading={processing}>
-                            Simpan Pengaturan
-                        </Button>
+                        <Button type="submit" disabled={processing} loading={processing}>{t("settings.whatsapp.saveSettings")}</Button>
                     </div>
                 </form>
 
                 {/* Test Send */}
                 {status.connected && (
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 max-w-lg">
-                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Test Kirim Pesan</h3>
+                        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">{t("settings.whatsapp.testSend")}</h3>
                         <div className="flex items-end gap-2">
-                            <Field label="Nomor Tujuan" className="flex-1">
+                            <Field label={t("settings.whatsapp.targetNumber")} className="flex-1">
                                 <Input
                                     type="text"
                                     value={testNumber}
                                     onChange={(e) => setTestNumber(e.target.value)}
-                                    placeholder="0812xxxxxxx"
+                                    placeholder={t("settings.storeProfile.phonePlaceholder")}
                                     className="h-11"
                                 />
                             </Field>
-                            <Button onClick={handleTest} disabled={processing}>
-                                Kirim
-                            </Button>
+                            <Button onClick={handleTest} disabled={processing}>{t("common.buttons.send")}</Button>
                         </div>
                     </div>
                 )}

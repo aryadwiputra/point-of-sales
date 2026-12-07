@@ -15,8 +15,10 @@ import {
     formatDate,
     formatTime,
 } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function Print({ transaction }) {
+    const { t } = useTranslation();
     const { storeProfile, printerSettings } = usePage().props;
     const { can } = useAuthorization();
     const [printMode, setPrintMode] = useState("invoice");
@@ -42,7 +44,7 @@ export default function Print({ transaction }) {
                 if (data.payment_status && data.payment_status !== liveStatus) {
                     setLiveStatus(data.payment_status);
                     if (data.payment_status === "paid") {
-                        toast.success("Pembayaran QRIS diterima!");
+                        toast.success(t("transactions.qrisPaid"));
                         router.reload({ only: ["transaction"] });
                     }
                 }
@@ -51,7 +53,7 @@ export default function Print({ transaction }) {
             }
         }, 4000);
         return () => clearInterval(timer);
-    }, [showQris, transaction?.invoice, liveStatus]);
+    }, [showQris, transaction?.invoice, liveStatus, t]);
 
     const items = useMemo(
         () => transaction?.details ?? [],
@@ -92,39 +94,45 @@ export default function Print({ transaction }) {
         [storeProfile]
     );
 
+    const cashLabel = t("transactions.paymentMethods.cash");
     const paymentLabels = {
-        cash: "Tunai",
-        bank_transfer: "Transfer Bank",
+        cash: cashLabel,
+        bank_transfer: t("transactions.paymentLabels.bankTransfer"),
         midtrans: "Midtrans",
         xendit: "Xendit",
         qris: "QRIS",
-        split: "Split Pembayaran",
-        pay_later: "Piutang",
+        split: t("transactions.paymentLabels.split"),
+        pay_later: t("transactions.paymentLabels.payLater"),
     };
     const paymentMethodKey = (
         transaction?.payment_method || "cash"
     ).toLowerCase();
-    const paymentMethodLabel = paymentLabels[paymentMethodKey] ?? "Tunai";
+    const paymentMethodLabel = paymentLabels[paymentMethodKey] ?? cashLabel;
     const tenderLabels = {
-        cash: "Tunai",
-        bank_transfer: "Transfer Bank",
+        cash: cashLabel,
+        bank_transfer: t("transactions.paymentLabels.bankTransfer"),
         midtrans: "Midtrans",
         xendit: "Xendit",
         qris: "QRIS",
     };
 
+    const paidLabel = t("common.labels.paid");
+    const pendingLabel = t("transactions.paymentStatus.pending");
     const paymentStatuses = {
-        paid: "Lunas",
-        pending: transaction?.payment_method === "pay_later" ? "Belum Lunas" : "Menunggu",
-        failed: "Gagal",
-        expired: "Kedaluwarsa",
-        unpaid: "Belum Lunas",
-        partial: "Parsial",
+        paid: paidLabel,
+        pending:
+            transaction?.payment_method === "pay_later"
+                ? t("common.labels.unpaid")
+                : pendingLabel,
+        failed: t("common.labels.failed"),
+        expired: t("common.labels.expired"),
+        unpaid: t("common.labels.unpaid"),
+        partial: t("common.labels.partial"),
     };
     const paymentStatusKey = (transaction?.payment_status || "").toLowerCase();
     const paymentStatusLabel =
         paymentStatuses[paymentStatusKey] ??
-        (paymentMethodKey === "cash" ? "Lunas" : "Menunggu");
+        (paymentMethodKey === "cash" ? paidLabel : pendingLabel);
 
     const statusColors = {
         paid: "bg-success-100 text-success-700 dark:bg-success-900/50 dark:text-success-400",
@@ -224,7 +232,7 @@ export default function Print({ transaction }) {
         try {
             await printReceipt(receiptData, paperSize);
             fallbackWindow?.close();
-            toast.success("Struk tercetak langsung ke printer thermal.");
+            toast.success(t("transactions.printedToThermal"));
             if (!isNonCash) {
                 await kickDrawer().catch((error) => {
                     const message = error instanceof Error ? error.message : "";
@@ -251,7 +259,7 @@ export default function Print({ transaction }) {
         (async () => {
             try {
                 await printReceipt(receiptData, printerSettings.paperSize);
-                toast.success("Struk tercetak otomatis.");
+                toast.success(t("transactions.printedAuto"));
                 if (!isNonCash) {
                     await kickDrawer().catch((error) => {
                         toast.error(`Struk tercetak, tetapi laci gagal dibuka: ${error.message}`);
@@ -287,7 +295,7 @@ export default function Print({ transaction }) {
 
     return (
         <>
-            <Head title="Invoice Penjualan" />
+            <Head title={t("transactions.invoiceTitle")} />
 
             <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-8 px-4 print:bg-white print:p-0">
                 <div className="max-w-4xl mx-auto space-y-6">

@@ -14,6 +14,7 @@ import InsightsCrm from "@/Components/Reports/InsightsCrm";
 import { Head, router } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import { IconFilter } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 const defaultFilters = {
     start_date: "",
@@ -42,6 +43,7 @@ export default function Insights({
     loyaltyPerformance,
     crmOperations,
 }) {
+    const { t } = useTranslation();
     const [showFilters, setShowFilters] = useState(false);
     const [filterData, setFilterData] = useState({
         ...defaultFilters,
@@ -104,13 +106,13 @@ export default function Insights({
 
     return (
         <>
-            <Head title="Advanced Sales Insights" />
+            <Head title={t("reports.insights.pageTitle")} />
 
             <div className="space-y-6">
                 <div data-tour="reports-header">
                     <PageHeader
-                        title="Advanced Sales Insights"
-                        description="Insight operasional penjualan, margin, produk, dan performa kasir dalam satu dashboard."
+                        title={t("reports.insights.pageTitle")}
+                        description={t("reports.insights.subtitle")}
                         actions={
                             <Button
                                 variant="secondary"
@@ -121,9 +123,7 @@ export default function Insights({
                                         : ""
                                 }
                             >
-                                <IconFilter size={18} />
-                                Filter
-                            </Button>
+                                <IconFilter size={18} />{t("common.buttons.filter")}</Button>
                         }
                     />
                 </div>

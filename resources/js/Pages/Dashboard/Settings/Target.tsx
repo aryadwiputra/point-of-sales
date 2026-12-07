@@ -19,20 +19,20 @@ export default function Target({ settings }) {
         e.preventDefault();
         post(route("settings.target.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Target berhasil disimpan"),
-            onError: () => toast.error("Gagal menyimpan target"),
+            onSuccess: () => toast.success(t("settings.target.saved")),
+            onError: () => toast.error(t("settings.target.saveFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Target Penjualan" />
+            <Head title={t("settings.target.title")} />
 
             <div className="space-y-6">
                 {/* Header */}
                 <PageHeader
-                    title="Target Penjualan"
-                    description="Atur target penjualan bulanan untuk bisnis Anda"
+                    title={t("settings.target.title")}
+                    description={t("settings.target.subtitle")}
                 />
 
                 {/* Form Card */}
@@ -47,7 +47,7 @@ export default function Target({ settings }) {
                             </div>
                             <div className="flex-1">
                                 <Field
-                                    label="Target Penjualan Bulanan"
+                                    label={t("settings.target.monthlyTargetLabel")}
                                     error={errors.monthly_sales_target}
                                 >
                                     <Input
@@ -59,7 +59,7 @@ export default function Target({ settings }) {
                                                 e.target.value
                                             )
                                         }
-                                        placeholder="Contoh: 50000000"
+                                        placeholder={t("settings.target.placeholder")}
                                         className="h-12"
                                     />
                                 </Field>
@@ -86,7 +86,7 @@ export default function Target({ settings }) {
                 {/* Info */}
                 <div className="bg-primary-50 dark:bg-primary-950/30 rounded-xl p-4 border border-primary-200 dark:border-primary-900">
                     <p className="text-sm text-primary-700 dark:text-primary-300">
-                        <strong>Tip:</strong> Target penjualan akan ditampilkan
+                        <strong>{t("settings.target.tipLabel")}</strong> Target penjualan akan ditampilkan
                         di Dashboard sebagai progress bar untuk memantau
                         pencapaian bulanan Anda.
                     </p>

@@ -59,17 +59,15 @@ export default function Outlets({ outlets = [] }) {
 
     return (
         <DashboardLayout>
-            <Head title="Outlet" />
+            <Head title={t("settings.outlets.title")} />
             <PageHeader
                 className="mb-6"
-                title="Outlet"
-                description="Buat outlet penjualan dan gudang operasionalnya."
+                title={t("settings.outlets.title")}
+                description={t("settings.outlets.description")}
                 actions={
                     can("outlets-create") && (
                         <Button size="sm" onClick={() => { setEditing(null); setForm(emptyForm); setErrors({}); setShowForm(true); }}>
-                            <IconPlus size={18} />
-                            Tambah Outlet
-                        </Button>
+                            <IconPlus size={18} />{t("settings.outlets.addOutlet")}</Button>
                     )
                 }
             />
@@ -89,7 +87,7 @@ export default function Outlets({ outlets = [] }) {
                                 </div>
                                 <p className="mt-1 flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
                                     <IconBuildingWarehouse size={15} />
-                                    {outlet.warehouses?.[0]?.name || "Belum ada gudang"}
+                                    {outlet.warehouses?.[0]?.name || t("settings.warehouse.empty")}
                                 </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
@@ -106,37 +104,37 @@ export default function Outlets({ outlets = [] }) {
                                 )}
                             </div>
                         </div>
-                    )) : <p className="p-8 text-center text-sm text-slate-500">Belum ada outlet.</p>}
+                    )) : <p className="p-8 text-center text-sm text-slate-500">{t("settings.outlets.empty")}</p>}
                 </div>
                 {showForm && (
                     <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
                         <h2 className="font-semibold text-slate-800 dark:text-white">{editing ? "Edit Outlet" : "Buat Outlet Baru"}</h2>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Nama Outlet" error={errors.name}>
+                            <Field label={t("settings.outlets.outletName")} error={errors.name}>
                                 <Input value={form.name} onChange={(event) => update("name", event.target.value)} autoFocus />
                             </Field>
-                            <Field label="Kode Outlet" error={errors.code}>
-                                <Input placeholder="MAL" value={form.code} onChange={(event) => update("code", event.target.value.toUpperCase())} />
+                            <Field label={t("settings.outlets.outletCode")} error={errors.code}>
+                                <Input placeholder={t("settings.outlets.codePlaceholder")} value={form.code} onChange={(event) => update("code", event.target.value.toUpperCase())} />
                             </Field>
-                            <Field label="Telepon" error={errors.phone}>
+                            <Field label={t("customers.phone")} error={errors.phone}>
                                 <Input value={form.phone} onChange={(event) => update("phone", event.target.value)} />
                             </Field>
-                            <Field label="Email" error={errors.email}>
+                            <Field label={t("common.labels.email")} error={errors.email}>
                                 <Input type="email" value={form.email} onChange={(event) => update("email", event.target.value)} />
                             </Field>
                         </div>
-                        <Field label="Alamat">
+                        <Field label={t("customers.address")}>
                             <Textarea value={form.address} onChange={(event) => update("address", event.target.value)} className="h-20" />
                         </Field>
-                        <Switch checked={form.is_active} onChange={(event) => update("is_active", event.target.checked)} label="Outlet aktif" />
-                        <Switch checked={form.is_sales_enabled} disabled={form.code === "PUSAT"} onChange={(event) => update("is_sales_enabled", event.target.checked)} label="Outlet melayani penjualan" />
+                        <Switch checked={form.is_active} onChange={(event) => update("is_active", event.target.checked)} label={t("settings.outlets.outletActive")} />
+                        <Switch checked={form.is_sales_enabled} disabled={form.code === "PUSAT"} onChange={(event) => update("is_sales_enabled", event.target.checked)} label={t("settings.outlets.servesSales")} />
                         {!editing && (
                             <div className="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 dark:border-slate-800">
-                                <Field label="Nama Gudang" error={errors.warehouse_name}>
+                                <Field label={t("settings.warehouse.warehouseName")} error={errors.warehouse_name}>
                                     <Input value={form.warehouse_name} onChange={(event) => update("warehouse_name", event.target.value)} />
                                 </Field>
-                                <Field label="Kode Gudang" error={errors.warehouse_code}>
-                                    <Input placeholder="WH-CBN" value={form.warehouse_code} onChange={(event) => update("warehouse_code", event.target.value.toUpperCase())} />
+                                <Field label={t("settings.warehouse.warehouseCode")} error={errors.warehouse_code}>
+                                    <Input placeholder={t("settings.outlets.warehouseCodePlaceholder")} value={form.warehouse_code} onChange={(event) => update("warehouse_code", event.target.value.toUpperCase())} />
                                 </Field>
                             </div>
                         )}
@@ -151,8 +149,8 @@ export default function Outlets({ outlets = [] }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
-                    title="Hapus Outlet"
-                    description="Hapus outlet ini?"
+                    title={t("settings.outlets.deleteTitle")}
+                    description={t("settings.outlets.deleteConfirm")}
                 />
             </div>
         </DashboardLayout>

@@ -14,8 +14,10 @@ import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
+import { useTranslation } from "react-i18next";
 
 export default function BankAccounts({ bankAccounts = [] }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const { can } = useAuthorization();
     const [confirming, setConfirming] = useState(null);
@@ -37,12 +39,12 @@ export default function BankAccounts({ bankAccounts = [] }) {
 
     return (
         <>
-            <Head title="Pengaturan Rekening Bank" />
+            <Head title={t("settings.bankAccounts.pageTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Rekening Bank"
-                description="Kelola rekening bank untuk pembayaran transfer"
+                title={t("settings.bankAccounts.title")}
+                description={t("settings.bankAccounts.description")}
             />
 
             <div className="max-w-3xl space-y-6">
@@ -56,9 +58,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                 href={route("settings.bank-accounts.create")}
                                 className={buttonStyles({ size: "sm" })}
                             >
-                                <IconPlus size={18} />
-                                Tambah Bank
-                            </Link>
+                                <IconPlus size={18} />{t("settings.bankAccounts.addBank")}</Link>
                         )}
                     </div>
 
@@ -102,7 +102,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                                 <Switch
                                                     checked={bank.is_active}
                                                     onChange={() => handleToggle(bank)}
-                                                    label={bank.is_active ? "Aktif" : "Nonaktif"}
+                                                    label={bank.is_active ? t("common.labels.active") : t("common.labels.inactive")}
                                                 />
                                                 <Link
                                                     href={route("settings.bank-accounts.edit", bank.id)}
@@ -132,9 +132,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                 size={48}
                                 className="mx-auto text-slate-300 dark:text-slate-600 mb-3"
                             />
-                            <p className="text-slate-500 dark:text-slate-400">
-                                Belum ada rekening bank
-                            </p>
+                            <p className="text-slate-500 dark:text-slate-400">{t("settings.bankAccounts.empty")}</p>
                         </div>
                     )}
                 </div>
@@ -143,7 +141,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                     open={Boolean(confirming)}
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
-                    title="Hapus Rekening"
+                    title={t("settings.bankAccounts.deleteTitle")}
                     description={`Hapus rekening ${confirming?.bank_name}?`}
                 />
             </div>
