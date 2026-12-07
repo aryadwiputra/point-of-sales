@@ -63,3 +63,11 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 - Direct `Intl.NumberFormat`/`Intl.DateTimeFormat`/`toLocale*` with an explicit locale is allowed only in `Utils/format.ts`, `Components/UI/DateInput.tsx`, and `Pages/Public/Roadmap.tsx`. The architecture test enforces this allowlist.
 - Count-based translation keys use i18next plural suffixes (`_one`/`_other`); Indonesian supplies identical forms, English supplies singular/plural text.
 - Tables and detail views use `formatDate`/`formatDateTime`/`formatTime`; raw ISO timestamps are not rendered.
+
+## Follow-up hardening (2026-12-07, fase 6)
+
+- Template literals are UI text too: aria labels, icon-button labels, confirm-dialog descriptions, and interpolated page titles use `t()` with interpolation, not string concatenation.
+- Interpolated text nodes use a single translated key with interpolation; count-based text uses plural suffixes.
+- Help paragraphs and settings guidance use module `*Hint` keys in both locale files.
+- `Services/http.ts` uses the shared i18n instance for its fallback error; services and non-React utilities import `i18n` directly when they cannot use a hook.
+- `architecture.test.ts` scans string/template literals for a curated Indonesian word list (excluding locale files, tests, comments, CSS classes, route names, and i18n keys) and fails on new hardcoded UI text.
