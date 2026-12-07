@@ -69,7 +69,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Nominal Voucher
+                        {t("reports.insights.voucherAmount")}
                     </p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(
@@ -84,8 +84,8 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                     <tr>
                         <Table.Th>{t("common.labels.member")}</Table.Th>
                         <Table.Th>{t("transactions.tier")}</Table.Th>
-                        <Table.Th className="text-right">Poin</Table.Th>
-                        <Table.Th className="text-right">Total Belanja</Table.Th>
+                        <Table.Th className="text-right">{t("common.labels.points")}</Table.Th>
+                        <Table.Th className="text-right">{t("common.labels.totalSpending")}</Table.Th>
                     </tr>
                 </Table.Thead>
                 <Table.Tbody>

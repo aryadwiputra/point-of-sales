@@ -44,7 +44,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                         <Table.Th className="text-right">{t("reports.insights.stock")}</Table.Th>
                         <Table.Th className="text-right">{t("reports.insights.qtySold")}</Table.Th>
                         <Table.Th className="text-right">{t("reports.insights.avgPerDay")}</Table.Th>
-                        <Table.Th className="text-right">Coverage</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.coverageColumn")}</Table.Th>
                         <Table.Th>{t("reports.insights.lastSold")}</Table.Th>
                     </tr>
                 </Table.Thead>

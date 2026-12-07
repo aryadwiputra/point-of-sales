@@ -2172,7 +2172,9 @@
       "scheduledPromos": "Promo Terjadwal",
       "recentAudit": "Audit Promo Terbaru",
       "emptyRecentAudit": "Belum ada audit promo terbaru.",
-      "itemsSold": "Items Sold"
+      "itemsSold": "Items Sold",
+      "voucherAmount": "Nominal Voucher",
+      "coverageColumn": "Coverage"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "Semua kasir",
@@ -2988,5 +2990,38 @@
   "pos": {
     "removeItemFailed": "Gagal menghapus item",
     "offlineQueued": "Transaksi disimpan offline — akan dikirim saat online kembali"
+  },
+  "errors": {
+    "401": {
+      "title": "Autentikasi Dibutuhkan",
+      "description": "Sesi atau akses Anda tidak valid. Silakan masuk kembali untuk melanjutkan."
+    },
+    "403": {
+      "title": "Akses Ditolak",
+      "description": "Anda tidak memiliki izin untuk membuka halaman ini."
+    },
+    "404": {
+      "title": "Halaman Tidak Ditemukan",
+      "description": "Halaman yang Anda cari tidak tersedia, dipindahkan, atau URL yang dimasukkan tidak tepat."
+    },
+    "419": {
+      "title": "Sesi Kedaluwarsa",
+      "description": "Sesi keamanan telah berakhir. Muat ulang halaman lalu coba kembali."
+    },
+    "429": {
+      "title": "Terlalu Banyak Permintaan",
+      "description": "Permintaan Anda dibatasi sementara. Tunggu sebentar sebelum mencoba lagi."
+    },
+    "500": {
+      "title": "Terjadi Kesalahan Server",
+      "description": "Ada gangguan pada sistem. Silakan coba lagi dalam beberapa saat."
+    },
+    "503": {
+      "title": "Layanan Sementara Tidak Tersedia",
+      "description": "Aplikasi sedang dalam pemeliharaan atau belum siap melayani permintaan ini."
+    },
+    "lightMode": "Mode Terang",
+    "darkMode": "Mode Gelap",
+    "status": "Status {{status}}"
   }
 }

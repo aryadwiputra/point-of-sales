@@ -2172,7 +2172,9 @@
       "scheduledPromos": "Scheduled Promos",
       "recentAudit": "Recent Promo Audit",
       "emptyRecentAudit": "No recent promo audit yet.",
-      "itemsSold": "Items Sold"
+      "itemsSold": "Items Sold",
+      "voucherAmount": "Voucher Amount",
+      "coverageColumn": "Coverage"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "All cashiers",
@@ -2988,5 +2990,38 @@
   "pos": {
     "removeItemFailed": "Failed to remove item",
     "offlineQueued": "Transaction saved offline — will be sent when back online"
+  },
+  "errors": {
+    "401": {
+      "title": "Authentication Required",
+      "description": "Your session or access is invalid. Please sign in again to continue."
+    },
+    "403": {
+      "title": "Access Denied",
+      "description": "You do not have permission to open this page."
+    },
+    "404": {
+      "title": "Page Not Found",
+      "description": "The page you are looking for is unavailable, moved, or the URL is incorrect."
+    },
+    "419": {
+      "title": "Session Expired",
+      "description": "The security session has ended. Reload the page and try again."
+    },
+    "429": {
+      "title": "Too Many Requests",
+      "description": "Your requests are temporarily limited. Wait a moment before trying again."
+    },
+    "500": {
+      "title": "Server Error",
+      "description": "Something went wrong on the system. Please try again shortly."
+    },
+    "503": {
+      "title": "Service Temporarily Unavailable",
+      "description": "The application is under maintenance or not ready to serve this request."
+    },
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "status": "Status {{status}}"
   }
 }

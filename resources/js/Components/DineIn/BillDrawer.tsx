@@ -222,7 +222,7 @@ export default function BillDrawer({
                 description={`Alasan void ${voidTarget?.product?.title ?? "item"}?`}
                 label={t("dineIn.reason")}
                 placeholder={t("common.labels.optional")}
-                confirmLabel="Void"
+                confirmLabel={t("receipt.voided")}
             />
         </>
     );

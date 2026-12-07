@@ -9,53 +9,57 @@ import {
 } from "@tabler/icons-react";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import Button, { buttonStyles } from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 const errorContent = {
     401: {
-        title: "Autentikasi Dibutuhkan",
-        description: "Sesi atau akses Anda tidak valid. Silakan masuk kembali untuk melanjutkan.",
+        titleKey: "errors.401.title",
+        descriptionKey: "errors.401.description",
         icon: IconLock,
     },
     403: {
-        title: "Akses Ditolak",
-        description: "Anda tidak memiliki izin untuk membuka halaman ini.",
+        titleKey: "errors.403.title",
+        descriptionKey: "errors.403.description",
         icon: IconLock,
     },
     404: {
-        title: "Halaman Tidak Ditemukan",
-        description: "Halaman yang Anda cari tidak tersedia, dipindahkan, atau URL yang dimasukkan tidak tepat.",
+        titleKey: "errors.404.title",
+        descriptionKey: "errors.404.description",
         icon: IconAlertTriangle,
     },
     419: {
-        title: "Sesi Kedaluwarsa",
-        description: "Sesi keamanan telah berakhir. Muat ulang halaman lalu coba kembali.",
+        titleKey: "errors.419.title",
+        descriptionKey: "errors.419.description",
         icon: IconRefresh,
     },
     429: {
-        title: "Terlalu Banyak Permintaan",
-        description: "Permintaan Anda dibatasi sementara. Tunggu sebentar sebelum mencoba lagi.",
+        titleKey: "errors.429.title",
+        descriptionKey: "errors.429.description",
         icon: IconAlertTriangle,
     },
     500: {
-        title: "Terjadi Kesalahan Server",
-        description: "Ada gangguan pada sistem. Silakan coba lagi dalam beberapa saat.",
+        titleKey: "errors.500.title",
+        descriptionKey: "errors.500.description",
         icon: IconServerOff,
     },
     503: {
-        title: "Layanan Sementara Tidak Tersedia",
-        description: "Aplikasi sedang dalam pemeliharaan atau belum siap melayani permintaan ini.",
+        titleKey: "errors.503.title",
+        descriptionKey: "errors.503.description",
         icon: IconServerOff,
     },
 };
 
 export default function Error({ status, homeUrl, homeLabel }) {
+    const { t } = useTranslation();
     const { darkMode, themeSwitcher } = useTheme();
     const content = errorContent[status] ?? errorContent[500];
+    const title = t(content.titleKey);
+    const description = t(content.descriptionKey);
     const Icon = content.icon;
 
     return (
         <>
-            <Head title={`${status} - ${content.title}`} />
+            <Head title={`${status} - ${title}`} />
 
             <div className="relative min-h-screen overflow-hidden bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-50">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.18),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.14),transparent_35%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.24),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(6,182,212,0.16),transparent_35%)]" />
@@ -83,7 +87,7 @@ export default function Error({ status, homeUrl, homeLabel }) {
                             className="rounded-xl border-slate-200 bg-white/80 px-4 text-slate-600 backdrop-blur hover:border-primary-300 hover:text-primary-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                         >
                             <span className="h-2.5 w-2.5 rounded-full bg-primary-500" />
-                            {darkMode ? "Mode Terang" : "Mode Gelap"}
+                            {darkMode ? t("errors.lightMode") : t("errors.darkMode")}
                         </Button>
                     </div>
 
@@ -93,15 +97,15 @@ export default function Error({ status, homeUrl, homeLabel }) {
                                 <div>
                                     <div className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-600 dark:bg-primary-950/50 dark:text-primary-400">
                                         <Icon size={18} />
-                                        Status {status}
+                                        {t("errors.status", { status })}
                                     </div>
 
                                     <h1 className="mt-6 text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">
-                                        {content.title}
+                                        {title}
                                     </h1>
 
                                     <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-400 md:text-lg">
-                                        {content.description}
+                                        {description}
                                     </p>
 
                                     <div className="mt-8 flex flex-col gap-3 sm:flex-row">
