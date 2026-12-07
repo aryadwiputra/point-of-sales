@@ -1,8 +1,10 @@
 import { router } from "@inertiajs/react";
 import Modal from "@/Components/UI/Modal";
 import Button from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 export default function MoveTableModal({ show, session, tables, onClose }) {
+    const { t } = useTranslation();
     const targets = (tables ?? []).filter(
         (table) => table.id !== session?.dine_table_id && table.is_active && !table.occupancy
     );
@@ -17,10 +19,10 @@ export default function MoveTableModal({ show, session, tables, onClose }) {
     };
 
     return (
-        <Modal open={show} onClose={onClose} title="Pindah Meja" size="md">
+        <Modal open={show} onClose={onClose} title={t("dineIn.moveTable")} size="md">
             <div className="space-y-2">
                 {targets.length === 0 && (
-                    <p className="text-sm text-slate-500">Tidak ada meja kosong yang tersedia.</p>
+                    <p className="text-sm text-slate-500">{t("dineIn.noEmptyTables")}</p>
                 )}
                 {targets.map((table) => (
                     <Button

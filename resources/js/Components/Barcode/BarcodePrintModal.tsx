@@ -12,6 +12,7 @@ import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
+import { useTranslation } from "react-i18next";
 
 /**
  * BarcodePrintModal - Modal for printing barcode labels
@@ -22,6 +23,7 @@ export default function BarcodePrintModal({
     products = [],
     singleProduct = null,
 }) {
+    const { t } = useTranslation();
     const [size, setSize] = useState("70x50");
     const [showPrice, setShowPrice] = useState(true);
     const [showOngkir, setShowOngkir] = useState(false);
@@ -40,7 +42,7 @@ export default function BarcodePrintModal({
             <!DOCTYPE html>
             <html>
             <head>
-                <title>Print Barcode</title>
+                <title>{t("barcode.printBarcode")}</title>
                 <style>
                     @page {
                         size: A4;
@@ -88,28 +90,22 @@ export default function BarcodePrintModal({
             size="3xl"
             title={
                 <span className="flex items-center gap-2">
-                    <IconBarcode size={24} className="text-primary-500" />
-                    Cetak Barcode
-                    <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
+                    <IconBarcode size={24} className="text-primary-500" />{t("barcode.printBarcodeTitle")}<span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
                         {productsToPrint.length} produk
                     </span>
                 </span>
             }
             footer={
                 <>
-                    <Button variant="secondary" onClick={onClose}>
-                        Batal
-                    </Button>
+                    <Button variant="secondary" onClick={onClose}>{t("common.buttons.cancel")}</Button>
                     <Button onClick={handlePrint}>
-                        <IconPrinter size={18} />
-                        Cetak
-                    </Button>
+                        <IconPrinter size={18} />{t("barcode.print")}</Button>
                 </>
             }
         >
             <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50 md:grid-cols-4">
-                    <Field label="Ukuran Label">
+                    <Field label={t("barcode.labelSize")}>
                         <Select
                             value={size}
                             onChange={(e) => setSize(e.target.value)}
@@ -120,7 +116,7 @@ export default function BarcodePrintModal({
                         </Select>
                     </Field>
 
-                    <Field label="Jumlah per Produk">
+                    <Field label={t("barcode.copiesPerProduct")}>
                         <Input
                             type="number"
                             min="1"
@@ -174,7 +170,7 @@ export default function BarcodePrintModal({
                             min="0"
                             value={ongkirAmount}
                             onChange={(e) => setOngkirAmount(Number(e.target.value))}
-                            placeholder="Contoh: 15000"
+                            placeholder={t("barcode.pricePlaceholder")}
                         />
                     </Field>
                 )}

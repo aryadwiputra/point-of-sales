@@ -1,4 +1,5 @@
 import Button from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 export default function TableFilters({
     areas,
@@ -9,9 +10,10 @@ export default function TableFilters({
     onFilterStatus,
     onOccupancy,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="mb-4 flex flex-col gap-3">
-            <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter area meja">
+            <div className="flex gap-2 flex-wrap" role="group" aria-label={t("dineIn.filterTableArea")}>
                 <Button
                     type="button"
                     variant="ghost"
@@ -23,9 +25,7 @@ export default function TableFilters({
                             ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400"
                             : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }`}
-                >
-                    Semua
-                </Button>
+                >{t("dineIn.all")}</Button>
                 {areas.map((area) => (
                     <Button
                         key={area.id}
@@ -44,7 +44,7 @@ export default function TableFilters({
                     </Button>
                 ))}
             </div>
-            <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter status meja">
+            <div className="flex gap-2 flex-wrap" role="group" aria-label={t("dineIn.filterTableStatus")}>
                 {[['all', 'Semua status'], ['active', 'Aktif'], ['inactive', 'Nonaktif']].map(([status, label]) => (
                     <Button
                         key={status}
@@ -63,7 +63,7 @@ export default function TableFilters({
                     </Button>
                 ))}
             </div>
-            <div className="flex gap-2 flex-wrap" role="group" aria-label="Filter okupansi meja">
+            <div className="flex gap-2 flex-wrap" role="group" aria-label={t("dineIn.filterTableOccupancy")}>
                 {[["all", "Semua okupansi"], ["available", "Tersedia"], ["occupied", "Terisi"]].map(([value, label]) => (
                     <Button
                         key={value}

@@ -4,6 +4,7 @@ import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import FormButton, { IconButton } from "@/Components/UI/Button";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function BundleSection({
     data,
@@ -13,17 +14,18 @@ export default function BundleSection({
     removeRow,
     products,
 }) {
+    const { t } = useTranslation();
     if (data.kind !== "bundle_price") {
         return null;
     }
 
     return (
         <Card
-            title="Bundle Price"
-            description="Pilih kombinasi produk dan harga paket final."
+            title={t("pricingRules.bundlePrice")}
+            description={t("pricingRules.bundlePriceDesc")}
         >
             <div className="mb-4">
-                <Field label="Harga Bundle">
+                <Field label={t("pricingRules.bundlePriceLabel")}>
                     <Input
                         type="number"
                         min="1"
@@ -50,9 +52,9 @@ export default function BundleSection({
                                     event.target.value
                                 )
                             }
-                            aria-label="Produk bundle"
+                            aria-label={t("pricingRules.bundleProductAria")}
                         >
-                            <option value="">Pilih produk</option>
+                            <option value="">{t("pricingRules.selectProduct")}</option>
                             {products.map((product) => (
                                 <option key={product.id} value={product.id}>
                                     {product.title}
@@ -71,11 +73,11 @@ export default function BundleSection({
                                     event.target.value
                                 )
                             }
-                            placeholder="Qty"
-                            aria-label="Jumlah bundle"
+                            placeholder={t("common.labels.quantity")}
+                            aria-label={t("pricingRules.bundleQtyAria")}
                         />
                         <IconButton
-                            label="Hapus item bundle"
+                            label={t("pricingRules.removeBundleItem")}
                             variant="secondary"
                             onClick={() => removeRow("bundle_items", index)}
                             className="h-11 w-11 border-danger-200 bg-danger-50 text-danger-600 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300"

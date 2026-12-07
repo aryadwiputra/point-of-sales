@@ -187,9 +187,7 @@ export default function NumpadModal({
                     disabled={!isValid}
                     className="h-14 text-lg font-semibold"
                 >
-                    <IconCheck size={22} />
-                    Konfirmasi
-                </Button>
+                    <IconCheck size={22} />{t("transactions.confirm")}</Button>
             </div>
         </Modal>
     );

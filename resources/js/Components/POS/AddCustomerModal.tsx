@@ -157,9 +157,7 @@ export default function AddCustomerModal({
                                 <IconCrown size={18} />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                    Registrasi Member
-                                </p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("transactions.memberRegistration")}</p>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
                                     Aktifkan jika pelanggan perlu langsung menerima benefit harga dan poin member.
                                 </p>
@@ -175,9 +173,7 @@ export default function AddCustomerModal({
                                             event.target.checked,
                                     }))
                                 }
-                            />
-                            Member
-                        </label>
+                            />{t("transactions.member")}</label>
                     </div>
 
                     {form.is_loyalty_member ? (

@@ -4,6 +4,7 @@ import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
+import { useTranslation } from "react-i18next";
 
 export default function TableFormModal({
     open,
@@ -18,6 +19,7 @@ export default function TableFormModal({
     gridWidth,
     gridHeight,
 }) {
+    const { t } = useTranslation();
     return (
         <Modal
             open={open}
@@ -26,20 +28,20 @@ export default function TableFormModal({
             size="2xl"
         >
             <form onSubmit={onSubmit} className="space-y-4">
-                <Field label="Nama Meja" error={errors.name} required>
+                <Field label={t("dineIn.tableName")} error={errors.name} required>
                     <Input
                         value={data.name}
                         onChange={(e) => setData("name", e.target.value)}
-                        placeholder="Contoh: M1, Outdoor-1"
+                        placeholder={t("dineIn.tableNamePlaceholder")}
                         required
                     />
                 </Field>
-                <Field label="Area" error={errors.dine_area_id}>
+                <Field label={t("dineIn.area")} error={errors.dine_area_id}>
                     <Select
                         value={data.dine_area_id}
                         onChange={(e) => setData("dine_area_id", e.target.value)}
                     >
-                        <option value="">Tanpa Area</option>
+                        <option value="">{t("dineIn.noArea")}</option>
                         {areas.map((area) => (
                             <option key={area.id} value={area.id}>
                                 {area.name}
@@ -56,18 +58,18 @@ export default function TableFormModal({
                             onChange={(e) => setData("capacity", parseInt(e.target.value) || 1)}
                         />
                     </Field>
-                    <Field label="Bentuk">
+                    <Field label={t("dineIn.shape")}>
                         <Select
                             value={data.shape}
                             onChange={(e) => setData("shape", e.target.value)}
                         >
-                            <option value="square">Kotak</option>
-                            <option value="circle">Bulat</option>
+                            <option value="square">{t("dineIn.square")}</option>
+                            <option value="circle">{t("dineIn.round")}</option>
                         </Select>
                     </Field>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                    <Field label="Posisi X" error={errors.pos_x}>
+                    <Field label={t("dineIn.posX")} error={errors.pos_x}>
                         <Input
                             type="number"
                             min="0"
@@ -76,7 +78,7 @@ export default function TableFormModal({
                             onChange={(e) => setData("pos_x", parseInt(e.target.value) || 0)}
                         />
                     </Field>
-                    <Field label="Posisi Y" error={errors.pos_y}>
+                    <Field label={t("dineIn.posY")} error={errors.pos_y}>
                         <Input
                             type="number"
                             min="0"
@@ -91,14 +93,10 @@ export default function TableFormModal({
                         checked={data.is_active}
                         onChange={(e) => setData("is_active", e.target.checked)}
                     />
-                    <span className="text-sm text-slate-700 dark:text-slate-300">
-                        Meja aktif
-                    </span>
+                    <span className="text-sm text-slate-700 dark:text-slate-300">{t("dineIn.tableActiveLabel")}</span>
                 </label>
                 <div className="flex justify-end gap-3 pt-2">
-                    <Button variant="secondary" onClick={onClose}>
-                        Batal
-                    </Button>
+                    <Button variant="secondary" onClick={onClose}>{t("common.buttons.cancel")}</Button>
                     <Button type="submit" loading={processing}>
                         {editingTable ? "Perbarui" : "Simpan"}
                     </Button>

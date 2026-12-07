@@ -5,6 +5,7 @@ import {
     IconClock,
     IconPlayerPlay,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 const ORDER_TYPE_LABELS = {
     dine_in: "Dine-in",
@@ -27,6 +28,7 @@ function elapsedLabel(iso, now) {
 }
 
 function ItemActions({ item, busy, onItemStatus }) {
+    const { t } = useTranslation();
     if (item.status === "queued") {
         return (
             <Button
@@ -35,9 +37,7 @@ function ItemActions({ item, busy, onItemStatus }) {
                 disabled={busy}
                 onClick={() => onItemStatus(item.id, "cooking")}
             >
-                <IconPlayerPlay size={14} strokeWidth={2} />
-                Mulai
-            </Button>
+                <IconPlayerPlay size={14} strokeWidth={2} />{t("kitchen.start")}</Button>
         );
     }
 
@@ -50,9 +50,7 @@ function ItemActions({ item, busy, onItemStatus }) {
                     disabled={busy}
                     onClick={() => onItemStatus(item.id, "ready")}
                 >
-                    <IconCheck size={14} strokeWidth={2} />
-                    Siap
-                </Button>
+                    <IconCheck size={14} strokeWidth={2} />{t("kitchen.readyAction")}</Button>
                 <Button
                     type="button"
                     size="sm"
@@ -60,9 +58,7 @@ function ItemActions({ item, busy, onItemStatus }) {
                     disabled={busy}
                     onClick={() => onItemStatus(item.id, "queued")}
                 >
-                    <IconArrowBackUp size={14} strokeWidth={2} />
-                    Antre
-                </Button>
+                    <IconArrowBackUp size={14} strokeWidth={2} />{t("kitchen.queuedAction")}</Button>
             </div>
         );
     }
@@ -76,9 +72,7 @@ function ItemActions({ item, busy, onItemStatus }) {
                 disabled={busy}
                 onClick={() => onItemStatus(item.id, "cooking")}
             >
-                <IconArrowBackUp size={14} strokeWidth={2} />
-                Masak lagi
-            </Button>
+                <IconArrowBackUp size={14} strokeWidth={2} />{t("kitchen.cookAgain")}</Button>
         );
     }
 
@@ -94,6 +88,7 @@ export default function TicketCard({
     onTicketReady,
     onTicketClear,
 }) {
+    const { t } = useTranslation();
     const activeItems = (ticket.items ?? []).filter((item) => item.status !== "cancelled");
     const hasQueued = activeItems.some((item) => item.status === "queued");
     const hasInProgress = activeItems.some((item) => ["queued", "cooking"].includes(item.status));
@@ -154,9 +149,7 @@ export default function TicketCard({
                         size="sm"
                         disabled={busy}
                         onClick={() => onTicketCooking(ticket.id)}
-                    >
-                        Mulai semua
-                    </Button>
+                    >{t("kitchen.startAll")}</Button>
                 ) : null}
                 {hasInProgress ? (
                     <Button
@@ -164,9 +157,7 @@ export default function TicketCard({
                         size="sm"
                         disabled={busy}
                         onClick={() => onTicketReady(ticket.id)}
-                    >
-                        Siap semua
-                    </Button>
+                    >{t("kitchen.readyAll")}</Button>
                 ) : null}
                 {isReady ? (
                     <Button
@@ -175,9 +166,7 @@ export default function TicketCard({
                         variant="secondary"
                         disabled={busy}
                         onClick={() => onTicketClear(ticket.id)}
-                    >
-                        Bersihkan
-                    </Button>
+                    >{t("kitchen.clear")}</Button>
                 ) : null}
             </footer>
         </article>

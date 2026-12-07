@@ -25,7 +25,7 @@ export default function HistoryFilters({
                     <Field label={t("transactions.invoice")}>
                         <Input
                             type="text"
-                            placeholder="TRX-..."
+                            placeholder={t("reports.invoicePlaceholder")}
                             value={filterData.invoice}
                             onChange={(e) =>
                                 onChange(
@@ -66,7 +66,7 @@ export default function HistoryFilters({
                             onChange={(e) => onChange("warehouse_id", e.target.value)}
                             className="h-11"
                         >
-                            <option value="">Semua Gudang</option>
+                            <option value="">{t("transactions.noWarehouse")}</option>
                             {warehouses.map((w) => (
                                 <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                             ))}

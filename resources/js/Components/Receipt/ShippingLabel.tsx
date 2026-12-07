@@ -5,6 +5,7 @@ import {
     IconPackage,
 } from "@tabler/icons-react";
 import { formatCurrency, formatDate } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 type ShippingLabelProps = {
     transaction: {
@@ -26,7 +27,10 @@ type ShippingLabelProps = {
 };
 
 export default function ShippingLabel({ transaction, store = {} }: ShippingLabelProps) {
+    const { t } = useTranslation();
+    
     const SimpleBarcode = ({ value }) => {
+        
         const bars = (value || "").split("").map((char, idx) => {
             const weight = (char.charCodeAt(0) + idx * 17) % 4;
             return 2 + weight;
@@ -114,7 +118,7 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
                         </div>
 
                         <div className="text-right border-l pl-4 border-slate-200">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">No. Invoice</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{t("receipt.invoiceNumber")}</span>
                             <p className="text-xl font-black text-primary-600 tabular-nums">{transaction?.invoice}</p>
                             <p className="text-xs text-slate-500 font-medium">{formatDate(transaction?.created_at)}</p>
                         </div>
@@ -126,7 +130,7 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
                         <div className="space-y-3">
                             <div className="flex items-center gap-2 text-primary-600">
                                 <IconUser size={18} />
-                                <span className="text-xs font-bold uppercase tracking-wider">Penerima</span>
+                                <span className="text-xs font-bold uppercase tracking-wider">{t("receipt.recipient")}</span>
                             </div>
                             <div className="pl-1">
                                 <h3 className="text-lg font-bold text-slate-900">{customer.name || "Pelanggan Umum"}</h3>
@@ -149,14 +153,14 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
                             <div className="flex items-center gap-2 text-slate-500 mb-3">
                                 <IconPackage size={18} />
-                                <span className="text-xs font-bold uppercase tracking-wider">Isi Paket</span>
+                                <span className="text-xs font-bold uppercase tracking-wider">{t("receipt.packageContents")}</span>
                             </div>
                             <div className="space-y-2">
                                 <div className="text-[11px] text-slate-600 line-clamp-3 font-medium leading-relaxed">
                                     {transaction?.details?.map(item => `${item.product?.title} (x${item.qty})`).join(", ")}
                                 </div>
                                 <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase">Total Bayar</span>
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase">{t("receipt.totalPayment")}</span>
                                     <span className="text-sm font-black text-slate-900">{formatCurrency(transaction?.grand_total)}</span>
                                 </div>
                             </div>

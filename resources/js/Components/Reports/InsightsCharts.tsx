@@ -1,8 +1,10 @@
 import EmptyState from "@/Components/UI/EmptyState";
 import { useEffect, useMemo, useRef } from "react";
 import { loadChart } from "@/Utils/charts";
+import { useTranslation } from "react-i18next";
 
 function ChartCard({ title, subtitle, chartRef, hasData }) {
+    const { t } = useTranslation();
     return (
         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4">
@@ -18,13 +20,14 @@ function ChartCard({ title, subtitle, chartRef, hasData }) {
                     <canvas ref={chartRef} />
                 </div>
             ) : (
-                <EmptyState description="Belum ada data untuk periode ini." />
+                <EmptyState description={t("reports.insights.emptyPeriod")} />
             )}
         </div>
     );
 }
 
 export default function InsightsCharts({ salesByHour, salesByDay }) {
+    const { t } = useTranslation();
     const salesHourChartRef = useRef(null);
     const salesHourChart = useRef(null);
     const salesDayChartRef = useRef(null);
@@ -59,7 +62,7 @@ export default function InsightsCharts({ salesByHour, salesByDay }) {
                 labels: hourChartData.map((item) => item.label),
                 datasets: [
                     {
-                        label: "Omzet",
+                        label: t("reports.insights.omzet"),
                         data: hourChartData.map((item) => item.revenue_total),
                         backgroundColor: "#3b82f6",
                         borderRadius: 8,
@@ -85,7 +88,7 @@ export default function InsightsCharts({ salesByHour, salesByDay }) {
             salesHourChart.current?.destroy();
             salesHourChart.current = null;
         };
-    }, [hourChartData]);
+    }, [hourChartData, t]);
 
     useEffect(() => {
         let cancelled = false;
@@ -110,7 +113,7 @@ export default function InsightsCharts({ salesByHour, salesByDay }) {
                 labels: dayChartData.map((item) => item.label),
                 datasets: [
                     {
-                        label: "Omzet",
+                        label: t("reports.insights.omzet"),
                         data: dayChartData.map((item) => item.revenue_total),
                         borderColor: "#10b981",
                         backgroundColor: "rgba(16, 185, 129, 0.15)",
@@ -138,19 +141,19 @@ export default function InsightsCharts({ salesByHour, salesByDay }) {
             salesDayChart.current?.destroy();
             salesDayChart.current = null;
         };
-    }, [dayChartData]);
+    }, [dayChartData, t]);
 
     return (
         <div data-tour="reports-table" className="grid gap-6 xl:grid-cols-2">
             <ChartCard
-                title="Sales by Hour"
-                subtitle="Pola omzet per jam dari transaksi yang lolos filter."
+                title={t("reports.insights.salesByHour")}
+                subtitle={t("reports.insights.salesByHourDesc")}
                 chartRef={salesHourChartRef}
                 hasData={hourChartData.length > 0}
             />
             <ChartCard
-                title="Sales by Day"
-                subtitle="Tren omzet harian pada periode aktif."
+                title={t("reports.insights.salesByDay")}
+                subtitle={t("reports.insights.salesByDayDesc")}
                 chartRef={salesDayChartRef}
                 hasData={dayChartData.length > 0}
             />

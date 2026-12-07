@@ -1,13 +1,15 @@
 import Table from "@/Components/UI/Table";
 import { formatDateTime } from "@/Utils/format";
 import { crmCampaignTypeLabel } from "@/Components/Reports/insightsConfig";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsCrm({ crmOperations }) {
+    const { t } = useTranslation();
     const crmSummary = crmOperations?.summary || {};
     const crmRecentCampaigns = crmOperations?.recent_campaigns || [];
 
     return (
-        <Table.Card title="CRM Operational Snapshot">
+        <Table.Card title={t("reports.insights.crmSnapshot")}>
             <div className="mb-4 grid gap-3 md:grid-cols-4">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -78,11 +80,11 @@ export default function InsightsCrm({ crmOperations }) {
             <Table>
                 <Table.Thead>
                     <tr>
-                        <Table.Th>Campaign</Table.Th>
-                        <Table.Th>Tipe</Table.Th>
-                        <Table.Th>Status</Table.Th>
+                        <Table.Th>{t("crmReminders.campaign")}</Table.Th>
+                        <Table.Th>{t("common.labels.type")}</Table.Th>
+                        <Table.Th>{t("common.labels.status")}</Table.Th>
                         <Table.Th className="text-right">Target</Table.Th>
-                        <Table.Th>Diproses</Table.Th>
+                        <Table.Th>{t("reports.insights.processed")}</Table.Th>
                     </tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -91,9 +93,9 @@ export default function InsightsCrm({ crmOperations }) {
                             <tr key={campaign.id}>
                                 <Table.Td>{campaign.name}</Table.Td>
                                 <Table.Td>
-                                    {crmCampaignTypeLabel[
-                                        campaign.type
-                                    ] || campaign.type}
+                                    {crmCampaignTypeLabel[campaign.type]
+                                        ? t(crmCampaignTypeLabel[campaign.type])
+                                        : campaign.type}
                                 </Table.Td>
                                 <Table.Td>{campaign.status}</Table.Td>
                                 <Table.Td className="text-right">
@@ -114,7 +116,7 @@ export default function InsightsCrm({ crmOperations }) {
                     ) : (
                         <Table.Empty
                             colSpan={5}
-                            message="Belum ada campaign CRM terbaru."
+                            message={t("reports.insights.emptyCampaign")}
                         />
                     )}
                 </Table.Tbody>

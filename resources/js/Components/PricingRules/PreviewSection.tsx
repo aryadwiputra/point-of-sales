@@ -1,12 +1,14 @@
 import Card from "@/Components/UI/Card";
 import FormButton from "@/Components/UI/Button";
 import { IconChartInfographic } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function PreviewSection({ previewState, previewGroups, onPreview }) {
+    const { t } = useTranslation();
     return (
         <Card
-            title="Preview Draft"
-            description="Simulasikan rule ini terhadap contoh produk sebelum disimpan."
+            title={t("pricingRules.previewDraft")}
+            description={t("pricingRules.previewDraftDesc")}
         >
             <div className="mb-4 flex flex-wrap gap-3">
                 <FormButton
@@ -16,8 +18,8 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                 >
                     <IconChartInfographic size={16} />
                     {previewState.loading
-                        ? "Memuat preview..."
-                        : "Jalankan Preview"}
+                        ? t("pricingRules.loadingPreview")
+                        : t("pricingRules.runPreview")}
                 </FormButton>
             </div>
 
@@ -25,25 +27,19 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                 <div className="space-y-4">
                     <div className="grid gap-3 md:grid-cols-3">
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Base subtotal
-                            </p>
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.baseSubtotal")}</p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
                                 Rp {Number(previewState.data.summary.base_subtotal || 0).toLocaleString("id-ID")}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                Promo discount
-                            </p>
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.promoDiscount")}</p>
                             <p className="mt-1 text-lg font-semibold text-danger-600 dark:text-danger-300">
                                 Rp {Number(previewState.data.summary.promo_discount_total || 0).toLocaleString("id-ID")}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                                After promo
-                            </p>
+                            <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.afterPromo")}</p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
                                 Rp {Number(previewState.data.summary.subtotal_after_promo || 0).toLocaleString("id-ID")}
                             </p>
@@ -52,9 +48,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
 
                     {previewGroups.length > 0 && (
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                            <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
-                                Applied Groups
-                            </h3>
+                            <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">{t("pricingRules.appliedGroups")}</h3>
                             <div className="space-y-2">
                                 {previewGroups.map((group) => (
                                     <div

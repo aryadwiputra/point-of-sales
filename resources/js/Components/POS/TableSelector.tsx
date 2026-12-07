@@ -34,8 +34,7 @@ export default function TableSelector({
                         onClick={onClear}
                         className="text-xs text-slate-500"
                     >
-                        <IconX size={14} /> Lepas meja
-                    </Button>
+                        <IconX size={14} />{t("transactions.releaseTable")}</Button>
                 )}
             </div>
 
@@ -73,9 +72,7 @@ export default function TableSelector({
 
             {selectedTable && (
                 <div>
-                    <Label className="mb-1 text-xs text-slate-600 dark:text-slate-400">
-                        Kirim ke Bill
-                    </Label>
+                    <Label className="mb-1 text-xs text-slate-600 dark:text-slate-400">{t("transactions.sendToBill")}</Label>
                     <Select
                         value={selectedBillId ?? ""}
                         onChange={(event) => onSelectBill(Number(event.target.value) || null)}
@@ -90,7 +87,7 @@ export default function TableSelector({
                         ))}
                     </Select>
                     {openBills.length === 0 && (
-                        <p className="mt-1 text-xs text-warning-600">Meja belum memiliki bill terbuka.</p>
+                        <p className="mt-1 text-xs text-warning-600">{t("transactions.noOpenBill")}</p>
                     )}
                 </div>
             )}

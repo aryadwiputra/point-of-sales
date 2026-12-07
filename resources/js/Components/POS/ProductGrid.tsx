@@ -132,9 +132,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                         )}
                     </p>
                     {showBadge && !showPromo && !selectedUnit && (
-                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            Promo tersedia
-                        </p>
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{t("transactions.promoAvailable")}</p>
                     )}
                     {multiUnits.length > 0 && (
                         <div
@@ -151,9 +149,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                                         ? "border-primary-500 bg-primary-500 text-white"
                                         : "text-slate-500 dark:text-slate-400"
                                 }`}
-                            >
-                                Dasar
-                            </Button>
+                            >{t("transactions.basePrice")}</Button>
                             {multiUnits.map((u) => (
                                 <Button
                                     key={u.unit_id}

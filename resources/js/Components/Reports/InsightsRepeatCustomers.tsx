@@ -1,12 +1,14 @@
 import Table from "@/Components/UI/Table";
 import { formatCurrency, formatDateTime } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
+    const { t } = useTranslation();
     const repeatSummary = repeatCustomerMetrics?.summary || {};
     const topRepeatCustomers = repeatCustomerMetrics?.top_customers || [];
 
     return (
-        <Table.Card title="Repeat Customer Metrics">
+        <Table.Card title={t("reports.insights.repeatCustomers")}>
             <div className="mb-4 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -42,12 +44,12 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
             <Table>
                 <Table.Thead>
                     <tr>
-                        <Table.Th>Pelanggan</Table.Th>
-                        <Table.Th>Status</Table.Th>
+                        <Table.Th>{t("customers.title")}</Table.Th>
+                        <Table.Th>{t("common.labels.status")}</Table.Th>
                         <Table.Th className="text-right">Transaksi</Table.Th>
-                        <Table.Th className="text-right">Omzet</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
                         <Table.Th className="text-right">Avg Basket</Table.Th>
-                        <Table.Th>Last Purchase</Table.Th>
+                        <Table.Th>{t("reports.insights.lastPurchase")}</Table.Th>
                     </tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -64,7 +66,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                                                 ? item.loyalty_tier
                                                       .replace("_", " ")
                                                       .toUpperCase()
-                                                : "Non-member"}
+                                                : t("reports.insights.nonMember")}
                                         </p>
                                     </div>
                                 </Table.Td>
@@ -77,8 +79,8 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                                         }`}
                                     >
                                         {item.is_loyalty_member
-                                            ? "Member"
-                                            : "Non-member"}
+                                            ? t("reports.insights.member")
+                                            : t("reports.insights.nonMember")}
                                     </span>
                                 </Table.Td>
                                 <Table.Td className="text-right">
@@ -101,7 +103,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                     ) : (
                         <Table.Empty
                             colSpan={6}
-                            message="Belum ada pelanggan repeat pada periode ini."
+                            message={t("reports.insights.emptyRepeat")}
                         />
                     )}
                 </Table.Tbody>

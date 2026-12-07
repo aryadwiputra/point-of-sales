@@ -2,6 +2,7 @@ import Button from "@/Components/UI/Button";
 import Table from "@/Components/UI/Table";
 import { formatCurrency, formatDateTime } from "@/Utils/format";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsTables({
     topSellingProducts,
@@ -10,6 +11,7 @@ export default function InsightsTables({
     marginByCategory,
     cashierPerformance,
 }) {
+    const { t } = useTranslation();
     const [marginView, setMarginView] = useState("product");
 
     const marginRows =
@@ -17,15 +19,15 @@ export default function InsightsTables({
 
     return (
         <>
-            <Table.Card title="Top Selling Products">
+            <Table.Card title={t("reports.insights.topSelling")}>
                 <Table>
                     <Table.Thead>
                         <tr>
-                            <Table.Th>Produk</Table.Th>
-                            <Table.Th>Kategori</Table.Th>
-                            <Table.Th className="text-right">Qty</Table.Th>
-                            <Table.Th className="text-right">Omzet</Table.Th>
-                            <Table.Th className="text-right">Profit</Table.Th>
+                            <Table.Th>{t("products.title")}</Table.Th>
+                            <Table.Th>{t("common.labels.category")}</Table.Th>
+                            <Table.Th className="text-right">{t("common.labels.quantity")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.profitAmount")}</Table.Th>
                         </tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -49,21 +51,21 @@ export default function InsightsTables({
                                 </tr>
                             ))
                         ) : (
-                            <Table.Empty colSpan={5} message="Belum ada data top selling pada periode ini." />
+                            <Table.Empty colSpan={5} message={t("reports.insights.emptyTopSelling")} />
                         )}
                     </Table.Tbody>
                 </Table>
             </Table.Card>
 
-            <Table.Card title="Low Performing Products">
+            <Table.Card title={t("reports.insights.lowPerforming")}>
                 <Table>
                     <Table.Thead>
                         <tr>
-                            <Table.Th>Produk</Table.Th>
-                            <Table.Th>Stok</Table.Th>
+                            <Table.Th>{t("products.title")}</Table.Th>
+                            <Table.Th>{t("reports.insights.stock")}</Table.Th>
                             <Table.Th className="text-right">Qty Sold</Table.Th>
-                            <Table.Th className="text-right">Omzet</Table.Th>
-                            <Table.Th>Last Sold</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
+                            <Table.Th>{t("reports.insights.lastSold")}</Table.Th>
                         </tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -87,7 +89,7 @@ export default function InsightsTables({
                                 </tr>
                             ))
                         ) : (
-                            <Table.Empty colSpan={5} message="Belum ada data low performing pada periode ini." />
+                            <Table.Empty colSpan={5} message={t("reports.insights.emptyLowPerforming")} />
                         )}
                     </Table.Tbody>
                 </Table>
@@ -97,10 +99,10 @@ export default function InsightsTables({
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                            Margin per Produk / Kategori
+                            {t("reports.insights.marginPer")}
                         </h2>
                         <p className="text-sm text-slate-500 dark:text-slate-400">
-                            Perbandingan omzet, profit, dan margin kotor.
+                            {t("reports.insights.marginDesc")}
                         </p>
                     </div>
                     <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -111,7 +113,7 @@ export default function InsightsTables({
                             onClick={() => setMarginView("product")}
                             className={`h-auto px-3 py-2 text-sm ${marginView === "product" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
                         >
-                            Per Produk
+                            {t("reports.insights.perProduct")}
                         </Button>
                         <Button
                             type="button"
@@ -120,18 +122,18 @@ export default function InsightsTables({
                             onClick={() => setMarginView("category")}
                             className={`h-auto px-3 py-2 text-sm ${marginView === "category" ? "bg-white text-primary-600 shadow dark:bg-slate-900" : "text-slate-600 dark:text-slate-300"}`}
                         >
-                            Per Kategori
+                            {t("reports.insights.perCategory")}
                         </Button>
                     </div>
                 </div>
                 <Table>
                     <Table.Thead>
                         <tr>
-                            <Table.Th>{marginView === "product" ? "Produk" : "Kategori"}</Table.Th>
-                            <Table.Th className="text-right">Qty</Table.Th>
-                            <Table.Th className="text-right">Omzet</Table.Th>
-                            <Table.Th className="text-right">Profit</Table.Th>
-                            <Table.Th className="text-right">Margin %</Table.Th>
+                            <Table.Th>{marginView === "product" ? t("products.title") : t("common.labels.category")}</Table.Th>
+                            <Table.Th className="text-right">{t("common.labels.quantity")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.profitAmount")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.marginPercent")}</Table.Th>
                         </tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -150,21 +152,21 @@ export default function InsightsTables({
                                 </tr>
                             ))
                         ) : (
-                            <Table.Empty colSpan={5} message="Belum ada data margin pada periode ini." />
+                            <Table.Empty colSpan={5} message={t("reports.insights.emptyMargin")} />
                         )}
                     </Table.Tbody>
                 </Table>
             </div>
 
-            <Table.Card title="Cashier Performance">
+            <Table.Card title={t("reports.insights.cashierPerformanceTitle")}>
                 <Table>
                     <Table.Thead>
                         <tr>
-                            <Table.Th>Kasir</Table.Th>
+                            <Table.Th>{t("common.labels.cashier")}</Table.Th>
                             <Table.Th className="text-right">Transaksi</Table.Th>
                             <Table.Th className="text-right">Items Sold</Table.Th>
-                            <Table.Th className="text-right">Omzet</Table.Th>
-                            <Table.Th className="text-right">Profit</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.profitAmount")}</Table.Th>
                             <Table.Th className="text-right">Avg Basket</Table.Th>
                         </tr>
                     </Table.Thead>
@@ -181,7 +183,7 @@ export default function InsightsTables({
                                 </tr>
                             ))
                         ) : (
-                            <Table.Empty colSpan={6} message="Belum ada data performa kasir pada periode ini." />
+                            <Table.Empty colSpan={6} message={t("reports.insights.emptyCashier")} />
                         )}
                     </Table.Tbody>
                 </Table>

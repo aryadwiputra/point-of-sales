@@ -11,6 +11,7 @@ import Select from "@/Components/UI/Select";
 import NumpadModal from "@/Components/POS/NumpadModal";
 import toast from "react-hot-toast";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function SettleBillModal({
     show,
@@ -21,6 +22,7 @@ export default function SettleBillModal({
     defaultPaymentGateway = "cash",
     onClose,
 }) {
+    const { t } = useTranslation();
     const [customerId, setCustomerId] = useState("");
     const [voucherId, setVoucherId] = useState("");
     const [discount, setDiscount] = useState("");
@@ -53,10 +55,10 @@ export default function SettleBillModal({
             (gateway) => gateway?.value && gateway.value.toLowerCase() !== "cash"
         );
         return [
-            { value: "cash", label: "Tunai" },
+            { value: "cash", label: t("transactions.paymentMethods.cash") },
             ...gateways.map((gateway) => ({ value: gateway.value, label: gateway.label ?? gateway.value })),
         ];
-    }, [paymentGateways]);
+    }, [paymentGateways, t]);
 
     const updateTender = (index, patch) => {
         setTenders((current) =>
@@ -67,11 +69,11 @@ export default function SettleBillModal({
     const submit = () => {
         if (!bill) return;
         if (payLater && (!customerId || !dueDate)) {
-            toast.error("Nota barang memerlukan pelanggan dan jatuh tempo.");
+            toast.error(t("dineIn.billRequired"));
             return;
         }
         if (!payLater && !splitMode && paymentMethod === "cash" && cashValue < estimatedTotal) {
-            toast.error("Uang tunai kurang dari total.");
+            toast.error(t("dineIn.cashLessThanTotal"));
             return;
         }
 
@@ -107,7 +109,7 @@ export default function SettleBillModal({
                 },
                 onError: () => {
                     setSubmitting(false);
-                    toast.error("Gagal membayar bill.");
+                    toast.error(t("dineIn.payFailed"));
                 },
             }
         );
@@ -119,20 +121,20 @@ export default function SettleBillModal({
                 <div className="space-y-4">
                     <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800">
                         <div className="flex justify-between">
-                            <span>Subtotal</span>
+                            <span>{t("common.labels.subtotal")}</span>
                             <span>{formatCurrency(subtotal)}</span>
                         </div>
                         <div className="flex justify-between">
-                            <span>Diskon</span>
+                            <span>{t("common.labels.discount")}</span>
                             <span>- {formatCurrency(manualDiscount + pointsDiscount)}</span>
                         </div>
                         <div className="mt-1 flex justify-between font-bold">
-                            <span>Estimasi Total</span>
+                            <span>{t("dineIn.estimatedTotal")}</span>
                             <span>{formatCurrency(estimatedTotal)}</span>
                         </div>
                     </div>
 
-                    <Field label="Pelanggan">
+                    <Field label={t("customers.title")}>
                         <Select
                             value={customerId}
                             onChange={(event) => {
@@ -141,7 +143,7 @@ export default function SettleBillModal({
                                 setRedeemPoints("");
                             }}
                         >
-                            <option value="">Umum</option>
+                            <option value="">{t("common.labels.generalCustomer")}</option>
                             {customers.map((candidate) => (
                                 <option key={candidate.id} value={candidate.id}>
                                     {candidate.name}
@@ -160,12 +162,12 @@ export default function SettleBillModal({
                                     onChange={(event) => setRedeemPoints(event.target.value)}
                                 />
                             </Field>
-                            <Field label="Voucher">
+                            <Field label={t("transactions.voucher")}>
                                 <Select
                                     value={voucherId}
                                     onChange={(event) => setVoucherId(event.target.value)}
                                 >
-                                    <option value="">Tanpa voucher</option>
+                                    <option value="">{t("transactions.noVoucher")}</option>
                                     {vouchers.map((voucher) => (
                                         <option key={voucher.id} value={voucher.id}>
                                             {voucher.code} - {voucher.name}
@@ -194,7 +196,7 @@ export default function SettleBillModal({
                     </label>
 
                     {payLater && (
-                        <Field label="Jatuh Tempo">
+                        <Field label={t("common.labels.dueDate")}>
                             <DateInput
                                 
                                 value={dueDate}
@@ -215,7 +217,7 @@ export default function SettleBillModal({
 
                             {!splitMode ? (
                                 <>
-                                    <Field label="Metode">
+                                    <Field label={t("dineIn.paymentMethodLabel")}>
                                         <Select
                                             value={paymentMethod}
                                             onChange={(event) => setPaymentMethod(event.target.value)}
@@ -230,7 +232,7 @@ export default function SettleBillModal({
 
                                     {paymentMethod === "cash" ? (
                                         <div>
-                                            <Label>Uang Tunai</Label>
+                                            <Label>{t("dineIn.cash")}</Label>
                                             <Button
                                                 variant="secondary"
                                                 fullWidth
@@ -244,12 +246,12 @@ export default function SettleBillModal({
                                             </p>
                                         </div>
                                     ) : paymentMethod === "bank_transfer" ? (
-                                        <Field label="Rekening Tujuan">
+                                        <Field label={t("dineIn.targetAccount")}>
                                             <Select
                                                 value={bankAccountId}
                                                 onChange={(event) => setBankAccountId(event.target.value)}
                                             >
-                                                <option value="">Pilih rekening</option>
+                                                <option value="">{t("receivables.selectBankAccount")}</option>
                                                 {bankAccounts.map((bank) => (
                                                     <option key={bank.id} value={bank.id}>
                                                         {bank.bank_name} - {bank.account_number}
@@ -269,7 +271,7 @@ export default function SettleBillModal({
                                             <Select
                                                 value={tender.method}
                                                 onChange={(event) => updateTender(index, { method: event.target.value })}
-                                                aria-label="Metode pembayaran"
+                                                aria-label={t("dineIn.paymentMethodLabel")}
                                             >
                                                 {paymentOptions.map((option) => (
                                                     <option key={option.value} value={option.value}>
@@ -279,8 +281,8 @@ export default function SettleBillModal({
                                             </Select>
                                             <Input
                                                 type="number"
-                                                placeholder="Nominal"
-                                                aria-label="Nominal pembayaran"
+                                                placeholder={t("dineIn.amount")}
+                                                aria-label={t("dineIn.paymentAmount")}
                                                 value={tender.amount}
                                                 onChange={(event) => updateTender(index, { amount: event.target.value })}
                                             />
@@ -290,9 +292,9 @@ export default function SettleBillModal({
                                                     onChange={(event) =>
                                                         updateTender(index, { bank_account_id: event.target.value })
                                                     }
-                                                    aria-label="Rekening pembayaran"
+                                                    aria-label={t("dineIn.paymentAccount")}
                                                 >
-                                                    <option value="">Rekening</option>
+                                                    <option value="">{t("receivables.bankAccount")}</option>
                                                     {bankAccounts.map((bank) => (
                                                         <option key={bank.id} value={bank.id}>
                                                             {bank.bank_name}
@@ -302,8 +304,8 @@ export default function SettleBillModal({
                                             ) : (
                                                 <Input
                                                     type="number"
-                                                    placeholder="Uang diterima"
-                                                    aria-label="Uang diterima"
+                                                    placeholder={t("dineIn.receivedCash")}
+                                                    aria-label={t("dineIn.receivedCash")}
                                                     value={tender.cash_received}
                                                     onChange={(event) =>
                                                         updateTender(index, { cash_received: event.target.value })
@@ -321,12 +323,8 @@ export default function SettleBillModal({
                     )}
 
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button variant="secondary" onClick={onClose}>
-                            Batal
-                        </Button>
-                        <Button onClick={submit} loading={submitting}>
-                            Bayar
-                        </Button>
+                        <Button variant="secondary" onClick={onClose}>{t("common.buttons.cancel")}</Button>
+                        <Button onClick={submit} loading={submitting}>{t("receipt.pay")}</Button>
                     </div>
                 </div>
             </Modal>
@@ -335,7 +333,7 @@ export default function SettleBillModal({
                 isOpen={numpadOpen}
                 onClose={() => setNumpadOpen(false)}
                 onConfirm={(value) => setCash(String(value))}
-                title="Uang Tunai"
+                title={t("dineIn.cash")}
                 initialValue={cashValue}
                 isCurrency
             />

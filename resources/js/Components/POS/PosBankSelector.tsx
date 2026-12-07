@@ -68,9 +68,7 @@ export default function PosBankSelector({
                                 </p>
                             </div>
                             {isActive && (
-                                <span className="text-[11px] font-semibold text-primary-600">
-                                    Dipilih
-                                </span>
+                                <span className="text-[11px] font-semibold text-primary-600">{t("transactions.selected")}</span>
                             )}
                         </Button>
                     );

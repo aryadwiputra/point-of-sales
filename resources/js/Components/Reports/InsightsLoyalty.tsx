@@ -1,12 +1,14 @@
 import Table from "@/Components/UI/Table";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsLoyalty({ loyaltyPerformance }) {
+    const { t } = useTranslation();
     const loyaltySummary = loyaltyPerformance?.summary || {};
     const loyaltyTopMembers = loyaltyPerformance?.top_members || [];
 
     return (
-        <Table.Card title="Loyalty Performance Summary">
+        <Table.Card title={t("reports.insights.loyaltySummary")}>
             <div className="mb-4 grid gap-3 md:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -92,8 +94,8 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
             <Table>
                 <Table.Thead>
                     <tr>
-                        <Table.Th>Member</Table.Th>
-                        <Table.Th>Tier</Table.Th>
+                        <Table.Th>{t("common.labels.member")}</Table.Th>
+                        <Table.Th>{t("transactions.tier")}</Table.Th>
                         <Table.Th className="text-right">Poin</Table.Th>
                         <Table.Th className="text-right">Total Belanja</Table.Th>
                     </tr>
@@ -123,7 +125,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                     ) : (
                         <Table.Empty
                             colSpan={4}
-                            message="Belum ada member loyalty."
+                            message={t("reports.insights.emptyLoyalty")}
                         />
                     )}
                 </Table.Tbody>

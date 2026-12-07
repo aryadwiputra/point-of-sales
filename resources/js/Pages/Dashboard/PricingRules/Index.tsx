@@ -21,13 +21,20 @@ import toast from "react-hot-toast";
 import { formatCurrency } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
-const discountLabel = (rule) => {
+const RULE_STATUS_KEYS = {
+    active: "pricingRules.statusActiveLower",
+    scheduled: "pricingRules.statusScheduledLower",
+    expired: "pricingRules.statusExpiredLower",
+    inactive: "pricingRules.statusInactiveLower",
+};
+
+const discountLabel = (rule, t) => {
     if (rule.kind === "bundle_price") {
         return `Bundle ${formatCurrency(rule.discount_value)}`;
     }
 
     if (rule.kind === "buy_x_get_y") {
-        return `${rule.buy_get_items_count || 0} item rule`;
+        return t("pricingRules.itemRuleCount", { count: rule.buy_get_items_count || 0 });
     }
 
     if (rule.discount_type === "percentage") {
@@ -35,10 +42,14 @@ const discountLabel = (rule) => {
     }
 
     if (rule.discount_type === "fixed_price") {
-        return `Harga ${formatCurrency(rule.discount_value)}`;
+        return t("pricingRules.fixedPriceLabel", {
+            amount: formatCurrency(rule.discount_value),
+        });
     }
 
-    return `Potong ${formatCurrency(rule.discount_value)}`;
+    return t("pricingRules.cutLabel", {
+        amount: formatCurrency(rule.discount_value),
+    });
 };
 
 const targetLabel = (rule, t) => {
@@ -241,7 +252,7 @@ export default function Index({
                                                 {kindLabel(rule.kind, t)}
                                             </span>
                                         </Table.Td>
-                                        <Table.Td>{discountLabel(rule)}</Table.Td>
+                                        <Table.Td>{discountLabel(rule, t)}</Table.Td>
                                         <Table.Td>{rule.priority}</Table.Td>
                                         <Table.Td>
                                             <span
@@ -253,7 +264,12 @@ export default function Index({
                                                           : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                                 }`}
                                             >
-                                                {rule.status_label}
+                                                {t(
+                                                    RULE_STATUS_KEYS[
+                                                        rule.status_label
+                                                    ] ??
+                                                        "pricingRules.statusInactiveLower"
+                                                )}
                                             </span>
                                         </Table.Td>
                                         <Table.Td className="text-center">

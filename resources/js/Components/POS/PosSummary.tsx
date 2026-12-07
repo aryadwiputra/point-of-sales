@@ -22,9 +22,7 @@ export default function PosSummary({
                 </div>
                 {pricing.promoDiscount > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">
-                            Promo Otomatis
-                        </span>
+                        <span className="text-slate-500">{t("transactions.autoPromo")}</span>
                         <span className="text-success-600">
                             -{formatCurrency(pricing.promoDiscount)}
                         </span>
@@ -32,9 +30,7 @@ export default function PosSummary({
                 )}
                 {(pricing.activePricingPreview?.applied_groups || []).length > 0 && (
                     <div className="mb-3 rounded-xl border border-slate-200 bg-white/70 p-2 dark:border-slate-700 dark:bg-slate-900/60">
-                        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                            Grup Promo Aktif
-                        </div>
+                        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("transactions.activePromoGroups")}</div>
                         <div className="space-y-1.5">
                             {(pricing.activePricingPreview?.applied_groups || []).map(
                                 (group) => (
@@ -56,7 +52,7 @@ export default function PosSummary({
                 )}
                 {pricing.voucherDiscount > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">Voucher</span>
+                        <span className="text-slate-500">{t("transactions.voucher")}</span>
                         <span className="text-primary-600">
                             -{formatCurrency(pricing.voucherDiscount)}
                         </span>
@@ -64,9 +60,7 @@ export default function PosSummary({
                 )}
                 {pricing.loyaltyDiscount > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">
-                            Redeem Poin
-                        </span>
+                        <span className="text-slate-500">{t("transactions.redeemPointsLabel")}</span>
                         <span className="text-primary-600">
                             -{formatCurrency(pricing.loyaltyDiscount)}
                         </span>
@@ -74,7 +68,7 @@ export default function PosSummary({
                 )}
                 {pricing.discount > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">Diskon Manual</span>
+                        <span className="text-slate-500">{t("transactions.manualDiscountLabel")}</span>
                         <span className="text-danger-500">
                             -{formatCurrency(pricing.discount)}
                         </span>
@@ -82,7 +76,7 @@ export default function PosSummary({
                 )}
                 {pricing.shipping > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">Ongkir</span>
+                        <span className="text-slate-500">{t("transactions.shipping")}</span>
                         <span className="font-medium">
                             +{formatCurrency(pricing.shipping)}
                         </span>
@@ -90,7 +84,7 @@ export default function PosSummary({
                 )}
                 {pricing.taxTotal > 0 && (
                     <div className="flex justify-between items-center mb-2 text-sm">
-                        <span className="text-slate-500">PPN</span>
+                        <span className="text-slate-500">{t("transactions.taxLabel")}</span>
                         <span className="font-medium">
                             +{formatCurrency(pricing.taxTotal)}
                         </span>
@@ -110,9 +104,7 @@ export default function PosSummary({
                     checkout.cash >= pricing.payable &&
                     pricing.payable > 0 && (
                         <div className="flex justify-between items-center mb-3 p-2 rounded-lg bg-success-50 dark:bg-success-950/30">
-                            <span className="text-sm text-success-700 dark:text-success-400">
-                                Kembalian
-                            </span>
+                            <span className="text-sm text-success-700 dark:text-success-400">{t("transactions.changeLabel")}</span>
                             <span className="font-bold text-success-600">
                                 {formatCurrency(checkout.cash - pricing.payable)}
                             </span>
@@ -179,7 +171,7 @@ export default function PosSummary({
                         ) : (
                             <>
                                 <IconReceipt size={18} />
-                                <span>Kirim ke Meja</span>
+                                <span>{t("transactions.sendToTable")}</span>
                             </>
                         )}
                     </Button>

@@ -6,8 +6,10 @@ import {
     formatNumber,
     formatTime,
 } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 function SimpleBarcode({ value }) {
+    
     const bars = useMemo(() => {
         const data = value || "";
         return data.split("").map((char, idx) => {
@@ -44,6 +46,8 @@ export default function PrintInvoiceView({
     paymentMethodKey,
     tenderLabels,
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-slate-300">
             <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-4 sm:px-6 py-5 sm:py-6 text-white print:bg-slate-100 print:text-slate-900">
@@ -97,9 +101,7 @@ export default function PrintInvoiceView({
                         <div className="inline-flex flex-col items-center sm:items-end bg-white/5 print:bg-transparent rounded-xl px-3 py-2 sm:px-4 sm:py-3 min-w-[180px] sm:min-w-[200px]">
                             <div className="flex items-center gap-2 mb-1 justify-center sm:justify-end">
                                 <IconReceipt size={20} className="sm:w-6 sm:h-6" />
-                                <span className="text-xs sm:text-sm font-medium opacity-90 print:opacity-100">
-                                    INVOICE
-                                </span>
+                                <span className="text-xs sm:text-sm font-medium opacity-90 print:opacity-100">{t("receipt.invoice")}</span>
                             </div>
                             <p className="text-lg sm:text-2xl font-bold leading-tight">
                                 {transaction.invoice}
@@ -114,11 +116,9 @@ export default function PrintInvoiceView({
 
             <div className="grid md:grid-cols-2 gap-4 sm:gap-6 px-4 sm:px-6 py-4 sm:py-6 border-b border-slate-100 dark:border-slate-800">
                 <div className="bg-slate-50/60 dark:bg-slate-800/40 rounded-xl p-3 sm:p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
-                        Pelanggan
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">{t("customers.title")}</p>
                     <p className="text-base font-semibold text-slate-900 dark:text-white">
-                        {transaction.customer?.name ?? "Umum"}
+                        {transaction.customer?.name ?? t("common.labels.generalCustomer")}
                     </p>
                     {transaction.customer?.address && (
                         <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -132,9 +132,7 @@ export default function PrintInvoiceView({
                     )}
                 </div>
                 <div className="bg-slate-50/60 dark:bg-slate-800/40 rounded-xl p-3 sm:p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
-                        Kasir
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">{t("common.labels.cashier")}</p>
                     <div className="flex items-start justify-between gap-3">
                         <p className="text-base font-semibold text-slate-900 dark:text-white">
                             {transaction.cashier?.name ?? "-"}
@@ -175,9 +173,7 @@ export default function PrintInvoiceView({
             {paymentMethodKey === "bank_transfer" &&
                 transaction.bank_account && (
                     <div className="mx-6 mb-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                            Silakan Transfer ke Rekening
-                        </p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">{t("receipt.transferToAccount")}</p>
                         <p className="text-lg font-bold text-slate-900 dark:text-white">
                             {transaction.bank_account.bank_name}
                         </p>
@@ -205,15 +201,9 @@ export default function PrintInvoiceView({
                                 <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                     Produk
                                 </th>
-                                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                    Harga
-                                </th>
-                                <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                    Qty
-                                </th>
-                                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                    Subtotal
-                                </th>
+                                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t("common.labels.price")}</th>
+                                <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t("common.labels.quantity")}</th>
+                                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t("common.labels.subtotal")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -322,12 +312,12 @@ export default function PrintInvoiceView({
             <div className="bg-slate-50 dark:bg-slate-800/50 px-6 py-6">
                 <div className="max-w-xs ml-auto space-y-2 text-sm">
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                        <span>Subtotal</span>
+                        <span>{t("common.labels.subtotal")}</span>
                         <span>{formatCurrency(baseSubtotal)}</span>
                     </div>
                     {promoDiscountTotal > 0 && (
                         <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                            <span>Promo Otomatis</span>
+                            <span>{t("transactions.autoPromo")}</span>
                             <span>
                                 -{" "}
                                 {formatCurrency(
@@ -337,7 +327,7 @@ export default function PrintInvoiceView({
                         </div>
                     )}
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                        <span>Diskon Manual</span>
+                        <span>{t("transactions.manualDiscountLabel")}</span>
                         <span>
                             -{" "}
                             {formatCurrency(transaction.discount)}
@@ -345,7 +335,7 @@ export default function PrintInvoiceView({
                     </div>
                     {transaction.shipping_cost > 0 && (
                         <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                            <span>Ongkos Kirim</span>
+                            <span>{t("receipt.shippingCost")}</span>
                             <span>
                                 +{" "}
                                 {formatCurrency(
@@ -364,7 +354,7 @@ export default function PrintInvoiceView({
                         </div>
                     )}
                     <div className="flex justify-between text-lg font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
-                        <span>Total</span>
+                        <span>{t("common.labels.total")}</span>
                         <span>
                             {formatCurrency(
                                 transaction.grand_total
@@ -374,7 +364,7 @@ export default function PrintInvoiceView({
                     {paymentMethodKey === "cash" && (
                         <>
                             <div className="flex justify-between text-slate-600 dark:text-slate-400 pt-2">
-                                <span>Tunai</span>
+                                <span>{t("transactions.paymentMethods.cash")}</span>
                                 <span>
                                     {formatCurrency(
                                         transaction.cash
@@ -382,7 +372,7 @@ export default function PrintInvoiceView({
                                 </span>
                             </div>
                             <div className="flex justify-between text-success-600 dark:text-success-400 font-medium">
-                                <span>Kembali</span>
+                                <span>{t("receipt.change")}</span>
                                 <span>
                                     {formatCurrency(
                                         transaction.change
@@ -410,9 +400,7 @@ export default function PrintInvoiceView({
                 </p>
                 <SimpleBarcode value={transaction.invoice} />
                 <div className="text-center mt-4">
-                    <p className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                        Terima kasih telah berbelanja
-                    </p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 uppercase tracking-widest">{t("receipt.thanksShopping")}</p>
                 </div>
             </div>
         </div>

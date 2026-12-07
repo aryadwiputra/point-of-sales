@@ -6,6 +6,7 @@ import Select from "@/Components/UI/Select";
 import FormButton, { IconButton } from "@/Components/UI/Button";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { discountTypeOptions } from "./constants";
+import { useTranslation } from "react-i18next";
 
 export default function QtyBreakSection({
     data,
@@ -15,16 +16,17 @@ export default function QtyBreakSection({
     addRow,
     removeRow,
 }) {
+    const { t } = useTranslation();
     return (
         <>
             {(data.kind === "standard_discount" ||
                 data.kind === "qty_break") && (
                 <Card
-                    title="Diskon Rule"
-                    description="Tentukan tipe diskon yang dipakai rule ini."
+                    title={t("pricingRules.discountRule")}
+                    description={t("pricingRules.discountRuleDesc")}
                 >
                     <div className="grid gap-4 md:grid-cols-2">
-                        <Field label="Tipe Diskon">
+                        <Field label={t("pricingRules.discountType")}>
                             <Select
                                 value={data.discount_type}
                                 onChange={(event) =>
@@ -33,12 +35,12 @@ export default function QtyBreakSection({
                             >
                                 {discountTypeOptions.map((option) => (
                                     <option key={option.value} value={option.value}>
-                                        {option.label}
+                                        {t(option.key)}
                                     </option>
                                 ))}
                             </Select>
                         </Field>
-                        <Field label="Nilai Diskon" error={errors.discount_value}>
+                        <Field label={t("pricingRules.discountValue")} error={errors.discount_value}>
                             <Input
                                 type="number"
                                 min="0.01"
@@ -55,8 +57,8 @@ export default function QtyBreakSection({
 
             {data.kind === "qty_break" && (
                 <Card
-                    title="Qty Break / Grosir"
-                    description="Satu rule bisa memiliki beberapa breakpoint quantity."
+                    title={t("pricingRules.qtyBreakTitle")}
+                    description={t("pricingRules.qtyBreakDesc")}
                 >
                     <div className="space-y-3">
                         {data.qty_breaks.map((row, index) => (
@@ -76,8 +78,8 @@ export default function QtyBreakSection({
                                             event.target.value
                                         )
                                     }
-                                    placeholder="Min qty"
-                                    aria-label="Minimum quantity"
+                                    placeholder={t("pricingRules.minQty")}
+                                    aria-label={t("pricingRules.minQuantityAria")}
                                 />
                                 <Select
                                     value={row.discount_type}
@@ -89,11 +91,11 @@ export default function QtyBreakSection({
                                             event.target.value
                                         )
                                     }
-                                    aria-label="Tipe diskon"
+                                    aria-label={t("pricingRules.discountTypeAria")}
                                 >
                                     {discountTypeOptions.map((option) => (
                                         <option key={option.value} value={option.value}>
-                                            {option.label}
+                                            {t(option.key)}
                                         </option>
                                     ))}
                                 </Select>
@@ -110,11 +112,11 @@ export default function QtyBreakSection({
                                             event.target.value
                                         )
                                     }
-                                    placeholder="Nilai"
-                                    aria-label="Nilai diskon"
+                                    placeholder={t("pricingRules.value")}
+                                    aria-label={t("pricingRules.discountValueAria")}
                                 />
                                 <IconButton
-                                    label="Hapus break"
+                                    label={t("pricingRules.removeBreak")}
                                     variant="secondary"
                                     onClick={() => removeRow("qty_breaks", index)}
                                     className="h-11 w-11 border-danger-200 bg-danger-50 text-danger-600 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300"

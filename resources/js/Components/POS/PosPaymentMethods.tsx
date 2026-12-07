@@ -18,9 +18,7 @@ export default function PosPaymentMethods({
     const { t } = useTranslation();
     return (
         <div>
-            <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
-                Metode Pembayaran
-            </Label>
+            <Label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">{t("transactions.paymentMethod")}</Label>
             <div className="grid grid-cols-2 gap-2">
                 {paymentOptions.map((method) => (
                     <Button

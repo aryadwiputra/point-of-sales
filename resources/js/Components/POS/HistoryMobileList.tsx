@@ -40,13 +40,13 @@ export default function HistoryMobileList({
                                 transaction.payment_status !==
                                     "paid" ? (
                                     <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400 rounded-full">
-                                        Piutang
+                                        {t("transactions.receivable")}
                                     </span>
                                 ) : transaction.payment_status ===
                                   "paid" ? (
                                     <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-success-100 dark:bg-success-900/30 text-success-700 dark:text-success-400 rounded-full">
                                         <IconCheck size={12} />
-                                        Lunas
+                                        {t("transactions.paidStatus")}
                                     </span>
                                 ) : transaction.payment_status ===
                                       "pending" &&
@@ -62,7 +62,7 @@ export default function HistoryMobileList({
                                         }
                                         className="h-auto gap-1 rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400"
                                     >
-                                        Pending
+                                        {t("transactions.paymentStatus.pending")}
                                     </Button>
                                 ) : (
                                     <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-danger-100 dark:bg-danger-900/30 text-danger-700 dark:text-danger-400 rounded-full">
@@ -82,7 +82,7 @@ export default function HistoryMobileList({
                     <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <div>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Kasir
+                                {t("common.labels.cashier")}
                             </p>
                             <p className="font-medium">
                                 {transaction.cashier?.name ??
@@ -91,7 +91,7 @@ export default function HistoryMobileList({
                         </div>
                         <div className="text-right">
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Pelanggan
+                                {t("customers.title")}
                             </p>
                             <p className="font-medium">
                                 {transaction.customer?.name ??
@@ -100,7 +100,7 @@ export default function HistoryMobileList({
                         </div>
                         <div>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Item
+                                {t("common.labels.item")}
                             </p>
                             <p className="font-medium">
                                 {transaction.total_items ?? 0}
@@ -108,7 +108,7 @@ export default function HistoryMobileList({
                         </div>
                         <div className="text-right">
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Pembayaran
+                                {t("transactions.paymentLabel")}
                             </p>
                             <p className="font-medium capitalize">
                                 {transaction.payment_method?.replace("_", " ") ??
@@ -127,11 +127,11 @@ export default function HistoryMobileList({
                                 )}
                                 className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-warning-50 text-warning-700 hover:bg-warning-100 dark:bg-warning-950/30 dark:text-warning-300"
                             >
-                                Retur
+                                {t("transactions.returnLabel")}
                             </Link>
                             ) : (
                             <div className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                Retur selesai
+                                {t("transactions.returnCompleted")}
                             </div>
                             )
                         ) : null}
@@ -142,7 +142,7 @@ export default function HistoryMobileList({
                             )}
                             className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50"
                         >
-                            Detail
+                            {t("transactions.detail")}
                         </Link>
                         <a
                             href={route(
@@ -153,7 +153,7 @@ export default function HistoryMobileList({
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
-                            Invoice
+                            {t("common.labels.invoice")}
                         </a>
                         {canCreateCrmCampaign && (
                             <Link
@@ -165,7 +165,7 @@ export default function HistoryMobileList({
                                 as="button"
                                 className="inline-flex items-center justify-center gap-1 rounded-lg bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50"
                             >
-                                Campaign WA
+                                {t("receivables.campaignWA")}
                             </Link>
                         )}
                         <a
@@ -176,9 +176,7 @@ export default function HistoryMobileList({
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-success-50 text-success-700 hover:bg-success-100 dark:bg-success-900/30 dark:text-success-300 dark:hover:bg-success-900/50"
-                        >
-                            Resi
-                        </a>
+                        >{t("transactions.resi")}</a>
                     </div>
                 </div>
             ))}

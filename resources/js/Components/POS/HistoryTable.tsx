@@ -25,15 +25,15 @@ export default function HistoryTable({
             <Table>
                 <Table.Thead>
                     <Table.Tr>
-                        <Table.Th>No</Table.Th>
-                        <Table.Th>Invoice</Table.Th>
-                        <Table.Th>Tanggal</Table.Th>
-                        <Table.Th>Kasir</Table.Th>
-                        <Table.Th>Pelanggan</Table.Th>
-                        <Table.Th align="center">Item</Table.Th>
-                        <Table.Th align="right">Total</Table.Th>
-                        <Table.Th align="center">Status</Table.Th>
-                        <Table.Th align="center">Aksi</Table.Th>
+                        <Table.Th>{t("common.labels.no")}</Table.Th>
+                        <Table.Th>{t("common.labels.invoice")}</Table.Th>
+                        <Table.Th>{t("common.labels.date")}</Table.Th>
+                        <Table.Th>{t("common.labels.cashier")}</Table.Th>
+                        <Table.Th>{t("customers.title")}</Table.Th>
+                        <Table.Th align="center">{t("common.labels.item")}</Table.Th>
+                        <Table.Th align="right">{t("common.labels.total")}</Table.Th>
+                        <Table.Th align="center">{t("common.labels.status")}</Table.Th>
+                        <Table.Th align="center">{t("common.labels.action")}</Table.Th>
                     </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -66,9 +66,9 @@ export default function HistoryTable({
                                 <Table.Td align="center">
                                     {transaction.payment_method === "pay_later" &&
                                     transaction.payment_status !== "paid" ? (
-                                        <Badge tone="warning">Piutang</Badge>
+                                        <Badge tone="warning">{t("transactions.receivable")}</Badge>
                                     ) : transaction.payment_status === "paid" ? (
-                                        <Badge tone="success">Lunas</Badge>
+                                        <Badge tone="success">{t("transactions.paidStatus")}</Badge>
                                     ) : transaction.payment_status === "pending" &&
                                       canConfirmPayment ? (
                                         <Button
@@ -78,7 +78,7 @@ export default function HistoryTable({
                                             onClick={() => onConfirmPayment(transaction)}
                                             className="h-auto rounded-full bg-warning-100 px-2 py-1 text-xs text-warning-700 hover:bg-warning-200 dark:bg-warning-900/30 dark:text-warning-400 dark:hover:bg-warning-900/50"
                                         >
-                                            Pending - Konfirmasi
+                                            {t("transactions.pendingConfirm")}
                                         </Button>
                                     ) : (
                                         <Badge tone="danger">
@@ -102,7 +102,7 @@ export default function HistoryTable({
                                                 </Link>
                                             ) : (
                                                 <span className="inline-flex items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                                                    Retur selesai
+                                                    {t("transactions.returnCompleted")}
                                                 </span>
                                             )
                                         ) : null}

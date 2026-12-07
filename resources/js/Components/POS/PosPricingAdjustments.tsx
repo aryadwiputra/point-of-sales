@@ -20,12 +20,8 @@ export default function PosPricingAdjustments({
                 <div className="rounded-xl border border-success-200 bg-success-50 p-3 dark:border-success-900/40 dark:bg-success-950/20">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-sm font-semibold text-success-700 dark:text-success-300">
-                                Promo otomatis aktif
-                            </p>
-                            <p className="text-xs text-success-600/80 dark:text-success-400/80">
-                                Harga item sudah disesuaikan berdasarkan rule promo yang berlaku.
-                            </p>
+                            <p className="text-sm font-semibold text-success-700 dark:text-success-300">{t("transactions.autoPromoActive")}</p>
+                            <p className="text-xs text-success-600/80 dark:text-success-400/80">{t("transactions.autoPromoDesc")}</p>
                         </div>
                         <span className="text-sm font-bold text-success-700 dark:text-success-300">
                             -{formatCurrency(promoDiscount)}
@@ -38,9 +34,7 @@ export default function PosPricingAdjustments({
                 <div className="rounded-xl border border-primary-200 bg-primary-50 p-3 dark:border-primary-900/40 dark:bg-primary-950/20">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">
-                                Loyalty Member
-                            </p>
+                            <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">{t("transactions.loyaltyMember")}</p>
                             <p className="text-xs text-primary-600/80 dark:text-primary-400/80">
                                 Tier {selectedCustomer.loyalty_tier} | saldo{" "}
                                 {activePricingPreview?.summary
@@ -89,9 +83,7 @@ export default function PosPricingAdjustments({
                             }
                             className="h-10 w-full"
                         >
-                            <option value="">
-                                Tanpa voucher
-                            </option>
+                            <option value="">{t("transactions.noVoucher")}</option>
                             {(
                                 activePricingPreview?.eligible_vouchers ||
                                 []

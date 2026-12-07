@@ -6,6 +6,7 @@ import {
 import Modal from "@/Components/UI/Modal";
 import Button from "@/Components/UI/Button";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function PrintPaymentModal({
     open,
@@ -14,6 +15,7 @@ export default function PrintPaymentModal({
     onClose,
     onConfirm,
 }) {
+    const { t } = useTranslation();
     if (!open || !transaction) return null;
 
     return (
@@ -27,11 +29,9 @@ export default function PrintPaymentModal({
                 className="print:hidden"
                 title={
                     <span className="flex items-center gap-2">
-                        <IconBuildingBank size={20} />
-                        Konfirmasi Pembayaran
-                    </span>
+                        <IconBuildingBank size={20} />{t("receipt.confirmPayment")}</span>
                 }
-                description="Transfer Bank"
+                description={t("receipt.bankTransfer")}
                 size="md"
                 footer={
                     <div className="flex w-full gap-3">
@@ -41,9 +41,7 @@ export default function PrintPaymentModal({
                             onClick={onClose}
                             disabled={isConfirming}
                             className="flex-1 px-4 py-3 !h-auto rounded-xl text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
-                        >
-                            Batal
-                        </Button>
+                        >{t("common.buttons.cancel")}</Button>
                         <Button
                             type="button"
                             loading={isConfirming}
@@ -54,9 +52,7 @@ export default function PrintPaymentModal({
                                 "Memproses..."
                             ) : (
                                 <>
-                                    <IconCheck size={18} />
-                                    Konfirmasi Lunas
-                                </>
+                                    <IconCheck size={18} />{t("receipt.confirmPaid")}</>
                             )}
                         </Button>
                     </div>
@@ -65,25 +61,19 @@ export default function PrintPaymentModal({
                 <div className="space-y-4">
                     <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
                         <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm text-slate-500 dark:text-slate-400">
-                                Invoice
-                            </span>
+                            <span className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.invoice")}</span>
                             <span className="text-sm font-bold text-slate-900 dark:text-white">
                                 {transaction.invoice}
                             </span>
                         </div>
                         <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm text-slate-500 dark:text-slate-400">
-                                Pelanggan
-                            </span>
+                            <span className="text-sm text-slate-500 dark:text-slate-400">{t("customers.title")}</span>
                             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                                 {transaction.customer?.name ?? "Umum"}
                             </span>
                         </div>
                         <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-500 dark:text-slate-400">
-                                Total
-                            </span>
+                            <span className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.total")}</span>
                             <span className="text-lg font-bold text-primary-600 dark:text-primary-400">
                                 {formatCurrency(
                                     transaction.grand_total ?? 0

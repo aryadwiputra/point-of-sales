@@ -3,6 +3,7 @@ import Combobox from "@/Components/UI/Combobox";
 import Field from "@/Components/UI/Field";
 import DateInput from "@/Components/UI/DateInput";
 import { IconSearch, IconX } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsFilters({
     showFilters,
@@ -21,6 +22,7 @@ export default function InsightsFilters({
     resetFilters,
     hasActiveFilters,
 }) {
+    const { t } = useTranslation();
     if (!showFilters) {
         return null;
     }
@@ -32,7 +34,7 @@ export default function InsightsFilters({
         >
             <form onSubmit={applyFilters}>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-                    <Field label="Tanggal Mulai">
+                    <Field label={t("reports.sales.startDate")}>
                         <DateInput
                             value={filterData.start_date}
                             onChange={(event) =>
@@ -41,7 +43,7 @@ export default function InsightsFilters({
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Tanggal Akhir">
+                    <Field label={t("reports.sales.endDate")}>
                         <DateInput
                             value={filterData.end_date}
                             onChange={(event) =>
@@ -51,7 +53,7 @@ export default function InsightsFilters({
                         />
                     </Field>
                     <Combobox
-                        label="Kasir"
+                        label={t("common.labels.cashier")}
                         options={cashiers}
                         value={selectedCashier}
                         onChange={(value) => {
@@ -60,10 +62,10 @@ export default function InsightsFilters({
                         }}
                         displayValue={(option) => option?.name ?? ""}
                         getKey={(option) => option.id}
-                        placeholder="Semua kasir"
+                        placeholder={t("reports.allCashiers")}
                     />
                     <Combobox
-                        label="Pelanggan"
+                        label={t("customers.title")}
                         options={customers}
                         value={selectedCustomer}
                         onChange={(value) => {
@@ -72,10 +74,10 @@ export default function InsightsFilters({
                         }}
                         displayValue={(option) => option?.name ?? ""}
                         getKey={(option) => option.id}
-                        placeholder="Semua pelanggan"
+                        placeholder={t("reports.allCustomers")}
                     />
                     <Combobox
-                        label="Kategori"
+                        label={t("common.labels.category")}
                         options={categories}
                         value={selectedCategory}
                         onChange={(value) => {
@@ -84,13 +86,13 @@ export default function InsightsFilters({
                         }}
                         displayValue={(option) => option.name ?? ""}
                         getKey={(option) => option.id}
-                        placeholder="Semua kategori"
+                        placeholder={t("reports.insights.allCategories")}
                     />
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
                     {hasActiveFilters && (
                         <IconButton
-                            label="Reset filter"
+                            label={t("reports.resetFilter")}
                             variant="secondary"
                             onClick={resetFilters}
                         >

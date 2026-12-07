@@ -1,8 +1,10 @@
 import { router } from "@inertiajs/react";
 import Modal from "@/Components/UI/Modal";
 import Button from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 export default function MergeTableModal({ show, session, sessions, onClose }) {
+    const { t } = useTranslation();
     const targets = (sessions ?? []).filter(
         (candidate) => candidate.id !== session?.id && candidate.bills?.some((b) => b.status === "open")
     );
@@ -17,10 +19,10 @@ export default function MergeTableModal({ show, session, sessions, onClose }) {
     };
 
     return (
-        <Modal open={show} onClose={onClose} title="Gabung Meja" size="md">
+        <Modal open={show} onClose={onClose} title={t("dineIn.mergeTable")} size="md">
             <div className="space-y-2">
                 {targets.length === 0 && (
-                    <p className="text-sm text-slate-500">Tidak ada meja terisi lain yang bisa digabung.</p>
+                    <p className="text-sm text-slate-500">{t("dineIn.noMergeableTables")}</p>
                 )}
                 {targets.map((target) => (
                     <Button

@@ -3,6 +3,7 @@ import Input from "@/Components/UI/Input";
 import Select from "@/Components/UI/Select";
 import FormButton, { IconButton } from "@/Components/UI/Button";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function BuyGetSection({
     data,
@@ -11,14 +12,15 @@ export default function BuyGetSection({
     removeRow,
     products,
 }) {
+    const { t } = useTranslation();
     if (data.kind !== "buy_x_get_y") {
         return null;
     }
 
     return (
         <Card
-            title="Buy X Get Y"
-            description="Atur item pembelian (buy) dan item hadiah/diskon (get)."
+            title={t("pricingRules.buyGet")}
+            description={t("pricingRules.buyGetDesc")}
         >
             <div className="space-y-3">
                 {data.buy_get_items.map((row, index) => (
@@ -36,7 +38,7 @@ export default function BuyGetSection({
                                     event.target.value
                                 )
                             }
-                            aria-label="Peran item"
+                            aria-label={t("pricingRules.itemRoleAria")}
                         >
                             <option value="buy">Buy</option>
                             <option value="get">Get</option>
@@ -51,9 +53,9 @@ export default function BuyGetSection({
                                     event.target.value
                                 )
                             }
-                            aria-label="Produk buy get"
+                            aria-label={t("pricingRules.buyGetProductAria")}
                         >
-                            <option value="">Pilih produk</option>
+                            <option value="">{t("pricingRules.selectProduct")}</option>
                             {products.map((product) => (
                                 <option key={product.id} value={product.id}>
                                     {product.title}
@@ -72,10 +74,10 @@ export default function BuyGetSection({
                                     event.target.value
                                 )
                             }
-                            aria-label="Jumlah buy get"
+                            aria-label={t("pricingRules.buyGetQtyAria")}
                         />
                         <IconButton
-                            label="Hapus item buy get"
+                            label={t("pricingRules.removeBuyGetItem")}
                             variant="secondary"
                             onClick={() => removeRow("buy_get_items", index)}
                             className="h-11 w-11 border-danger-200 bg-danger-50 text-danger-600 dark:border-danger-900/50 dark:bg-danger-950/40 dark:text-danger-300"

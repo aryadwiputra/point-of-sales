@@ -65,9 +65,7 @@ export default function PosOrderDetails({
                 </p>
 
                 <div>
-                    <Label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                        Tipe Pesanan
-                    </Label>
+                    <Label className="mb-2 block text-xs font-medium text-slate-600 dark:text-slate-400">{t("transactions.orderType")}</Label>
                     <div className="grid grid-cols-3 gap-2">
                         {[
                             { value: "in_store", label: t("transactions.orderDineIn") },
@@ -94,9 +92,7 @@ export default function PosOrderDetails({
                 {isDelivery && (
                     <div>
                         <div className="relative">
-                            <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
-                                Rp
-                            </span>
+                            <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">{t("common.labels.currencySymbol")}</span>
                             <Field label={t("transactions.shippingCost")}>
                                 <Input
                                     type="text"
@@ -132,9 +128,7 @@ export default function PosOrderDetails({
 
                 <div>
                     <div className="relative">
-                        <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">
-                            Rp
-                        </span>
+                        <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">{t("common.labels.currencySymbol")}</span>
                         <Field label={t("transactions.manualDiscount")}>
                             <Input
                                 type="text"

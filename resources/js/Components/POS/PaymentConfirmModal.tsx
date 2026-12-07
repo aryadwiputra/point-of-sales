@@ -63,9 +63,7 @@ export default function PaymentConfirmModal({
             <div className="space-y-4">
                 <div className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4">
                     <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm text-slate-500 dark:text-slate-400">
-                            Invoice
-                        </span>
+                        <span className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.invoice")}</span>
                         <span className="text-sm font-bold text-slate-900 dark:text-white">
                             {transaction.invoice}
                         </span>
@@ -79,9 +77,7 @@ export default function PaymentConfirmModal({
                         </span>
                     </div>
                     <div className="flex justify-between items-center">
-                        <span className="text-sm text-slate-500 dark:text-slate-400">
-                            Total
-                        </span>
+                        <span className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.total")}</span>
                         <span className="text-lg font-bold text-primary-600 dark:text-primary-400">
                             {formatCurrency(
                                 transaction.grand_total ?? 0

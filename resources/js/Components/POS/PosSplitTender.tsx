@@ -14,9 +14,7 @@ export default function PosSplitTender({
     return (
         <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
             <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                    Split Pembayaran
-                </p>
+                <p className="text-sm font-semibold text-slate-800 dark:text-white">{t("transactions.paymentLabels.split")}</p>
                 <span
                     className={`text-xs font-semibold ${
                         splitRemaining === 0
@@ -46,9 +44,7 @@ export default function PosSplitTender({
                         size="sm"
                         className="h-9 w-full"
                     >
-                        <option value="">
-                            Pilih metode...
-                        </option>
+                        <option value="">{t("transactions.selectMethod")}</option>
                         {paymentOptions.map((option) => (
                             <option
                                 key={option.value}
@@ -60,9 +56,7 @@ export default function PosSplitTender({
                     </Select>
                     {tender.method && (
                         <div className="relative">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                                Rp
-                            </span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">{t("common.labels.currencySymbol")}</span>
                             <Input
                                 type="text"
                                 inputMode="numeric"
@@ -122,9 +116,7 @@ export default function PosSplitTender({
                                 size="sm"
                                 className="h-9 w-full"
                             >
-                                <option value="">
-                                    Pilih rekening...
-                                </option>
+                                <option value="">{t("transactions.selectBank")}</option>
                                 {bankAccounts.map(
                                     (bank) => (
                                         <option

@@ -62,8 +62,8 @@ export default function BillDrawer({
         router.delete(route("dine-bills.void-item", [selectedBill.id, voidTarget.id]), {
             data: { reason },
             preserveScroll: true,
-            onSuccess: () => toast.success("Item di-void."),
-            onError: () => toast.error("Gagal void item."),
+            onSuccess: () => toast.success(t("dineIn.voidedItem")),
+            onError: () => toast.error(t("dineIn.voidFailed")),
             onFinish: () => setVoidTarget(null),
         });
     };
@@ -83,31 +83,24 @@ export default function BillDrawer({
                                 variant="secondary"
                                 onClick={() => router.visit(route("transactions.index"))}
                             >
-                                <IconPlus size={16} /> Tambah Item
-                            </Button>
-                            <Button variant="secondary" onClick={() => setMoveOpen(true)}>
-                                Pindah
-                            </Button>
+                                <IconPlus size={16} />{t("dineIn.addItem")}</Button>
+                            <Button variant="secondary" onClick={() => setMoveOpen(true)}>{t("dineIn.move")}</Button>
                             <Button
                                 variant="secondary"
                                 onClick={() => setSplitBill(selectedBill)}
                                 disabled={selectedBill.status !== "open"}
                             >
-                                <IconArrowsSplit size={16} /> Split
-                            </Button>
-                            <Button variant="secondary" onClick={() => setMergeOpen(true)}>
-                                Gabung
-                            </Button>
+                                <IconArrowsSplit size={16} />{t("dineIn.split")}</Button>
+                            <Button variant="secondary" onClick={() => setMergeOpen(true)}>{t("dineIn.merge")}</Button>
                             <Button onClick={() => setSettleOpen(true)}>
-                                <IconCash size={16} /> Bayar
-                            </Button>
+                                <IconCash size={16} />{t("receipt.pay")}</Button>
                         </div>
                     ) : null
                 }
             >
                 <div className="space-y-4">
                     <div>
-                        <p className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">Bill</p>
+                        <p className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">{t("receipt.invoice")}</p>
                         <div className="space-y-2">
                             {bills.map((bill) => (
                                 <Button
@@ -134,7 +127,7 @@ export default function BillDrawer({
 
                     <div>
                         {!selectedBill ? (
-                            <p className="text-sm text-slate-500">Belum ada bill.</p>
+                            <p className="text-sm text-slate-500">{t("dineIn.noBills")}</p>
                         ) : (
                             <div className="space-y-2">
                                 {(selectedBill.items ?? []).map((item) => (
@@ -181,8 +174,7 @@ export default function BillDrawer({
                                                         onClick={() => voidItem(item)}
                                                         className="mt-2 text-danger-600"
                                                     >
-                                                        <IconTrash size={14} /> Void
-                                                    </Button>
+                                                        <IconTrash size={14} />{t("dineIn.voidItem")}</Button>
                                                 )}
                                             </div>
                                         </div>
@@ -226,10 +218,10 @@ export default function BillDrawer({
                 open={Boolean(voidTarget)}
                 onClose={() => setVoidTarget(null)}
                 onSubmit={confirmVoid}
-                title="Void Item"
+                title={t("dineIn.voidItem")}
                 description={`Alasan void ${voidTarget?.product?.title ?? "item"}?`}
-                label="Alasan"
-                placeholder="Opsional"
+                label={t("dineIn.reason")}
+                placeholder={t("common.labels.optional")}
                 confirmLabel="Void"
             />
         </>

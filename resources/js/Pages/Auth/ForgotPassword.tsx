@@ -31,7 +31,7 @@ export default function ForgotPassword({ status, botGuard }) {
 
     return (
         <>
-            <Head title="Lupa Password" />
+            <Head title={t("auth.forgotPassword.title")} />
 
             <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
                 <div className="flex-1 flex items-center justify-center p-8">
@@ -44,8 +44,8 @@ export default function ForgotPassword({ status, botGuard }) {
                                 <BrandLogo height={48} />
                             </Link>
                             <PageHeader
-                                title="Reset Password"
-                                description="Masukkan email Anda untuk menerima link reset password."
+                                title={t("auth.forgotPassword.subtitle")}
+                                description={t("auth.forgotPassword.description")}
                             />
                         </div>
 
@@ -70,14 +70,14 @@ export default function ForgotPassword({ status, botGuard }) {
                                 <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
                                     <IconMail size={20} />
                                 </div>
-                                <Field label="Email" error={errors.email}>
+                                <Field label={t("common.labels.email")} error={errors.email}>
                                     <Input
                                         id="email"
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData("email", e.target.value)}
                                         className="h-12 rounded-lg pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
-                                        placeholder="nama@email.com"
+                                        placeholder={t("auth.login.emailPlaceholder")}
                                     />
                                 </Field>
                             </div>
@@ -97,9 +97,7 @@ export default function ForgotPassword({ status, botGuard }) {
                                 >
                                     {processing ? (
                                         <>
-                                            <IconLoader2 size={18} className="animate-spin" />
-                                            Mengirim...
-                                        </>
+                                            <IconLoader2 size={18} className="animate-spin" />{t("auth.forgotPassword.submitting")}</>
                                     ) : (
                                         "Kirim Link Reset"
                                     )}
@@ -114,7 +112,7 @@ export default function ForgotPassword({ status, botGuard }) {
                         <div className="w-24 h-24 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-8">
                             <IconMail size={48} />
                         </div>
-                        <h2 className="text-3xl font-bold mb-4">Pemulihan Akun Aman</h2>
+                        <h2 className="text-3xl font-bold mb-4">{t("auth.forgotPassword.secureRecovery")}</h2>
                         <p className="text-lg opacity-90">
                             Link reset password membantu memulihkan akses akun tanpa membuka jalur bypass ke dashboard.
                         </p>

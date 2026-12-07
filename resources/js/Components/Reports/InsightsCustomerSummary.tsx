@@ -6,29 +6,35 @@ import {
     IconTrendingUp,
     IconUsers,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsCustomerSummary({
     repeatSummary,
     stockCoverageSummary,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryCard
-                title="Customer Aktif"
+                title={t("reports.insights.customerActive")}
                 value={(repeatSummary.active_customers ?? 0).toLocaleString("id-ID")}
-                description={`${repeatSummary.new_customers ?? 0} pelanggan baru`}
+                description={t("reports.insights.newCustomers", {
+                    count: repeatSummary.new_customers ?? 0,
+                })}
                 icon={IconUsers}
                 gradient="from-accent-500 to-accent-700"
             />
             <SummaryCard
-                title="Repeat Rate"
+                title={t("members.repeatRate")}
                 value={`${formatPercentage(repeatSummary.repeat_rate ?? 0)}%`}
-                description={`${repeatSummary.repeat_customers ?? 0} pelanggan repeat`}
+                description={t("reports.insights.repeatCustomersCount", {
+                    count: repeatSummary.repeat_customers ?? 0,
+                })}
                 icon={IconTrendingUp}
                 gradient="from-violet-500 to-violet-700"
             />
             <SummaryCard
-                title="Member Revenue Share"
+                title={t("reports.insights.memberRevenueShare")}
                 value={`${formatPercentage(repeatSummary.member_revenue_share ?? 0)}%`}
                 description={formatCurrency(
                     repeatSummary.member_revenue_total ?? 0
@@ -37,12 +43,14 @@ export default function InsightsCustomerSummary({
                 gradient="from-teal-500 to-teal-700"
             />
             <SummaryCard
-                title="Stok Perlu Perhatian"
+                title={t("reports.insights.stockAttention")}
                 value={(
                     (stockCoverageSummary.critical ?? 0) +
                     (stockCoverageSummary.low ?? 0)
                 ).toLocaleString("id-ID")}
-                description={`${stockCoverageSummary.window_days ?? 0} hari jendela analisa`}
+                description={t("reports.insights.windowDays", {
+                    count: stockCoverageSummary.window_days ?? 0,
+                })}
                 icon={IconClock}
                 gradient="from-danger-500 to-danger-700"
             />

@@ -5,8 +5,10 @@ import Button from "@/Components/UI/Button";
 import Checkbox from "@/Components/UI/Checkbox";
 import toast from "react-hot-toast";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function SplitBillModal({ show, bill, onClose }) {
+    const { t } = useTranslation();
     const [selected, setSelected] = useState([]);
     const items = useMemo(
         () => (bill?.items ?? []).filter((item) => !item.voided_at),
@@ -27,7 +29,7 @@ export default function SplitBillModal({ show, bill, onClose }) {
 
     const submit = () => {
         if (selected.length === 0) {
-            toast.error("Pilih minimal satu item.");
+            toast.error(t("dineIn.selectAtLeastOne"));
             return;
         }
 
@@ -37,11 +39,11 @@ export default function SplitBillModal({ show, bill, onClose }) {
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Bill berhasil dipisah.");
+                    toast.success(t("dineIn.billSplit"));
                     setSelected([]);
                     onClose();
                 },
-                onError: () => toast.error("Gagal memisah bill."),
+                onError: () => toast.error(t("dineIn.billSplitFailed")),
             }
         );
     };
@@ -76,17 +78,13 @@ export default function SplitBillModal({ show, bill, onClose }) {
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Total pilihan</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">{t("dineIn.selectedTotal")}</span>
                 <span className="text-lg font-bold text-slate-900 dark:text-white">{formatCurrency(total)}</span>
             </div>
 
             <div className="mt-4 flex justify-end gap-3">
-                <Button variant="secondary" onClick={onClose}>
-                    Batal
-                </Button>
-                <Button onClick={submit}>
-                    Pisahkan
-                </Button>
+                <Button variant="secondary" onClick={onClose}>{t("common.buttons.cancel")}</Button>
+                <Button onClick={submit}>{t("dineIn.splitAction")}</Button>
             </div>
         </Modal>
     );

@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import Button from "@/Components/UI/Button";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function PrintToolbar({
     transaction,
@@ -24,15 +25,14 @@ export default function PrintToolbar({
     paymentStatusKey,
     onOpenConfirm,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="flex flex-wrap items-start justify-between gap-3 print:hidden">
             <Link
                 href={route("transactions.index")}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
-                <IconArrowLeft size={18} />
-                Kembali ke kasir
-            </Link>
+                <IconArrowLeft size={18} />{t("receipt.backToCashier")}</Link>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <div className="flex bg-slate-200 dark:bg-slate-800 rounded-xl p-1 w-full sm:w-auto">
@@ -46,9 +46,7 @@ export default function PrintToolbar({
                                 : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                         }`}
                     >
-                        <IconFileInvoice size={16} className="inline mr-1" />
-                        Invoice
-                    </Button>
+                        <IconFileInvoice size={16} className="inline mr-1" />{t("common.labels.invoice")}</Button>
                     <Button
                         type="button"
                         variant="ghost"
@@ -59,9 +57,7 @@ export default function PrintToolbar({
                                 : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                         }`}
                     >
-                        <IconReceipt size={16} className="inline mr-1" />
-                        Struk 80mm
-                    </Button>
+                        <IconReceipt size={16} className="inline mr-1" />{t("receipt.receipt80")}</Button>
                     <Button
                         type="button"
                         variant="ghost"
@@ -72,9 +68,7 @@ export default function PrintToolbar({
                                 : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                         }`}
                     >
-                        <IconReceipt size={16} className="inline mr-1" />
-                        Struk 58mm
-                    </Button>
+                        <IconReceipt size={16} className="inline mr-1" />{t("receipt.receipt58")}</Button>
                     <Button
                         type="button"
                         variant="ghost"
@@ -85,9 +79,7 @@ export default function PrintToolbar({
                                 : "text-slate-500 dark:text-slate-400 hover:text-slate-700"
                         }`}
                     >
-                        <IconTruck size={16} className="inline mr-1" />
-                        Resi
-                    </Button>
+                        <IconTruck size={16} className="inline mr-1" />{t("transactions.resi")}</Button>
                 </div>
 
                 <Button
@@ -96,9 +88,7 @@ export default function PrintToolbar({
                     onClick={onThermalPrint}
                     className="px-3 py-2.5 !h-auto rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
                 >
-                    <IconPrinter size={18} />
-                    Thermal
-                </Button>
+                    <IconPrinter size={18} />{t("receipt.thermal")}</Button>
 
                 {showPaymentLink && (
                     <a
@@ -107,25 +97,19 @@ export default function PrintToolbar({
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary-200 dark:border-primary-800 text-sm font-semibold text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-950/50 transition-colors w-full sm:w-auto"
                     >
-                        <IconExternalLink size={18} />
-                        Pembayaran
-                    </a>
+                        <IconExternalLink size={18} />{t("transactions.paymentLabel")}</a>
                 )}
 
                 {showQris && (
                     <div className="flex flex-col items-center gap-2 p-4 rounded-xl border border-primary-200 dark:border-primary-800 bg-primary-50/60 dark:bg-primary-950/30 w-full sm:w-auto print:hidden">
                         <img
                             src={route("transactions.qr", transaction.invoice)}
-                            alt="QRIS"
+                            alt={t("transactions.paymentMethods.qris")}
                             className="w-48 h-48 rounded-lg bg-white p-2"
                         />
-                        <p className="text-xs font-semibold text-primary-700 dark:text-primary-300">
-                            Scan QRIS untuk membayar
-                        </p>
+                        <p className="text-xs font-semibold text-primary-700 dark:text-primary-300">{t("receipt.scanQris")}</p>
                         <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                            <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
-                            Menunggu pembayaran…
-                        </span>
+                            <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />{t("receipt.waitingPayment")}</span>
                     </div>
                 )}
 
@@ -135,13 +119,11 @@ export default function PrintToolbar({
                     onClick={() => {
                         const url = route("portal.transaction", [transaction.invoice, { token: transaction.access_token }]);
                         navigator.clipboard?.writeText(window.location.origin + "/" + url.replace(/^\/+/, ""));
-                        toast.success("Link invoice disalin");
+                        toast.success(t("receipt.invoiceLinkCopied"));
                     }}
                     className="px-3 py-2.5 !h-auto rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors w-full sm:w-auto"
                 >
-                    <IconShare size={18} />
-                    Share
-                </Button>
+                    <IconShare size={18} />{t("receipt.share")}</Button>
 
                 {paymentMethodKey === "bank_transfer" &&
                     paymentStatusKey === "pending" &&
@@ -151,9 +133,7 @@ export default function PrintToolbar({
                             onClick={onOpenConfirm}
                             className="px-4 py-2.5 !h-auto rounded-xl !bg-success-500 hover:!bg-success-600 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
                         >
-                            <IconCheck size={18} />
-                            Konfirmasi Bayar
-                        </Button>
+                            <IconCheck size={18} />{t("receipt.confirmPay")}</Button>
                     )}
 
                 {printMode === "invoice" && (
@@ -163,9 +143,7 @@ export default function PrintToolbar({
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition-colors w-full sm:w-auto"
                     >
-                        <IconPrinter size={18} />
-                        PDF Invoice
-                    </a>
+                        <IconPrinter size={18} />{t("receipt.pdfInvoice")}</a>
                 )}
 
                 {(printMode === "thermal80" || printMode === "thermal58") && (
@@ -190,9 +168,7 @@ export default function PrintToolbar({
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-success-600 hover:bg-success-700 text-sm font-semibold text-white transition-colors w-full sm:w-auto"
                     >
-                        <IconPrinter size={18} />
-                        PDF Resi
-                    </a>
+                        <IconPrinter size={18} />{t("receipt.pdfShipping")}</a>
                 )}
             </div>
         </div>

@@ -1,13 +1,15 @@
 import Table from "@/Components/UI/Table";
-import { coverageStatusConfig } from "@/Components/Reports/insightsConfig";
+import { coverageStatusConfig, coverageStatusLabel } from "@/Components/Reports/insightsConfig";
 import { formatDateTime, formatPercentage } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsStockCoverage({ stockCoverage }) {
+    const { t } = useTranslation();
     const stockCoverageSummary = stockCoverage?.summary || {};
     const stockCoverageProducts = stockCoverage?.products || [];
 
     return (
-        <Table.Card title="Stock Coverage Analysis">
+        <Table.Card title={t("reports.insights.stockCoverage")}>
             <div className="mb-4 grid gap-3 md:grid-cols-4">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -45,13 +47,13 @@ export default function InsightsStockCoverage({ stockCoverage }) {
             <Table>
                 <Table.Thead>
                     <tr>
-                        <Table.Th>Produk</Table.Th>
-                        <Table.Th>Status</Table.Th>
-                        <Table.Th className="text-right">Stok</Table.Th>
+                        <Table.Th>{t("products.title")}</Table.Th>
+                        <Table.Th>{t("common.labels.status")}</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.stock")}</Table.Th>
                         <Table.Th className="text-right">Qty Sold</Table.Th>
                         <Table.Th className="text-right">Avg / Hari</Table.Th>
                         <Table.Th className="text-right">Coverage</Table.Th>
-                        <Table.Th>Last Sold</Table.Th>
+                        <Table.Th>{t("reports.insights.lastSold")}</Table.Th>
                     </tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -79,7 +81,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                                         <span
                                             className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${status.className}`}
                                         >
-                                            {status.label}
+                                            {coverageStatusLabel(item.coverage_status, t)}
                                         </span>
                                     </Table.Td>
                                     <Table.Td className="text-right">
@@ -115,7 +117,7 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                     ) : (
                         <Table.Empty
                             colSpan={7}
-                            message="Belum ada data stock coverage pada periode ini."
+                            message={t("reports.insights.emptyCoverage")}
                         />
                     )}
                 </Table.Tbody>

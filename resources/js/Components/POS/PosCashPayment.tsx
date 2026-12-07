@@ -20,9 +20,7 @@ export default function PosCashPayment({
         <div className="space-y-3 rounded-xl border border-primary-100 bg-primary-50/50 p-3 dark:border-primary-900/50 dark:bg-primary-950/20">
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-white">
-                        Pembayaran Tunai
-                    </p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white">{t("transactions.cashPayment")}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                         Total tagihan {formatCurrency(payable)}
                     </p>
@@ -36,9 +34,7 @@ export default function PosCashPayment({
 
             <div>
                 <div className="relative">
-                    <span className="absolute left-3 top-[3.125rem] -translate-y-1/2 text-sm text-slate-400">
-                        Rp
-                    </span>
+                    <span className="absolute left-3 top-[3.125rem] -translate-y-1/2 text-sm text-slate-400">{t("common.labels.currencySymbol")}</span>
                     <Field label={t("transactions.numpad")}>
                         <Input
                             type="text"
@@ -56,18 +52,14 @@ export default function PosCashPayment({
 
             <div>
                 <div className="mb-2 flex items-center justify-between">
-                    <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                        Nominal Cepat
-                    </Label>
+                    <Label className="text-xs font-medium text-slate-600 dark:text-slate-400">{t("transactions.quickAmount")}</Label>
                     <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => setCashInput(String(payable))}
                         className="!h-auto !px-0 text-xs font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400"
-                    >
-                        Uang pas
-                    </Button>
+                    >{t("transactions.exactAmount")}</Button>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {quickCashAmounts.map((amount) => (
@@ -93,9 +85,7 @@ export default function PosCashPayment({
                     ? "bg-success-100/70 dark:bg-success-950/30"
                     : "bg-white/70 dark:bg-slate-900/50"
             }`}>
-                <span className="text-sm text-slate-600 dark:text-slate-400">
-                    Kembalian
-                </span>
+                <span className="text-sm text-slate-600 dark:text-slate-400">{t("transactions.changeLabel")}</span>
                 <span className={`text-lg font-bold ${
                     cash >= payable && payable > 0
                         ? "text-success-600 dark:text-success-400"

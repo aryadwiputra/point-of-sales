@@ -118,7 +118,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
             <div className="space-y-6">
                 <PageHeader
                     title={t("transactions.historyTitle")}
-                    description={`${transactions?.total || 0} transaksi tercatat`}
+                    description={t("transactions.historyCount", { count: transactions?.total || 0 })}
                     actions={
                         <>
                             <Button

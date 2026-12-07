@@ -217,9 +217,7 @@ export default function CustomerSelect({
                                 title={t("transactions.upgradeMember")}
                             >
                                 <IconCrown size={16} className="shrink-0" />
-                                <span className="truncate text-sm font-semibold">
-                                    Upgrade member
-                                </span>
+                                <span className="truncate text-sm font-semibold">{t("transactions.upgradeMember")}</span>
                             </Button>
                         ) : null}
 
@@ -338,9 +336,7 @@ export default function CustomerSelect({
                                         size={24}
                                         className="mx-auto mb-2 opacity-50"
                                     />
-                                    <p className="text-sm">
-                                        Pelanggan tidak ditemukan
-                                    </p>
+                                    <p className="text-sm">{t("transactions.customerNotFound")}</p>
                                     <Button
                                         variant="ghost"
                                         size="sm"

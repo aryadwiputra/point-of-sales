@@ -1,10 +1,12 @@
 import Button from "@/Components/UI/Button";
 import { IconArmchair, IconPencilCog, IconQrcode } from "@tabler/icons-react";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 const GRID_SIZE = 40;
 
 function TableShape({ table, onDragStart, isSelected, onClick }) {
+    
     const { shape, name, is_active, occupancy } = table;
     const occupied = Boolean(occupancy);
     const colorClass = !is_active
@@ -86,6 +88,7 @@ export default function FloorMap({
     onDownloadQr,
     onEdit,
 }) {
+    const { t } = useTranslation();
     return (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 overflow-x-auto">
             <svg
@@ -138,9 +141,7 @@ export default function FloorMap({
                                 onClick={() => onOpenTable(selectedTable)}
                                 className="min-h-11 border-success-200 bg-success-100 text-success-700 dark:border-success-800 dark:bg-success-900/50 dark:text-success-300"
                             >
-                                <IconArmchair size={16} />
-                                Buka Meja
-                            </Button>
+                                <IconArmchair size={16} />{t("dineIn.openTable")}</Button>
                         )}
                         {canAccess && (
                             <Button
@@ -148,9 +149,7 @@ export default function FloorMap({
                                 onClick={() => onDownloadQr(selectedTable)}
                                 className="min-h-11 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                             >
-                                <IconQrcode size={16} />
-                                QR Meja
-                            </Button>
+                                <IconQrcode size={16} />{t("dineIn.tableQr")}</Button>
                         )}
                         {canUpdate && (
                             <Button
@@ -158,14 +157,12 @@ export default function FloorMap({
                                 onClick={() => onEdit(selectedTable)}
                                 className="min-h-11 border-warning-200 bg-warning-100 text-warning-700 dark:border-warning-800 dark:bg-warning-900/50 dark:text-warning-300"
                             >
-                                <IconPencilCog size={16} />
-                                Edit
-                            </Button>
+                                <IconPencilCog size={16} />{t("common.buttons.edit")}</Button>
                         )}
                     </div>
                 </div>
             )}
-            {canUpdate && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Pilih meja untuk melihat aksi. Seret meja untuk memindahkan atau atur posisi melalui Edit.</p>}
+            {canUpdate && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("dineIn.floorMapHint")}</p>}
         </div>
     );
 }

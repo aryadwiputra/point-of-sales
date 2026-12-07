@@ -112,7 +112,7 @@ export default function ModifierModal({
             footer={
                 <div className="flex w-full items-center justify-between gap-3">
                     <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t("common.labels.total")}</p>
                         <p className="text-lg font-semibold text-slate-900 dark:text-white">
                             {formatCurrency(basePrice + delta)}
                         </p>
@@ -128,9 +128,7 @@ export default function ModifierModal({
                                 note: note.trim() === "" ? null : note.trim(),
                             })
                         }
-                    >
-                        Tambah ke Keranjang
-                    </Button>
+                    >{t("transactions.addToCartButton")}</Button>
                 </div>
             }
         >
@@ -153,9 +151,7 @@ export default function ModifierModal({
                                     {group.name}
                                 </h3>
                                 {Number(group.min_select) > 0 && (
-                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-300">
-                                        Wajib
-                                    </span>
+                                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-danger-100 text-danger-700 dark:bg-danger-900/50 dark:text-danger-300">{t("transactions.required")}</span>
                                 )}
                                 {group.selection_type === "multiple" && max ? (
                                     <span className="text-xs text-slate-400">

@@ -3,16 +3,19 @@ import { formatDateTime } from "@/Utils/format";
 import {
     promoKindLabel,
     promoStatusConfig,
+    promoStatusLabel,
 } from "@/Components/Reports/insightsConfig";
+import { useTranslation } from "react-i18next";
 
 export default function InsightsPromoMonitor({ promoMonitor }) {
+    const { t } = useTranslation();
     const promoSummary = promoMonitor?.summary || {};
     const promoActiveRules = promoMonitor?.active_rules || [];
     const promoScheduledRules = promoMonitor?.scheduled_rules || [];
     const promoRecentAudits = promoMonitor?.recent_audits || [];
 
     return (
-        <Table.Card title="Promo Active Monitor">
+        <Table.Card title={t("reports.insights.promoMonitor")}>
             <div className="mb-4 grid gap-3 md:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -38,7 +41,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                             key={key}
                             className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         >
-                            {promoKindLabel[key] || key}:{" "}
+                            {promoKindLabel[key] ? t(promoKindLabel[key]) : key}:{" "}
                             {Number(count).toLocaleString("id-ID")}
                         </span>
                     )
@@ -47,10 +50,10 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
             <Table>
                 <Table.Thead>
                     <tr>
-                        <Table.Th>Rule</Table.Th>
-                        <Table.Th>Tipe</Table.Th>
-                        <Table.Th>Status</Table.Th>
-                        <Table.Th>Periode</Table.Th>
+                        <Table.Th>{t("pricingRules.rule")}</Table.Th>
+                        <Table.Th>{t("common.labels.type")}</Table.Th>
+                        <Table.Th>{t("common.labels.status")}</Table.Th>
+                        <Table.Th>{t("reports.insights.period")}</Table.Th>
                     </tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -81,15 +84,15 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                                             </div>
                                         </Table.Td>
                                         <Table.Td>
-                                            {promoKindLabel[
-                                                item.kind
-                                            ] || item.kind}
+                                            {promoKindLabel[item.kind]
+                                                ? t(promoKindLabel[item.kind])
+                                                : item.kind}
                                         </Table.Td>
                                         <Table.Td>
                                             <span
                                                 className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${status.className}`}
                                             >
-                                                {status.label}
+                                                {promoStatusLabel(item.status_label, t)}
                                             </span>
                                         </Table.Td>
                                         <Table.Td>
@@ -124,7 +127,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                     ) : (
                         <Table.Empty
                             colSpan={4}
-                            message="Belum ada promo aktif atau terjadwal."
+                            message={t("reports.insights.emptyPromo")}
                         />
                     )}
                 </Table.Tbody>

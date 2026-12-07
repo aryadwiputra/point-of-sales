@@ -22,9 +22,7 @@ export default function ModifierSelector({
     const { t } = useTranslation();
     if (groups.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 dark:text-slate-400">
-                Belum ada grup modifier. Buat grup terlebih dahulu di menu Modifier.
-            </div>
+            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-sm text-slate-500 dark:text-slate-400">{t("transactions.noModifierGroups")}</div>
         );
     }
 

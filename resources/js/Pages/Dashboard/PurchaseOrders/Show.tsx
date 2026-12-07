@@ -220,10 +220,10 @@ export default function Show({ order }) {
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                                 <p className="font-medium text-slate-700 dark:text-slate-200">{t("purchaseOrders.flowTitle")}</p>
                                 <ul className="mt-2 space-y-2">
-                                    <li>1. Buat PO dengan status Draft.</li>
-                                    <li>2. Pesan ke supplier untuk mengubah status menjadi Ordered.</li>
-                                    <li>3. Terima barang melalui menu Terima Barang.</li>
-                                    <li>4. Hutang supplier akan otomatis tercatat.</li>
+                                    <li>{t("purchaseOrders.flowStep1")}</li>
+                                    <li>{t("purchaseOrders.flowStep2")}</li>
+                                    <li>{t("purchaseOrders.flowStep3")}</li>
+                                    <li>{t("purchaseOrders.flowStep4")}</li>
                                 </ul>
                             </div>
                         </div>

@@ -4,7 +4,8 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
 import Select from "@/Components/UI/Select";
-import { customerScopeOptions, targetOptions } from "./constants";
+import { KIND_KEYS, customerScopeOptions, targetOptions } from "./constants";
+import { useTranslation } from "react-i18next";
 
 export default function BasicSection({
     data,
@@ -15,14 +16,15 @@ export default function BasicSection({
     tierOptions,
     kindOptions,
 }) {
+    const { t } = useTranslation();
     return (
         <>
             <Card
-                title="Informasi Rule"
-                description="Identitas dasar rule, jenis promo, dan prioritas penerapan."
+                title={t("pricingRules.ruleInfo")}
+                description={t("pricingRules.ruleInfoDesc")}
             >
                 <div className="grid gap-4 md:grid-cols-2">
-                    <Field label="Nama Rule" error={errors.name}>
+                    <Field label={t("pricingRules.ruleName")} error={errors.name}>
                         <Input
                             type="text"
                             value={data.name}
@@ -31,7 +33,7 @@ export default function BasicSection({
                             }
                         />
                     </Field>
-                    <Field label="Jenis Rule" error={errors.kind}>
+                    <Field label={t("pricingRules.ruleKind")} error={errors.kind}>
                         <Select
                             value={data.kind}
                             onChange={(event) =>
@@ -40,12 +42,12 @@ export default function BasicSection({
                         >
                             {kindOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
-                                    {option.label}
+                                    {t(KIND_KEYS[option.value] ?? "pricingRules.kindStandard")}
                                 </option>
                             ))}
                         </Select>
                     </Field>
-                    <Field label="Priority">
+                    <Field label={t("pricingRules.priority")}>
                         <Input
                             type="number"
                             min="0"
@@ -55,7 +57,7 @@ export default function BasicSection({
                             }
                         />
                     </Field>
-                    <Field label="Qty Preview POS">
+                    <Field label={t("pricingRules.qtyPreview")}>
                         <Input
                             type="number"
                             min="1"
@@ -72,11 +74,11 @@ export default function BasicSection({
             </Card>
 
             <Card
-                title="Target & Scope"
-                description="Tentukan produk/kategori yang terkena promo dan siapa yang berhak."
+                title={t("pricingRules.targetScope")}
+                description={t("pricingRules.targetScopeDesc")}
             >
                 <div className="grid gap-4 md:grid-cols-2">
-                    <Field label="Target Rule">
+                    <Field label={t("pricingRules.targetRule")}>
                         <Select
                             value={data.target_type}
                             onChange={(event) =>
@@ -85,12 +87,12 @@ export default function BasicSection({
                         >
                             {targetOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
-                                    {option.label}
+                                    {t(option.key)}
                                 </option>
                             ))}
                         </Select>
                     </Field>
-                    <Field label="Scope Pelanggan">
+                    <Field label={t("pricingRules.customerScope")}>
                         <Select
                             value={data.customer_scope}
                             onChange={(event) =>
@@ -99,14 +101,14 @@ export default function BasicSection({
                         >
                             {customerScopeOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
-                                    {option.label}
+                                    {t(option.key)}
                                 </option>
                             ))}
                         </Select>
                     </Field>
                     {data.target_type === "product" && (
                         <Field
-                            label="Produk"
+                            label={t("products.title")}
                             error={errors.product_id}
                             className="md:col-span-2"
                         >
@@ -116,7 +118,7 @@ export default function BasicSection({
                                     setData("product_id", event.target.value)
                                 }
                             >
-                                <option value="">Pilih produk</option>
+                                <option value="">{t("pricingRules.selectProduct")}</option>
                                 {products.map((product) => (
                                     <option key={product.id} value={product.id}>
                                         {product.title}
@@ -127,7 +129,7 @@ export default function BasicSection({
                     )}
                     {data.target_type === "category" && (
                         <Field
-                            label="Kategori"
+                            label={t("common.labels.category")}
                             error={errors.category_id}
                             className="md:col-span-2"
                         >
@@ -137,7 +139,7 @@ export default function BasicSection({
                                     setData("category_id", event.target.value)
                                 }
                             >
-                                <option value="">Pilih kategori</option>
+                                <option value="">{t("pricingRules.selectCategory")}</option>
                                 {categories.map((category) => (
                                     <option key={category.id} value={category.id}>
                                         {category.name}
