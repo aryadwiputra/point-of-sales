@@ -45,7 +45,7 @@ export default function Show({
 
     return (
         <>
-            <Head title={`Pelanggan - ${customer.name}`} />
+            <Head title={t("customers.detailTitle", { name: customer.name })} />
 
             <div className="w-full">
                 <div className="mb-6">

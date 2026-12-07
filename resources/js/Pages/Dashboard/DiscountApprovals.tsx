@@ -31,7 +31,7 @@ export default function DiscountApprovals({ pendingTransactions }) {
             <div className="space-y-6">
                 <PageHeader
                     title={t("discountApprovals.pageTitle")}
-                    description={`${pendingTransactions.length} transaksi menunggu persetujuan diskon`}
+                    description={t("discountApprovals.pendingCount", { count: pendingTransactions.length })}
                 />
 
                 {pendingTransactions.length > 0 ? (
@@ -41,8 +41,8 @@ export default function DiscountApprovals({ pendingTransactions }) {
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="font-semibold text-slate-800 dark:text-white">{tx.invoice}</p>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Kasir: {tx.cashier}</p>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Pelanggan: {tx.customer}</p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.cashierColon")} {tx.cashier}</p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">{t("customers.customerColon")} {tx.customer}</p>
                                     </div>
                                     <Link href={route("transactions.print", tx.invoice)} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
                                         <IconEye size={18} />

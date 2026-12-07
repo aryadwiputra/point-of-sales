@@ -185,7 +185,7 @@ export default function Index({
                                                 )}
                                                 {can("customer-vouchers-delete") && (
                                                     <IconButton
-                                                        label={`Hapus voucher ${voucher.code}`}
+                                                        label={t("common.a11y.deleteName", { name: voucher.code })}
                                                         variant="secondary"
                                                         onClick={() =>
                                                             setConfirming(voucher)
@@ -221,7 +221,7 @@ export default function Index({
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("vouchers.deleteTitle")}
-                description={`Hapus voucher "${confirming?.code}"?`}
+                description={t("vouchers.deleteDescription", { code: confirming?.code })}
             />
         </>
     );

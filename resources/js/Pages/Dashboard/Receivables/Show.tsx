@@ -48,9 +48,11 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
         if (flash?.error) toast.error(flash.error);
     }, [flash]);
 
-    const shareText = `Invoice ${receivable.invoice} - Total ${formatCurrency(
-        receivable.total
-    )} - Sisa ${formatCurrency(receivable.remaining)}`;
+    const shareText = t("receivables.shareText", {
+        invoice: receivable.invoice,
+        total: formatCurrency(receivable.total),
+        remaining: formatCurrency(receivable.remaining),
+    });
 
     const submitPayment = (e) => {
         e.preventDefault();
@@ -77,7 +79,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
 
     return (
         <>
-            <Head title={`Nota ${receivable.invoice}`} />
+            <Head title={t("receivables.detailTitleDocument", { invoice: receivable.invoice })} />
             <div className="space-y-6">
                 <div>
                     <div className="mb-3">
@@ -391,7 +393,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                             {receivable.invoice}
                                         </p>
                                         <p className="text-xs text-slate-500">
-                                            Jatuh tempo: {formatDate(receivable.due_date)}
+                                            {t("common.labels.dueDateColon")} {formatDate(receivable.due_date)}
                                         </p>
                                     </div>
                                 </div>

@@ -208,7 +208,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                                     type="number"
                                                     min="0"
                                                     step="100"
-                                                    aria-label={`Harga ${item.product_title}`}
+                                                    aria-label={t("common.a11y.priceFor", { name: item.product_title })}
                                                     value={item.unit_price}
                                                     onChange={(e) => updateItem(index, "unit_price", e.target.value)}
                                                     className="h-10 w-28 text-right"
@@ -222,7 +222,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                                     type="button"
                                                     variant="ghost"
                                                     size="sm"
-                                                    label={`Hapus ${item.product_title}`}
+                                                    label={t("common.a11y.deleteName", { name: item.product_title })}
                                                     onClick={() => removeItem(index)}
                                                     className="text-slate-400 hover:text-danger-600"
                                                 >

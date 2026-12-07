@@ -124,7 +124,7 @@ export default function Index({ segments, filters }) {
                                                 )}
                                                 {can("customer-segments-delete") && (
                                                     <IconButton
-                                                        label={`Hapus ${segment.name}`}
+                                                        label={t("common.a11y.deleteName", { name: segment.name })}
                                                         variant="secondary"
                                                         onClick={() => setConfirming(segment)}
                                                         className="border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-950/30 dark:text-danger-300"
@@ -155,7 +155,7 @@ export default function Index({ segments, filters }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("segments.deleteTitle")}
-                description={`Hapus segment "${confirming?.name}"?`}
+                description={t("segments.deleteDescription", { name: confirming?.name })}
             />
         </>
     );

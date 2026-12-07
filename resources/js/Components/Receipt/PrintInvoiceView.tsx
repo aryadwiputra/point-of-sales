@@ -270,7 +270,7 @@ export default function PrintInvoiceView({
 
                                             {item.note && (
                                                 <p className="text-xs italic text-slate-500">
-                                                    Catatan: {item.note}
+                                                    {t("common.labels.noteColon")} {item.note}
                                                 </p>
                                             )}
                                             {item.product
@@ -402,7 +402,7 @@ export default function PrintInvoiceView({
 
             <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Invoice: {transaction.invoice}
+                    {t("common.labels.invoiceColon")} {transaction.invoice}
                 </p>
                 <SimpleBarcode value={transaction.invoice} />
                 <div className="text-center mt-4">

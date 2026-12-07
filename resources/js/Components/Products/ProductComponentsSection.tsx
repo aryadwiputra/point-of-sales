@@ -88,7 +88,7 @@ export default function ProductComponentsSection({
                     size="sm"
                     onClick={addComponent}
                 >
-                    + Tambah Komponen
+                    {t("products.addComponent")}
                 </Button>
             </div>
             {errors.components && (
@@ -97,17 +97,14 @@ export default function ProductComponentsSection({
                 </p>
             )}
             {data.components.length === 0 && (
-                <p className="text-sm text-slate-500">
-                    Belum ada komponen. Stok dan harga jual dihitung otomatis dari
-                    komponen.
-                </p>
+                <p className="text-sm text-slate-500">{t("products.noComponentsHint")}</p>
             )}
             <div className="space-y-3">
                 {data.components.map((component, index) => (
                     <div key={index} className="flex items-end gap-3">
                         <div className="flex-1">
                             <Combobox
-                                label={`Produk komponen ${index + 1}`}
+                                label={t("products.componentRow", { index: index + 1 })}
                                 options={availableProducts(index)}
                                 value={
                                     products.find(
@@ -164,7 +161,7 @@ export default function ProductComponentsSection({
                             </FieldError>
                         </div>
                         <IconButton
-                            label={`Hapus komponen ${index + 1}`}
+                            label={t("products.deleteComponentRow", { index: index + 1 })}
                             variant="ghost"
                             size="sm"
                             onClick={() => removeComponent(index)}
@@ -177,7 +174,7 @@ export default function ProductComponentsSection({
             </div>
             {data.is_composite && Number(estimatedSellPrice) > 0 && (
                 <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                    Estimasi harga jual dari komponen:{" "}
+                    {t("products.estimatedSellPriceFromComponents")}{" "}
                     <span className="font-semibold text-slate-700 dark:text-slate-200">
                         {formatCurrency(Number(estimatedSellPrice))}
                     </span>

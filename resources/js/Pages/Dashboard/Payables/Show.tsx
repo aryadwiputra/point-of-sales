@@ -56,7 +56,7 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
 
     return (
         <>
-            <Head title={`Hutang ${payable.document_number}`} />
+            <Head title={t("payables.detailTitleDocument", { document: payable.document_number })} />
             <div className="space-y-6">
                 <div>
                     <div className="mb-3">
@@ -306,7 +306,7 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
                                     {payable.document_number}
                                 </p>
                                 <p className="text-xs text-slate-500">
-                                    Jatuh tempo: {formatDate(payable.due_date)}
+                                    {t("common.labels.dueDateColon")} {formatDate(payable.due_date)}
                                 </p>
                             </div>
                         </div>

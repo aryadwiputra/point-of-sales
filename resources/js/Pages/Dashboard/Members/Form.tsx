@@ -198,9 +198,7 @@ export default function Form({ mode = "create", member = null }) {
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.howItWorks")}</p>
-                                <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-300">
-                                    Member otomatis memakai pricing khusus member, earn/redeem poin dari loyalty settings, dan bisa menerima voucher personal di CRM.
-                                </p>
+                                <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-300">{t("members.benefitHint")}</p>
                             </div>
                         </div>
                     </div>
@@ -246,9 +244,7 @@ export default function Form({ mode = "create", member = null }) {
                             <div className="flex items-center justify-between gap-4">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.statusLabel")}</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Nonaktifkan member jika benefit member perlu dihentikan tanpa menghapus histori.
-                                    </p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">{t("members.inactiveHint")}</p>
                                 </div>
                                 <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                                     <Checkbox

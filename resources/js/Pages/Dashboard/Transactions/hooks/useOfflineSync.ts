@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { router } from "@inertiajs/react";
 import toast from "react-hot-toast";
 import { syncOfflineTransactions } from "@/Services/transactions";
+import { useTranslation } from "react-i18next";
 import {
     getPendingTransactions,
     getPendingCount,
@@ -10,6 +11,7 @@ import {
 } from "@/Utils/offlineDb";
 
 export default function useOfflineSync(offlineScopeKey) {
+    const { t } = useTranslation();
     const [, setPendingSyncCount] = useState(0);
     const flushPromiseRef = useRef(null);
 
@@ -54,7 +56,7 @@ export default function useOfflineSync(offlineScopeKey) {
             } catch (error) {
                 const reason =
                     (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-                    "Server tidak tersedia. Transaksi akan dicoba lagi.";
+                    t("transactions.serverUnavailableRetry");
                 await Promise.all(
                     sendable.map((row) =>
                         updatePendingTransaction(row.id, {
@@ -78,7 +80,7 @@ export default function useOfflineSync(offlineScopeKey) {
                 if (!result) {
                     await updatePendingTransaction(row.id, {
                         status: "failed",
-                        last_error: "Server mengembalikan hasil sync yang tidak lengkap.",
+                        last_error: t("transactions.incompleteSyncResult"),
                         last_attempt_at: new Date().toISOString(),
                     });
                     continue;
@@ -96,18 +98,20 @@ export default function useOfflineSync(offlineScopeKey) {
                 } else {
                     await updatePendingTransaction(row.id, {
                         status: result.status === "conflict" ? "conflict" : "failed",
-                        last_error: result.reason || "kesalahan tidak diketahui",
+                        last_error: result.reason || t("transactions.unknownError"),
                         last_attempt_at: new Date().toISOString(),
                     });
                     toast.error(
-                        `Sync gagal: ${result.reason || "kesalahan tidak diketahui"}`
+                        t("transactions.syncFailed", {
+                            message: result.reason || t("transactions.unknownError"),
+                        })
                     );
                 }
             }
 
             if (synced > 0) {
                 toast.success(
-                    `${synced} transaksi offline tersinkronisasi. Page akan dimuat ulang.`,
+                    t("transactions.syncSuccess", { count: synced }),
                     { duration: 2500 }
                 );
                 router.reload({ only: ["carts", "carts_total"] });
@@ -119,7 +123,7 @@ export default function useOfflineSync(offlineScopeKey) {
         });
 
         return flushPromiseRef.current;
-    }, [offlineScopeKey, refreshPendingCount]);
+    }, [offlineScopeKey, refreshPendingCount, t]);
 
     useEffect(() => {
         refreshPendingCount();

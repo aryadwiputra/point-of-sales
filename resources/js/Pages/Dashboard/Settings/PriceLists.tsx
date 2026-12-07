@@ -116,7 +116,7 @@ export default function PriceLists({ priceLists }) {
                                     </div>
                                     <Link
                                         href={route("price-lists.show", pl.id)}
-                                        aria-label={`Lihat ${pl.name}`}
+                                        aria-label={t("common.a11y.viewName", { name: pl.name })}
                                         className={buttonStyles({ variant: "ghost", size: "sm", iconOnly: true })}
                                     >
                                         <IconEye size={18} />
@@ -130,7 +130,7 @@ export default function PriceLists({ priceLists }) {
                                         <IconPencil size={18} />
                                     </IconButton>
                                     <IconButton
-                                        label={`Hapus ${pl.name}`}
+                                        label={t("common.a11y.deleteName", { name: pl.name })}
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => setConfirming(pl)}
@@ -151,7 +151,7 @@ export default function PriceLists({ priceLists }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
                     title={t("priceLists.deleteTitle")}
-                    description={`Hapus price list ${confirming?.name}?`}
+                    description={t("priceLists.deleteDescription", { name: confirming?.name })}
                 />
             </div>
         </>

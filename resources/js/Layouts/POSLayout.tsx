@@ -213,7 +213,7 @@ export default function POSLayout({ children }) {
                             >
                                 <IconWallet size={16} />
                                 <span>
-                                    Shift aktif •{" "}
+                                    {t("cashierShifts.activeShiftLower")} •{" "}
                                     {formatNumber(
                                         activeCashierShift.expected_cash || 0
                                     )}

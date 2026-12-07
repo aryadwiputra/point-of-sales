@@ -78,7 +78,7 @@ function drawerKickBytes(pin = 2) {
 
 export async function requestPrinter() {
     if (!navigator.usb) {
-        throw new Error("WebUSB tidak didukung browser ini. Gunakan Chrome/Edge.");
+        throw new Error(i18n.t("receipt.printerUnsupported"));
     }
     const device = await navigator.usb.requestDevice({
         filters: [],

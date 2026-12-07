@@ -70,7 +70,7 @@ export default function Form({ mode = "create", campaign = null, audienceOptions
                             </div>
                             <div>
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("campaigns.infoTitle")}</h2>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">Campaign disimpan sebagai draft dan dapat diproses menjadi audience nyata.</p>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">{t("campaigns.draftHint")}</p>
                             </div>
                         </div>
                         <div className="grid gap-4 md:grid-cols-2">

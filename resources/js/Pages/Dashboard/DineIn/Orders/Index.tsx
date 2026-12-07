@@ -74,7 +74,7 @@ export default function Index({ orders }) {
             <PageHeader
                 className="mb-6"
                 title={t("dineIn.ordersTitle")}
-                description={`${orders.length} pesanan`}
+                description={t("dineIn.ordersShown", { count: orders.length })}
             />
 
             {orders.length > 0 ? (
@@ -148,7 +148,7 @@ export default function Index({ orders }) {
                                                         {item.product?.title ?? t("products.title")}
                                                     </p>
                                                     {item.note && (
-                                                        <p className="text-xs text-slate-400 mt-0.5">Catatan: {item.note}</p>
+                                                        <p className="text-xs text-slate-400 mt-0.5">{t("common.labels.noteColon")} {item.note}</p>
                                                     )}
                                                     {item.bill && (
                                                         <p className="text-[11px] text-slate-400">

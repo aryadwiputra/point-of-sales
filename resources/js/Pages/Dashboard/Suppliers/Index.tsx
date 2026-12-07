@@ -172,7 +172,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                                                 <IconPencil size={16} />
                                             </IconButton>
                                             <IconButton
-                                                label={`Hapus ${sup.name}`}
+                                                label={t("common.a11y.deleteName", { name: sup.name })}
                                                 variant="ghost"
                                                 onClick={() =>
                                                     setConfirming(sup)
@@ -199,7 +199,7 @@ export default function SuppliersIndex({ suppliers = [] }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={remove}
                     title={t("suppliers.deleteTitle")}
-                    description={`Hapus supplier "${confirming?.name}"?`}
+                    description={t("suppliers.deleteDescription", { name: confirming?.name })}
                 />
             </div>
         </>

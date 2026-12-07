@@ -155,7 +155,7 @@ export default function Create({ orders }) {
                                                         items[index] = { ...items[index], notes: e.target.value };
                                                         setData("items", items);
                                                     }}
-                                                    aria-label={`Catatan ${item.product_title}`}
+                                                    aria-label={t("common.a11y.notesFor", { name: item.product_title })}
                                                     placeholder="-"
                                                     className="h-10 w-32"
                                                 />

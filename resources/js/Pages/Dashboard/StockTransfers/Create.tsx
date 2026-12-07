@@ -169,7 +169,7 @@ export default function Create({ warehouses, products }) {
                                                     type="button"
                                                     variant="ghost"
                                                     size="sm"
-                                                    label={`Hapus ${item.product_title}`}
+                                                    label={t("common.a11y.deleteName", { name: item.product_title })}
                                                     onClick={() => removeItem(index)}
                                                     className="text-slate-400 hover:text-danger-600"
                                                 >

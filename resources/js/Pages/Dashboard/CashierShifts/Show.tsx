@@ -64,7 +64,7 @@ export default function Show({ cashierShift, canForceClose = false }) {
 
     return (
         <>
-            <Head title={`Shift #${cashierShift.id}`} />
+            <Head title={t("cashierShifts.shiftNumber", { id: cashierShift.id })} />
 
             <div className="space-y-6">
                 <div>
@@ -76,8 +76,12 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         <span>{t("cashierShifts.backToHistory")}</span>
                     </Link>
                     <PageHeader
-                        title={`Shift Kasir ${cashierShift.user?.name || "-"}`}
-                        description={`Dibuka ${formatDateTime(cashierShift.opened_at)}`}
+                        title={t("cashierShifts.shiftCashierTitle", {
+                        name: cashierShift.user?.name || "-",
+                    })}
+                        description={t("cashierShifts.openedAt", {
+                            date: formatDateTime(cashierShift.opened_at),
+                        })}
                         actions={
                             <>
                                 {cashierShift.status !== "open" && (

@@ -32,8 +32,8 @@ export default function Show({ receiving }) {
                             >
                                 {receiving.purchase_order?.document_number || "-"}
                             </Link>
-                            {" "}&bull; Supplier: {receiving.supplier?.name || "-"}
-                            {" "}&bull; Diterima oleh {receiving.receiver?.name || "-"}
+                            {" "}&bull; {t("common.labels.supplierColon")} {receiving.supplier?.name || "-"}
+                            {" "}&bull; {t("common.labels.receivedByColon")} {receiving.receiver?.name || "-"}
                             {" "}&bull; {formatDateTime(receiving.received_at, { dateStyle: "medium", timeStyle: "short" })}
                         </>
                     }

@@ -243,9 +243,7 @@ export default function Index({ members, filters, tierOptions, summary }) {
                         </div>
                         <div>
                             <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("members.quickHelp")}</p>
-                            <p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
-                                Daftarkan member baru dari halaman ini atau langsung dari POS. Untuk upgrade pelanggan biasa menjadi member, gunakan tombol upgrade di detail pelanggan atau picker pelanggan di POS.
-                            </p>
+                            <p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">{t("members.registrationHelp")}</p>
                         </div>
                     </div>
                 </div>

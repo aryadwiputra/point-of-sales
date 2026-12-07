@@ -288,7 +288,7 @@ export default function Show({
                 >
                     {!isDraft && (
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Difinalisasi oleh {stockOpname.finalizer?.name || "-"} • {formatDateTime(stockOpname.finalized_at, { dateStyle: "medium", timeStyle: "short" })}
+                            {t("stockOpnames.finalizedByWithName", { name: stockOpname.finalizer?.name || "-" })} • {formatDateTime(stockOpname.finalized_at, { dateStyle: "medium", timeStyle: "short" })}
                         </p>
                     )}
                 </PageHeader>
@@ -369,7 +369,7 @@ export default function Show({
                                                     <Input
                                                         type="number"
                                                         min="0"
-                                                        aria-label={`Stok fisik ${item.product.title}`}
+                                                        aria-label={t("common.a11y.physicalStockFor", { name: item.product.title })}
                                                         value={item.physical_stock ?? ""}
                                                         disabled={!canManageDraft}
                                                         onChange={(event) =>
@@ -426,7 +426,7 @@ export default function Show({
                                                             type="button"
                                                             variant="secondary"
                                                             size="sm"
-                                                            label={`Simpan ${item.product.title}`}
+                                                            label={t("common.a11y.saveName", { name: item.product.title })}
                                                             onClick={() => persistItem(item)}
                                                             disabled={savingItemId === item.id}
                                                         >
@@ -487,10 +487,10 @@ export default function Show({
                             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                                 <p className="font-medium text-slate-700 dark:text-slate-200">{t("stockOpnames.howToUse")}</p>
                                 <ul className="mt-2 space-y-2">
-                                    <li>1. Tambahkan produk ke sesi stock opname.</li>
-                                    <li>2. Input stok fisik hasil hitung lapangan.</li>
-                                    <li>3. Isi alasan jika terdapat selisih stok.</li>
-                                    <li>4. Finalize setelah semua item valid.</li>
+                                    <li>{t("stockOpnames.step1")}</li>
+                                    <li>{t("stockOpnames.step2")}</li>
+                                    <li>{t("stockOpnames.step3")}</li>
+                                    <li>{t("stockOpnames.step4")}</li>
                                 </ul>
                             </div>
                         </div>
@@ -547,7 +547,7 @@ export default function Show({
                                                 {product.category?.name || "-"} • {product.barcode || product.sku || "-"}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                                Stok sistem: {product.stock}
+                                                {t("stockOpnames.systemStockColon")} {product.stock}
                                             </p>
                                         </div>
                                         <span className="inline-flex rounded-lg bg-primary-500 px-3 py-2 text-xs font-semibold text-white">{t("common.buttons.add")}</span>
@@ -560,9 +560,7 @@ export default function Show({
                             </div>
                         )
                     ) : (
-                        <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                            Ketik kata kunci, lalu tunggu sebentar untuk menampilkan hasil pencarian produk.
-                        </div>
+                        <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">{t("stockOpnames.searchHint")}</div>
                     )}
                 </div>
             </Modal>
@@ -575,7 +573,7 @@ export default function Show({
                     finalize();
                 }}
                 title={t("stockOpnames.finalizeTitle")}
-                description={`Finalize sesi ${stockOpname.code}? Stok akan disesuaikan.`}
+                description={t("stockOpnames.finalizeDescription", { code: stockOpname.code })}
                 confirmLabel={t("stockOpnames.finalizeTitle")}
             />
         </>

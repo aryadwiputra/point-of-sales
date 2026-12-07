@@ -235,7 +235,7 @@ export default function PayablesIndex({
                                             {item.document_number || "-"}
                                         </p>
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Jatuh tempo: {formatDate(item.due_date)}
+                                            {t("common.labels.dueDateColon")} {formatDate(item.due_date)}
                                         </p>
                                     </div>
                                     <div className="space-y-2 text-right">
@@ -246,7 +246,7 @@ export default function PayablesIndex({
                                             {formatCurrency(item.total)}
                                         </p>
                                         <p className="text-xs text-primary-600 dark:text-primary-400">
-                                            Sisa {formatCurrency(item.remaining)}
+                                            {t("payables.remainingAmount", { amount: formatCurrency(item.remaining) })}
                                         </p>
                                     </div>
                                 </div>

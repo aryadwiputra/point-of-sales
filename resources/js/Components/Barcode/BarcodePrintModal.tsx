@@ -91,7 +91,7 @@ export default function BarcodePrintModal({
             title={
                 <span className="flex items-center gap-2">
                     <IconBarcode size={24} className="text-primary-500" />{t("barcode.printBarcodeTitle")}<span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
-                        {productsToPrint.length} produk
+                        {t("barcode.productCount", { count: productsToPrint.length })}
                     </span>
                 </span>
             }

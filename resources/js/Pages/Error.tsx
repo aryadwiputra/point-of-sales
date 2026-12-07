@@ -146,9 +146,7 @@ export default function Error({ status, homeUrl, homeLabel }) {
                                             <div className="text-7xl font-black leading-none text-slate-200 dark:text-slate-800">
                                                 {status}
                                             </div>
-                                            <div className="mt-4 rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">
-                                                Pastikan URL, hak akses, atau status layanan sudah sesuai sebelum mencoba lagi.
-                                            </div>
+                                            <div className="mt-4 rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-400">{t("errors.hint")}</div>
                                         </div>
                                     </div>
                                 </div>

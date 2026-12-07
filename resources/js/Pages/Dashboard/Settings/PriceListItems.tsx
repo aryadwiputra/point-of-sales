@@ -42,7 +42,7 @@ export default function PriceListItems({ priceList, products }) {
             <div className="space-y-6">
                 <PageHeader
                     title={priceList.name}
-                    description={`${priceList.items.length} produk`}
+                    description={t("priceLists.productCount", { count: priceList.items.length })}
                     actions={
                         <Link
                             href={route("price-lists.index")}
@@ -83,7 +83,7 @@ export default function PriceListItems({ priceList, products }) {
                                     </div>
                                     <span className="font-bold text-primary-600">{formatNumber(item.price)}</span>
                                     <IconButton
-                                        label={`Hapus ${item.product?.title || "item"}`}
+                                        label={t("common.a11y.deleteName", { name: item.product?.title || "item" })}
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => setConfirming(item)}
@@ -104,7 +104,7 @@ export default function PriceListItems({ priceList, products }) {
                     onClose={() => setPromptProduct(null)}
                     onSubmit={submitPrice}
                     title={t("priceLists.addPrice")}
-                    label={`Harga untuk ${promptProduct?.title ?? ""}`}
+                    label={t("priceLists.priceFor", { name: promptProduct?.title ?? "" })}
                     defaultValue={String(promptProduct?.sell_price ?? "")}
                 />
 
@@ -113,7 +113,7 @@ export default function PriceListItems({ priceList, products }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={removeItem}
                     title={t("priceLists.deleteItem")}
-                    description={`Hapus ${confirming?.product?.title} dari price list?`}
+                    description={t("priceLists.deleteItemDescription", { name: confirming?.product?.title })}
                 />
             </div>
         </>

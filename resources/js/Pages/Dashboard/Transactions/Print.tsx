@@ -213,7 +213,7 @@ export default function Print({ transaction }) {
             const response = await fetch(
                 route("pdf.transactions.thermal", transaction.invoice)
             );
-            if (!response.ok) throw new Error("Preview thermal tidak tersedia.");
+            if (!response.ok) throw new Error(t("transactions.thermalPreviewUnavailable"));
             target.document.open();
             target.document.write(await response.text());
             target.document.close();
@@ -236,12 +236,12 @@ export default function Print({ transaction }) {
             if (!isNonCash) {
                 await kickDrawer().catch((error) => {
                     const message = error instanceof Error ? error.message : "";
-                    toast.error(`Struk tercetak, tetapi laci gagal dibuka: ${message}`);
+                    toast.error(t("transactions.drawerOpenFailed", { message }));
                 });
             }
         } catch (error) {
             const message = error instanceof Error ? error.message : "";
-            toast.error(`${message} Membuka dialog print browser.`);
+            toast.error(t("transactions.openingPrintDialog", { message }));
             try {
                 await openThermalFallback(fallbackWindow);
             } catch (fallbackError) {
@@ -262,12 +262,12 @@ export default function Print({ transaction }) {
                 toast.success(t("transactions.printedAuto"));
                 if (!isNonCash) {
                     await kickDrawer().catch((error) => {
-                        toast.error(`Struk tercetak, tetapi laci gagal dibuka: ${error.message}`);
+                        toast.error(t("transactions.drawerOpenFailed", { message: error.message }));
                     });
                 }
             } catch (error) {
                 const message = error instanceof Error ? error.message : "";
-                toast.error(`Cetak otomatis gagal: ${message}`);
+                toast.error(t("transactions.autoPrintFailed", { message }));
             }
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps

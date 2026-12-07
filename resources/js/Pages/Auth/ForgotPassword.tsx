@@ -113,9 +113,7 @@ export default function ForgotPassword({ status, botGuard }) {
                             <IconMail size={48} />
                         </div>
                         <h2 className="text-3xl font-bold mb-4">{t("auth.forgotPassword.secureRecovery")}</h2>
-                        <p className="text-lg opacity-90">
-                            Link reset password membantu memulihkan akses akun tanpa membuka jalur bypass ke dashboard.
-                        </p>
+                        <p className="text-lg opacity-90">{t("auth.forgotPassword.securityHint")}</p>
                     </div>
                 </div>
             </div>

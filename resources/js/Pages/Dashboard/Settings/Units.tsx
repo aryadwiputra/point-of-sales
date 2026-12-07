@@ -85,7 +85,7 @@ export default function Units({ units = [] }) {
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <h3 className="font-semibold text-slate-800 dark:text-white">
-                            Daftar Satuan ({units.length})
+                            {t("settings.units.listTitleCount", { count: units.length })}
                         </h3>
                         {canCreate && (
                             <Button
@@ -115,7 +115,7 @@ export default function Units({ units = [] }) {
                                         <p className="text-sm text-slate-500 dark:text-slate-400">
                                             {u.code}
                                             {u.products_count > 0
-                                                ? ` • dipakai ${u.products_count} produk`
+                                                ? ` • ${t("settings.units.usedByProducts", { count: u.products_count })}`
                                                 : ""}
                                         </p>
                                     </div>
@@ -131,7 +131,7 @@ export default function Units({ units = [] }) {
                                         )}
                                         {canDelete && u.products_count === 0 && (
                                             <IconButton
-                                                label={`Hapus ${u.name}`}
+                                                label={t("common.a11y.deleteName", { name: u.name })}
                                                 variant="ghost"
                                                 onClick={() => setConfirming(u)}
                                                 className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20"
@@ -197,7 +197,7 @@ export default function Units({ units = [] }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
                     title={t("settings.units.deleteTitle")}
-                    description={`Hapus satuan ${confirming?.name}?`}
+                    description={t("settings.units.deleteDescription", { name: confirming?.name })}
                 />
             </div>
         </>

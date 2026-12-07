@@ -22,12 +22,12 @@ export default function PosCashPayment({
                 <div>
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">{t("transactions.cashPayment")}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Total tagihan {formatCurrency(payable)}
+                        {t("transactions.totalDueAmount", { amount: formatCurrency(payable) })}
                     </p>
                 </div>
                 {cash < payable && payable > 0 && (
                     <span className="text-right text-xs font-semibold text-warning-600 dark:text-warning-400">
-                        Kurang {formatCurrency(payable - cash)}
+                        {t("transactions.shortfall", { amount: formatCurrency(payable - cash) })}
                     </span>
                 )}
             </div>

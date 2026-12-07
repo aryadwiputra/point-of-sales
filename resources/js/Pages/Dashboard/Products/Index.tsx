@@ -62,7 +62,7 @@ function ProductCard({
                     <Checkbox
                         checked={isSelected}
                         onChange={() => onToggle(product)}
-                        aria-label={`Pilih ${product.title}`}
+                        aria-label={t("common.a11y.selectName", { name: product.title })}
                         className="border-2 border-white bg-white/80 shadow-sm cursor-pointer"
                     />
                 </div>
@@ -120,7 +120,7 @@ function ProductCard({
                         )}
                         {canDelete && (
                             <IconButton
-                                label={`Hapus ${product.title}`}
+                                label={t("common.a11y.deleteName", { name: product.title })}
                                 variant="secondary"
                                 size="sm"
                                 onClick={() => onDelete(product)}
@@ -353,7 +353,7 @@ export default function Index({ products }) {
                     {selectedProducts.length > 0 && (
                         <Button onClick={handlePrintSelected}>
                             <IconPrinter size={18} />
-                            Cetak Terpilih ({selectedProducts.length})
+                            {t("products.selectedCount", { count: selectedProducts.length })}
                         </Button>
                     )}
                     <IconButton
@@ -521,7 +521,7 @@ export default function Index({ products }) {
                                                     )}
                                                     {canDeleteProducts && (
                                                         <IconButton
-                                                            label={`Hapus ${product.title}`}
+                                                            label={t("common.a11y.deleteName", { name: product.title })}
                                                             variant="secondary"
                                                             size="sm"
                                                             onClick={() =>
@@ -585,7 +585,7 @@ export default function Index({ products }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("products.deleteTitle")}
-                description={`Hapus produk "${confirming?.title}"?`}
+                description={t("products.deleteDescription", { name: confirming?.title })}
             />
         </>
     );

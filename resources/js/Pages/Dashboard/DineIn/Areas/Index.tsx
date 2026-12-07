@@ -122,7 +122,7 @@ export default function Index({ areas }) {
                                     </Table.Td>
                                     <Table.Td>
                                         <span className="text-sm text-slate-500 dark:text-slate-400">
-                                            {area.tables?.length ?? 0} meja
+                                            {t("dineIn.tableCountValue", { count: area.tables?.length ?? 0 })}
                                         </span>
                                     </Table.Td>
                                     <Table.Td>
@@ -150,7 +150,7 @@ export default function Index({ areas }) {
                                             )}
                                             {canDelete && (
                                                 <IconButton
-                                                    label={`Hapus ${area.name}`}
+                                                    label={t("common.a11y.deleteName", { name: area.name })}
                                                     variant="secondary"
                                                     className="text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
                                                     onClick={() => setConfirmingArea(area)}
@@ -229,7 +229,7 @@ export default function Index({ areas }) {
                 onClose={() => setConfirmingArea(null)}
                 onConfirm={handleDelete}
                 title={t("dineIn.deleteArea")}
-                description={`Hapus area "${confirmingArea?.name}"?`}
+                description={t("dineIn.deleteAreaDescription", { name: confirmingArea?.name })}
             />
         </>
     );

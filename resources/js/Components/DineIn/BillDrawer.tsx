@@ -160,7 +160,7 @@ export default function BillDrawer({
                                                     </p>
                                                 ))}
                                                 {item.note && (
-                                                    <p className="text-[11px] italic text-slate-500">Catatan: {item.note}</p>
+                                                    <p className="text-[11px] italic text-slate-500">{t("common.labels.noteColon")} {item.note}</p>
                                                 )}
                                                 <p className="text-xs text-slate-500">
                                                     {item.qty} × {formatCurrency(item.price)}

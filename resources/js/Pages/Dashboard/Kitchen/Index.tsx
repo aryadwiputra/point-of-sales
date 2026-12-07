@@ -178,9 +178,7 @@ export default function Index({
                 <StationTabs stations={stations} selectedStationId={stationId} onSelect={setStationId} />
 
                 {!boardEnabled ? (
-                    <div className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/30 dark:text-warning-300">
-                        Kitchen display sedang dinonaktifkan. Tiket baru tidak dibuat sampai admin mengaktifkannya kembali.
-                    </div>
+                    <div className="rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:border-warning-900 dark:bg-warning-950/30 dark:text-warning-300">{t("kitchen.inactiveHint")}</div>
                 ) : null}
 
                 {error ? (

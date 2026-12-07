@@ -158,9 +158,7 @@ export default function AddCustomerModal({
                             </div>
                             <div>
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{t("transactions.memberRegistration")}</p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Aktifkan jika pelanggan perlu langsung menerima benefit harga dan poin member.
-                                </p>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">{t("transactions.memberBenefitHint")}</p>
                             </div>
                         </div>
                         <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">

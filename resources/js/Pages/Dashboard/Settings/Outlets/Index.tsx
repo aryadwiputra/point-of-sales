@@ -100,7 +100,7 @@ export default function Outlets({ outlets = [] }) {
                                     </IconButton>
                                 )}
                                 {can("outlets-delete") && outlet.code !== "PUSAT" && (
-                                    <IconButton label={`Hapus ${outlet.name}`} variant="ghost" size="sm" onClick={() => setConfirming(outlet)} className="text-danger-500 hover:bg-danger-50">
+                                    <IconButton label={t("common.a11y.deleteName", { name: outlet.name })} variant="ghost" size="sm" onClick={() => setConfirming(outlet)} className="text-danger-500 hover:bg-danger-50">
                                         <IconTrash size={17} />
                                     </IconButton>
                                 )}

@@ -287,7 +287,7 @@ export default function Index({
                                                 )}
                                                 {can("pricing-rules-delete") && (
                                                     <IconButton
-                                                        label={`Hapus ${rule.name}`}
+                                                        label={t("common.a11y.deleteName", { name: rule.name })}
                                                         variant="secondary"
                                                         onClick={() => setConfirming(rule)}
                                                         className="border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-950/30 dark:text-danger-300"
@@ -353,7 +353,7 @@ export default function Index({
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("pricingRules.deleteTitle")}
-                description={`Hapus rule "${confirming?.name}"?`}
+                description={t("pricingRules.deleteDescription", { name: confirming?.name })}
             />
         </>
     );

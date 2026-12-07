@@ -256,9 +256,7 @@ export default function Index({
                                 <p className="mt-1 text-sm text-warning-800 dark:text-warning-300">
                                     {unmappedCategories.map((category) => category.name).join(", ")}
                                 </p>
-                                <p className="mt-1 text-xs text-warning-700 dark:text-warning-400">
-                                    Produk aktif pada kategori ini tidak akan muncul di KDS sampai dipetakan.
-                                </p>
+                                <p className="mt-1 text-xs text-warning-700 dark:text-warning-400">{t("kitchen.unmappedHint")}</p>
                             </div>
                         </div>
                     </div>
@@ -306,14 +304,14 @@ export default function Index({
                                     <Table.Td>
                                         <div className="flex justify-end gap-2">
                                             <IconButton
-                                                label={`Ubah ${station.name}`}
+                                                label={t("common.a11y.editName", { name: station.name })}
                                                 variant="secondary"
                                                 onClick={() => openEdit(station)}
                                             >
                                                 <IconPencil size={16} strokeWidth={1.8} />
                                             </IconButton>
                                             <IconButton
-                                                label={`Hapus ${station.name}`}
+                                                label={t("common.a11y.deleteName", { name: station.name })}
                                                 variant="secondary"
                                                 onClick={() => setConfirmingStation(station)}
                                                 className="border-danger-200 text-danger-600 hover:bg-danger-50"
@@ -427,9 +425,7 @@ export default function Index({
                         {form.errors.product_ids ? (
                             <p className="mt-1 text-xs text-danger-600">{form.errors.product_ids}</p>
                         ) : null}
-                        <p className="mt-1 text-xs text-slate-500">
-                            Override produk menang atas mapping kategori. Maksimal 100 produk ditampilkan; gunakan pencarian.
-                        </p>
+                        <p className="mt-1 text-xs text-slate-500">{t("kitchen.overrideHint")}</p>
                     </div>
 
                     <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
@@ -449,7 +445,7 @@ export default function Index({
                 onClose={() => setConfirmingStation(null)}
                 onConfirm={destroy}
                 title={t("kitchen.deleteStation")}
-                description={`Hapus station "${confirmingStation?.name}"?`}
+                description={t("kitchen.deleteStationDescription", { name: confirmingStation?.name })}
             />
         </DashboardLayout>
     );

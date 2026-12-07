@@ -65,7 +65,7 @@ export default function Target({ settings }) {
                                 </Field>
                                 {data.monthly_sales_target > 0 && (
                                     <p className="mt-2 text-sm text-slate-500">
-                                        Target:{" "}
+                                        {t("settings.target.targetColon")}{" "}
                                         {formatCurrency(
                                             data.monthly_sales_target
                                         )}
@@ -86,9 +86,7 @@ export default function Target({ settings }) {
                 {/* Info */}
                 <div className="bg-primary-50 dark:bg-primary-950/30 rounded-xl p-4 border border-primary-200 dark:border-primary-900">
                     <p className="text-sm text-primary-700 dark:text-primary-300">
-                        <strong>{t("settings.target.tipLabel")}</strong> Target penjualan akan ditampilkan
-                        di Dashboard sebagai progress bar untuk memantau
-                        pencapaian bulanan Anda.
+                        <strong>{t("settings.target.tipLabel")}</strong> {t("settings.target.progressHint")}
                     </p>
                 </div>
             </div>

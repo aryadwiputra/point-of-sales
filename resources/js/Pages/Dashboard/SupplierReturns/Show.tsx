@@ -59,7 +59,14 @@ export default function Show({ return: ret }) {
                             <Badge tone={returnStatus.tone}>{returnStatus.label}</Badge>
                         </span>
                     }
-                    description={`Supplier: ${ret.supplier?.name || "-"} • Dibuat oleh ${ret.creator?.name || "-"} • ${formatDateTime(ret.created_at, { dateStyle: "medium", timeStyle: "short" })}`}
+                    description={t("supplierReturns.detailDescription", {
+                        supplier: ret.supplier?.name || "-",
+                        creator: ret.creator?.name || "-",
+                        date: formatDateTime(ret.created_at, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                        }),
+                    })}
                     actions={
                         ret.status === "draft" && canEdit && (
                             <>
@@ -203,7 +210,7 @@ export default function Show({ return: ret }) {
                     cancelReturn();
                 }}
                 title={t("supplierReturns.cancelTitle")}
-                description={`Batalkan retur ${ret.document_number}?`}
+                description={t("supplierReturns.cancelDescription", { document: ret.document_number })}
                 confirmLabel={t("common.buttons.cancelAction")}
             />
         </>

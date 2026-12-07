@@ -64,7 +64,7 @@ export default function Show({ order }) {
                     }
                     description={
                         <>
-                            Supplier: {order.supplier?.name || "-"} &bull; Dibuat oleh {order.creator?.name || "-"} &bull; {formatDateTime(order.created_at, { dateStyle: "medium", timeStyle: "short" })}
+                            {t("common.labels.supplierColon")} {order.supplier?.name || "-"} &bull; {t("common.labels.createdByWithName", { name: order.creator?.name || "-" })} &bull; {formatDateTime(order.created_at, { dateStyle: "medium", timeStyle: "short" })}
                         </>
                     }
                     actions={
@@ -239,7 +239,7 @@ export default function Show({ order }) {
                     cancelOrder();
                 }}
                 title={t("purchaseOrders.cancelTitle")}
-                description={`Batalkan PO ${order.document_number}?`}
+                description={t("purchaseOrders.cancelDescription", { document: order.document_number })}
                 confirmLabel={t("purchaseOrders.cancelPO")}
             />
         </>

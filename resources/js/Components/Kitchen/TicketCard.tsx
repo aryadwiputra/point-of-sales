@@ -133,7 +133,7 @@ export default function TicketCard({
                                     <p className="text-xs text-slate-600 dark:text-slate-400">{item.modifiers_text}</p>
                                 ) : null}
                                 {item.note ? (
-                                    <p className="text-xs italic text-slate-600 dark:text-slate-400">Catatan: {item.note}</p>
+                                    <p className="text-xs italic text-slate-600 dark:text-slate-400">{t("common.labels.noteColon")} {item.note}</p>
                                 ) : null}
                             </div>
                             <ItemActions item={item} busy={busy} onItemStatus={onItemStatus} />

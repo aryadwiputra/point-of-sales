@@ -151,7 +151,9 @@ export default function Index({ customers }) {
             <div className="mb-6">
                 <PageHeader
                     title={t("customers.title")}
-                    description={`${customers.total || customers.data?.length || 0} pelanggan terdaftar`}
+                    description={t("customers.registeredCount", {
+                    count: customers.total || customers.data?.length || 0,
+                })}
                     actions={
                         canCreateCustomers && (
                             <div className="flex items-center gap-2">
@@ -332,7 +334,7 @@ export default function Index({ customers }) {
                                                 )}
                                                 {canDeleteCustomers && (
                                                     <IconButton
-                                                        label={`Hapus ${customer.name}`}
+                                                        label={t("common.a11y.deleteName", { name: customer.name })}
                                                         variant="secondary"
                                                         size="sm"
                                                         onClick={() =>
@@ -379,7 +381,7 @@ export default function Index({ customers }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("customers.deleteTitle")}
-                description={`Hapus pelanggan "${confirming?.name}"?`}
+                description={t("customers.deleteDescription", { name: confirming?.name })}
             />
         </>
     );

@@ -78,7 +78,7 @@ function UserCard({
                         value={user.id}
                         onChange={onSelect}
                         checked={isSelected}
-                        aria-label={`Pilih ${user.name}`}
+                        aria-label={t("common.a11y.selectName", { name: user.name })}
                     />
                 )}
             </div>
@@ -192,7 +192,7 @@ export default function Index() {
             <PageHeader
                 className="mb-6"
                 title={t("users.title")}
-                description={`${users.total || users.data?.length || 0} pengguna terdaftar`}
+                description={`${t("users.registeredCount", { count: users.total || users.data?.length || 0 })}`}
                 actions={
                     <>
                         {canDeleteUsers && data.selectedUser.length > 0 && (
@@ -203,7 +203,7 @@ export default function Index() {
                                 }
                             >
                                 <IconTrash size={18} />
-                                Hapus {data.selectedUser.length}
+                                {t("common.bulkDelete", { count: data.selectedUser.length })}
                             </Button>
                         )}
                         {canCreateUsers && (
@@ -314,7 +314,7 @@ export default function Index() {
                                                     checked={data.selectedUser.includes(
                                                         user.id.toString()
                                                     )}
-                                                    aria-label={`Pilih ${user.name}`}
+                                                    aria-label={t("common.a11y.selectName", { name: user.name })}
                                                 />
                                             )}
                                         </Table.Td>
@@ -390,7 +390,7 @@ export default function Index() {
                                                 )}
                                                 {canDeleteUsers && (
                                                     <IconButton
-                                                        label={`Hapus ${user.name}`}
+                                                        label={t("common.a11y.deleteName", { name: user.name })}
                                                         variant="secondary"
                                                         size="sm"
                                                         onClick={() =>

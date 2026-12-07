@@ -303,7 +303,7 @@ export default function SalesReturnForm({
                                                 type="number"
                                                 min="0"
                                                 max={item.remaining_returnable_qty}
-                                                aria-label={`Qty retur ${item.product?.title || ""}`}
+                                                aria-label={t("salesReturns.qtyForItem", { name: item.product?.title || "" })}
                                                 value={item.qty_return}
                                                 disabled={!canEdit}
                                                 onChange={(event) =>
@@ -319,7 +319,7 @@ export default function SalesReturnForm({
                                         <Table.Td>
                                             <Input
                                                 type="text"
-                                                aria-label={`Alasan retur ${item.product?.title || ""}`}
+                                                aria-label={t("salesReturns.reasonForItem", { name: item.product?.title || "" })}
                                                 value={item.return_reason}
                                                 disabled={!canEdit}
                                                 onChange={(event) =>
@@ -387,16 +387,10 @@ export default function SalesReturnForm({
                                         </Select>
                                     </Field>
                                     {!transaction.customer && (
-                                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                                            Transaksi tanpa pelanggan hanya
-                                            dapat memakai refund tunai.
-                                        </p>
+                                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("salesReturns.noCustomerRefundHint")}</p>
                                     )}
                                     {transaction.payment_method === "split" && (
-                                        <p className="mt-2 text-xs text-warning-600 dark:text-warning-400">
-                                            Transaksi split hanya dapat direfund
-                                            sebagai refund tunai pada versi ini.
-                                        </p>
+                                        <p className="mt-2 text-xs text-warning-600 dark:text-warning-400">{t("salesReturns.splitRefundHint")}</p>
                                     )}
                                 </div>
 
@@ -426,7 +420,7 @@ export default function SalesReturnForm({
                             <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
                                 <PreviewRow
                                     label={t("salesReturns.selectedItems")}
-                                    value={`${summary.selectedItemsCount} produk`}
+                                    value={t("salesReturns.selectedProductCount", { count: summary.selectedItemsCount })}
                                 />
                                 <PreviewRow
                                     label={t("salesReturns.totalReturnQty")}
@@ -484,10 +478,7 @@ export default function SalesReturnForm({
                                     >
                                         <IconCheck size={18} />{t("salesReturns.completeReturn")}</Button>
                                     {form.isDirty && (
-                                        <p className="mt-2 text-xs text-warning-600">
-                                            Simpan draft terlebih dulu sebelum
-                                            menyelesaikan retur.
-                                        </p>
+                                        <p className="mt-2 text-xs text-warning-600">{t("salesReturns.saveDraftHint")}</p>
                                     )}
                                 </div>
                             )}

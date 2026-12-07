@@ -191,9 +191,7 @@ export default function Create() {
                         </div>
 
                         {provinces.length === 0 && (
-                            <p className="text-xs text-warning-600 dark:text-warning-400">
-                                Data wilayah belum tersedia di server. Kolom wilayah bersifat opsional, pelanggan tetap bisa disimpan.
-                            </p>
+                            <p className="text-xs text-warning-600 dark:text-warning-400">{t("customers.wilayahHint")}</p>
                         )}
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

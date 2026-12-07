@@ -122,7 +122,7 @@ export default function Warehouses({ warehouses = [] }) {
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <h3 className="font-semibold text-slate-800 dark:text-white">
-                            Daftar Gudang ({warehouses.length})
+                            {t("settings.warehouse.listTitleCount", { count: warehouses.length })}
                         </h3>
                         {canCreate && (
                             <Button
@@ -172,7 +172,7 @@ export default function Warehouses({ warehouses = [] }) {
                                         )}
                                         {canDelete && w.type !== "main" && (
                                             <IconButton
-                                                label={`Hapus ${w.name}`}
+                                                label={t("common.a11y.deleteName", { name: w.name })}
                                                 variant="ghost"
                                                 onClick={() => setConfirming(w)}
                                                 className="text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-900/20"
@@ -276,7 +276,7 @@ export default function Warehouses({ warehouses = [] }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
                     title={t("settings.warehouse.deleteTitle")}
-                    description={`Hapus gudang ${confirming?.name}?`}
+                    description={t("settings.warehouse.deleteDescription", { name: confirming?.name })}
                 />
             </div>
         </>

@@ -215,7 +215,7 @@ export default function Index({
             <PageHeader
                 className="mb-6"
                 title={t("dineIn.tablesTitle")}
-                description={`${tables.length} meja ditampilkan`}
+                description={t("dineIn.tablesShown", { count: tables.length })}
                 actions={
                     <>
                         <Button
@@ -339,7 +339,7 @@ export default function Index({
                                         <div className="flex gap-2 justify-end">
                                             {canAccess && (
                                                 <IconButton
-                                                    label={`Buka QR ${table.name}`}
+                                                    label={t("common.a11y.openQr", { name: table.name })}
                                                     variant="secondary"
                                                     onClick={() => downloadQr(table)}
                                                     className="bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
@@ -359,7 +359,7 @@ export default function Index({
                                             )}
                                             {canDelete && (
                                                 <IconButton
-                                                    label={`Hapus ${table.name}`}
+                                                    label={t("common.a11y.deleteName", { name: table.name })}
                                                     variant="secondary"
                                                     onClick={() => setConfirmingTable(table)}
                                                     className="bg-danger-100 text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
@@ -408,7 +408,7 @@ export default function Index({
                 onClose={() => setConfirmingTable(null)}
                 onConfirm={handleDelete}
                 title={t("dineIn.deleteTable")}
-                description={`Hapus meja "${confirmingTable?.name}"?`}
+                description={t("dineIn.deleteTableDescription", { name: confirmingTable?.name })}
             />
 
             <OpenTableModal

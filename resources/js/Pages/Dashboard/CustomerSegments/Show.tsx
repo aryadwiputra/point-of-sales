@@ -103,7 +103,7 @@ export default function Show({ segment, customers = [] }) {
                                         <Table.Td align="center">
                                             {isManual && membership.customer ? (
                                                 <IconButton
-                                                    label={`Hapus ${membership.customer.name}`}
+                                                    label={t("common.a11y.deleteName", { name: membership.customer.name })}
                                                     variant="secondary"
                                                     onClick={() => setConfirming(membership)}
                                                     className="border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-950/30 dark:text-danger-300"
@@ -179,7 +179,7 @@ export default function Show({ segment, customers = [] }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("segments.deleteMemberTitle")}
-                description={`Hapus "${confirming?.customer?.name}" dari segment ini?`}
+                description={t("segments.deleteMemberDescription", { name: confirming?.customer?.name })}
             />
         </>
     );

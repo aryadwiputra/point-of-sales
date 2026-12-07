@@ -32,7 +32,7 @@ export default function Show({
 
     return (
         <>
-            <Head title={`Member - ${member.name}`} />
+            <Head title={t("members.detailTitle", { name: member.name })} />
 
             <div className="w-full">
                 <div className="mb-6">

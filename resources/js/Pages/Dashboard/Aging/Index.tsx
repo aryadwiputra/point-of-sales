@@ -43,7 +43,7 @@ export default function AgingIndex() {
                         <p className="text-2xl font-bold text-slate-900 dark:text-white">
                             {formatCurrency(payableTotalOutstanding)}
                         </p>
-                        <p className="text-xs text-slate-500 mt-1">{payablesDueSoon} akan jatuh tempo</p>
+                        <p className="text-xs text-slate-500 mt-1">{t("aging.dueSoonCount", { count: payablesDueSoon })}</p>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -56,7 +56,7 @@ export default function AgingIndex() {
                         <p className="text-2xl font-bold text-slate-900 dark:text-white">
                             {formatCurrency(receivableTotalOutstanding)}
                         </p>
-                        <p className="text-xs text-slate-500 mt-1">{receivablesDueSoon} akan jatuh tempo</p>
+                        <p className="text-xs text-slate-500 mt-1">{t("aging.dueSoonCount", { count: receivablesDueSoon })}</p>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -110,7 +110,7 @@ export default function AgingIndex() {
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                 {formatCurrency(bucket.remaining)}
                                             </p>
-                                            <p className="text-xs text-slate-500">{bucket.count} nota</p>
+                                            <p className="text-xs text-slate-500">{t("receivables.noteCount", { count: bucket.count })}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -159,7 +159,7 @@ export default function AgingIndex() {
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">
                                                 {formatCurrency(bucket.remaining)}
                                             </p>
-                                            <p className="text-xs text-slate-500">{bucket.count} nota</p>
+                                            <p className="text-xs text-slate-500">{t("receivables.noteCount", { count: bucket.count })}</p>
                                         </div>
                                     </div>
                                 ))}

@@ -187,7 +187,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                     message={
                                         hasActiveFilters
                                             ? t("transactions.emptyFiltered")
-                                            : "Transaksi akan muncul di sini."
+                                            : t("transactions.emptyHint")
                                     }
                                 >
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">

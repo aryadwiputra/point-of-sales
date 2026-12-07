@@ -90,7 +90,7 @@ export default function Index({ receivings, filters }) {
                                     <Table.Td className="text-center">
                                         <Link
                                             href={route("goods-receivings.show", gr.id)}
-                                            aria-label={`Lihat ${gr.document_number}`}
+                                            aria-label={t("common.a11y.viewName", { name: gr.document_number })}
                                             className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                         >
                                             <IconEye size={18} />

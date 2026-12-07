@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 
 // Category Card for Grid View
 function CategoryCard({ category, canUpdate, canDelete, onDelete }) {
+    const { t } = useTranslation();
     return (
         <Card
             className="group overflow-hidden hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 dark:border-slate-800 dark:bg-slate-900"
@@ -67,7 +68,7 @@ function CategoryCard({ category, canUpdate, canDelete, onDelete }) {
                         )}
                         {canDelete && (
                             <IconButton
-                                label={`Hapus ${category.name}`}
+                                label={t("common.a11y.deleteName", { name: category.name })}
                                 variant="secondary"
                                 size="sm"
                                 onClick={() => onDelete(category)}
@@ -124,7 +125,9 @@ export default function Index({ categories }) {
             <div className="mb-6">
                 <PageHeader
                     title={t("categories.title")}
-                    description={`${categories.total || categories.data?.length || 0} kategori terdaftar`}
+                    description={t("categories.registeredCount", {
+                    count: categories.total || categories.data?.length || 0,
+                })}
                     actions={
                         canCreateCategories && (
                             <Link
@@ -257,7 +260,7 @@ export default function Index({ categories }) {
                                                 )}
                                                 {canDeleteCategories && (
                                                     <IconButton
-                                                        label={`Hapus ${category.name}`}
+                                                        label={t("common.a11y.deleteName", { name: category.name })}
                                                         variant="secondary"
                                                         size="sm"
                                                         onClick={() =>
@@ -304,7 +307,7 @@ export default function Index({ categories }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("categories.deleteTitle")}
-                description={`Hapus kategori "${confirming?.name}"?`}
+                description={t("categories.deleteDescription", { name: confirming?.name })}
             />
         </>
     );

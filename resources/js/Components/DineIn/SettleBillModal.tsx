@@ -178,7 +178,7 @@ export default function SettleBillModal({
                         </div>
                     )}
 
-                    <Field label="Diskon Manual (Rp)">
+                    <Field label={t("transactions.manualDiscount")}>
                         <Input
                             type="number"
                             min="0"
@@ -192,7 +192,7 @@ export default function SettleBillModal({
                             checked={payLater}
                             onChange={(event) => setPayLater(event.target.checked)}
                         />
-                        Bayar belakangan (nota barang)
+                        {t("transactions.payLaterNota")}
                     </label>
 
                     {payLater && (
@@ -212,7 +212,7 @@ export default function SettleBillModal({
                                     checked={splitMode}
                                     onChange={(event) => setSplitMode(event.target.checked)}
                                 />
-                                Split pembayaran (maks 2)
+                                {t("dineIn.splitMaxHint")}
                             </label>
 
                             {!splitMode ? (
@@ -242,7 +242,7 @@ export default function SettleBillModal({
                                                 {formatCurrency(cashValue)}
                                             </Button>
                                             <p className="mt-1 text-xs text-slate-500">
-                                                Kembalian: {formatCurrency(change)}
+                                                {t("dineIn.changeLabel")} {formatCurrency(change)}
                                             </p>
                                         </div>
                                     ) : paymentMethod === "bank_transfer" ? (
@@ -315,7 +315,14 @@ export default function SettleBillModal({
                                         </div>
                                     ))}
                                     <p className="text-xs text-slate-500">
-                                        Total tender: {formatCurrency(activeTenders.reduce((sum, tender) => sum + Number(tender.amount || 0), 0))}
+                                        {t("dineIn.totalTenderAmount", {
+                                            amount: formatCurrency(
+                                                activeTenders.reduce(
+                                                    (sum, tender) => sum + Number(tender.amount || 0),
+                                                    0
+                                                )
+                                            ),
+                                        })}
                                     </p>
                                 </div>
                             )}

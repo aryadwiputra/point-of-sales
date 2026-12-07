@@ -175,7 +175,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                         {selectedGr && (
                             <div className="mb-4">
                                 <p className="mb-2 text-sm font-medium text-slate-600 dark:text-slate-400">
-                                    Item dari GR {selectedGr.document_number}
+                                    {t("supplierReturns.itemsFromGr", { document: selectedGr.document_number })}
                                 </p>
                                 <div className="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-slate-100 p-3 dark:border-slate-700">
                                     {selectedGr.items?.map((grItem) => {
@@ -260,7 +260,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                 <Input
                                                     type="number"
                                                     min="1"
-                                                    aria-label={`Qty retur ${item.product_title}`}
+                                                    aria-label={t("supplierReturns.qtyForItem", { name: item.product_title })}
                                                     value={item.qty_returned}
                                                     onChange={(e) => updateItem(index, "qty_returned", e.target.value)}
                                                     className="h-10 w-20 text-right"
@@ -271,7 +271,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                     type="number"
                                                     min="0"
                                                     step="100"
-                                                    aria-label={`Harga ${item.product_title}`}
+                                                    aria-label={t("common.a11y.priceFor", { name: item.product_title })}
                                                     value={item.unit_price}
                                                     onChange={(e) => updateItem(index, "unit_price", e.target.value)}
                                                     className="h-10 w-28 text-right"
@@ -285,7 +285,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                     type="text"
                                                     value={item.reason || ""}
                                                     onChange={(e) => updateItem(index, "reason", e.target.value)}
-                                                    aria-label={`Alasan retur ${item.product_title}`}
+                                                    aria-label={t("supplierReturns.reasonForItem", { name: item.product_title })}
                                                     placeholder={t("supplierReturns.reasonLabel")}
                                                     className="h-10 w-full"
                                                 />
@@ -295,7 +295,7 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                     type="button"
                                                     variant="ghost"
                                                     size="sm"
-                                                    label={`Hapus ${item.product_title}`}
+                                                    label={t("common.a11y.deleteName", { name: item.product_title })}
                                                     onClick={() => removeItem(index)}
                                                     className="text-slate-400 hover:text-danger-600"
                                                 >

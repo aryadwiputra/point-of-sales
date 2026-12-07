@@ -74,9 +74,7 @@ export default function Form({ mode = "create", segment = null }) {
                             </div>
                             <div>
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t("segments.infoTitle")}</h2>
-                                <p className="text-sm text-slate-500 dark:text-slate-400">
-                                    Segment manual bisa diatur per customer, segment otomatis dihitung oleh sistem.
-                                </p>
+                                <p className="text-sm text-slate-500 dark:text-slate-400">{t("segments.typeHint")}</p>
                             </div>
                         </div>
 

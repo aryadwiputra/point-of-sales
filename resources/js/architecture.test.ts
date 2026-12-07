@@ -154,6 +154,40 @@ describe('frontend architecture', () => {
         expect(violations).toEqual([]);
     });
 
+    it('does not leave Indonesian UI text in source literals', () => {
+        const indonesian =
+            /\b(belum|tidak|sudah|gagal|berhasil|simpan|hapus|tambah|ubah|cari|pilih|kembali|batal|tutup|buka|pelanggan|produk|supplier|retur|hutang|piutang|laporan|pengaturan|satuan|rekening|diskon|voucher|pesanan|meja|dapur|kasir|penjualan|pembayaran|catatan|tanggal|jumlah|harga|stok|gudang|kategori|wajib|opsional|jatuh tempo|sisa|transaksi|difinalisasi|nota)\b/i;
+        const cssLike =
+            /className|bg-|text-|border-|rounded|flex|grid|px-|py-|\bw-|\bh-|shadow|gap-|space-|font-|transition|hover:|dark:|sm:|md:|lg:/;
+        const violations: string[] = [];
+
+        for (const file of sourceFiles.filter((entry) => !entry.includes('/i18n/'))) {
+            const source = readFileSync(file, 'utf8');
+            const literal = /(['"`])((?:\\[\s\S]|(?!\1)[^\\])*?)\1/g;
+            let match: RegExpExecArray | null;
+
+            while ((match = literal.exec(source))) {
+                const raw = match[2];
+                if (raw.includes('\n') || cssLike.test(raw)) continue;
+
+                const lineStart = source.lastIndexOf('\n', match.index) + 1;
+                const before = source.slice(lineStart, match.index);
+                if (/^\s*(\/\/|\*|\/\*|import\b)/.test(before)) continue;
+
+                const text = raw.replace(/\$\{[^}]*\}/g, ' ');
+                if (!indonesian.test(text)) continue;
+                if (!/\s/.test(raw) && /^[a-z0-9_.:/-]+$/.test(raw)) continue;
+                if (/^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_]+)+$/.test(raw)) continue;
+
+                violations.push(
+                    `${relative(sourceRoot, file)}:${source.slice(0, match.index).split('\n').length}: ${raw}`,
+                );
+            }
+        }
+
+        expect(violations).toEqual([]);
+    });
+
     it('does not use raw tables outside the UI layer and documented exceptions', () => {
         const allowed = new Set([
             'Components/UI/Table.tsx',

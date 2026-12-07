@@ -208,8 +208,10 @@ export default function Index({ groups }) {
                                             ? t("modifiers.chooseOne")
                                             : t("modifiers.chooseMany")}
                                         {" · "}min {group.min_select}
-                                        {group.max_select ? ` · maks ${group.max_select}` : ""}
-                                        {" · "}dipakai {group.products_count} produk
+                                        {group.max_select
+                                            ? ` · ${t("modifiers.maxSelectLabel", { count: group.max_select })}`
+                                            : ""}
+                                        {" · "}{t("modifiers.usedByProducts", { count: group.products_count })}
                                     </p>
                                 </div>
                                 <div className="flex gap-2">
@@ -225,7 +227,7 @@ export default function Index({ groups }) {
                                     )}
                                     {canDelete && (
                                         <IconButton
-                                            label={`Hapus ${group.name}`}
+                                            label={t("common.a11y.deleteName", { name: group.name })}
                                             variant="secondary"
                                             onClick={() => deleteGroup(group)}
                                             className="bg-danger-100 text-danger-600 hover:bg-danger-200 dark:border-danger-800 dark:bg-danger-900/50 dark:text-danger-400"
@@ -271,7 +273,7 @@ export default function Index({ groups }) {
                                                 )}
                                                 {canDelete && (
                                                     <IconButton
-                                                        label={`Hapus ${option.name}`}
+                                                        label={t("common.a11y.deleteName", { name: option.name })}
                                                         variant="secondary"
                                                         size="sm"
                                                         onClick={() => deleteOption(option)}
@@ -448,8 +450,8 @@ export default function Index({ groups }) {
                     : t("modifiers.deleteOptionTitle")}
                 description={
                     confirming?.type === "group"
-                        ? `Hapus grup "${confirming?.item?.name}" beserta semua opsinya?`
-                        : `Hapus opsi "${confirming?.item?.name}"?`
+                        ? t("modifiers.deleteGroupDescription", { name: confirming?.item?.name })
+                        : t("modifiers.deleteOptionDescription", { name: confirming?.item?.name })
                 }
             />
         </>

@@ -122,14 +122,9 @@ export default function Payment({
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
                     <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
                         <IconCash size={18} />{t("settings.payment.defaultGateway")}</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Gateway pembayaran default yang digunakan kasir saat
-                        membuka halaman transaksi.
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t("settings.payment.defaultGatewayHint")}</p>
                     {!canUpdatePaymentSettings && (
-                        <div className="mb-4 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900/60 dark:bg-warning-950/30 dark:text-warning-300">
-                            Anda hanya memiliki akses lihat. Perubahan payment settings memerlukan permission update dan konfirmasi password ulang.
-                        </div>
+                        <div className="mb-4 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800 dark:border-warning-900/60 dark:bg-warning-950/30 dark:text-warning-300">{t("settings.payment.viewOnlyHint")}</div>
                     )}
                     <Field label={t("settings.payment.selectGateway")} error={errors?.default_gateway}>
                         <Select
@@ -177,11 +172,7 @@ export default function Payment({
                             }
                         />
                     </div>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Pembayaran manual via transfer bank. Kasir akan
-                        memasukkan transaksi dengan status pending, kemudian
-                        admin mengkonfirmasi setelah dana diterima.
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t("settings.payment.manualTransferHint")}</p>
                     <a
                         href={route("settings.bank-accounts.index")}
                         className="inline-flex items-center gap-2 text-sm text-primary-500 hover:text-primary-600 font-medium"
@@ -380,10 +371,7 @@ export default function Payment({
                     <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
                         🔗 Webhook URLs
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-                        Salin URL berikut dan paste ke dashboard Midtrans/Xendit
-                        sebagai Notification/Callback URL.
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t("settings.payment.webhookHint")}</p>
                     {webhookWarnings.length > 0 && (
                         <div className="mb-4 space-y-2">
                             {webhookWarnings.map((warning) => (

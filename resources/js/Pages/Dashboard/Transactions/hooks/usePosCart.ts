@@ -38,7 +38,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
         try {
             targetUrl = route("transactions.addToCart");
         } catch (error) {
-            console.error("Gagal membangun URL add to cart", error);
+            console.error(t("transactions.addToCartUrlFailed"), error);
             toast.error(t("transactions.reloadFailed"));
             return;
         }

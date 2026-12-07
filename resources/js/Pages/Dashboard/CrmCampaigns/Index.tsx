@@ -101,7 +101,7 @@ export default function Index({ campaigns, filters }) {
                                                 {campaign.name}
                                             </Link>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                Dibuat oleh {campaign.creator?.name || "-"}
+                                                {t("common.labels.createdByWithName", { name: campaign.creator?.name || "-" })}
                                             </p>
                                         </Table.Td>
                                         <Table.Td>{campaign.type}</Table.Td>
@@ -123,7 +123,7 @@ export default function Index({ campaigns, filters }) {
                                                 )}
                                                 {can("crm-campaigns-delete") && (
                                                     <IconButton
-                                                        label={`Hapus ${campaign.name}`}
+                                                        label={t("common.a11y.deleteName", { name: campaign.name })}
                                                         variant="secondary"
                                                         onClick={() => setConfirming(campaign)}
                                                         className="border-danger-200 bg-danger-50 text-danger-600 hover:bg-danger-100 dark:border-danger-800 dark:bg-danger-950/30 dark:text-danger-300"
@@ -154,7 +154,7 @@ export default function Index({ campaigns, filters }) {
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
                 title={t("campaigns.deleteTitle")}
-                description={`Hapus campaign "${confirming?.name}"?`}
+                description={t("campaigns.deleteDescription", { name: confirming?.name })}
             />
         </>
     );

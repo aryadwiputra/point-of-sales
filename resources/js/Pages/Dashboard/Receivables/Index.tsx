@@ -166,7 +166,7 @@ export default function ReceivablesIndex({
                                                         </span>
                                                         <div className="text-right">
                                                             <p className="text-sm font-bold text-slate-800 dark:text-white">{formatCurrency(bucket.remaining)}</p>
-                                                            <p className="text-xs text-slate-500">{bucket.count} nota</p>
+                                                            <p className="text-xs text-slate-500">{t("receivables.noteCount", { count: bucket.count })}</p>
                                                         </div>
                                                     </div>
                                                 );
@@ -187,7 +187,7 @@ export default function ReceivablesIndex({
                                                         </div>
                                                         <div className="text-right">
                                                             <p className="font-semibold text-warning-600">{formatCurrency(customer.remaining)}</p>
-                                                            <p className="text-xs text-slate-500">Total: {formatCurrency(customer.total_receivable)}</p>
+                                                            <p className="text-xs text-slate-500">{t("common.labels.totalColon")} {formatCurrency(customer.total_receivable)}</p>
                                                         </div>
                                                     </div>
                                                 ))

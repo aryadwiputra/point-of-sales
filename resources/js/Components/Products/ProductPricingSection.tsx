@@ -148,10 +148,7 @@ export default function ProductPricingSection({
                             ? t("products.calculatedFromComponents")
                             : product?.stock}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Perubahan stok dilakukan melalui transaksi atau stock
-                        opname.
-                    </p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t("products.stockChangeHint")}</p>
                 </div>
             )}
 

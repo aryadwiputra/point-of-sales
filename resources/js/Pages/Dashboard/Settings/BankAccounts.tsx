@@ -51,7 +51,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                 <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
                     <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                         <h3 className="font-semibold text-slate-800 dark:text-white">
-                            Daftar Rekening ({bankAccounts.length})
+                            {t("settings.bankAccounts.listTitleCount", { count: bankAccounts.length })}
                         </h3>
                         {canUpdatePaymentSettings && (
                             <Link
@@ -112,7 +112,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                                     <IconPencil size={18} />
                                                 </Link>
                                                 <IconButton
-                                                    label={`Hapus ${bank.bank_name}`}
+                                                    label={t("common.a11y.deleteName", { name: bank.bank_name })}
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={() => setConfirming(bank)}
@@ -142,7 +142,7 @@ export default function BankAccounts({ bankAccounts = [] }) {
                     onClose={() => setConfirming(null)}
                     onConfirm={handleDelete}
                     title={t("settings.bankAccounts.deleteTitle")}
-                    description={`Hapus rekening ${confirming?.bank_name}?`}
+                    description={t("settings.bankAccounts.deleteDescription", { name: confirming?.bank_name })}
                 />
             </div>
         </>

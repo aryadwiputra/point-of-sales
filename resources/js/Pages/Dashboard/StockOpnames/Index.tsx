@@ -162,7 +162,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                                     <Table.Td className="text-center">
                                         <Link
                                             href={route("stock-opnames.show", stockOpname.id)}
-                                            aria-label={`Lihat ${stockOpname.code}`}
+                                            aria-label={t("common.a11y.viewName", { name: stockOpname.code })}
                                             className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-400"
                                         >
                                             <IconEye size={18} />

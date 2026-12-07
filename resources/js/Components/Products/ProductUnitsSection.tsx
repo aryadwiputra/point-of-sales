@@ -78,7 +78,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                     <div key={index} className="flex items-end gap-3">
                         <div className="flex-1">
                             <Combobox
-                                label={`Satuan ${index + 1}`}
+                                label={t("products.unitRow", { index: index + 1 })}
                                 options={availableUnits(index)}
                                 value={
                                     units.find((u) => u.id === row.unit_id) ||
@@ -208,7 +208,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                 }
                             />{t("products.baseUnit")}</Label>
                         <IconButton
-                            label={`Hapus satuan ${index + 1}`}
+                            label={t("products.deleteUnitRow", { index: index + 1 })}
                             variant="ghost"
                             size="sm"
                             onClick={() => removeUnitRow(index)}

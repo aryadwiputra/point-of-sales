@@ -100,7 +100,7 @@ export default function TableFormModal({
                 <div className="flex justify-end gap-3 pt-2">
                     <Button variant="secondary" onClick={onClose}>{t("common.buttons.cancel")}</Button>
                     <Button type="submit" loading={processing}>
-                        {editingTable ? "Perbarui" : "Simpan"}
+                        {editingTable ? t("common.buttons.update") : t("common.buttons.save")}
                     </Button>
                 </div>
             </form>
