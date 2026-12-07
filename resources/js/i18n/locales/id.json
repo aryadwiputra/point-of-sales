@@ -137,7 +137,8 @@
       "withoutNotes": "Tanpa catatan",
       "generalCustomer": "Umum",
       "currencySymbol": "Rp",
-      "category": "Kategori"
+      "category": "Kategori",
+      "customerSingular": "Pelanggan"
     },
     "messages": {
       "confirmDelete": "Yakin ingin menghapus data ini?",
@@ -705,7 +706,10 @@
     "stockLabel": "Stok: {{stock}}",
     "costLabel": "Modal: {{cost}}",
     "registered": "{{count}} produk terdaftar",
-    "dataTitle": "Data Produk"
+    "dataTitle": "Data Produk",
+    "modifierHint": "Pilih grup opsi yang tersedia untuk produk ini. Harga khusus menimpa harga global opsi.",
+    "addUnit": "+ Tambah Satuan",
+    "unitHint": "Satuan dasar otomatis dibuat jika tidak ditambahkan. Tambahkan satuan (box, kg, dll) untuk penjualan multi-satuan."
   },
   "categories": {
     "title": "Kategori",
@@ -2022,7 +2026,9 @@
       "warehouseCodePlaceholder": "WH-CBN",
       "deleteTitle": "Hapus Outlet",
       "deleteConfirm": "Hapus outlet ini?",
-      "createTitle": "Buat Outlet Baru"
+      "createTitle": "Buat Outlet Baru",
+      "salesActive": "Penjualan aktif",
+      "centralWarehouse": "Gudang pusat"
     },
     "units": {
       "pageTitle": "Pengaturan Satuan",
@@ -3016,7 +3022,15 @@
     "printerNotConnected": "Printer belum terhubung.",
     "printerNotReady": "Printer tidak siap menerima data. Hubungkan ulang printer.",
     "printerSendFailed": "Gagal mengirim data ke printer. Periksa koneksi printer.",
-    "printerUnsupported": "WebUSB tidak didukung browser ini."
+    "printerUnsupported": "WebUSB tidak didukung browser ini.",
+    "dueDatePrefix": "Jatuh tempo:",
+    "tenderCount": "{{count}} tender",
+    "orderType": {
+      "inStore": "Di Tempat",
+      "takeaway": "Bawa Pulang",
+      "delivery": "Diantar"
+    },
+    "phonePrefix": "Telp:"
   },
   "barcode": {
     "printBarcode": "Print Barcode",

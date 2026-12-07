@@ -89,7 +89,7 @@ export default function ThermalReceipt({
             <div className="text-center mb-2">
                 <p className="text-sm font-bold">{storeName}</p>
                 {storeAddress && <p className="text-xs">{storeAddress}</p>}
-                {storePhone && <p className="text-xs">Telp: {storePhone}</p>}
+                {storePhone && <p className="text-xs">{t("receipt.phonePrefix")} {storePhone}</p>}
                 {storeEmail && <p className="text-xs">Email: {storeEmail}</p>}
                 {storeWebsite && <p className="text-xs">{storeWebsite}</p>}
             </div>

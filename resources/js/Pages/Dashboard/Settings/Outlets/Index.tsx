@@ -83,7 +83,9 @@ export default function Outlets({ outlets = [] }) {
                                     <h2 className="font-semibold text-slate-800 dark:text-white">{outlet.name}</h2>
                                     <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{outlet.code}</span>
                                     <span className={`rounded-lg px-2 py-0.5 text-xs ${outlet.is_active ? "bg-success-50 text-success-600" : "bg-slate-100 text-slate-500"}`}>{outlet.is_active ? "Aktif" : "Nonaktif"}</span>
-                                    <span className="rounded-lg bg-primary-50 px-2 py-0.5 text-xs text-primary-600 dark:bg-primary-950/30 dark:text-primary-400">{outlet.is_sales_enabled ? "Penjualan aktif" : "Gudang pusat"}</span>
+                                    <span className="rounded-lg bg-primary-50 px-2 py-0.5 text-xs text-primary-600 dark:bg-primary-950/30 dark:text-primary-400">{outlet.is_sales_enabled
+                                        ? t("settings.outlets.salesActive")
+                                        : t("settings.outlets.centralWarehouse")}</span>
                                 </div>
                                 <p className="mt-1 flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400">
                                     <IconBuildingWarehouse size={15} />

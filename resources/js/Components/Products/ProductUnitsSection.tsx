@@ -62,7 +62,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                     onClick={addUnitRow}
                     disabled={data.units.length >= units.length}
                 >
-                    + Tambah Satuan
+                    {t("products.addUnit")}
                 </Button>
             </div>
             {errors.units && (
@@ -70,8 +70,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
             )}
             {data.units.length === 0 && (
                 <p className="text-sm text-slate-500">
-                    Satuan dasar otomatis dibuat jika tidak ditambahkan. Tambahkan
-                    satuan (box, kg, dll) untuk penjualan multi-satuan.
+                    {t("products.unitHint")}
                 </p>
             )}
             <div className="space-y-3">

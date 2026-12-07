@@ -47,6 +47,12 @@ export default function PrintInvoiceView({
     tenderLabels,
 }) {
     const { t } = useTranslation();
+    const orderTypeLabel = (value: string) => {
+        if (value === "in_store") return t("receipt.orderType.inStore");
+        if (value === "takeaway") return t("receipt.orderType.takeaway");
+        if (value === "delivery") return t("receipt.orderType.delivery");
+        return value;
+    };
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl print:shadow-none print:border-slate-300">
@@ -81,7 +87,7 @@ export default function PrintInvoiceView({
                                 <p className="text-[11px] sm:text-xs opacity-90 space-x-2 leading-snug flex flex-wrap justify-center sm:justify-start gap-x-2 gap-y-1">
                                     {store.phone && (
                                         <span>
-                                            Telp: {store.phone}
+                                            {t("receipt.phonePrefix")} {store.phone}
                                         </span>
                                     )}
                                     {store.email && (
@@ -116,7 +122,7 @@ export default function PrintInvoiceView({
 
             <div className="grid md:grid-cols-2 gap-4 sm:gap-6 px-4 sm:px-6 py-4 sm:py-6 border-b border-slate-100 dark:border-slate-800">
                 <div className="bg-slate-50/60 dark:bg-slate-800/40 rounded-xl p-3 sm:p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">{t("customers.title")}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">{t("common.labels.customerSingular")}</p>
                     <p className="text-base font-semibold text-slate-900 dark:text-white">
                         {transaction.customer?.name ?? t("common.labels.generalCustomer")}
                     </p>
@@ -148,19 +154,19 @@ export default function PrintInvoiceView({
                             </span>
                             {transaction.tenders?.length > 0 && (
                                 <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                    {transaction.tenders.length} tender
+                                    {t("receipt.tenderCount", { count: transaction.tenders.length })}
                                 </span>
                             )}
                             {transaction.order_type && (
                                 <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                    {{ in_store: "Di Tempat", takeaway: "Bawa Pulang", delivery: "Diantar" }[transaction.order_type] ?? transaction.order_type}
+                                    {orderTypeLabel(transaction.order_type)}
                                 </span>
                             )}
                             {transaction.payment_method ===
                                 "pay_later" &&
                                 transaction.receivable && (
                                     <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-warning-100 dark:bg-warning-900/30 text-warning-700 dark:text-warning-400">
-                                        Jatuh tempo:{" "}
+                                        {t("receipt.dueDatePrefix")}{" "}
                                         {transaction.receivable
                                             ?.due_date || "-"}
                                     </span>

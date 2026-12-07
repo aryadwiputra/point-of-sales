@@ -137,7 +137,8 @@
       "withoutNotes": "No notes",
       "generalCustomer": "General",
       "currencySymbol": "Rp",
-      "category": "Category"
+      "category": "Category",
+      "customerSingular": "Customer"
     },
     "messages": {
       "confirmDelete": "Are you sure you want to delete this data?",
@@ -705,7 +706,10 @@
     "stockLabel": "Stock: {{stock}}",
     "costLabel": "Cost: {{cost}}",
     "registered": "{{count}} products registered",
-    "dataTitle": "Product Data"
+    "dataTitle": "Product Data",
+    "modifierHint": "Select available option groups for this product. Custom prices override the option global price.",
+    "addUnit": "+ Add Unit",
+    "unitHint": "A base unit is created automatically if not added. Add units (box, kg, etc.) for multi-unit sales."
   },
   "categories": {
     "title": "Categories",
@@ -2022,7 +2026,9 @@
       "warehouseCodePlaceholder": "WH-CBN",
       "deleteTitle": "Delete Outlet",
       "deleteConfirm": "Delete this outlet?",
-      "createTitle": "Create New Outlet"
+      "createTitle": "Create New Outlet",
+      "salesActive": "Sales active",
+      "centralWarehouse": "Central warehouse"
     },
     "units": {
       "pageTitle": "Unit Settings",
@@ -3016,7 +3022,15 @@
     "printerNotConnected": "Printer is not connected.",
     "printerNotReady": "Printer is not ready to receive data. Reconnect the printer.",
     "printerSendFailed": "Failed to send data to the printer. Check the printer connection.",
-    "printerUnsupported": "WebUSB is not supported by this browser."
+    "printerUnsupported": "WebUSB is not supported by this browser.",
+    "dueDatePrefix": "Due date:",
+    "tenderCount": "{{count}} tender",
+    "orderType": {
+      "inStore": "Dine In",
+      "takeaway": "Takeaway",
+      "delivery": "Delivery"
+    },
+    "phonePrefix": "Phone:"
   },
   "barcode": {
     "printBarcode": "Print Barcode",

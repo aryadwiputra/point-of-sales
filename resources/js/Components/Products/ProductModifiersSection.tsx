@@ -27,8 +27,7 @@ export default function ProductModifiersSection({
             <div className="mb-4">
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t("products.modifier")}</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Pilih grup opsi yang tersedia untuk produk ini. Harga khusus menimpa
-                    harga global opsi.
+                    {t("products.modifierHint")}
                 </p>
             </div>
 
