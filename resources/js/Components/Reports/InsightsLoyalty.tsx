@@ -11,33 +11,25 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
         <Table.Card title={t("reports.insights.loyaltySummary")}>
             <div className="mb-4 grid gap-3 md:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Total Member
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.totalMembers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(loyaltySummary.total_members ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Saldo Poin
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsBalance")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(loyaltySummary.points_balance_total ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Poin Earned
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsEarned")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(loyaltySummary.points_earned ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Poin Redeemed
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsRedeemed")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(loyaltySummary.points_redeemed ?? 0).toLocaleString("id-ID")}
                     </p>
@@ -58,9 +50,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
             </div>
             <div className="mb-4 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Voucher Aktif
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.activeVouchers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(
                             loyaltySummary.voucher_summary
@@ -69,9 +59,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Voucher Digunakan
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.usedVouchers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(
                             loyaltySummary.voucher_summary?.used ??

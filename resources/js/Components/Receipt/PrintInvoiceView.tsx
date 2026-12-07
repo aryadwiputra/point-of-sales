@@ -199,7 +199,7 @@ export default function PrintInvoiceView({
                         <thead>
                             <tr className="border-b border-slate-100 dark:border-slate-800">
                                 <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                    Produk
+                                    {t("products.title")}
                                 </th>
                                 <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t("common.labels.price")}</th>
                                 <th className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t("common.labels.quantity")}</th>

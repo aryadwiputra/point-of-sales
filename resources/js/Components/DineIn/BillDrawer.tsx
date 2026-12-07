@@ -142,9 +142,9 @@ export default function BillDrawer({
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
                                                 <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                                    {item.product?.title ?? "Produk"}
+                                                    {item.product?.title ?? t("products.title")}
                                                     {item.voided_at && (
-                                                        <span className="ml-2 text-xs font-normal text-danger-500">VOID</span>
+                                                        <span className="ml-2 text-xs font-normal text-danger-500">{t("receipt.voided")}</span>
                                                     )}
                                                 </p>
                                                 {(item.modifiers ?? []).map((modifier, index) => (

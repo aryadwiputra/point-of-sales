@@ -12,33 +12,25 @@ export default function InsightsStockCoverage({ stockCoverage }) {
         <Table.Card title={t("reports.insights.stockCoverage")}>
             <div className="mb-4 grid gap-3 md:grid-cols-4">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Stok Kritis
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.criticalStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(stockCoverageSummary.critical ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Stok Rendah
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.lowStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(stockCoverageSummary.low ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Stok Sehat
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.healthyStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(stockCoverageSummary.healthy ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Tidak Bergerak
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.noMovement")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(stockCoverageSummary.no_movement ?? 0).toLocaleString("id-ID")}
                     </p>
@@ -50,8 +42,8 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                         <Table.Th>{t("products.title")}</Table.Th>
                         <Table.Th>{t("common.labels.status")}</Table.Th>
                         <Table.Th className="text-right">{t("reports.insights.stock")}</Table.Th>
-                        <Table.Th className="text-right">Qty Sold</Table.Th>
-                        <Table.Th className="text-right">Avg / Hari</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.qtySold")}</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.avgPerDay")}</Table.Th>
                         <Table.Th className="text-right">Coverage</Table.Th>
                         <Table.Th>{t("reports.insights.lastSold")}</Table.Th>
                     </tr>

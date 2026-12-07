@@ -63,7 +63,7 @@ export default function InsightsTables({
                         <tr>
                             <Table.Th>{t("products.title")}</Table.Th>
                             <Table.Th>{t("reports.insights.stock")}</Table.Th>
-                            <Table.Th className="text-right">Qty Sold</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.qtySold")}</Table.Th>
                             <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
                             <Table.Th>{t("reports.insights.lastSold")}</Table.Th>
                         </tr>
@@ -163,11 +163,11 @@ export default function InsightsTables({
                     <Table.Thead>
                         <tr>
                             <Table.Th>{t("common.labels.cashier")}</Table.Th>
-                            <Table.Th className="text-right">Transaksi</Table.Th>
-                            <Table.Th className="text-right">Items Sold</Table.Th>
+                            <Table.Th className="text-right">{t("common.labels.transactions")}</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.itemsSold")}</Table.Th>
                             <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
                             <Table.Th className="text-right">{t("reports.profitAmount")}</Table.Th>
-                            <Table.Th className="text-right">Avg Basket</Table.Th>
+                            <Table.Th className="text-right">{t("reports.insights.avgBasket")}</Table.Th>
                         </tr>
                     </Table.Thead>
                     <Table.Tbody>

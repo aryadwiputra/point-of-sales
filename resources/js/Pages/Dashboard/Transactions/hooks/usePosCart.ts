@@ -207,7 +207,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
                 setRemovingItemId(null);
             },
             onError: () => {
-                toast.error("Gagal menghapus item");
+                toast.error(t("pos.removeItemFailed"));
                 setRemovingItemId(null);
             },
         });

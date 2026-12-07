@@ -135,9 +135,7 @@ export default function BarcodePrintModal({
                         <Label
                             htmlFor="showPrice"
                             className="text-sm text-slate-700 dark:text-slate-300"
-                        >
-                            Tampilkan Harga
-                        </Label>
+                        >{t("barcode.showPrice")}</Label>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -149,9 +147,7 @@ export default function BarcodePrintModal({
                         <Label
                             htmlFor="showOngkir"
                             className="text-sm text-slate-700 dark:text-slate-300"
-                        >
-                            Tampilkan Ongkir
-                        </Label>
+                        >{t("barcode.showShipping")}</Label>
                     </div>
                 </div>
 
@@ -159,9 +155,7 @@ export default function BarcodePrintModal({
                     <Field
                         label={
                             <span className="inline-flex items-center gap-1">
-                                <IconTruck size={14} />
-                                Nominal Ongkir
-                            </span>
+                                <IconTruck size={14} />{t("barcode.shippingAmount")}</span>
                         }
                         className="w-48"
                     >
@@ -176,7 +170,7 @@ export default function BarcodePrintModal({
                 )}
 
                 <div className="max-h-[400px] overflow-auto">
-                    <p className="mb-3 text-xs text-slate-500">Preview:</p>
+                    <p className="mb-3 text-xs text-slate-500">{t("barcode.preview")}</p>
                     <div
                         ref={printRef}
                         className="rounded-lg border border-dashed border-slate-300 bg-white p-4"

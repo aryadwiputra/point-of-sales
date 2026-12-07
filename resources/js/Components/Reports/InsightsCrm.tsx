@@ -12,17 +12,13 @@ export default function InsightsCrm({ crmOperations }) {
         <Table.Card title={t("reports.insights.crmSnapshot")}>
             <div className="mb-4 grid gap-3 md:grid-cols-4">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Segment Aktif
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.activeSegments")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(crmSummary.segments_active ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Campaign Draft/Ready
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.campaignDraftReady")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(
                             (crmSummary.campaigns_draft ?? 0) +
@@ -31,9 +27,7 @@ export default function InsightsCrm({ crmOperations }) {
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Queue Ready
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.queueReady")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(
                             crmSummary.queue_ready_to_send ?? 0
@@ -41,9 +35,7 @@ export default function InsightsCrm({ crmOperations }) {
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Queue Sent
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.queueSent")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(crmSummary.queue_sent ?? 0).toLocaleString(
                             "id-ID"
@@ -83,7 +75,7 @@ export default function InsightsCrm({ crmOperations }) {
                         <Table.Th>{t("crmReminders.campaign")}</Table.Th>
                         <Table.Th>{t("common.labels.type")}</Table.Th>
                         <Table.Th>{t("common.labels.status")}</Table.Th>
-                        <Table.Th className="text-right">Target</Table.Th>
+                        <Table.Th className="text-right">{t("crmReminders.target")}</Table.Th>
                         <Table.Th>{t("reports.insights.processed")}</Table.Th>
                     </tr>
                 </Table.Thead>

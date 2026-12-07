@@ -136,9 +136,7 @@ export default function QtyBreakSection({
                                 })
                             }
                         >
-                            <IconPlus size={16} />
-                            Tambah Break
-                        </FormButton>
+                            <IconPlus size={16} />{t("pricingRules.addBreak")}</FormButton>
                         <FieldError>{errors.qty_breaks}</FieldError>
                     </div>
                 </Card>

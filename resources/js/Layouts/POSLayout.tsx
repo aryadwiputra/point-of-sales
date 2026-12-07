@@ -239,9 +239,7 @@ export default function POSLayout({ children }) {
             </header>
 
             {!isOnline && (
-                <div className="bg-warning-500 text-white text-center text-xs font-medium py-1 px-4">
-                    Transaksi disimpan offline — akan dikirim saat online kembali
-                </div>
+                <div className="bg-warning-500 text-white text-center text-xs font-medium py-1 px-4">{t("pos.offlineQueued")}</div>
             )}
 
             {isOnline && pendingSyncCount > 0 && (

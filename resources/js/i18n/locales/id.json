@@ -1580,7 +1580,13 @@
     "statusActiveLower": "active",
     "statusScheduledLower": "scheduled",
     "statusExpiredLower": "expired",
-    "statusInactiveLower": "inactive"
+    "statusInactiveLower": "inactive",
+    "buy": "Buy",
+    "get": "Get",
+    "addBuyGetItem": "Tambah Item Buy/Get",
+    "addBreak": "Tambah Break",
+    "addBundleItem": "Tambah Item Bundle",
+    "eligibleMemberTiers": "Tier Member yang Berhak"
   },
   "priceLists": {
     "title": "Price List",
@@ -2141,7 +2147,32 @@
       "marginDesc": "Perbandingan omzet, profit, dan margin kotor.",
       "perProduct": "Per Produk",
       "perCategory": "Per Kategori",
-      "marginPercent": "Margin %"
+      "marginPercent": "Margin %",
+      "totalMembers": "Total Member",
+      "pointsBalance": "Saldo Poin",
+      "pointsEarned": "Poin Earned",
+      "pointsRedeemed": "Poin Redeemed",
+      "activeVouchers": "Voucher Aktif",
+      "usedVouchers": "Voucher Digunakan",
+      "criticalStock": "Stok Kritis",
+      "lowStock": "Stok Rendah",
+      "healthyStock": "Stok Sehat",
+      "noMovement": "Tidak Bergerak",
+      "qtySold": "Qty Sold",
+      "avgPerDay": "Avg / Hari",
+      "repeatRevenue": "Repeat Revenue",
+      "revenueMember": "Revenue Member",
+      "revenueNonMember": "Revenue Non-Member",
+      "avgBasket": "Avg Basket",
+      "activeSegments": "Segment Aktif",
+      "campaignDraftReady": "Campaign Draft/Ready",
+      "queueReady": "Queue Ready",
+      "queueSent": "Queue Sent",
+      "activePromos": "Promo Aktif",
+      "scheduledPromos": "Promo Terjadwal",
+      "recentAudit": "Audit Promo Terbaru",
+      "emptyRecentAudit": "Belum ada audit promo terbaru.",
+      "itemsSold": "Items Sold"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "Semua kasir",
@@ -2939,7 +2970,8 @@
     "invoiceNumber": "No. Invoice",
     "recipient": "Penerima",
     "packageContents": "Isi Paket",
-    "totalPayment": "Total Bayar"
+    "totalPayment": "Total Bayar",
+    "voided": "VOID"
   },
   "barcode": {
     "printBarcode": "Print Barcode",
@@ -2947,6 +2979,14 @@
     "print": "Cetak",
     "labelSize": "Ukuran Label",
     "copiesPerProduct": "Jumlah per Produk",
-    "pricePlaceholder": "Contoh: 15000"
+    "pricePlaceholder": "Contoh: 15000",
+    "showPrice": "Tampilkan Harga",
+    "showShipping": "Tampilkan Ongkir",
+    "shippingAmount": "Nominal Ongkir",
+    "preview": "Preview:"
+  },
+  "pos": {
+    "removeItemFailed": "Gagal menghapus item",
+    "offlineQueued": "Transaksi disimpan offline — akan dikirim saat online kembali"
   }
 }

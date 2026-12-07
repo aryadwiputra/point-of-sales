@@ -1580,7 +1580,13 @@
     "statusActiveLower": "active",
     "statusScheduledLower": "scheduled",
     "statusExpiredLower": "expired",
-    "statusInactiveLower": "inactive"
+    "statusInactiveLower": "inactive",
+    "buy": "Buy",
+    "get": "Get",
+    "addBuyGetItem": "Add Buy/Get Item",
+    "addBreak": "Add Break",
+    "addBundleItem": "Add Bundle Item",
+    "eligibleMemberTiers": "Eligible Member Tiers"
   },
   "priceLists": {
     "title": "Price Lists",
@@ -2141,7 +2147,32 @@
       "marginDesc": "Comparison of revenue, profit, and gross margin.",
       "perProduct": "Per Product",
       "perCategory": "Per Category",
-      "marginPercent": "Margin %"
+      "marginPercent": "Margin %",
+      "totalMembers": "Total Members",
+      "pointsBalance": "Points Balance",
+      "pointsEarned": "Points Earned",
+      "pointsRedeemed": "Points Redeemed",
+      "activeVouchers": "Active Vouchers",
+      "usedVouchers": "Used Vouchers",
+      "criticalStock": "Critical Stock",
+      "lowStock": "Low Stock",
+      "healthyStock": "Healthy Stock",
+      "noMovement": "No Movement",
+      "qtySold": "Qty Sold",
+      "avgPerDay": "Avg / Day",
+      "repeatRevenue": "Repeat Revenue",
+      "revenueMember": "Member Revenue",
+      "revenueNonMember": "Non-Member Revenue",
+      "avgBasket": "Avg Basket",
+      "activeSegments": "Active Segments",
+      "campaignDraftReady": "Campaign Draft/Ready",
+      "queueReady": "Queue Ready",
+      "queueSent": "Queue Sent",
+      "activePromos": "Active Promos",
+      "scheduledPromos": "Scheduled Promos",
+      "recentAudit": "Recent Promo Audit",
+      "emptyRecentAudit": "No recent promo audit yet.",
+      "itemsSold": "Items Sold"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "All cashiers",
@@ -2939,7 +2970,8 @@
     "invoiceNumber": "Invoice No.",
     "recipient": "Recipient",
     "packageContents": "Package Contents",
-    "totalPayment": "Total Payment"
+    "totalPayment": "Total Payment",
+    "voided": "VOID"
   },
   "barcode": {
     "printBarcode": "Print Barcode",
@@ -2947,6 +2979,14 @@
     "print": "Print",
     "labelSize": "Label Size",
     "copiesPerProduct": "Copies per Product",
-    "pricePlaceholder": "e.g. 15000"
+    "pricePlaceholder": "e.g. 15000",
+    "showPrice": "Show Price",
+    "showShipping": "Show Shipping",
+    "shippingAmount": "Shipping Amount",
+    "preview": "Preview:"
+  },
+  "pos": {
+    "removeItemFailed": "Failed to remove item",
+    "offlineQueued": "Transaction saved offline — will be sent when back online"
   }
 }

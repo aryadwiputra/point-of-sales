@@ -18,17 +18,13 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
         <Table.Card title={t("reports.insights.promoMonitor")}>
             <div className="mb-4 grid gap-3 md:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Promo Aktif
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.activePromos")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(promoSummary.active ?? 0).toLocaleString("id-ID")}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Promo Terjadwal
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.scheduledPromos")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {(promoSummary.scheduled ?? 0).toLocaleString("id-ID")}
                     </p>
@@ -133,9 +129,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                 </Table.Tbody>
             </Table>
             <div className="mt-4 space-y-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                    Audit Promo Terbaru
-                </h3>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{t("reports.insights.recentAudit")}</h3>
                 {promoRecentAudits.length > 0 ? (
                     promoRecentAudits.map((audit) => (
                         <div
@@ -155,9 +149,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                         </div>
                     ))
                 ) : (
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Belum ada audit promo terbaru.
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.emptyRecentAudit")}</p>
                 )}
             </div>
         </Table.Card>

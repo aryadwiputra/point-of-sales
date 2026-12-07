@@ -11,9 +11,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
         <Table.Card title={t("reports.insights.repeatCustomers")}>
             <div className="mb-4 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Repeat Revenue
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.repeatRevenue")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(
                             repeatSummary.repeat_revenue_total ?? 0
@@ -21,9 +19,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Revenue Member
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.revenueMember")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(
                             repeatSummary.member_revenue_total ?? 0
@@ -31,9 +27,7 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Revenue Non-Member
-                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.revenueNonMember")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
                         {formatCurrency(
                             repeatSummary.non_member_revenue_total ?? 0
@@ -46,9 +40,9 @@ export default function InsightsRepeatCustomers({ repeatCustomerMetrics }) {
                     <tr>
                         <Table.Th>{t("customers.title")}</Table.Th>
                         <Table.Th>{t("common.labels.status")}</Table.Th>
-                        <Table.Th className="text-right">Transaksi</Table.Th>
+                        <Table.Th className="text-right">{t("common.labels.transactions")}</Table.Th>
                         <Table.Th className="text-right">{t("reports.insights.omzet")}</Table.Th>
-                        <Table.Th className="text-right">Avg Basket</Table.Th>
+                        <Table.Th className="text-right">{t("reports.insights.avgBasket")}</Table.Th>
                         <Table.Th>{t("reports.insights.lastPurchase")}</Table.Th>
                     </tr>
                 </Table.Thead>

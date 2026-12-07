@@ -100,9 +100,7 @@ export default function InsightsFilters({
                         </IconButton>
                     )}
                     <Button type="submit">
-                        <IconSearch size={18} />
-                        Terapkan
-                    </Button>
+                        <IconSearch size={18} />{t("common.buttons.apply")}</Button>
                 </div>
             </form>
         </div>

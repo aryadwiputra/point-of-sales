@@ -150,9 +150,7 @@ export default function BasicSection({
                     )}
                     {data.customer_scope === "member" && (
                         <div className="md:col-span-2">
-                            <Label id="member-tiers-label" className="mb-2 dark:text-slate-300">
-                                Tier Member yang Berhak
-                            </Label>
+                            <Label id="member-tiers-label" className="mb-2 dark:text-slate-300">{t("pricingRules.eligibleMemberTiers")}</Label>
                             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-labelledby="member-tiers-label">
                                 {tierOptions.map((tier) => {
                                     const checked = data.eligible_loyalty_tiers.includes(

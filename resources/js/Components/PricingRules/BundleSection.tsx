@@ -96,9 +96,7 @@ export default function BundleSection({
                         })
                     }
                 >
-                    <IconPlus size={16} />
-                    Tambah Item Bundle
-                </FormButton>
+                    <IconPlus size={16} />{t("pricingRules.addBundleItem")}</FormButton>
             </div>
         </Card>
     );

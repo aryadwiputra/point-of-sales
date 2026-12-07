@@ -40,8 +40,8 @@ export default function BuyGetSection({
                             }
                             aria-label={t("pricingRules.itemRoleAria")}
                         >
-                            <option value="buy">Buy</option>
-                            <option value="get">Get</option>
+                            <option value="buy">{t("pricingRules.buy")}</option>
+                            <option value="get">{t("pricingRules.get")}</option>
                         </Select>
                         <Select
                             value={row.product_id}
@@ -97,9 +97,7 @@ export default function BuyGetSection({
                         })
                     }
                 >
-                    <IconPlus size={16} />
-                    Tambah Item Buy/Get
-                </FormButton>
+                    <IconPlus size={16} />{t("pricingRules.addBuyGetItem")}</FormButton>
             </div>
         </Card>
     );
