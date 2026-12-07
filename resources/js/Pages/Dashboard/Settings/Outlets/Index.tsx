@@ -108,7 +108,7 @@ export default function Outlets({ outlets = [] }) {
                 </div>
                 {showForm && (
                     <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="font-semibold text-slate-800 dark:text-white">{editing ? "Edit Outlet" : "Buat Outlet Baru"}</h2>
+                        <h2 className="font-semibold text-slate-800 dark:text-white">{editing ? "Edit Outlet" : t("settings.outlets.createTitle")}</h2>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label={t("settings.outlets.outletName")} error={errors.name}>
                                 <Input value={form.name} onChange={(event) => update("name", event.target.value)} autoFocus />

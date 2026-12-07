@@ -450,7 +450,7 @@ export default function Payment({
                         loading={processing}
                     >
                         <IconDeviceFloppy size={18} />
-                        {processing ? t("common.buttons.saving") : "Simpan Konfigurasi"}
+                        {processing ? t("common.buttons.saving") : t("settings.genericSaveConfig")}
                     </Button>
                 </div>
             </form>

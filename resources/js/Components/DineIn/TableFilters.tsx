@@ -45,7 +45,7 @@ export default function TableFilters({
                 ))}
             </div>
             <div className="flex gap-2 flex-wrap" role="group" aria-label={t("dineIn.filterTableStatus")}>
-                {[['all', 'Semua status'], ['active', 'Aktif'], ['inactive', 'Nonaktif']].map(([status, label]) => (
+                {[['all', t("dineIn.allStatus")], ['active', t("common.labels.active")], ['inactive', t("common.labels.inactive")]].map(([status, label]) => (
                     <Button
                         key={status}
                         type="button"

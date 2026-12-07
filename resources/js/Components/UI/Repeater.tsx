@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
 import Button, { IconButton } from './Button';
 import { cn } from './cn';
+import { useTranslation } from 'react-i18next';
 
 type RepeaterProps<T> = {
     label?: ReactNode;
@@ -22,12 +23,13 @@ export default function Repeater<T>({
     items = [],
     onAdd,
     onRemove,
-    addLabel = 'Tambah',
+    addLabel,
     renderItem,
     getKey,
-    emptyMessage = 'Belum ada data.',
+    emptyMessage,
     className,
 }: RepeaterProps<T>) {
+    const { t } = useTranslation();
     return (
         <div className={cn('space-y-3', className)}>
             {label || description ? (
@@ -39,7 +41,7 @@ export default function Repeater<T>({
             <div className="space-y-3">
                 {items.length === 0 ? (
                     <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                        {emptyMessage}
+                        {emptyMessage ?? t('common.labels.noDataYet')}
                     </p>
                 ) : (
                     items.map((item, index) => (
@@ -48,7 +50,10 @@ export default function Repeater<T>({
                                 <div className="min-w-0 flex-1">{renderItem(item, index)}</div>
                                 {onRemove ? (
                                     <IconButton
-                                        label={`Hapus ${label ?? 'baris'} ${index + 1}`}
+                                        label={t('common.repeaterRemoveWithLabel', {
+                                            label: label ?? t('common.labels.item'),
+                                            index: index + 1,
+                                        })}
                                         variant="ghost"
                                         size="sm"
                                         onClick={() => onRemove(index)}
@@ -64,7 +69,7 @@ export default function Repeater<T>({
             {onAdd ? (
                 <Button variant="secondary" size="sm" onClick={onAdd}>
                     <IconPlus size={16} aria-hidden="true" />
-                    {addLabel}
+                    {addLabel ?? t('common.buttons.add')}
                 </Button>
             ) : null}
         </div>

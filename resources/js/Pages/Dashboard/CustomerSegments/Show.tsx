@@ -167,7 +167,7 @@ export default function Show({ segment, customers = [] }) {
                             </div>
                             <div className="flex items-center justify-between gap-4">
                                 <dt className="text-slate-500">{t("common.labels.status")}</dt>
-                                <dd className="font-medium text-slate-800 dark:text-slate-200">{segment.is_active ? "Aktif" : "Nonaktif"}</dd>
+                                <dd className="font-medium text-slate-800 dark:text-slate-200">{segment.is_active ? t("common.labels.active") : t("common.labels.inactive")}</dd>
                             </div>
                         </dl>
                     </div>

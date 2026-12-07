@@ -171,7 +171,7 @@ export default function Form({ mode = "create", member = null }) {
 
     return (
         <>
-            <Head title={isEdit ? "Edit Member" : "Daftar Member Baru"} />
+            <Head title={isEdit ? t("members.editTitle") : t("members.createTitle")} />
 
             <div className="w-full">
                 <div className="mb-6">
@@ -181,7 +181,7 @@ export default function Form({ mode = "create", member = null }) {
                     >
                         <IconArrowLeft size={16} />{t("members.back")}</Link>
                     <PageHeader
-                        title={isEdit ? "Edit Member" : "Daftarkan Member Baru"}
+                        title={isEdit ? t("members.editTitle") : t("members.registerTitle")}
                         description={
                             isEdit
                                 ? t("members.editHint")

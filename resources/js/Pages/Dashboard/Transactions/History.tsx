@@ -186,7 +186,7 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                     colSpan={9}
                                     message={
                                         hasActiveFilters
-                                            ? "Tidak ada transaksi sesuai filter."
+                                            ? t("transactions.emptyFiltered")
                                             : "Transaksi akan muncul di sini."
                                     }
                                 >

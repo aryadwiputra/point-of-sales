@@ -221,7 +221,9 @@
       "grid": "Grid View",
       "list": "List View"
     },
-    "securityWarningTitle": "Production security baseline warning"
+    "securityWarningTitle": "Production security baseline warning",
+    "repeaterRemove": "Remove row {{index}}",
+    "repeaterRemoveWithLabel": "Remove {{label}} {{index}}"
   },
   "setup": {
     "title": "Initial Setup",
@@ -702,7 +704,8 @@
     "namePlaceholder": "Enter product name",
     "stockLabel": "Stock: {{stock}}",
     "costLabel": "Cost: {{cost}}",
-    "registered": "{{count}} products registered"
+    "registered": "{{count}} products registered",
+    "dataTitle": "Product Data"
   },
   "categories": {
     "title": "Categories",
@@ -726,7 +729,8 @@
     "searchPlaceholder": "Search categories...",
     "emptyTitle": "No Categories Yet",
     "emptyDescription": "Add your first category.",
-    "deleteTitle": "Delete Category"
+    "deleteTitle": "Delete Category",
+    "dataTitle": "Category Data"
   },
   "customers": {
     "title": "Customers",
@@ -801,7 +805,8 @@
     "noManualSegments": "No manual segments available.",
     "noVouchers": "No vouchers for this customer yet.",
     "notMember": "Not a member yet",
-    "saveSegment": "Save Segment"
+    "saveSegment": "Save Segment",
+    "dataTitle": "Customer Data"
   },
   "transactions": {
     "title": "Transactions",
@@ -1050,7 +1055,8 @@
     "noOpenBill": "The table has no open bill.",
     "confirm": "Confirm",
     "selected": "Selected",
-    "historyCount": "{{count}} transactions recorded"
+    "historyCount": "{{count}} transactions recorded",
+    "printPreviewFailed": "Failed to open thermal preview."
   },
   "receivables": {
     "title": "Receivables",
@@ -1113,7 +1119,11 @@
     "pdfPrint": "PDF / Print",
     "saveNotes": "Save Notes",
     "agingNotDue": "Not Due Yet",
-    "agingLoadFailed": "Failed to load aging data"
+    "agingLoadFailed": "Failed to load aging data",
+    "aging1to30": "1-30 Days",
+    "aging31to60": "31-60 Days",
+    "aging61to90": "61-90 Days",
+    "aging90plus": "90+ Days"
   },
   "salesReturns": {
     "title": "Sales Returns",
@@ -1614,7 +1624,8 @@
     "priority": "Priority",
     "empty": "No price lists yet.",
     "deleteTitle": "Delete Price List",
-    "segment": "Segment"
+    "segment": "Segment",
+    "newTitle": "New Price List"
   },
   "vouchers": {
     "title": "Vouchers",
@@ -2010,7 +2021,8 @@
       "servesSales": "Outlet serves sales",
       "warehouseCodePlaceholder": "WH-CBN",
       "deleteTitle": "Delete Outlet",
-      "deleteConfirm": "Delete this outlet?"
+      "deleteConfirm": "Delete this outlet?",
+      "createTitle": "Create New Outlet"
     },
     "units": {
       "pageTitle": "Unit Settings",
@@ -2026,7 +2038,10 @@
       "deleteTitle": "Delete Unit",
       "editTitle": "Edit Unit",
       "createTitle": "Add New Unit"
-    }
+    },
+    "genericSaveSettings": "Save Settings",
+    "genericSaveConfig": "Save Configuration",
+    "genericSaveTarget": "Save Target"
   },
   "reports": {
     "title": "Reports",
@@ -2531,7 +2546,11 @@
     "repeatRate": "Repeat Rate",
     "noTopMember": "No top members yet",
     "noMemberCode": "No member number yet",
-    "topMember": "Top member: {{name}}"
+    "topMember": "Top member: {{name}}",
+    "editTitle": "Edit Member",
+    "createTitle": "Register New Member",
+    "editTitle2": "Edit Member",
+    "registerTitle": "Register New Member"
   },
   "modifiers": {
     "pageTitle": "Menu Modifiers",
@@ -2565,7 +2584,15 @@
     "groupUpdated": "Modifier group updated.",
     "groupCreated": "Modifier group added.",
     "optionUpdated": "Modifier option updated.",
-    "optionCreated": "Modifier option added."
+    "optionCreated": "Modifier option added.",
+    "chooseOne": "Choose one",
+    "chooseMany": "Choose many",
+    "addGroupTitle": "Add Modifier Group",
+    "addOptionTitle": "Add Modifier Option",
+    "deleteGroupTitle": "Delete Modifier Group",
+    "deleteOptionTitle": "Delete Modifier Option",
+    "editGroupTitle": "Edit Modifier Group",
+    "editOptionTitle": "Edit Modifier Option"
   },
   "suppliers": {
     "title": "Suppliers",
@@ -2794,7 +2821,13 @@
     "filterTableStatus": "Filter table status",
     "filterTableOccupancy": "Filter table occupancy",
     "tableQr": "Table QR",
-    "floorMapHint": "Select a table to see actions. Drag a table to move it or adjust its position via Edit."
+    "floorMapHint": "Select a table to see actions. Drag a table to move it or adjust its position via Edit.",
+    "editTableTitle": "Edit Table: {{name}}",
+    "openTableTitle": "Open Table {{name}}",
+    "allStatus": "All statuses",
+    "occupiedSummary": "Occupied · {{count}} guests · {{total}}",
+    "available": "Available",
+    "guestsSummary": "{{count}} guests · {{duration}}"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -2976,7 +3009,14 @@
     "recipient": "Recipient",
     "packageContents": "Package Contents",
     "totalPayment": "Total Payment",
-    "voided": "VOID"
+    "voided": "VOID",
+    "generalCustomer": "General Customer",
+    "pickup": "Store Pickup",
+    "printerNoInterface": "No printer output interface found on this device.",
+    "printerNotConnected": "Printer is not connected.",
+    "printerNotReady": "Printer is not ready to receive data. Reconnect the printer.",
+    "printerSendFailed": "Failed to send data to the printer. Check the printer connection.",
+    "printerUnsupported": "WebUSB is not supported by this browser."
   },
   "barcode": {
     "printBarcode": "Print Barcode",

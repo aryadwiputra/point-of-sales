@@ -185,7 +185,7 @@ export default function Index({ categories }) {
                     </div>
                 ) : (
                     /* List View */
-                    <Table.Card title={"Data Kategori"}>
+                    <Table.Card title={t("categories.dataTitle")}>
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>

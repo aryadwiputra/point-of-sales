@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 const GRID_SIZE = 40;
 
 function TableShape({ table, onDragStart, isSelected, onClick }) {
-    
     const { shape, name, is_active, occupancy } = table;
     const occupied = Boolean(occupancy);
     const colorClass = !is_active
@@ -128,10 +127,15 @@ export default function FloorMap({
                         <p className="text-sm text-slate-500 dark:text-slate-400">
                             {selectedTable.area?.name ?? "Tanpa area"} · {selectedTable.capacity} orang ·{" "}
                             {selectedTable.occupancy
-                                ? `Terisi · ${selectedTable.occupancy.guest_count ?? "-"} tamu · ${formatCurrency(selectedTable.occupancy.running_total)}`
+                                ? t("dineIn.occupiedSummary", {
+                                      count: selectedTable.occupancy.guest_count ?? "-",
+                                      total: formatCurrency(
+                                          selectedTable.occupancy.running_total
+                                      ),
+                                  })
                                 : selectedTable.is_active
-                                  ? "Tersedia"
-                                  : "Nonaktif"}
+                                  ? t("dineIn.available")
+                                  : t("common.labels.inactive")}
                         </p>
                     </div>
                     <div className="flex gap-2">

@@ -73,8 +73,11 @@ export default function BillDrawer({
             <Drawer
                 open={Boolean(session)}
                 onClose={onClose}
-                title={session.table?.name ?? "Meja"}
-                description={`${session.guest_count ?? "-"} tamu · ${durationFor(session.opened_at)}`}
+                title={session.table?.name ?? t("dineIn.table")}
+                description={t("dineIn.guestsSummary", {
+                    count: session.guest_count ?? "-",
+                    duration: durationFor(session.opened_at),
+                })}
                 size="xl"
                 footer={
                     selectedBill ? (

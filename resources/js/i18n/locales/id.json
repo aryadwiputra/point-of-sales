@@ -221,7 +221,9 @@
       "grid": "Grid View",
       "list": "List View"
     },
-    "securityWarningTitle": "Production security baseline warning"
+    "securityWarningTitle": "Production security baseline warning",
+    "repeaterRemove": "Hapus baris {{index}}",
+    "repeaterRemoveWithLabel": "Hapus {{label}} {{index}}"
   },
   "setup": {
     "title": "Pengaturan Awal",
@@ -702,7 +704,8 @@
     "namePlaceholder": "Masukkan nama produk",
     "stockLabel": "Stok: {{stock}}",
     "costLabel": "Modal: {{cost}}",
-    "registered": "{{count}} produk terdaftar"
+    "registered": "{{count}} produk terdaftar",
+    "dataTitle": "Data Produk"
   },
   "categories": {
     "title": "Kategori",
@@ -726,7 +729,8 @@
     "searchPlaceholder": "Cari kategori...",
     "emptyTitle": "Belum Ada Kategori",
     "emptyDescription": "Tambahkan kategori pertama Anda.",
-    "deleteTitle": "Hapus Kategori"
+    "deleteTitle": "Hapus Kategori",
+    "dataTitle": "Data Kategori"
   },
   "customers": {
     "title": "Pelanggan",
@@ -801,7 +805,8 @@
     "noManualSegments": "Belum ada segment manual yang tersedia.",
     "noVouchers": "Belum ada voucher untuk pelanggan ini.",
     "notMember": "Belum menjadi member",
-    "saveSegment": "Simpan Segment"
+    "saveSegment": "Simpan Segment",
+    "dataTitle": "Data Pelanggan"
   },
   "transactions": {
     "title": "Transaksi",
@@ -1050,7 +1055,8 @@
     "noOpenBill": "Meja belum memiliki bill terbuka.",
     "confirm": "Konfirmasi",
     "selected": "Dipilih",
-    "historyCount": "{{count}} transaksi tercatat"
+    "historyCount": "{{count}} transaksi tercatat",
+    "printPreviewFailed": "Gagal membuka preview thermal."
   },
   "receivables": {
     "title": "Piutang",
@@ -1113,7 +1119,11 @@
     "pdfPrint": "PDF / Cetak",
     "saveNotes": "Simpan Catatan",
     "agingNotDue": "Belum Jatuh Tempo",
-    "agingLoadFailed": "Gagal memuat data aging"
+    "agingLoadFailed": "Gagal memuat data aging",
+    "aging1to30": "1-30 Hari",
+    "aging31to60": "31-60 Hari",
+    "aging61to90": "61-90 Hari",
+    "aging90plus": "90+ Hari"
   },
   "salesReturns": {
     "title": "Retur Penjualan",
@@ -1614,7 +1624,8 @@
     "priority": "Prioritas",
     "empty": "Belum ada price list.",
     "deleteTitle": "Hapus Price List",
-    "segment": "Segmen"
+    "segment": "Segmen",
+    "newTitle": "Price List Baru"
   },
   "vouchers": {
     "title": "Voucher",
@@ -2010,7 +2021,8 @@
       "servesSales": "Outlet melayani penjualan",
       "warehouseCodePlaceholder": "WH-CBN",
       "deleteTitle": "Hapus Outlet",
-      "deleteConfirm": "Hapus outlet ini?"
+      "deleteConfirm": "Hapus outlet ini?",
+      "createTitle": "Buat Outlet Baru"
     },
     "units": {
       "pageTitle": "Pengaturan Satuan",
@@ -2026,7 +2038,10 @@
       "deleteTitle": "Hapus Satuan",
       "editTitle": "Edit Satuan",
       "createTitle": "Tambah Satuan Baru"
-    }
+    },
+    "genericSaveSettings": "Simpan Pengaturan",
+    "genericSaveConfig": "Simpan Konfigurasi",
+    "genericSaveTarget": "Simpan Target"
   },
   "reports": {
     "title": "Laporan",
@@ -2531,7 +2546,11 @@
     "repeatRate": "Repeat Rate",
     "noTopMember": "Belum ada top member",
     "noMemberCode": "Belum ada nomor anggota",
-    "topMember": "Top member: {{name}}"
+    "topMember": "Top member: {{name}}",
+    "editTitle": "Edit Member",
+    "createTitle": "Daftar Member Baru",
+    "editTitle2": "Edit Member",
+    "registerTitle": "Daftarkan Member Baru"
   },
   "modifiers": {
     "pageTitle": "Modifier Menu",
@@ -2565,7 +2584,15 @@
     "groupUpdated": "Grup modifier diperbarui.",
     "groupCreated": "Grup modifier ditambahkan.",
     "optionUpdated": "Opsi modifier diperbarui.",
-    "optionCreated": "Opsi modifier ditambahkan."
+    "optionCreated": "Opsi modifier ditambahkan.",
+    "chooseOne": "Pilih satu",
+    "chooseMany": "Pilih banyak",
+    "addGroupTitle": "Tambah Grup Modifier",
+    "addOptionTitle": "Tambah Opsi Modifier",
+    "deleteGroupTitle": "Hapus Grup Modifier",
+    "deleteOptionTitle": "Hapus Opsi Modifier",
+    "editGroupTitle": "Edit Grup Modifier",
+    "editOptionTitle": "Edit Opsi Modifier"
   },
   "suppliers": {
     "title": "Supplier",
@@ -2794,7 +2821,13 @@
     "filterTableStatus": "Filter status meja",
     "filterTableOccupancy": "Filter okupansi meja",
     "tableQr": "QR Meja",
-    "floorMapHint": "Pilih meja untuk melihat aksi. Seret meja untuk memindahkan atau atur posisi melalui Edit."
+    "floorMapHint": "Pilih meja untuk melihat aksi. Seret meja untuk memindahkan atau atur posisi melalui Edit.",
+    "editTableTitle": "Edit Meja: {{name}}",
+    "openTableTitle": "Buka Meja {{name}}",
+    "allStatus": "Semua status",
+    "occupiedSummary": "Terisi · {{count}} tamu · {{total}}",
+    "available": "Tersedia",
+    "guestsSummary": "{{count}} tamu · {{duration}}"
   },
   "kitchen": {
     "title": "Dapur",
@@ -2976,7 +3009,14 @@
     "recipient": "Penerima",
     "packageContents": "Isi Paket",
     "totalPayment": "Total Bayar",
-    "voided": "VOID"
+    "voided": "VOID",
+    "generalCustomer": "Pelanggan Umum",
+    "pickup": "Ambil di Toko",
+    "printerNoInterface": "Tidak ditemukan interface output printer pada perangkat ini.",
+    "printerNotConnected": "Printer belum terhubung.",
+    "printerNotReady": "Printer tidak siap menerima data. Hubungkan ulang printer.",
+    "printerSendFailed": "Gagal mengirim data ke printer. Periksa koneksi printer.",
+    "printerUnsupported": "WebUSB tidak didukung browser ini."
   },
   "barcode": {
     "printBarcode": "Print Barcode",

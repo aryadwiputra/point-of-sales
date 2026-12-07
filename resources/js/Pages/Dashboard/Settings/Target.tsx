@@ -77,7 +77,7 @@ export default function Target({ settings }) {
                         <div className="flex justify-end pt-4 border-t border-slate-100 dark:border-slate-800">
                             <Button type="submit" disabled={processing} loading={processing}>
                                 <IconDeviceFloppy size={18} />
-                                {processing ? t("common.buttons.saving") : "Simpan Target"}
+                                {processing ? t("common.buttons.saving") : t("settings.genericSaveTarget")}
                             </Button>
                         </div>
                     </form>

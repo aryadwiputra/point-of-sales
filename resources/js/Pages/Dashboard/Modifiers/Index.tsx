@@ -203,7 +203,9 @@ export default function Index({ groups }) {
                                         )}
                                     </div>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                        {group.selection_type === "single" ? "Pilih satu" : "Pilih banyak"}
+                                        {group.selection_type === "single"
+                                            ? t("modifiers.chooseOne")
+                                            : t("modifiers.chooseMany")}
                                         {" · "}min {group.min_select}
                                         {group.max_select ? ` · maks ${group.max_select}` : ""}
                                         {" · "}dipakai {group.products_count} produk
@@ -314,7 +316,7 @@ export default function Index({ groups }) {
             <Modal
                 open={groupModal}
                 onClose={() => setGroupModal(false)}
-                title={editingGroup ? "Edit Grup Modifier" : "Tambah Grup Modifier"}
+                title={editingGroup ? t("modifiers.editGroupTitle") : t("modifiers.addGroupTitle")}
                 size="2xl"
             >
                 <form onSubmit={submitGroup} className="space-y-4">
@@ -383,7 +385,7 @@ export default function Index({ groups }) {
             <Modal
                 open={optionModal}
                 onClose={() => setOptionModal(false)}
-                title={editingOption ? "Edit Opsi Modifier" : "Tambah Opsi Modifier"}
+                title={editingOption ? t("modifiers.editOptionTitle") : t("modifiers.addOptionTitle")}
                 size="2xl"
             >
                 <form onSubmit={submitOption} className="space-y-4">
@@ -440,7 +442,9 @@ export default function Index({ groups }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={confirmDelete}
-                title={confirming?.type === "group" ? "Hapus Grup Modifier" : "Hapus Opsi Modifier"}
+                title={confirming?.type === "group"
+                    ? t("modifiers.deleteGroupTitle")
+                    : t("modifiers.deleteOptionTitle")}
                 description={
                     confirming?.type === "group"
                         ? `Hapus grup "${confirming?.item?.name}" beserta semua opsinya?`

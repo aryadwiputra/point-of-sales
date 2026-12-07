@@ -154,10 +154,10 @@ export default function ReceivablesIndex({
                                                 };
                                                 const bucketLabels = {
                                                     current: t("receivables.agingNotDue"),
-                                                    "0-30": "1-30 Hari",
-                                                    "31-60": "31-60 Hari",
-                                                    "61-90": "61-90 Hari",
-                                                    "90+": "90+ Hari",
+                                                    "0-30": t("receivables.aging1to30"),
+                                                    "31-60": t("receivables.aging31to60"),
+                                                    "61-90": t("receivables.aging61to90"),
+                                                    "90+": t("receivables.aging90plus"),
                                                 };
                                                 return (
                                                     <div key={bucket.bucket} className="flex items-center justify-between">

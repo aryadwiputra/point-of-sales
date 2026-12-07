@@ -30,7 +30,6 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
     const { t } = useTranslation();
     
     const SimpleBarcode = ({ value }) => {
-        
         const bars = (value || "").split("").map((char, idx) => {
             const weight = (char.charCodeAt(0) + idx * 17) % 4;
             return 2 + weight;
@@ -133,12 +132,12 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
                                 <span className="text-xs font-bold uppercase tracking-wider">{t("receipt.recipient")}</span>
                             </div>
                             <div className="pl-1">
-                                <h3 className="text-lg font-bold text-slate-900">{customer.name || "Pelanggan Umum"}</h3>
+                                <h3 className="text-lg font-bold text-slate-900">{customer.name || t("receipt.generalCustomer")}</h3>
                                 <p className="text-sm font-semibold text-slate-700 mt-1">{customer.phone || ""}</p>
                                 <div className="flex gap-2 mt-2">
                                     <IconMapPin size={16} className="text-slate-400 shrink-0 mt-0.5" />
                                     <p className="text-xs text-slate-600 leading-relaxed italic uppercase">
-                                        {customer.address || "Ambil di Toko"}
+                                        {customer.address || t("receipt.pickup")}
                                     </p>
                                 </div>
                                 {region && (

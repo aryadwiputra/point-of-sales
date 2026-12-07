@@ -393,7 +393,7 @@ export default function Index({ products }) {
                         </div>
                     ) : (
                         /* List View */
-                        <Table.Card title={"Data Produk"}>
+                        <Table.Card title={t("products.dataTitle")}>
                             <Table>
                                 <Table.Thead>
                                     <Table.Tr>

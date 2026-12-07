@@ -161,11 +161,11 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
                             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("cashierShifts.shiftNotes")}</p>
-                                <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.notes || "Tidak ada catatan pembukaan."}</p>
+                                <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.notes || t("cashierShifts.noOpeningNotes")}</p>
                             </div>
                             <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("cashierShifts.closeNotes")}</p>
-                                <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.close_notes || "Tidak ada catatan penutupan."}</p>
+                                <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{cashierShift.close_notes || t("cashierShifts.noClosingNotes")}</p>
                             </div>
                         </div>
                     </div>

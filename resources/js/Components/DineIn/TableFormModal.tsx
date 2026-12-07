@@ -24,7 +24,9 @@ export default function TableFormModal({
         <Modal
             open={open}
             onClose={onClose}
-            title={editingTable ? `Edit Meja: ${editingTable.name}` : "Tambah Meja"}
+            title={editingTable
+                ? t("dineIn.editTableTitle", { name: editingTable.name })
+                : t("dineIn.addTable")}
             size="2xl"
         >
             <form onSubmit={onSubmit} className="space-y-4">

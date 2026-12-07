@@ -246,7 +246,7 @@ export default function Print({ transaction }) {
                 await openThermalFallback(fallbackWindow);
             } catch (fallbackError) {
                 const message = fallbackError instanceof Error ? fallbackError.message : "";
-                toast.error(message || "Gagal membuka preview thermal.");
+                toast.error(message || t("transactions.printPreviewFailed"));
             }
         }
     };

@@ -27,7 +27,9 @@ export default function OpenTableModal({ show, table, onClose, onSuccess }) {
         <Modal
             open={show}
             onClose={onClose}
-            title={table ? `Buka Meja ${table.name}` : "Buka Meja"}
+            title={table
+                ? t("dineIn.openTableTitle", { name: table.name })
+                : t("dineIn.openTable")}
             size="md"
         >
             <form onSubmit={submit} className="space-y-4">

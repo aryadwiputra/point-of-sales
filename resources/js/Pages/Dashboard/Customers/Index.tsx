@@ -234,7 +234,7 @@ export default function Index({ customers }) {
                     </div>
                 ) : (
                     /* List View */
-                    <Table.Card title={"Data Pelanggan"}>
+                    <Table.Card title={t("customers.dataTitle")}>
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>

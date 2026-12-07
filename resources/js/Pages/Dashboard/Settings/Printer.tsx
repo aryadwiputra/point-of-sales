@@ -151,7 +151,7 @@ export default function Printer({ settings }) {
                             )}
                         </div>
                         <Button type="submit" disabled={processing} loading={processing}>
-                            {processing ? t("common.buttons.saving") : "Simpan Pengaturan"}
+                            {processing ? t("common.buttons.saving") : t("settings.genericSaveSettings")}
                         </Button>
                     </div>
                 </form>

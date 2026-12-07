@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 // ponytail: raw ESC/POS byte generator — no heavy lib, 58mm/80mm + cutter + drawer kick
 // Upgrade path: image/logo support, codepage mapping if store sells non-ASCII heavy.
 
@@ -37,9 +38,9 @@ function buildReceiptBytes(data, paperSize = "80mm") {
     if (data.store_phone) center(`Telp: ${data.store_phone}`);
     line();
     leftRight(`#${data.invoice}`, data.created_at || "");
-    if (data.cashier) leftRight("Kasir", data.cashier);
-    if (data.customer_name) leftRight("Pelanggan", data.customer_name);
-    if (data.order_type_label) leftRight("Tipe", data.order_type_label);
+    if (data.cashier) leftRight(i18n.t("common.labels.cashier"), data.cashier);
+    if (data.customer_name) leftRight(i18n.t("customers.title"), data.customer_name);
+    if (data.order_type_label) leftRight(i18n.t("common.labels.type"), data.order_type_label);
     line();
 
     for (const item of data.items || []) {
@@ -49,20 +50,20 @@ function buildReceiptBytes(data, paperSize = "80mm") {
     }
 
     line();
-    leftRight("Subtotal", data.money(data.subtotal));
-    if (data.discount_total > 0) leftRight("Diskon", `-${data.money(data.discount_total)}`);
-    if (data.tax_total > 0) leftRight("PPN", data.money(data.tax_total));
-    if (data.shipping_cost > 0) leftRight("Ongkir", data.money(data.shipping_cost));
+    leftRight(i18n.t("common.labels.subtotal"), data.money(data.subtotal));
+    if (data.discount_total > 0) leftRight(i18n.t("common.labels.discount"), `-${data.money(data.discount_total)}`);
+    if (data.tax_total > 0) leftRight(i18n.t("transactions.taxLabel"), data.money(data.tax_total));
+    if (data.shipping_cost > 0) leftRight(i18n.t("transactions.shipping"), data.money(data.shipping_cost));
     emphasize(true);
-    leftRight("TOTAL", data.money(data.grand_total));
+    leftRight(i18n.t("receipt.total"), data.money(data.grand_total));
     emphasize(false);
     line();
-    if (data.payment_method_label) leftRight("Bayar", data.payment_method_label);
-    if (data.cash_received != null) leftRight("Tunai", data.money(data.cash_received));
-    if (data.change > 0) leftRight("Kembali", data.money(data.change));
+    if (data.payment_method_label) leftRight(i18n.t("receipt.pay"), data.payment_method_label);
+    if (data.cash_received != null) leftRight(i18n.t("transactions.paymentMethods.cash"), data.money(data.cash_received));
+    if (data.change > 0) leftRight(i18n.t("receipt.change"), data.money(data.change));
     if (data.note) bytes.push(...textBytes(`Cat: ${data.note.slice(0, width * 2)}\n`));
     line();
-    center(data.footer || "Terima kasih!");
+    center(data.footer || i18n.t("receipt.thankYouExclaim"));
     bytes.push(...textBytes("\n\n"));
 
     // Cut: GS V 66 0
@@ -113,7 +114,7 @@ async function configurePrinter(device) {
         endpointNumber = endpoint.endpointNumber;
     }
     if (interfaceNumber === null || endpointNumber === null) {
-        throw new Error("Tidak ditemukan interface output printer pada perangkat ini.");
+        throw new Error(i18n.t("receipt.printerNoInterface"));
     }
     await device.claimInterface(interfaceNumber);
     device._endpoint = endpointNumber;
@@ -124,7 +125,7 @@ const getPrinter: (() => Promise<USBDevice | null>) & { cached?: USBDevice } = O
         return getPrinter.cached;
     }
     // Re-attach to previously granted device
-    if (!navigator.usb) throw new Error("WebUSB tidak didukung browser ini.");
+    if (!navigator.usb) throw new Error(i18n.t("receipt.printerUnsupported"));
     const devices = await navigator.usb.getDevices();
     if (devices.length === 0) return null;
     const device = devices[0];
@@ -140,15 +141,15 @@ const getPrinter: (() => Promise<USBDevice | null>) & { cached?: USBDevice } = O
 
 export async function printBytes(bytes) {
     const device = await getPrinter();
-    if (!device) throw new Error("Printer belum terhubung.");
+    if (!device) throw new Error(i18n.t("receipt.printerNotConnected"));
     if (!device.opened || !device._endpoint) {
-        throw new Error("Printer tidak siap menerima data. Hubungkan ulang printer.");
+        throw new Error(i18n.t("receipt.printerNotReady"));
     }
     try {
         await device.transferOut(device._endpoint, bytes);
     } catch {
         getPrinter.cached = undefined;
-        throw new Error("Gagal mengirim data ke printer. Periksa koneksi printer.");
+        throw new Error(i18n.t("receipt.printerSendFailed"));
     }
 }
 

@@ -71,7 +71,7 @@ export default function PriceLists({ priceLists }) {
 
                 {showForm && (
                     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
-                        <h3 className="font-semibold mb-4">{editing ? "Edit Price List" : "Price List Baru"}</h3>
+                        <h3 className="font-semibold mb-4">{editing ? "Edit Price List" : t("priceLists.newTitle")}</h3>
                         <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
                             <div className="grid grid-cols-2 gap-4">
                                 <Field label={t("common.labels.name")} required>

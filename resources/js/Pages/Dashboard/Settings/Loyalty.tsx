@@ -168,7 +168,7 @@ export default function Loyalty({ settings }: { settings: LoyaltySettings }) {
                     <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
                         <Button type="submit" disabled={processing} loading={processing}>
                             <IconDeviceFloppy size={18} />
-                            {processing ? t("common.buttons.saving") : "Simpan Pengaturan"}
+                            {processing ? t("common.buttons.saving") : t("settings.genericSaveSettings")}
                         </Button>
                     </div>
                 </form>
