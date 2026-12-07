@@ -220,7 +220,8 @@
     "view": {
       "grid": "Grid View",
       "list": "List View"
-    }
+    },
+    "securityWarningTitle": "Production security baseline warning"
   },
   "setup": {
     "title": "Pengaturan Awal",
@@ -430,7 +431,9 @@
       "submit": "Lanjutkan",
       "showPassword": "Tampilkan password",
       "hidePassword": "Sembunyikan password"
-    }
+    },
+    "botGuardHoneypot": "Bot guard honeypot",
+    "botGuardToken": "Bot guard token"
   },
   "sidebar": {
     "sections": {

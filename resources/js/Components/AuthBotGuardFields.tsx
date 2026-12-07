@@ -1,6 +1,8 @@
 import Input from "@/Components/UI/Input";
+import { useTranslation } from "react-i18next";
 
 export default function AuthBotGuardFields({ botGuard, data, setData }) {
+    const { t } = useTranslation();
     if (!botGuard?.enabled) {
         return null;
     }
@@ -15,14 +17,14 @@ export default function AuthBotGuardFields({ botGuard, data, setData }) {
                 tabIndex={-1}
                 autoComplete="off"
                 name={honeypotField}
-                aria-label="Bot guard honeypot"
+                aria-label={t("auth.botGuardHoneypot")}
                 value={data?.[honeypotField] ?? ""}
                 onChange={(event) => setData(honeypotField, event.target.value)}
             />
             <Input
                 type="hidden"
                 name={tokenField}
-                aria-label="Bot guard token"
+                aria-label={t("auth.botGuardToken")}
                 value={data?.[tokenField] ?? ""}
                 readOnly
             />

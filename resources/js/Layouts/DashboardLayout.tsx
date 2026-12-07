@@ -4,8 +4,10 @@ import Sidebar from "@/Components/App/Sidebar";
 import Navbar from "@/Components/App/Navbar";
 import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
+import { useTranslation } from "react-i18next";
 
 export default function AppLayout({ children }) {
+    const { t } = useTranslation();
     const { darkMode, themeSwitcher } = useTheme();
     const { url } = usePage();
     const { auth, security } = usePage().props;
@@ -72,7 +74,7 @@ export default function AppLayout({ children }) {
                         {showSecurityWarnings && (
                             <div className="mb-6 rounded-xl border border-warning-200 bg-warning-50 px-4 py-4 text-warning-800 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-200">
                                 <p className="text-sm font-semibold">
-                                    Production security baseline warning
+                                    {t("common.securityWarningTitle")}
                                 </p>
                                 <ul className="mt-2 space-y-1 text-sm">
                                     {securityWarnings.map((warning) => (
