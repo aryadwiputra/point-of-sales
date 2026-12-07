@@ -71,3 +71,10 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 - Help paragraphs and settings guidance use module `*Hint` keys in both locale files.
 - `Services/http.ts` uses the shared i18n instance for its fallback error; services and non-React utilities import `i18n` directly when they cannot use a hook.
 - `architecture.test.ts` scans string/template literals for a curated Indonesian word list (excluding locale files, tests, comments, CSS classes, route names, and i18n keys) and fails on new hardcoded UI text.
+
+## Follow-up hardening (2026-12-07, fase 7)
+
+- Document lists render a table at `sm` and above and a card list below it: `Table.Card` gets `className="hidden sm:block"`, the card list gets `sm:hidden`.
+- Mobile cards are one `Link` per document to its detail page; the card shows the document identity, status badge, party, and document-specific metadata. Lists never duplicate detail actions.
+- Card lists mirror the table empty copy with the same i18n key. Desktop columns, filters, and pagination stay unchanged.
+- New card fields use singular labels (`common.labels.customerSingular`, `suppliers.singular`) even when the desktop table header uses the plural noun.
