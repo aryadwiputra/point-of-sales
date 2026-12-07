@@ -194,10 +194,10 @@ export default function Create({ suppliers, goodsReceivings, products }) {
                                                         {grItem.product?.title || t("common.labels.productHash", { id: grItem.product_id })}
                                                     </p>
                                                     <p className="text-xs text-slate-500">
-                                                        {grItem.product?.sku || "-"} &bull; Harga: {formatCurrency(grItem.purchase_order_item?.unit_price || 0)}
+                                                        {grItem.product?.sku || "-"} &bull; {t("common.labels.price")}: {formatCurrency(grItem.purchase_order_item?.unit_price || 0)}
                                                     </p>
                                                 </div>
-                                                <span className="text-xs text-primary-600">+ Tambah</span>
+                                                <span className="text-xs text-primary-600">+ {t("common.buttons.add")}</span>
                                             </Button>
                                         ) : null;
                                     })}

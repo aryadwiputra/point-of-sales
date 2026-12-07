@@ -3,6 +3,7 @@ import FormButton from "@/Components/UI/Button";
 import { IconChartInfographic } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
+import { formatCurrency } from "@/Utils/format";
 export default function PreviewSection({ previewState, previewGroups, onPreview }) {
     const { t } = useTranslation();
     return (
@@ -29,19 +30,19 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.baseSubtotal")}</p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
-                                Rp {Number(previewState.data.summary.base_subtotal || 0).toLocaleString("id-ID")}
+                                {formatCurrency(previewState.data.summary.base_subtotal || 0)}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.promoDiscount")}</p>
                             <p className="mt-1 text-lg font-semibold text-danger-600 dark:text-danger-300">
-                                Rp {Number(previewState.data.summary.promo_discount_total || 0).toLocaleString("id-ID")}
+                                {formatCurrency(previewState.data.summary.promo_discount_total || 0)}
                             </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{t("pricingRules.afterPromo")}</p>
                             <p className="mt-1 text-lg font-semibold text-slate-900 dark:text-white">
-                                Rp {Number(previewState.data.summary.subtotal_after_promo || 0).toLocaleString("id-ID")}
+                                {formatCurrency(previewState.data.summary.subtotal_after_promo || 0)}
                             </p>
                         </div>
                     </div>
@@ -59,7 +60,7 @@ export default function PreviewSection({ previewState, previewGroups, onPreview 
                                             {group.label}
                                         </span>
                                         <span className="text-danger-600 dark:text-danger-300">
-                                            -Rp {Number(group.discount_total || 0).toLocaleString("id-ID")}
+                                            -{formatCurrency(group.discount_total || 0)}
                                         </span>
                                     </div>
                                 ))}

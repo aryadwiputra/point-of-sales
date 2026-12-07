@@ -13,7 +13,7 @@ import {
 } from "@tabler/icons-react";
 import { IconButton } from "@/Components/UI/Button";
 import Modal from "@/Components/UI/Modal";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 
 /**
  * CustomerHistoryPanel - Shows customer purchase history
@@ -261,7 +261,10 @@ export default function CustomerHistoryPanel({
                                         {entry.reference || entry.type}
                                     </p>
                                     <p className="text-[11px] text-slate-400">
-                                        {entry.created_at}
+                                        {formatDateTime(entry.created_at, {
+                                            dateStyle: "medium",
+                                            timeStyle: "short",
+                                        })}
                                     </p>
                                 </div>
                                 <p

@@ -12,7 +12,7 @@ import {
     IconReceipt,
     IconTags,
 } from "@tabler/icons-react";
-import { formatCurrency, formatDateTime } from "@/Utils/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 export default function Show({
@@ -125,9 +125,7 @@ export default function Show({
                                     <p className="text-xs uppercase tracking-wide text-slate-500">{t("customers.memberSince")}</p>
                                     <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
                                         {customer.loyalty_member_since
-                                            ? new Date(
-                                                  customer.loyalty_member_since
-                                              ).toLocaleDateString("id-ID")
+                                            ? formatDate(customer.loyalty_member_since)
                                             : "-"}
                                     </p>
                                 </div>
@@ -135,9 +133,7 @@ export default function Show({
                                     <p className="text-xs uppercase tracking-wide text-slate-500">{t("customers.lastVisit")}</p>
                                     <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
                                         {stats?.last_visit
-                                            ? new Date(
-                                                  stats.last_visit
-                                              ).toLocaleDateString("id-ID")
+                                            ? formatDate(stats.last_visit)
                                             : "-"}
                                     </p>
                                 </div>

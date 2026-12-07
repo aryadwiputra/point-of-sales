@@ -18,7 +18,7 @@ import {
 } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 const RULE_STATUS_KEYS = {
@@ -237,7 +237,10 @@ export default function Index({
                                                     </p>
                                                     <p className="text-xs text-slate-500 dark:text-slate-400">
                                                         {rule.starts_at
-                                                            ? new Date(rule.starts_at).toLocaleString("id-ID")
+                                                            ? formatDateTime(rule.starts_at, {
+                                                                dateStyle: "medium",
+                                                                timeStyle: "short",
+                                                            })
                                                             : t("pricingRules.noStartSchedule")}
                                                     </p>
                                                 </div>
@@ -333,7 +336,10 @@ export default function Index({
                                         </p>
                                     </div>
                                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                                        {new Date(audit.created_at).toLocaleString("id-ID")}
+                                        {formatDateTime(audit.created_at, {
+                                            dateStyle: "medium",
+                                            timeStyle: "short",
+                                        })}
                                     </span>
                                 </div>
                             ))}

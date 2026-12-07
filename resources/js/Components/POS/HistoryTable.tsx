@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import Badge from "@/Components/UI/Badge";
 import Button from "@/Components/UI/Button";
 import Table from "@/Components/UI/Table";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import {
     IconPrinter,
     IconBuildingBank,
@@ -48,7 +48,12 @@ export default function HistoryTable({
                                         {transaction.invoice}
                                     </span>
                                 </Table.Td>
-                                <Table.Td>{transaction.created_at}</Table.Td>
+                                <Table.Td>
+                                    {formatDateTime(transaction.created_at, {
+                                        dateStyle: "medium",
+                                        timeStyle: "short",
+                                    })}
+                                </Table.Td>
                                 <Table.Td>{transaction.cashier?.name ?? "-"}</Table.Td>
                                 <Table.Td>
                                     <Badge tone="slate">

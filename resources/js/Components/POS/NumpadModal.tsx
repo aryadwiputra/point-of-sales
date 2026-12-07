@@ -4,6 +4,7 @@ import { IconBackspace, IconCheck } from "@tabler/icons-react";
 import Button, { IconButton } from "@/Components/UI/Button";
 import Modal from "@/Components/UI/Modal";
 
+import { formatCurrency, formatNumber } from "@/Utils/format";
 /**
  * Numpad Modal for POS - Touch-friendly number input
  *
@@ -101,13 +102,9 @@ export default function NumpadModal({
     const formatDisplay = (val) => {
         const num = parseInt(val, 10) || 0;
         if (isCurrency) {
-            return new Intl.NumberFormat("id-ID", {
-                style: "currency",
-                currency: "IDR",
-                minimumFractionDigits: 0,
-            }).format(num);
+            return formatCurrency(num);
         }
-        return num.toLocaleString("id-ID");
+        return formatNumber(num);
     };
 
     if (!isOpen) return null;

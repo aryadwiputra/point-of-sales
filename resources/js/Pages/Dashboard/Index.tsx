@@ -304,7 +304,7 @@ export default function Dashboard({
                                                     {shift.user?.name || "-"}
                                                 </p>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                    {shift.transactions_count} transaksi
+                                                    {t("dashboard.shiftTransactions", { count: shift.transactions_count })}
                                                 </p>
                                             </div>
                                             <span className="text-xs font-medium text-success-600 dark:text-success-400">

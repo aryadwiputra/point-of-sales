@@ -138,6 +138,22 @@ describe('frontend architecture', () => {
         expect(flatten(id).sort()).toEqual(flatten(en).sort());
     });
 
+    it('uses shared formatters instead of direct locale formatting', () => {
+        const allowed = new Set([
+            'Utils/format.ts',
+            'Components/UI/DateInput.tsx',
+            'Pages/Public/Roadmap.tsx',
+        ]);
+        const pattern =
+            /(?:toLocale(?:String|DateString|TimeString)\(\s*['"]id-ID['"]\s*\)|new Intl\.(?:NumberFormat|DateTimeFormat)\(\s*['"]id-ID['"])/;
+        const violations = sourceFiles
+            .filter((file) => !allowed.has(relative(sourceRoot, file)))
+            .filter((file) => pattern.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file));
+
+        expect(violations).toEqual([]);
+    });
+
     it('does not use raw tables outside the UI layer and documented exceptions', () => {
         const allowed = new Set([
             'Components/UI/Table.tsx',

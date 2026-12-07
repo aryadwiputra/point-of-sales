@@ -1,6 +1,6 @@
 import Table from "@/Components/UI/Table";
 import { coverageStatusConfig, coverageStatusLabel } from "@/Components/Reports/insightsConfig";
-import { formatDateTime, formatPercentage } from "@/Utils/format";
+import { formatDateTime, formatNumber, formatPercentage } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 export default function InsightsStockCoverage({ stockCoverage }) {
@@ -14,25 +14,25 @@ export default function InsightsStockCoverage({ stockCoverage }) {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.criticalStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(stockCoverageSummary.critical ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(stockCoverageSummary.critical ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.lowStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(stockCoverageSummary.low ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(stockCoverageSummary.low ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.healthyStock")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(stockCoverageSummary.healthy ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(stockCoverageSummary.healthy ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.noMovement")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(stockCoverageSummary.no_movement ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(stockCoverageSummary.no_movement ?? 0)}
                     </p>
                 </div>
             </div>

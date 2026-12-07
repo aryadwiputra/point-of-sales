@@ -1,5 +1,5 @@
 import Table from "@/Components/UI/Table";
-import { formatDateTime } from "@/Utils/format";
+import { formatDateTime, formatNumber } from "@/Utils/format";
 import {
     promoKindLabel,
     promoStatusConfig,
@@ -20,13 +20,13 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.activePromos")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(promoSummary.active ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(promoSummary.active ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.scheduledPromos")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(promoSummary.scheduled ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(promoSummary.scheduled ?? 0)}
                     </p>
                 </div>
             </div>
@@ -38,7 +38,7 @@ export default function InsightsPromoMonitor({ promoMonitor }) {
                             className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         >
                             {promoKindLabel[key] ? t(promoKindLabel[key]) : key}:{" "}
-                            {Number(count).toLocaleString("id-ID")}
+                            {formatNumber(count)}
                         </span>
                     )
                 )}

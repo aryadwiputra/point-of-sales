@@ -10,6 +10,7 @@ import StationTabs from "@/Components/Kitchen/StationTabs";
 import TicketCard from "@/Components/Kitchen/TicketCard";
 import { useTranslation } from "react-i18next";
 
+import { formatTime } from "@/Utils/format";
 const POLL_INTERVAL = 5000;
 
 const COLUMNS = [
@@ -230,7 +231,7 @@ export default function Index({
                 )}
 
                 <p className="text-xs text-slate-500">
-                    Terakhir diperbarui: {lastUpdated ? lastUpdated.toLocaleTimeString("id-ID") : "-"}
+                    {t("kitchen.lastUpdated")} {lastUpdated ? formatTime(lastUpdated) : "-"}
                 </p>
             </div>
         </DashboardLayout>

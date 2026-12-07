@@ -55,3 +55,11 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 - `Utils/escpos.ts` uses the shared i18n instance for receipt labels and printer errors, since it is not a React component.
 - `Components/Reports/insightsConfig.ts` stores label keys; helper `coverageStatusLabel`/`promoStatusLabel` translate them. Pricing rule constants store keys consumed by `t(option.key)`.
 - New locale keys are added to `id.json` and `en.json` together; `architecture.test.ts` keeps the two files key-for-key aligned.
+
+## Follow-up hardening (2026-12-07, fase 5)
+
+- `Utils/format.ts` derives its locale from `i18n.language`: `en` formats as `en-GB` (day-first dates, 24-hour time), every other language as `id-ID`. Formatters are cached per locale and options.
+- Currency stays `IDR` with `currencyDisplay: "narrowSymbol"`, so both languages show `Rp`; grouping follows the active language.
+- Direct `Intl.NumberFormat`/`Intl.DateTimeFormat`/`toLocale*` with an explicit locale is allowed only in `Utils/format.ts`, `Components/UI/DateInput.tsx`, and `Pages/Public/Roadmap.tsx`. The architecture test enforces this allowlist.
+- Count-based translation keys use i18next plural suffixes (`_one`/`_other`); Indonesian supplies identical forms, English supplies singular/plural text.
+- Tables and detail views use `formatDate`/`formatDateTime`/`formatTime`; raw ISO timestamps are not rendered.

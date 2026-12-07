@@ -8,7 +8,7 @@ import Button, { IconButton } from "@/Components/UI/Button";
 import Field from "@/Components/UI/Field";
 import Modal from "@/Components/UI/Modal";
 import Textarea from "@/Components/UI/Textarea";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatNumber } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 export default function DineMenu({ table, categories, products, selfOrderEnabled, storeName }) {
@@ -268,7 +268,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                             </p>
                                         )}
                                         <p className="text-xs text-slate-500">
-                                            Rp{new Intl.NumberFormat("id-ID").format(priceForLine(item) / item.qty)} × {item.qty}
+                                            Rp{formatNumber(priceForLine(item) / item.qty)} × {item.qty}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">

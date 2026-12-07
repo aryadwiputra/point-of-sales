@@ -18,6 +18,7 @@ import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 const STATUS_ICONS = {
     submitted: IconClock,
     accepted: IconCheck,
@@ -103,7 +104,7 @@ export default function Index({ orders }) {
                                             </div>
                                             <div className="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
                                                 <span>{order.item_count} item</span>
-                                                <span>Subtotal: Rp {Number(order.subtotal ?? 0).toLocaleString("id-ID")}</span>
+                                                <span>Subtotal: {formatCurrency(order.subtotal ?? 0)}</span>
                                                 <span className={pay.color}>{payLabel}</span>
                                             </div>
                                         </div>
@@ -157,7 +158,7 @@ export default function Index({ orders }) {
                                                 </div>
                                                 <div className="text-right">
                                                     <p className="text-sm text-slate-700 dark:text-slate-300">
-                                                        {item.qty}x Rp {Number(item.price).toLocaleString("id-ID")}
+                                                        {item.qty}x {formatCurrency(item.price)}
                                                     </p>
                                                 </div>
                                             </div>
@@ -174,10 +175,13 @@ export default function Index({ orders }) {
 
                                     <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
                                         <span className="text-xs text-slate-400">
-                                            {order.created_at}
+                                            {formatDateTime(order.created_at, {
+                                                dateStyle: "medium",
+                                                timeStyle: "short",
+                                            })}
                                         </span>
                                         <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                            Total: Rp {Number(order.subtotal ?? 0).toLocaleString("id-ID")}
+                                            Total: {formatCurrency(order.subtotal ?? 0)}
                                         </span>
                                     </div>
                                 </div>

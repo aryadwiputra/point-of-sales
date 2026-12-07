@@ -54,7 +54,8 @@ export default function DateInput({
     mode = 'date',
     ...props
 }: DateInputProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const dateLocale = i18n.language === 'en' ? 'en-GB' : 'id-ID';
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = useState(defaultValue ?? '');
     const currentValue = String(isControlled ? (value ?? '') : internalValue);
@@ -82,7 +83,7 @@ export default function DateInput({
     }, [viewDate]);
 
     const displayValue = selectedDate
-        ? `${new Intl.DateTimeFormat(document.documentElement.lang || 'id-ID', {
+        ? `${new Intl.DateTimeFormat(dateLocale, {
               day: '2-digit',
               month: 'short',
               year: 'numeric',
@@ -176,7 +177,7 @@ export default function DateInput({
                                 <IconChevronLeft size={18} aria-hidden="true" />
                             </button>
                             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                {new Intl.DateTimeFormat(document.documentElement.lang || 'id-ID', { month: 'long', year: 'numeric' }).format(viewDate)}
+                                {new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric' }).format(viewDate)}
                             </p>
                             <button
                                 type="button"

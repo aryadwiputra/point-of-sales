@@ -9,6 +9,7 @@ import Label from "@/Components/UI/Label";
 import Radio from "@/Components/UI/Radio";
 import { useTranslation } from "react-i18next";
 
+import { formatCurrency } from "@/Utils/format";
 type ProductPricingSectionProps = {
     data: ProductFormData;
     setData: (key: string, value: unknown) => void;
@@ -235,10 +236,7 @@ export default function ProductPricingSection({
                         <div>
                             <p className="text-sm text-success-700 dark:text-success-400 font-medium">{t("products.profitEstimate")}</p>
                             <p className="text-2xl font-bold text-success-600 dark:text-success-500 mt-1">
-                                + Rp{" "}
-                                {(
-                                    Number(data.sell_price) - Number(data.buy_price)
-                                ).toLocaleString("id-ID")}
+                                + {formatCurrency(Number(data.sell_price) - Number(data.buy_price))}
                             </p>
                         </div>
                         <div className="text-right">

@@ -1,5 +1,5 @@
 import SummaryCard from "@/Components/Reports/SummaryCard";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatNumber } from "@/Utils/format";
 import {
     IconCoin,
     IconPackage,
@@ -30,7 +30,7 @@ export default function InsightsSummary({ summary, cashierPerformance }) {
             />
             <SummaryCard
                 title={t("reports.sales.itemsSold")}
-                value={(summary?.items_sold ?? 0).toLocaleString("id-ID")}
+                value={formatNumber(summary?.items_sold ?? 0)}
                 description={t("reports.insights.manualDiscountDesc", {
                     amount: formatCurrency(summary?.manual_discount_total ?? 0),
                 })}
@@ -39,7 +39,7 @@ export default function InsightsSummary({ summary, cashierPerformance }) {
             />
             <SummaryCard
                 title={t("reports.insights.activeCashiersFilter")}
-                value={cashierPerformance.length.toLocaleString("id-ID")}
+                value={formatNumber(cashierPerformance.length)}
                 description={t("reports.insights.cashierLeaderboard")}
                 icon={IconUsers}
                 gradient="from-fuchsia-500 to-fuchsia-700"

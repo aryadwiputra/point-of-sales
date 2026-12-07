@@ -8,6 +8,7 @@ import Field from "@/Components/UI/Field";
 import PageHeader from "@/Components/UI/PageHeader";
 import Select from "@/Components/UI/Select";
 import Switch from "@/Components/UI/Switch";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import {
     requestPrinter,
     disconnectPrinter,
@@ -44,9 +45,12 @@ export default function Printer({ settings }) {
                 {
                     store_name: "TEST PRINT",
                     invoice: "TEST-001",
-                    created_at: new Date().toLocaleString("id-ID"),
+                    created_at: formatDateTime(new Date(), {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                    }),
                     items: [{ qty: 1, name: t("settings.printer.testProductName"), price: 1000 }],
-                    money: (v) => `Rp${Number(v || 0).toLocaleString("id-ID")}`,
+                    money: (v) => formatCurrency(v),
                     subtotal: 1000,
                     discount_total: 0,
                     tax_total: 0,

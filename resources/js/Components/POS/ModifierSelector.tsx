@@ -6,8 +6,9 @@ import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
 
+import { formatNumber } from "@/Utils/format";
 const formatDelta = (value) => {
-    const amount = new Intl.NumberFormat("id-ID").format(Math.abs(Number(value) || 0));
+    const amount = formatNumber(Math.abs(Number(value) || 0));
     return `${Number(value) >= 0 ? "+" : "-"}Rp${amount}`;
 };
 

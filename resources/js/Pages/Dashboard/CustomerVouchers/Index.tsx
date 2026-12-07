@@ -20,7 +20,7 @@ import {
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 import Badge from "@/Components/UI/Badge";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import { voucherStatus } from "@/Utils/status";
 import { useTranslation } from "react-i18next";
 
@@ -166,7 +166,10 @@ export default function Index({
                                         <Table.Td>
                                             <span className="text-sm text-slate-600 dark:text-slate-400">
                                                 {voucher.expires_at
-                                                    ? new Date(voucher.expires_at).toLocaleString("id-ID")
+                                                    ? formatDateTime(voucher.expires_at, {
+                                                        dateStyle: "medium",
+                                                        timeStyle: "short",
+                                                    })
                                                     : "-"}
                                             </span>
                                         </Table.Td>

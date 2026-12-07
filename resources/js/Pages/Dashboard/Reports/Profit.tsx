@@ -11,7 +11,7 @@ import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDate } from "@/Utils/format";
 import {
     IconCoin,
     IconDatabaseOff,
@@ -298,7 +298,7 @@ const ProfitReport = ({
                                             <Table.Td className="font-semibold text-slate-900 dark:text-white">
                                                 {trx.invoice}
                                             </Table.Td>
-                                            <Table.Td>{trx.created_at}</Table.Td>
+                                            <Table.Td>{formatDate(trx.created_at)}</Table.Td>
                                             <Table.Td>{trx.cashier?.name ?? "-"}</Table.Td>
                                             <Table.Td>{trx.customer?.name ?? "-"}</Table.Td>
                                             <Table.Td className="text-center">
@@ -339,7 +339,7 @@ const ProfitReport = ({
                                                 {trx.invoice}
                                             </p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                {trx.created_at}
+                                                {formatDate(trx.created_at)}
                                             </p>
                                         </div>
                                         <div className="text-right space-y-1">

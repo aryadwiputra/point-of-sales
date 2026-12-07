@@ -1,7 +1,7 @@
 import { Link } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import Button from "@/Components/UI/Button";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDateTime } from "@/Utils/format";
 import { IconCheck } from "@tabler/icons-react";
 
 export default function HistoryMobileList({
@@ -30,7 +30,10 @@ export default function HistoryMobileList({
                                 {transaction.invoice}
                             </p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {transaction.created_at}
+                                {formatDateTime(transaction.created_at, {
+                                    dateStyle: "medium",
+                                    timeStyle: "short",
+                                })}
                             </p>
                         </div>
                         <div className="text-right space-y-2">

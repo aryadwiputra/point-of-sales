@@ -4,7 +4,7 @@ import {
     IconUser,
     IconPackage,
 } from "@tabler/icons-react";
-import { formatCurrency, formatDate } from "@/Utils/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 type ShippingLabelProps = {
@@ -170,7 +170,10 @@ export default function ShippingLabel({ transaction, store = {} }: ShippingLabel
                 {/* Footer Barcode */}
                 <div className="flex justify-between items-end mt-4 pt-4 border-t-2 border-slate-100">
                     <div className="text-[10px] text-slate-400 font-medium italic">
-                        Dicetak pada: {new Date().toLocaleString('id-ID')}
+                        {t("receipt.printedAt")} {formatDateTime(new Date(), {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                        })}
                     </div>
                     <div className="flex flex-col items-end">
                         <SimpleBarcode value={transaction?.invoice} />

@@ -605,7 +605,9 @@
     "lowStock": "Low Stock",
     "lowStockHint": "Stock < 10",
     "stockSafe": "All stock levels are safe",
-    "chartRevenue": "Revenue"
+    "chartRevenue": "Revenue",
+    "shiftTransactions_one": "{{count}} transaction",
+    "shiftTransactions_other": "{{count}} transactions"
   },
   "products": {
     "title": "Products",
@@ -705,11 +707,12 @@
     "namePlaceholder": "Enter product name",
     "stockLabel": "Stock: {{stock}}",
     "costLabel": "Cost: {{cost}}",
-    "registered": "{{count}} products registered",
     "dataTitle": "Product Data",
     "modifierHint": "Select available option groups for this product. Custom prices override the option global price.",
     "addUnit": "+ Add Unit",
-    "unitHint": "A base unit is created automatically if not added. Add units (box, kg, etc.) for multi-unit sales."
+    "unitHint": "A base unit is created automatically if not added. Add units (box, kg, etc.) for multi-unit sales.",
+    "registered_one": "{{count}} product registered",
+    "registered_other": "{{count}} products registered"
   },
   "categories": {
     "title": "Categories",
@@ -942,15 +945,12 @@
     "qtyFailed": "Failed to update quantity",
     "removedFromCart": "Item removed from cart",
     "promoFailed": "Failed to load active promo",
-    "pendingSync": "{{count}} transactions waiting for sync",
-    "itemCount": "{{count}} items",
     "cancelHold": "Cancel hold",
     "labelOptional": "Label (optional)",
     "labelHeld": "Held transaction label",
     "resolveActiveFirst": "Complete or hold the active transaction first",
     "closeHoldList": "Close held transactions list",
     "heldTransactions": "Held Transactions",
-    "heldItemCount": "{{count}} items",
     "deleteHeld": "Delete {{label}}",
     "customerHistoryError": "Failed to load customer history",
     "searchProductFocusHint": "Search product or scan barcode... (press / to focus)",
@@ -1059,8 +1059,16 @@
     "noOpenBill": "The table has no open bill.",
     "confirm": "Confirm",
     "selected": "Selected",
-    "historyCount": "{{count}} transactions recorded",
-    "printPreviewFailed": "Failed to open thermal preview."
+    "printPreviewFailed": "Failed to open thermal preview.",
+    "pendingSync_one": "{{count}} transaction waiting for sync",
+    "pendingSync_other": "{{count}} transactions waiting for sync",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "heldItemCount_one": "{{count}} item",
+    "heldItemCount_other": "{{count}} items",
+    "historyCount_one": "{{count}} transaction recorded",
+    "historyCount_other": "{{count}} transactions recorded",
+    "tableModeLabel": "Table Mode (Dine-In)"
   },
   "receivables": {
     "title": "Receivables",
@@ -1591,7 +1599,6 @@
     "registeredScope": "Registered Customers",
     "memberScope": "Loyalty Member",
     "finalPrice": "Final Price",
-    "itemRuleCount": "{{count}} item rule",
     "fixedPriceLabel": "Price {{amount}}",
     "cutLabel": "Cut {{amount}}",
     "statusActiveLower": "active",
@@ -1603,7 +1610,9 @@
     "addBuyGetItem": "Add Buy/Get Item",
     "addBreak": "Add Break",
     "addBundleItem": "Add Bundle Item",
-    "eligibleMemberTiers": "Eligible Member Tiers"
+    "eligibleMemberTiers": "Eligible Member Tiers",
+    "itemRuleCount_one": "{{count}} item rule",
+    "itemRuleCount_other": "{{count}} item rules"
   },
   "priceLists": {
     "title": "Price Lists",
@@ -2073,9 +2082,10 @@
       "totalProfit": "Total Profit",
       "averageOrder": "Average {{value}}",
       "itemsSold": "Items Sold",
-      "ordersCount": "{{count}} transactions",
       "discountGiven": "Discounts Given",
-      "promoAccumulated": "Accumulated promotions"
+      "promoAccumulated": "Accumulated promotions",
+      "ordersCount_one": "{{count}} transaction",
+      "ordersCount_other": "{{count}} transactions"
     },
     "profit": {
       "title": "Profit Report",
@@ -2161,10 +2171,6 @@
         "repeatOrder": "Repeat Order"
       },
       "allCategories": "All categories",
-      "ordersCount": "{{count}} transactions",
-      "newCustomers": "{{count}} new customers",
-      "repeatCustomersCount": "{{count}} repeat customers",
-      "windowDays": "{{count}}-day analysis window",
       "manualDiscountDesc": "Manual discount {{amount}}",
       "averageOrder": "Average {{amount}}",
       "marginPer": "Margin per Product / Category",
@@ -2198,7 +2204,15 @@
       "emptyRecentAudit": "No recent promo audit yet.",
       "itemsSold": "Items Sold",
       "voucherAmount": "Voucher Amount",
-      "coverageColumn": "Coverage"
+      "coverageColumn": "Coverage",
+      "ordersCount_one": "{{count}} transaction",
+      "ordersCount_other": "{{count}} transactions",
+      "newCustomers_one": "{{count}} new customer",
+      "newCustomers_other": "{{count}} new customers",
+      "repeatCustomersCount_one": "{{count}} repeat customer",
+      "repeatCustomersCount_other": "{{count}} repeat customers",
+      "windowDays_one": "{{count}}-day analysis window",
+      "windowDays_other": "{{count}}-day analysis window"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "All cashiers",
@@ -2831,9 +2845,11 @@
     "editTableTitle": "Edit Table: {{name}}",
     "openTableTitle": "Open Table {{name}}",
     "allStatus": "All statuses",
-    "occupiedSummary": "Occupied · {{count}} guests · {{total}}",
     "available": "Available",
-    "guestsSummary": "{{count}} guests · {{duration}}"
+    "occupiedSummary_one": "Occupied · {{count}} guest · {{total}}",
+    "occupiedSummary_other": "Occupied · {{count}} guests · {{total}}",
+    "guestsSummary_one": "{{count}} guest · {{duration}}",
+    "guestsSummary_other": "{{count}} guests · {{duration}}"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -2881,7 +2897,8 @@
     "startAll": "Start All",
     "readyAll": "Ready All",
     "clear": "Clear",
-    "allStations": "All Stations"
+    "allStations": "All Stations",
+    "lastUpdated": "Last updated:"
   },
   "access": {
     "title": "Access",
@@ -3024,13 +3041,15 @@
     "printerSendFailed": "Failed to send data to the printer. Check the printer connection.",
     "printerUnsupported": "WebUSB is not supported by this browser.",
     "dueDatePrefix": "Due date:",
-    "tenderCount": "{{count}} tender",
     "orderType": {
       "inStore": "Dine In",
       "takeaway": "Takeaway",
       "delivery": "Delivery"
     },
-    "phonePrefix": "Phone:"
+    "phonePrefix": "Phone:",
+    "tenderCount_one": "{{count}} tender",
+    "tenderCount_other": "{{count}} tenders",
+    "printedAt": "Printed at:"
   },
   "barcode": {
     "printBarcode": "Print Barcode",

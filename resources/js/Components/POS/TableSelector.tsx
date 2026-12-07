@@ -26,7 +26,7 @@ export default function TableSelector({
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-                <Label>Mode Meja (Dine-In)</Label>
+                <Label>{t("transactions.tableModeLabel")}</Label>
                 {selectedTable && (
                     <Button
                         variant="ghost"

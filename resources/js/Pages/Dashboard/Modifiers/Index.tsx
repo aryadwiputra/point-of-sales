@@ -20,8 +20,9 @@ import {
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
+import { formatNumber } from "@/Utils/format";
 const formatDelta = (value) => {
-    const amount = new Intl.NumberFormat("id-ID").format(Math.abs(value));
+    const amount = formatNumber(Math.abs(value));
     return `${value >= 0 ? "+" : "-"}Rp${amount}`;
 };
 

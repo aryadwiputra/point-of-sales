@@ -11,7 +11,7 @@ import Input from "@/Components/UI/Input";
 import DateInput from "@/Components/UI/DateInput";
 import Table from "@/Components/UI/Table";
 import Pagination from "@/Components/App/Pagination";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatDate, formatNumber } from "@/Utils/format";
 import {
     IconCoin,
     IconDatabaseOff,
@@ -162,7 +162,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
         },
         {
             title: t("reports.sales.itemsSold"),
-            value: safeSummary.items_sold.toLocaleString("id-ID"),
+            value: formatNumber(safeSummary.items_sold),
             description: t("reports.sales.ordersCount", {
                 count: safeSummary.orders_count,
             }),
@@ -327,7 +327,7 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                         <Table.Td className="font-semibold text-slate-900 dark:text-white">
                                             {trx.invoice}
                                         </Table.Td>
-                                        <Table.Td>{trx.created_at}</Table.Td>
+                                        <Table.Td>{formatDate(trx.created_at)}</Table.Td>
                                         <Table.Td>{trx.customer?.name ?? "-"}</Table.Td>
                                         <Table.Td>{trx.cashier?.name ?? "-"}</Table.Td>
                                         <Table.Td className="text-center">

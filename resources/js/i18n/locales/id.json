@@ -39,7 +39,7 @@
       "yesContinue": "Ya, Lanjutkan"
     },
     "labels": {
-      "no": "Tidak",
+      "no": "No",
       "action": "Aksi",
       "status": "Status",
       "date": "Tanggal",
@@ -605,7 +605,9 @@
     "lowStock": "Stok Menipis",
     "lowStockHint": "Stok < 10",
     "stockSafe": "Semua stok aman",
-    "chartRevenue": "Pendapatan"
+    "chartRevenue": "Pendapatan",
+    "shiftTransactions_one": "{{count}} transaksi",
+    "shiftTransactions_other": "{{count}} transaksi"
   },
   "products": {
     "title": "Produk",
@@ -705,11 +707,12 @@
     "namePlaceholder": "Masukkan nama produk",
     "stockLabel": "Stok: {{stock}}",
     "costLabel": "Modal: {{cost}}",
-    "registered": "{{count}} produk terdaftar",
     "dataTitle": "Data Produk",
     "modifierHint": "Pilih grup opsi yang tersedia untuk produk ini. Harga khusus menimpa harga global opsi.",
     "addUnit": "+ Tambah Satuan",
-    "unitHint": "Satuan dasar otomatis dibuat jika tidak ditambahkan. Tambahkan satuan (box, kg, dll) untuk penjualan multi-satuan."
+    "unitHint": "Satuan dasar otomatis dibuat jika tidak ditambahkan. Tambahkan satuan (box, kg, dll) untuk penjualan multi-satuan.",
+    "registered_one": "{{count}} produk terdaftar",
+    "registered_other": "{{count}} produk terdaftar"
   },
   "categories": {
     "title": "Kategori",
@@ -942,15 +945,12 @@
     "qtyFailed": "Gagal update quantity",
     "removedFromCart": "Item dihapus dari keranjang",
     "promoFailed": "Gagal memuat promo aktif",
-    "pendingSync": "{{count}} transaksi menunggu sinkronisasi",
-    "itemCount": "{{count}} item",
     "cancelHold": "Batal tahan transaksi",
     "labelOptional": "Label (opsional)",
     "labelHeld": "Label transaksi ditahan",
     "resolveActiveFirst": "Selesaikan atau tahan transaksi aktif terlebih dahulu",
     "closeHoldList": "Tutup daftar transaksi ditahan",
     "heldTransactions": "Transaksi Ditahan",
-    "heldItemCount": "{{count}} item",
     "deleteHeld": "Hapus {{label}}",
     "customerHistoryError": "Gagal memuat data pelanggan",
     "searchProductFocusHint": "Cari produk atau scan barcode... (tekan / untuk fokus)",
@@ -1059,8 +1059,16 @@
     "noOpenBill": "Meja belum memiliki bill terbuka.",
     "confirm": "Konfirmasi",
     "selected": "Dipilih",
-    "historyCount": "{{count}} transaksi tercatat",
-    "printPreviewFailed": "Gagal membuka preview thermal."
+    "printPreviewFailed": "Gagal membuka preview thermal.",
+    "pendingSync_one": "{{count}} transaksi menunggu sinkronisasi",
+    "pendingSync_other": "{{count}} transaksi menunggu sinkronisasi",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} item",
+    "heldItemCount_one": "{{count}} item",
+    "heldItemCount_other": "{{count}} item",
+    "historyCount_one": "{{count}} transaksi tercatat",
+    "historyCount_other": "{{count}} transaksi tercatat",
+    "tableModeLabel": "Mode Meja (Dine-In)"
   },
   "receivables": {
     "title": "Piutang",
@@ -1591,7 +1599,6 @@
     "registeredScope": "Pelanggan Terdaftar",
     "memberScope": "Member Loyalty",
     "finalPrice": "Harga Final",
-    "itemRuleCount": "{{count}} item rule",
     "fixedPriceLabel": "Harga {{amount}}",
     "cutLabel": "Potong {{amount}}",
     "statusActiveLower": "active",
@@ -1603,7 +1610,9 @@
     "addBuyGetItem": "Tambah Item Buy/Get",
     "addBreak": "Tambah Break",
     "addBundleItem": "Tambah Item Bundle",
-    "eligibleMemberTiers": "Tier Member yang Berhak"
+    "eligibleMemberTiers": "Tier Member yang Berhak",
+    "itemRuleCount_one": "{{count}} item rule",
+    "itemRuleCount_other": "{{count}} item rule"
   },
   "priceLists": {
     "title": "Price List",
@@ -2073,9 +2082,10 @@
       "totalProfit": "Total Profit",
       "averageOrder": "Rata-rata {{value}}",
       "itemsSold": "Item Terjual",
-      "ordersCount": "{{count}} transaksi",
       "discountGiven": "Diskon Diberikan",
-      "promoAccumulated": "Akumulasi promo"
+      "promoAccumulated": "Akumulasi promo",
+      "ordersCount_one": "{{count}} transaksi",
+      "ordersCount_other": "{{count}} transaksi"
     },
     "profit": {
       "title": "Laporan Keuntungan",
@@ -2161,10 +2171,6 @@
         "repeatOrder": "Repeat Order"
       },
       "allCategories": "Semua kategori",
-      "ordersCount": "{{count}} transaksi",
-      "newCustomers": "{{count}} pelanggan baru",
-      "repeatCustomersCount": "{{count}} pelanggan repeat",
-      "windowDays": "{{count}} hari jendela analisa",
       "manualDiscountDesc": "Diskon manual {{amount}}",
       "averageOrder": "Rata-rata {{amount}}",
       "marginPer": "Margin per Produk / Kategori",
@@ -2198,7 +2204,15 @@
       "emptyRecentAudit": "Belum ada audit promo terbaru.",
       "itemsSold": "Items Sold",
       "voucherAmount": "Nominal Voucher",
-      "coverageColumn": "Coverage"
+      "coverageColumn": "Coverage",
+      "ordersCount_one": "{{count}} transaksi",
+      "ordersCount_other": "{{count}} transaksi",
+      "newCustomers_one": "{{count}} pelanggan baru",
+      "newCustomers_other": "{{count}} pelanggan baru",
+      "repeatCustomersCount_one": "{{count}} pelanggan repeat",
+      "repeatCustomersCount_other": "{{count}} pelanggan repeat",
+      "windowDays_one": "{{count}} hari jendela analisa",
+      "windowDays_other": "{{count}} hari jendela analisa"
     },
     "invoicePlaceholder": "TRX-...",
     "allCashiers": "Semua kasir",
@@ -2831,9 +2845,11 @@
     "editTableTitle": "Edit Meja: {{name}}",
     "openTableTitle": "Buka Meja {{name}}",
     "allStatus": "Semua status",
-    "occupiedSummary": "Terisi · {{count}} tamu · {{total}}",
     "available": "Tersedia",
-    "guestsSummary": "{{count}} tamu · {{duration}}"
+    "occupiedSummary_one": "Terisi · {{count}} tamu · {{total}}",
+    "occupiedSummary_other": "Terisi · {{count}} tamu · {{total}}",
+    "guestsSummary_one": "{{count}} tamu · {{duration}}",
+    "guestsSummary_other": "{{count}} tamu · {{duration}}"
   },
   "kitchen": {
     "title": "Dapur",
@@ -2881,7 +2897,8 @@
     "startAll": "Mulai semua",
     "readyAll": "Siap semua",
     "clear": "Bersihkan",
-    "allStations": "Semua station"
+    "allStations": "Semua station",
+    "lastUpdated": "Terakhir diperbarui:"
   },
   "access": {
     "title": "Akses",
@@ -3024,13 +3041,15 @@
     "printerSendFailed": "Gagal mengirim data ke printer. Periksa koneksi printer.",
     "printerUnsupported": "WebUSB tidak didukung browser ini.",
     "dueDatePrefix": "Jatuh tempo:",
-    "tenderCount": "{{count}} tender",
     "orderType": {
       "inStore": "Di Tempat",
       "takeaway": "Bawa Pulang",
       "delivery": "Diantar"
     },
-    "phonePrefix": "Telp:"
+    "phonePrefix": "Telp:",
+    "tenderCount_one": "{{count}} tender",
+    "tenderCount_other": "{{count}} tender",
+    "printedAt": "Dicetak pada:"
   },
   "barcode": {
     "printBarcode": "Print Barcode",

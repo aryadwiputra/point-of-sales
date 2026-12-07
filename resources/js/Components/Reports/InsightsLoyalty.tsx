@@ -1,5 +1,5 @@
 import Table from "@/Components/UI/Table";
-import { formatCurrency } from "@/Utils/format";
+import { formatCurrency, formatNumber } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
 export default function InsightsLoyalty({ loyaltyPerformance }) {
@@ -13,25 +13,25 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.totalMembers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(loyaltySummary.total_members ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(loyaltySummary.total_members ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsBalance")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(loyaltySummary.points_balance_total ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(loyaltySummary.points_balance_total ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsEarned")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(loyaltySummary.points_earned ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(loyaltySummary.points_earned ?? 0)}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.pointsRedeemed")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(loyaltySummary.points_redeemed ?? 0).toLocaleString("id-ID")}
+                        {formatNumber(loyaltySummary.points_redeemed ?? 0)}
                     </p>
                 </div>
             </div>
@@ -44,7 +44,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                         className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                     >
                         {tier.toUpperCase()}:{" "}
-                        {Number(count).toLocaleString("id-ID")}
+                        {formatNumber(count)}
                     </span>
                 ))}
             </div>
@@ -52,19 +52,19 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.activeVouchers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(
+                        {formatNumber(
                             loyaltySummary.voucher_summary
                                 ?.active ?? 0
-                        ).toLocaleString("id-ID")}
+                        )}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
                     <p className="text-sm text-slate-500 dark:text-slate-400">{t("reports.insights.usedVouchers")}</p>
                     <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">
-                        {(
+                        {formatNumber(
                             loyaltySummary.voucher_summary?.used ??
                             0
-                        ).toLocaleString("id-ID")}
+                        )}
                     </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
@@ -99,9 +99,7 @@ export default function InsightsLoyalty({ loyaltyPerformance }) {
                                         .toUpperCase()}
                                 </Table.Td>
                                 <Table.Td className="text-right">
-                                    {member.loyalty_points.toLocaleString(
-                                        "id-ID"
-                                    )}
+                                    {formatNumber(member.loyalty_points)}
                                 </Table.Td>
                                 <Table.Td className="text-right">
                                     {formatCurrency(

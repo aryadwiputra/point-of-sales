@@ -1,5 +1,5 @@
 import SummaryCard from "@/Components/Reports/SummaryCard";
-import { formatCurrency, formatPercentage } from "@/Utils/format";
+import { formatCurrency, formatNumber, formatPercentage } from "@/Utils/format";
 import {
     IconClock,
     IconCoin,
@@ -17,7 +17,7 @@ export default function InsightsCustomerSummary({
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryCard
                 title={t("reports.insights.customerActive")}
-                value={(repeatSummary.active_customers ?? 0).toLocaleString("id-ID")}
+                value={formatNumber(repeatSummary.active_customers ?? 0)}
                 description={t("reports.insights.newCustomers", {
                     count: repeatSummary.new_customers ?? 0,
                 })}
@@ -44,10 +44,10 @@ export default function InsightsCustomerSummary({
             />
             <SummaryCard
                 title={t("reports.insights.stockAttention")}
-                value={(
+                value={formatNumber(
                     (stockCoverageSummary.critical ?? 0) +
-                    (stockCoverageSummary.low ?? 0)
-                ).toLocaleString("id-ID")}
+                        (stockCoverageSummary.low ?? 0)
+                )}
                 description={t("reports.insights.windowDays", {
                     count: stockCoverageSummary.window_days ?? 0,
                 })}

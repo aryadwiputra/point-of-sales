@@ -7,6 +7,7 @@ import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
 import { useTranslation } from "react-i18next";
 
+import { formatCurrency } from "@/Utils/format";
 type ProductComponentsSectionProps = {
     data: ProductFormData;
     setData: (key: string, value: unknown) => void;
@@ -178,7 +179,7 @@ export default function ProductComponentsSection({
                 <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
                     Estimasi harga jual dari komponen:{" "}
                     <span className="font-semibold text-slate-700 dark:text-slate-200">
-                        Rp {Number(estimatedSellPrice).toLocaleString("id-ID")}
+                        {formatCurrency(Number(estimatedSellPrice))}
                     </span>
                 </p>
             )}
