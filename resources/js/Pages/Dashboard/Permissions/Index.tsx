@@ -6,8 +6,10 @@ import { IconDatabaseOff, IconShield } from "@tabler/icons-react";
 import SearchInput from "@/Components/UI/SearchInput";
 import PageHeader from "@/Components/UI/PageHeader";
 import Pagination from "@/Components/App/Pagination";
+import { useTranslation } from "react-i18next";
 
 export default function Index() {
+    const { t } = useTranslation();
     const { permissions } = usePage<{ permissions: Paginated<NamedEntity> }>().props;
     const [search, setSearch] = useState("");
 
@@ -18,12 +20,12 @@ export default function Index() {
 
     return (
         <>
-            <Head title="Hak Akses" />
+            <Head title={t("permissions.title")} />
 
             {/* Header */}
             <div className="mb-6">
                 <PageHeader
-                    title="Hak Akses"
+                    title={t("permissions.title")}
                     description={`${permissions.total || permissions.data?.length || 0} hak akses terdaftar`}
                 />
             </div>
@@ -33,8 +35,8 @@ export default function Index() {
                 <SearchInput
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    label="Cari hak akses"
-                    placeholder="Cari hak akses..."
+                    label={t("permissions.search")}
+                    placeholder={t("permissions.searchPlaceholder")}
                 />
             </form>
 
@@ -69,12 +71,8 @@ export default function Index() {
                             strokeWidth={1.5}
                         />
                     </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Belum Ada Hak Akses
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Hak akses tidak ditemukan.
-                    </p>
+                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">{t("permissions.emptyTitle")}</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("permissions.notFound")}</p>
                 </div>
             )}
 

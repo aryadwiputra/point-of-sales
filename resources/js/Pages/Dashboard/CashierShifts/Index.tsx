@@ -377,8 +377,8 @@ export default function Index({
                                             </div>
                                         </Table.Td>
                                         <Table.Td>
-                                            <Badge tone={statusMeta(cashierShiftStatus, shift.status).tone}>
-                                                {statusMeta(cashierShiftStatus, shift.status).label}
+                                            <Badge tone={statusMeta(cashierShiftStatus, shift.status, t).tone}>
+                                                {statusMeta(cashierShiftStatus, shift.status, t).label}
                                             </Badge>
                                         </Table.Td>
                                         <Table.Td>{formatDateTime(shift.opened_at, { dateStyle: "medium", timeStyle: "short" })}</Table.Td>

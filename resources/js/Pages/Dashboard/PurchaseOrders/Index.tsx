@@ -15,8 +15,10 @@ import {
     IconEye,
     IconShoppingCart,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ orders, filters, suppliers }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
 
     const handleFilterChange = (key, value) => {
@@ -29,20 +31,18 @@ export default function Index({ orders, filters, suppliers }) {
 
     return (
         <>
-            <Head title="Purchase Orders" />
+            <Head title={t("purchaseOrders.pageTitle")} />
             <PageHeader
                 className="mb-6"
-                title="Purchase Orders"
-                description="Kelola pemesanan pembelian ke supplier."
+                title={t("purchaseOrders.pageTitle")}
+                description={t("purchaseOrders.subtitle")}
                 actions={
                     can("purchase-orders-create") && (
                         <Link
                             href={route("purchase-orders.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} />
-                            Buat PO
-                        </Link>
+                            <IconCirclePlus size={18} />{t("purchaseOrders.createPO")}</Link>
                     )
                 }
             />
@@ -51,32 +51,32 @@ export default function Index({ orders, filters, suppliers }) {
                 <SearchInput
                     value={filters.search || ""}
                     onChange={(e) => handleFilterChange("search", e.target.value)}
-                    label="Cari nomor dokumen"
-                    placeholder="Cari nomor dokumen..."
+                    label={t("supplierReturns.searchDocument")}
+                    placeholder={t("supplierReturns.searchDocumentPlaceholder")}
                     className="md:col-span-2"
                     inputClassName="h-11"
                 />
-                <Field label="Status">
+                <Field label={t("common.labels.status")}>
                     <Select
                         value={filters.status || ""}
                         onChange={(e) => handleFilterChange("status", e.target.value)}
                         className="h-11"
                     >
-                        <option value="">Semua Status</option>
-                        <option value="draft">Draft</option>
-                        <option value="ordered">Dipesan</option>
-                        <option value="partial_received">Sebagian Diterima</option>
-                        <option value="completed">Selesai</option>
-                        <option value="cancelled">Dibatalkan</option>
+                        <option value="">{t("common.labels.allStatus")}</option>
+                        <option value="draft">{t("purchaseOrders.status.draft")}</option>
+                        <option value="ordered">{t("purchaseOrders.statusOrdered")}</option>
+                        <option value="partial_received">{t("purchaseOrders.statusPartialReceived")}</option>
+                        <option value="completed">{t("supplierReturns.statusCompleted")}</option>
+                        <option value="cancelled">{t("supplierReturns.statusCancelled")}</option>
                     </Select>
                 </Field>
-                <Field label="Supplier">
+                <Field label={t("suppliers.singular")}>
                     <Select
                         value={filters.supplier || ""}
                         onChange={(e) => handleFilterChange("supplier", e.target.value)}
                         className="h-11"
                     >
-                        <option value="">Semua Supplier</option>
+                        <option value="">{t("supplierReturns.allSuppliers")}</option>
                         {suppliers.map((s) => (
                             <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
@@ -84,22 +84,22 @@ export default function Index({ orders, filters, suppliers }) {
                 </Field>
             </div>
 
-            <Table.Card title="Daftar Purchase Order">
+            <Table.Card title={t("purchaseOrders.listTitle")}>
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Dokumen</Table.Th>
-                            <Table.Th>Supplier</Table.Th>
-                            <Table.Th>Status</Table.Th>
-                            <Table.Th>Item</Table.Th>
-                            <Table.Th>Dibuat Oleh</Table.Th>
-                            <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                            <Table.Th>{t("supplierReturns.document")}</Table.Th>
+                            <Table.Th>{t("suppliers.singular")}</Table.Th>
+                            <Table.Th>{t("common.labels.status")}</Table.Th>
+                            <Table.Th>{t("common.labels.item")}</Table.Th>
+                            <Table.Th>{t("supplierReturns.createdBy")}</Table.Th>
+                            <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {orders.data.length > 0 ? (
                             orders.data.map((order) => {
-                                const status = statusMeta(purchaseOrderStatus, order.status);
+                                const status = statusMeta(purchaseOrderStatus, order.status, t);
                                 return (
                                 <Table.Tr key={order.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <Table.Td>
@@ -126,9 +126,7 @@ export default function Index({ orders, filters, suppliers }) {
                             })
                         ) : (
                             <Table.Empty colSpan={6} message={
-                                <div className="text-slate-500 dark:text-slate-400">
-                                    Belum ada purchase order.
-                                </div>
+                                <div className="text-slate-500 dark:text-slate-400">{t("purchaseOrders.empty")}</div>
                             }>
                                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                     <IconShoppingCart size={28} className="text-slate-400" />

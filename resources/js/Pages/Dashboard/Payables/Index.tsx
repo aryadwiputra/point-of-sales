@@ -19,6 +19,7 @@ import Table from "@/Components/UI/Table";
 import Badge from "@/Components/UI/Badge";
 import { formatCurrency, formatDate } from "@/Utils/format";
 import { payableStatus, statusMeta } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function PayablesIndex({
     payables,
@@ -29,6 +30,7 @@ export default function PayablesIndex({
     filters?: { invoice?: string; status?: string; supplier?: string };
     suppliers?: NamedEntity[];
 }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.invoice || "");
     const [status, setStatus] = useState(filters.status || "");
@@ -66,11 +68,11 @@ export default function PayablesIndex({
 
     return (
         <>
-            <Head title="Hutang Supplier" />
+            <Head title={t("payables.title")} />
             <div className="space-y-6">
                 <PageHeader
-                    title="Hutang Supplier"
-                    description="Catat dan lacak pembayaran hutang ke supplier."
+                    title={t("payables.title")}
+                    description={t("payables.subtitle")}
                 />
 
                 {/* Create form */}
@@ -78,12 +80,12 @@ export default function PayablesIndex({
                     onSubmit={submitCreate}
                     className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
                 >
-                    <Field label="Supplier">
+                    <Field label={t("suppliers.singular")}>
                         <Select
                             value={data.supplier_id}
                             onChange={(e) => setData("supplier_id", e.target.value)}
                         >
-                            <option value="">Umum</option>
+                            <option value="">{t("common.labels.generalCustomer")}</option>
                             {suppliers.map((s) => (
                                 <option key={s.id} value={s.id}>
                                     {s.name}
@@ -91,14 +93,14 @@ export default function PayablesIndex({
                             ))}
                         </Select>
                     </Field>
-                    <Field label="Nomor Dokumen">
+                    <Field label={t("payables.documentNumber")}>
                         <Input
                             value={data.document_number}
                             onChange={(e) => setData("document_number", e.target.value)}
-                            placeholder="Opsional"
+                            placeholder={t("payables.optional")}
                         />
                     </Field>
-                    <Field label="Total" required error={errors.total}>
+                    <Field label={t("common.labels.total")} required error={errors.total}>
                         <Input
                             type="number"
                             min="1"
@@ -107,7 +109,7 @@ export default function PayablesIndex({
                             required
                         />
                     </Field>
-                    <Field label="Jatuh Tempo">
+                    <Field label={t("payables.dueDate")}>
                         <DateInput
                             
                             value={data.due_date}
@@ -116,16 +118,14 @@ export default function PayablesIndex({
                     </Field>
                     <div className="flex items-start pt-6">
                         <Button type="submit" loading={processing} fullWidth>
-                            <IconPlus size={16} />
-                            Simpan
-                        </Button>
+                            <IconPlus size={16} />{t("common.buttons.save")}</Button>
                     </div>
-                    <Field label="Catatan" className="md:col-span-5">
+                    <Field label={t("common.labels.note")} className="md:col-span-5">
                         <Textarea
                             rows={2}
                             value={data.note}
                             onChange={(e) => setData("note", e.target.value)}
-                            placeholder="Catatan tambahan (opsional)"
+                            placeholder={t("payables.additionalNotes")}
                         />
                     </Field>
                 </form>
@@ -135,19 +135,19 @@ export default function PayablesIndex({
                     onSubmit={applyFilter}
                     className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
                 >
-                    <Field label="Pencarian">
+                    <Field label={t("payables.search")}>
                         <SearchInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nomor dokumen"
+                            placeholder={t("payables.searchDocument")}
                         />
                     </Field>
-                    <Field label="Supplier">
+                    <Field label={t("suppliers.singular")}>
                         <Select
                             value={supplierId}
                             onChange={(e) => setSupplierId(e.target.value)}
                         >
-                            <option value="">Semua Supplier</option>
+                            <option value="">{t("payables.allSuppliers")}</option>
                             {suppliers.map((s) => (
                                 <option key={s.id} value={s.id}>
                                     {s.name}
@@ -155,34 +155,32 @@ export default function PayablesIndex({
                             ))}
                         </Select>
                     </Field>
-                    <Field label="Status">
+                    <Field label={t("common.labels.status")}>
                         <Select
                             value={status}
                             onChange={(e) => setStatus(e.target.value)}
                         >
-                            <option value="">Semua Status</option>
-                            <option value="unpaid">Belum Lunas</option>
-                            <option value="partial">Parsial</option>
-                            <option value="paid">Lunas</option>
-                            <option value="overdue">Jatuh Tempo</option>
+                            <option value="">{t("common.labels.allStatus")}</option>
+                            <option value="unpaid">{t("payables.statusUnpaid")}</option>
+                            <option value="partial">{t("payables.statusPartial")}</option>
+                            <option value="paid">{t("payables.statusPaid")}</option>
+                            <option value="overdue">{t("payables.dueDate")}</option>
                         </Select>
                     </Field>
-                    <Button type="submit" fullWidth>
-                        Terapkan
-                    </Button>
+                    <Button type="submit" fullWidth>{t("payables.apply")}</Button>
                 </form>
 
                 <div className="hidden sm:block">
-                    <Table.Card title="Daftar Hutang">
+                    <Table.Card title={t("payables.listTitle")}>
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>
-                                    <Table.Th>Dokumen</Table.Th>
-                                    <Table.Th>Supplier</Table.Th>
-                                    <Table.Th align="right">Total</Table.Th>
-                                    <Table.Th align="right">Sisa</Table.Th>
-                                    <Table.Th align="right">Jatuh Tempo</Table.Th>
-                                    <Table.Th align="center">Status</Table.Th>
+                                    <Table.Th>{t("payables.document")}</Table.Th>
+                                    <Table.Th>{t("suppliers.singular")}</Table.Th>
+                                    <Table.Th align="right">{t("common.labels.total")}</Table.Th>
+                                    <Table.Th align="right">{t("common.labels.remaining")}</Table.Th>
+                                    <Table.Th align="right">{t("payables.dueDate")}</Table.Th>
+                                    <Table.Th align="center">{t("common.labels.status")}</Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
@@ -206,14 +204,14 @@ export default function PayablesIndex({
                                             </Table.Td>
                                             <Table.Td align="right">{formatDate(item.due_date)}</Table.Td>
                                             <Table.Td align="center">
-                                                <Badge tone={statusMeta(payableStatus, item.status).tone}>
-                                                    {statusMeta(payableStatus, item.status).label}
+                                                <Badge tone={statusMeta(payableStatus, item.status, t).tone}>
+                                                    {statusMeta(payableStatus, item.status, t).label}
                                                 </Badge>
                                             </Table.Td>
                                         </Table.Tr>
                                     ))
                                 ) : (
-                                    <Table.Empty colSpan={6} message="Belum ada data hutang.">
+                                    <Table.Empty colSpan={6} message={t("payables.empty")}>
                                         <IconAlertCircle size={32} className="mx-auto text-slate-400" />
                                     </Table.Empty>
                                 )}
@@ -232,9 +230,7 @@ export default function PayablesIndex({
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="space-y-1">
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Dokumen
-                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{t("payables.document")}</p>
                                         <p className="text-base font-semibold text-slate-900 dark:text-white">
                                             {item.document_number || "-"}
                                         </p>
@@ -243,8 +239,8 @@ export default function PayablesIndex({
                                         </p>
                                     </div>
                                     <div className="space-y-2 text-right">
-                                        <Badge tone={statusMeta(payableStatus, item.status).tone}>
-                                            {statusMeta(payableStatus, item.status).label}
+                                        <Badge tone={statusMeta(payableStatus, item.status, t).tone}>
+                                            {statusMeta(payableStatus, item.status, t).label}
                                         </Badge>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white">
                                             {formatCurrency(item.total)}
@@ -256,15 +252,11 @@ export default function PayablesIndex({
                                 </div>
                                 <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
                                     <div>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Supplier
-                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{t("suppliers.singular")}</p>
                                         <p className="font-medium">{item.supplier?.name || "-"}</p>
                                     </div>
                                     <div className="text-center">
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Status
-                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">{t("common.labels.status")}</p>
                                         <p className="font-medium capitalize">{item.status}</p>
                                     </div>
                                 </div>
@@ -272,9 +264,7 @@ export default function PayablesIndex({
                         ))
                     ) : (
                         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                            <IconAlertCircle size={28} className="mx-auto mb-2 text-slate-400" />
-                            Belum ada data hutang.
-                        </div>
+                            <IconAlertCircle size={28} className="mx-auto mb-2 text-slate-400" />{t("payables.empty")}</div>
                     )}
                 </div>
             </div>

@@ -99,10 +99,10 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                     </Button>
                                 )}
                                 <Badge
-                                    tone={statusMeta(cashierShiftDetailStatus, cashierShift.status).tone}
+                                    tone={statusMeta(cashierShiftDetailStatus, cashierShift.status, t).tone}
                                     className="px-3 py-1.5 text-sm"
                                 >
-                                    {statusMeta(cashierShiftDetailStatus, cashierShift.status).label}
+                                    {statusMeta(cashierShiftDetailStatus, cashierShift.status, t).label}
                                 </Badge>
                             </>
                         }
@@ -196,10 +196,10 @@ export default function Show({ cashierShift, canForceClose = false }) {
                         {canCloseShift && (
                             <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                                    Tutup Shift
+                                    {t("cashierShifts.closeShift")}
                                 </h2>
                                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                    Input kas fisik akhir untuk finalisasi cash closing.
+                                    {t("cashierShifts.closeDescription")}
                                 </p>
                                 <form onSubmit={handleCloseShift} className="mt-4 space-y-4">
                                     <Field label={t("cashierShifts.actualPhysicalCash")} error={errors?.actual_cash}>

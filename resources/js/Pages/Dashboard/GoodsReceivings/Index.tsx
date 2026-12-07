@@ -13,8 +13,10 @@ import {
     IconEye,
     IconTruckDelivery,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ receivings, filters }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
 
     const handleFilterChange = (key, value) => {
@@ -27,20 +29,18 @@ export default function Index({ receivings, filters }) {
 
     return (
         <>
-            <Head title="Penerimaan Barang" />
+            <Head title={t("goodsReceivings.title")} />
             <PageHeader
                 className="mb-6"
-                title="Penerimaan Barang"
-                description="Catat penerimaan barang dari supplier."
+                title={t("goodsReceivings.title")}
+                description={t("goodsReceivings.subtitle")}
                 actions={
                     can("goods-receivings-create") && (
                         <Link
                             href={route("goods-receivings.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} />
-                            Terima Barang
-                        </Link>
+                            <IconCirclePlus size={18} />{t("purchaseOrders.receiveGoods")}</Link>
                     )
                 }
             />
@@ -49,22 +49,22 @@ export default function Index({ receivings, filters }) {
                 <SearchInput
                     value={filters.search || ""}
                     onChange={(e) => handleFilterChange("search", e.target.value)}
-                    label="Cari nomor dokumen"
-                    placeholder="Cari nomor dokumen..."
+                    label={t("supplierReturns.searchDocument")}
+                    placeholder={t("supplierReturns.searchDocumentPlaceholder")}
                     inputClassName="h-11"
                 />
             </div>
 
-            <Table.Card title="Daftar Penerimaan Barang">
+            <Table.Card title={t("goodsReceivings.listTitle")}>
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Dokumen</Table.Th>
-                            <Table.Th>PO Referensi</Table.Th>
-                            <Table.Th>Supplier</Table.Th>
-                            <Table.Th>Tanggal Terima</Table.Th>
-                            <Table.Th>Diterima Oleh</Table.Th>
-                            <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                            <Table.Th>{t("supplierReturns.document")}</Table.Th>
+                            <Table.Th>{t("goodsReceivings.poReference")}</Table.Th>
+                            <Table.Th>{t("suppliers.singular")}</Table.Th>
+                            <Table.Th>{t("goodsReceivings.receivedDate")}</Table.Th>
+                            <Table.Th>{t("goodsReceivings.receivedBy")}</Table.Th>
+                            <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -100,9 +100,7 @@ export default function Index({ receivings, filters }) {
                             ))
                         ) : (
                             <Table.Empty colSpan={6} message={
-                                <div className="text-slate-500 dark:text-slate-400">
-                                    Belum ada penerimaan barang.
-                                </div>
+                                <div className="text-slate-500 dark:text-slate-400">{t("goodsReceivings.empty")}</div>
                             }>
                                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                     <IconTruckDelivery size={28} className="text-slate-400" />

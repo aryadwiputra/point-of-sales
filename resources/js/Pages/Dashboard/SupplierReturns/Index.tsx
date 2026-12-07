@@ -17,8 +17,10 @@ import {
     IconEye,
     IconTruckReturn,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ returns, filters, suppliers }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
 
     const handleFilterChange = (key, value) => {
@@ -31,20 +33,18 @@ export default function Index({ returns, filters, suppliers }) {
 
     return (
         <>
-            <Head title="Retur Supplier" />
+            <Head title={t("supplierReturns.title")} />
             <PageHeader
                 className="mb-6"
-                title="Retur Supplier"
-                description="Kelola retur barang ke supplier."
+                title={t("supplierReturns.title")}
+                description={t("supplierReturns.subtitle")}
                 actions={
                     can("supplier-returns-create") && (
                         <Link
                             href={route("supplier-returns.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} />
-                            Buat Retur
-                        </Link>
+                            <IconCirclePlus size={18} />{t("supplierReturns.createReturn")}</Link>
                     )
                 }
             />
@@ -53,30 +53,30 @@ export default function Index({ returns, filters, suppliers }) {
                 <SearchInput
                     value={filters.search || ""}
                     onChange={(e) => handleFilterChange("search", e.target.value)}
-                    label="Cari nomor dokumen"
-                    placeholder="Cari nomor dokumen..."
+                    label={t("supplierReturns.searchDocument")}
+                    placeholder={t("supplierReturns.searchDocumentPlaceholder")}
                     className="md:col-span-2"
                     inputClassName="h-11"
                 />
-                <Field label="Status">
+                <Field label={t("common.labels.status")}>
                     <Select
                         value={filters.status || ""}
                         onChange={(e) => handleFilterChange("status", e.target.value)}
                         className="h-11"
                     >
-                        <option value="">Semua Status</option>
-                        <option value="draft">Draft</option>
-                        <option value="completed">Selesai</option>
-                        <option value="cancelled">Dibatalkan</option>
+                        <option value="">{t("common.labels.allStatus")}</option>
+                        <option value="draft">{t("purchaseOrders.status.draft")}</option>
+                        <option value="completed">{t("supplierReturns.statusCompleted")}</option>
+                        <option value="cancelled">{t("supplierReturns.statusCancelled")}</option>
                     </Select>
                 </Field>
-                <Field label="Supplier">
+                <Field label={t("suppliers.singular")}>
                     <Select
                         value={filters.supplier || ""}
                         onChange={(e) => handleFilterChange("supplier", e.target.value)}
                         className="h-11"
                     >
-                        <option value="">Semua Supplier</option>
+                        <option value="">{t("supplierReturns.allSuppliers")}</option>
                         {suppliers.map((s) => (
                             <option key={s.id} value={s.id}>{s.name}</option>
                         ))}
@@ -84,23 +84,23 @@ export default function Index({ returns, filters, suppliers }) {
                 </Field>
             </div>
 
-            <Table.Card title="Daftar Retur Supplier">
+            <Table.Card title={t("supplierReturns.listTitle")}>
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Dokumen</Table.Th>
-                            <Table.Th>Supplier</Table.Th>
-                            <Table.Th>Status</Table.Th>
-                            <Table.Th>Item</Table.Th>
-                            <Table.Th>Tanggal</Table.Th>
-                            <Table.Th>Dibuat Oleh</Table.Th>
-                            <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                            <Table.Th>{t("supplierReturns.document")}</Table.Th>
+                            <Table.Th>{t("suppliers.singular")}</Table.Th>
+                            <Table.Th>{t("common.labels.status")}</Table.Th>
+                            <Table.Th>{t("common.labels.item")}</Table.Th>
+                            <Table.Th>{t("common.labels.date")}</Table.Th>
+                            <Table.Th>{t("supplierReturns.createdBy")}</Table.Th>
+                            <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {returns.data.length > 0 ? (
                             returns.data.map((ret) => {
-                                const status = statusMeta(supplierReturnStatus, ret.status);
+                                const status = statusMeta(supplierReturnStatus, ret.status, t);
                                 return (
                                 <Table.Tr key={ret.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                     <Table.Td>
@@ -126,9 +126,7 @@ export default function Index({ returns, filters, suppliers }) {
                             })
                         ) : (
                             <Table.Empty colSpan={7} message={
-                                <div className="text-slate-500 dark:text-slate-400">
-                                    Belum ada data retur supplier.
-                                </div>
+                                <div className="text-slate-500 dark:text-slate-400">{t("supplierReturns.empty")}</div>
                             }>
                                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                     <IconTruckReturn size={28} className="text-slate-400" />

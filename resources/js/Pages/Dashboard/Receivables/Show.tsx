@@ -21,8 +21,10 @@ import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 import { formatCurrency, formatDate } from "@/Utils/format";
 import { receivableStatus, statusMeta } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function ReceivableShow({ receivable, bankAccounts = [] }) {
+    const { t } = useTranslation();
     const { flash, storeProfile } = usePage().props;
     const { can } = useAuthorization();
     const [showForm, setShowForm] = useState(false);
@@ -67,8 +69,8 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
             route("receivables.collection-notes", receivable.id),
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Catatan penagihan berhasil disimpan"),
-                onError: () => toast.error("Gagal menyimpan catatan penagihan"),
+                onSuccess: () => toast.success(t("receivables.collectionNotesSaved")),
+                onError: () => toast.error(t("receivables.collectionNotesFailed")),
             }
         );
     };
@@ -83,11 +85,9 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                             href={route("receivables.index")}
                             className={buttonStyles({ variant: "secondary" })}
                         >
-                            <IconArrowLeft size={18} />
-                            Kembali
-                        </Link>
+                            <IconArrowLeft size={18} />{t("common.buttons.back")}</Link>
                     </div>
-                    <p className="text-xs text-slate-500">Invoice</p>
+                    <p className="text-xs text-slate-500">{t("common.labels.invoice")}</p>
                     <PageHeader
                         title={receivable.invoice}
                         actions={
@@ -102,9 +102,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         as="button"
                                         className={buttonStyles({ variant: "primary" })}
                                     >
-                                        <IconBrandWhatsapp size={18} />
-                                        Campaign WA
-                                    </Link>
+                                        <IconBrandWhatsapp size={18} />{t("receivables.campaignWA")}</Link>
                                 )}
                                 <a
                                     href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
@@ -115,12 +113,10 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         className: "bg-success-500 hover:bg-success-600",
                                     })}
                                 >
-                                    <IconBrandWhatsapp size={18} />
-                                    Share WhatsApp
-                                </a>
+                                    <IconBrandWhatsapp size={18} />{t("receivables.shareWhatsApp")}</a>
                                 <div>
-                                    <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
-                                        {statusMeta(receivableStatus, receivable.status).label}
+                                    <Badge tone={statusMeta(receivableStatus, receivable.status, t).tone}>
+                                        {statusMeta(receivableStatus, receivable.status, t).label}
                                     </Badge>
                                 </div>
                             </>
@@ -135,9 +131,9 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                     >
                         <div className="grid grid-cols-2 gap-4 text-sm">
                             <div>
-                                <p className="text-slate-500">Pelanggan</p>
+                                <p className="text-slate-500">{t("customers.title")}</p>
                                 <p className="font-semibold text-slate-800 dark:text-white">
-                                    {receivable.customer?.name || "Umum"}
+                                    {receivable.customer?.name || t("common.labels.generalCustomer")}
                                 </p>
                                 {receivable.customer?.phone && (
                                     <p className="text-xs text-slate-500">
@@ -146,7 +142,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                 )}
                             </div>
                             <div className="text-right">
-                                <p className="text-slate-500">Jatuh Tempo</p>
+                                <p className="text-slate-500">{t("payables.dueDate")}</p>
                                 <p className="font-semibold text-slate-800 dark:text-white">
                                     {formatDate(receivable.due_date)}
                                 </p>
@@ -154,32 +150,28 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                         </div>
                         <div className="grid grid-cols-3 gap-3">
                             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                <p className="text-xs text-slate-500">Total</p>
+                                <p className="text-xs text-slate-500">{t("common.labels.total")}</p>
                                 <p className="text-lg font-bold text-slate-900 dark:text-white">
                                     {formatCurrency(receivable.total)}
                                 </p>
                             </div>
                             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                <p className="text-xs text-slate-500">Terbayar</p>
+                                <p className="text-xs text-slate-500">{t("payables.paid")}</p>
                                 <p className="text-lg font-bold text-success-600">
                                     {formatCurrency(receivable.paid)}
                                 </p>
                             </div>
                             <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-100 dark:border-warning-800">
-                                <p className="text-xs text-warning-700">Sisa</p>
+                                <p className="text-xs text-warning-700">{t("common.labels.remaining")}</p>
                                 <p className="text-lg font-bold text-warning-700">
                                     {formatCurrency(receivable.remaining)}
                                 </p>
                             </div>
                         </div>
                         <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                Riwayat Pembayaran
-                            </p>
+                            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">{t("payables.paymentHistory")}</p>
                             {receivable.status !== "paid" && canPayReceivable && (
-                                <Button onClick={() => setShowForm(!showForm)}>
-                                    Tambah Pembayaran
-                                </Button>
+                                <Button onClick={() => setShowForm(!showForm)}>{t("payables.addPayment")}</Button>
                             )}
                         </div>
 
@@ -210,52 +202,46 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                     </div>
                                 ))
                             ) : (
-                                <div className="text-sm text-slate-500">
-                                    Belum ada pembayaran.
-                                </div>
+                                <div className="text-sm text-slate-500">{t("payables.emptyPayments")}</div>
                             )}
                         </div>
                     </div>
 
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 print:hidden">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white mb-3">
-                            Detail Nota
-                        </p>
+                        <p className="text-sm font-semibold text-slate-800 dark:text-white mb-3">{t("receivables.detailTitle")}</p>
                         <div className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
                             <div className="flex justify-between">
-                                <span>Invoice</span>
+                                <span>{t("common.labels.invoice")}</span>
                                 <span className="font-semibold text-slate-800 dark:text-white">
                                     {receivable.invoice}
                                 </span>
                             </div>
                             <div className="flex justify-between">
-                                <span>Jatuh Tempo</span>
+                                <span>{t("payables.dueDate")}</span>
                                 <span>{formatDate(receivable.due_date)}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span>Status</span>
+                                <span>{t("common.labels.status")}</span>
                                 <span>
-                                    <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
-                                        {statusMeta(receivableStatus, receivable.status).label}
+                                    <Badge tone={statusMeta(receivableStatus, receivable.status, t).tone}>
+                                        {statusMeta(receivableStatus, receivable.status, t).label}
                                     </Badge>
                                 </span>
                             </div>
                             {receivable.transaction_id && (
                                 <div className="flex justify-between">
-                                    <span>ID Transaksi</span>
+                                    <span>{t("receivables.transactionId")}</span>
                                     <Link
                                         href={route("transactions.print", receivable.invoice)}
                                         className="text-primary-600 font-semibold"
-                                    >
-                                        Lihat
-                                    </Link>
+                                    >{t("salesReturns.view")}</Link>
                                 </div>
                             )}
                         </div>
 
                         <form onSubmit={submitCollectionNotes} className="mt-4 space-y-3">
                             <Field
-                                label="Catatan Penagihan"
+                                label={t("receivables.collectionNotes")}
                                 error={collectionNotesForm.errors.collection_notes}
                             >
                                 <Textarea
@@ -264,11 +250,11 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                     onChange={(e) =>
                                         collectionNotesForm.setData("collection_notes", e.target.value)
                                     }
-                                    placeholder="Catatan proses penagihan..."
+                                    placeholder={t("receivables.collectionNotesPlaceholder")}
                                 />
                             </Field>
                             {collectionNotesForm.wasSuccessful && (
-                                <p className="text-xs text-success-500">Tersimpan!</p>
+                                <p className="text-xs text-success-500">{t("receivables.saved")}</p>
                             )}
                             <Button
                                 type="submit"
@@ -276,13 +262,13 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                 loading={collectionNotesForm.processing}
                                 fullWidth
                             >
-                                {collectionNotesForm.processing ? "Menyimpan..." : "Simpan Catatan"}
+                                {collectionNotesForm.processing ? t("common.labels.saving") : t("receivables.saveNotes")}
                             </Button>
                         </form>
 
                         {showForm && canPayReceivable && (
                             <form onSubmit={submitPayment} className="mt-4 space-y-3">
-                                <Field label="Nominal" required error={errors.amount}>
+                                <Field label={t("salesReturns.amount")} required error={errors.amount}>
                                     <Input
                                         type="number"
                                         min="1"
@@ -291,7 +277,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         required
                                     />
                                 </Field>
-                                <Field label="Tanggal Bayar" required>
+                                <Field label={t("common.labels.paidDate")} required>
                                     <DateInput
                                         
                                         value={data.paid_at}
@@ -305,27 +291,23 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         variant={data.method === "cash" ? "primary" : "secondary"}
                                         onClick={() => setData("method", "cash")}
                                     >
-                                        <IconCash size={16} />
-                                        Tunai
-                                    </Button>
+                                        <IconCash size={16} />{t("payables.cash")}</Button>
                                     <Button
                                         type="button"
                                         variant={data.method === "bank_transfer" ? "primary" : "secondary"}
                                         onClick={() => setData("method", "bank_transfer")}
                                     >
-                                        <IconCreditCard size={16} />
-                                        Transfer
-                                    </Button>
+                                        <IconCreditCard size={16} />{t("payables.transfer")}</Button>
                                 </div>
                                 {data.method === "bank_transfer" && (
-                                    <Field label="Rekening">
+                                    <Field label={t("payables.bankAccount")}>
                                         <Select
                                             value={data.bank_account_id}
                                             onChange={(e) =>
                                                 setData("bank_account_id", e.target.value)
                                             }
                                         >
-                                            <option value="">Pilih rekening</option>
+                                            <option value="">{t("payables.selectBankAccount")}</option>
                                             {bankAccounts.map((bank) => (
                                                 <option key={bank.id} value={bank.id}>
                                                     {bank.bank_name} - {bank.account_number}
@@ -334,17 +316,15 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         </Select>
                                     </Field>
                                 )}
-                                <Field label="Catatan (opsional)">
+                                <Field label={t("payables.notesOptional")}>
                                     <Textarea
                                         rows={2}
                                         value={data.note}
                                         onChange={(e) => setData("note", e.target.value)}
-                                        placeholder="Catatan pembayaran"
+                                        placeholder={t("payables.paymentNotes")}
                                     />
                                 </Field>
-                                <Button type="submit" loading={processing} fullWidth>
-                                    Simpan Pembayaran
-                                </Button>
+                                <Button type="submit" loading={processing} fullWidth>{t("payables.savePayment")}</Button>
                             </form>
                         )}
 
@@ -356,9 +336,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                     className="border-transparent bg-slate-800 text-white hover:bg-slate-900"
                                     onClick={() => setShowPreview(true)}
                                 >
-                                    <IconPrinter size={18} />
-                                    Preview / PDF
-                                </Button>
+                                    <IconPrinter size={18} />{t("payables.previewPdf")}</Button>
                             </div>
                         </div>
                     </div>
@@ -368,7 +346,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
             <Modal
                 open={showPreview}
                 onClose={() => setShowPreview(false)}
-                title="Preview Nota Barang"
+                title={t("receivables.previewNota")}
                 description={receivable.invoice}
                 size="3xl"
             >
@@ -379,9 +357,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold"
                     >
-                        <IconPrinter size={16} />
-                        PDF / Cetak
-                    </a>
+                        <IconPrinter size={16} />{t("payables.pdfPrint")}</a>
                 </div>
                 <div className="bg-slate-50 dark:bg-slate-900 p-4">
                             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 print-area">
@@ -410,7 +386,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-xs text-slate-500">Invoice</p>
+                                        <p className="text-xs text-slate-500">{t("common.labels.invoice")}</p>
                                         <p className="text-lg font-bold text-slate-900 dark:text-white">
                                             {receivable.invoice}
                                         </p>
@@ -422,9 +398,9 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
 
                                 <div className="grid grid-cols-2 gap-4 text-sm mt-4">
                                     <div>
-                                        <p className="text-slate-500">Pelanggan</p>
+                                        <p className="text-slate-500">{t("customers.title")}</p>
                                         <p className="font-semibold text-slate-800 dark:text-white">
-                                            {receivable.customer?.name || "Umum"}
+                                            {receivable.customer?.name || t("common.labels.generalCustomer")}
                                         </p>
                                         {receivable.customer?.phone && (
                                             <p className="text-xs text-slate-500">
@@ -433,10 +409,10 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                         )}
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-slate-500">Status</p>
+                                        <p className="text-slate-500">{t("common.labels.status")}</p>
                                         <p className="font-semibold text-slate-800 dark:text-white">
-                                            <Badge tone={statusMeta(receivableStatus, receivable.status).tone}>
-                                                {statusMeta(receivableStatus, receivable.status).label}
+                                            <Badge tone={statusMeta(receivableStatus, receivable.status, t).tone}>
+                                                {statusMeta(receivableStatus, receivable.status, t).label}
                                             </Badge>
                                         </p>
                                     </div>
@@ -444,19 +420,19 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
 
                                 <div className="grid grid-cols-3 gap-3 mt-4">
                                     <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                        <p className="text-xs text-slate-500">Total</p>
+                                        <p className="text-xs text-slate-500">{t("common.labels.total")}</p>
                                         <p className="text-lg font-bold text-slate-900 dark:text-white">
                                             {formatCurrency(receivable.total)}
                                         </p>
                                     </div>
                                     <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                                        <p className="text-xs text-slate-500">Terbayar</p>
+                                        <p className="text-xs text-slate-500">{t("payables.paid")}</p>
                                         <p className="text-lg font-bold text-success-600">
                                             {formatCurrency(receivable.paid)}
                                         </p>
                                     </div>
                                     <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-900/20 border border-warning-100 dark:border-warning-800">
-                                        <p className="text-xs text-warning-700">Sisa</p>
+                                        <p className="text-xs text-warning-700">{t("common.labels.remaining")}</p>
                                         <p className="text-lg font-bold text-warning-700">
                                             {formatCurrency(receivable.remaining)}
                                         </p>
@@ -464,9 +440,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                 </div>
 
                                 <div className="mt-4">
-                                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
-                                        Riwayat Pembayaran
-                                    </p>
+                                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">{t("payables.paymentHistory")}</p>
                                     <div className="space-y-2 text-sm">
                                         {receivable.payments?.length ? (
                                             receivable.payments.map((pay) => (
@@ -489,9 +463,7 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                                 </div>
                                             ))
                                         ) : (
-                                            <div className="text-xs text-slate-500">
-                                                Belum ada pembayaran.
-                                            </div>
+                                            <div className="text-xs text-slate-500">{t("payables.emptyPayments")}</div>
                                         )}
                                     </div>
                                 </div>

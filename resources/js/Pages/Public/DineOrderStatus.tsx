@@ -52,7 +52,7 @@ export default function DineOrderStatus({ order, table, storeName }) {
         }
     }, [currentOrder.status, currentOrder.access_token]);
 
-    const status = statusMeta(publicDineOrderStatus, currentOrder.status);
+    const status = statusMeta(publicDineOrderStatus, currentOrder.status, t);
     const StatusIcon = STATUS_ICONS[currentOrder.status] ?? IconClock;
     const statusDescription = currentOrder.status ? t(`publicOrder.status.${currentOrder.status}`) : "";
     const statusColor = TONE_STYLES[status.tone] ?? TONE_STYLES.slate;

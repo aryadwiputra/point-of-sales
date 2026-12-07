@@ -13,8 +13,10 @@ import {
     IconTruckDelivery,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Create({ orders }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         purchase_order_id: "",
         notes: "",
@@ -35,7 +37,7 @@ export default function Create({ orders }) {
                 })
                 .map((item) => ({
                     purchase_order_item_id: item.id,
-                    product_title: item.product?.title || "Produk #" + item.product_id,
+                    product_title: item.product?.title || t("common.labels.productHash", { id: item.product_id }),
                     product_sku: item.product?.sku || "-",
                     qty_ordered: item.qty_ordered,
                     qty_received_already: item.qty_received || 0,
@@ -61,50 +63,48 @@ export default function Create({ orders }) {
     const submit = (e) => {
         e.preventDefault();
         if (!data.purchase_order_id) {
-            toast.error("Pilih purchase order terlebih dahulu.");
+            toast.error(t("goodsReceivings.selectPOFirst"));
             return;
         }
         const validItems = data.items.filter((item) => item.qty_received > 0);
         if (validItems.length === 0) {
-            toast.error("Terima minimal satu item.");
+            toast.error(t("goodsReceivings.receiveAtLeastOne"));
             return;
         }
         setData("items", validItems);
         post(route("goods-receivings.store"), {
-            onSuccess: () => toast.success("Penerimaan barang berhasil dicatat"),
-            onError: () => toast.error("Gagal mencatat penerimaan"),
+            onSuccess: () => toast.success(t("goodsReceivings.createSuccess")),
+            onError: () => toast.error(t("goodsReceivings.createFailed")),
             preserveScroll: true,
         });
     };
 
     return (
         <>
-            <Head title="Terima Barang" />
+            <Head title={t("purchaseOrders.receiveGoods")} />
             <div className="mb-6">
                 <Link
                     href={route("goods-receivings.index")}
                     className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke daftar penerimaan
-                </Link>
-                <PageHeader title="Terima Barang" />
+                    <IconArrowLeft size={16} />{t("goodsReceivings.backToList")}</Link>
+                <PageHeader title={t("purchaseOrders.receiveGoods")} />
             </div>
 
             <form onSubmit={submit} className="max-w-4xl">
                 <div className="space-y-6">
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Pilih Purchase Order</h2>
-                        <Field label="Purchase Order" error={errors.purchase_order_id}>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("goodsReceivings.selectPO")}</h2>
+                        <Field label={t("goodsReceivings.purchaseOrder")} error={errors.purchase_order_id}>
                             <Select
                                 value={selectedPoId}
                                 onChange={(e) => selectPO(e.target.value)}
                                 className="h-11"
                             >
-                                <option value="">Pilih PO yang sudah dipesan...</option>
+                                <option value="">{t("goodsReceivings.selectPOHint")}</option>
                                 {orders.map((order) => (
                                     <option key={order.id} value={order.id}>
-                                        {order.document_number} - {order.supplier?.name || "Tanpa Supplier"}
+                                        {order.document_number} - {order.supplier?.name || t("common.labels.withoutSupplier")}
                                     </option>
                                 ))}
                             </Select>
@@ -113,18 +113,16 @@ export default function Create({ orders }) {
 
                     {selectedOrder && data.items.length > 0 && (
                         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
-                                Item Diterima
-                            </h2>
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("goodsReceivings.itemsReceived")}</h2>
                             <Table className="mt-4">
                                 <Table.Thead>
                                     <Table.Tr>
-                                        <Table.Th>Produk</Table.Th>
-                                        <Table.Th align="right">Qty PO</Table.Th>
-                                        <Table.Th align="right">Sudah Diterima</Table.Th>
-                                        <Table.Th align="right">Sisa</Table.Th>
-                                        <Table.Th align="right">Qty Diterima</Table.Th>
-                                        <Table.Th align="right">Catatan</Table.Th>
+                                        <Table.Th>{t("products.title")}</Table.Th>
+                                        <Table.Th align="right">{t("goodsReceivings.qtyPO")}</Table.Th>
+                                        <Table.Th align="right">{t("goodsReceivings.alreadyReceived")}</Table.Th>
+                                        <Table.Th align="right">{t("common.labels.remaining")}</Table.Th>
+                                        <Table.Th align="right">{t("goodsReceivings.qtyReceived")}</Table.Th>
+                                        <Table.Th align="right">{t("common.labels.note")}</Table.Th>
                                     </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>
@@ -171,13 +169,13 @@ export default function Create({ orders }) {
 
                     {selectedOrder && data.items.length > 0 && (
                         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Catatan Penerimaan</h2>
-                            <Field label="Catatan Penerimaan">
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("goodsReceivings.receivingNotes")}</h2>
+                            <Field label={t("goodsReceivings.receivingNotes")}>
                                 <Textarea
                                     value={data.notes}
                                     onChange={(e) => setData("notes", e.target.value)}
                                     rows={3}
-                                    placeholder="Catatan penerimaan barang (opsional)"
+                                    placeholder={t("goodsReceivings.receivingNotesPlaceholder")}
                                 />
                             </Field>
                         </div>
@@ -187,9 +185,7 @@ export default function Create({ orders }) {
                         <Link
                             href={route("goods-receivings.index")}
                             className={buttonStyles({ variant: "secondary" })}
-                        >
-                            Batal
-                        </Link>
+                        >{t("common.buttons.cancel")}</Link>
                         {selectedOrder && data.items.length > 0 && (
                             <Button
                                 type="submit"
@@ -197,7 +193,7 @@ export default function Create({ orders }) {
                                 disabled={processing}
                             >
                                 <IconTruckDelivery size={18} />
-                                {processing ? "Menyimpan..." : "Konfirmasi Penerimaan"}
+                                {processing ? t("common.labels.saving") : t("goodsReceivings.confirmReceiving")}
                             </Button>
                         )}
                     </div>

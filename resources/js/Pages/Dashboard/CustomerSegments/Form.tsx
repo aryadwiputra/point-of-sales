@@ -97,7 +97,7 @@ export default function Form({ mode = "create", segment = null }) {
                                     <option value="auto">{t("segments.autoSegment")}</option>
                                 </Select>
                             </Field>
-                            <Field label="Deskripsi" className="md:col-span-2">
+                            <Field label={t("common.labels.description")} className="md:col-span-2">
                                 <Textarea
                                     rows={3}
                                     value={data.description}

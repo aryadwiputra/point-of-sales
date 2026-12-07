@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 export default function TransactionDetail({ transaction, token }) {
     const { t } = useTranslation();
-    const payment = statusMeta(paymentStatus, transaction.payment_status);
+    const payment = statusMeta(paymentStatus, transaction.payment_status, t);
     return (
         <>
             <Head title={`Invoice ${transaction.invoice}`} />

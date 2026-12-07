@@ -16,26 +16,28 @@ import {
     IconTruckReturn,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Show({ return: ret }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [confirmingCancel, setConfirmingCancel] = useState(false);
     const canEdit = can("supplier-returns-update");
-    const returnStatus = statusMeta(supplierReturnStatus, ret.status);
+    const returnStatus = statusMeta(supplierReturnStatus, ret.status, t);
 
     const completeReturn = () => {
         router.post(route("supplier-returns.complete", ret.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Retur supplier berhasil diselesaikan"),
-            onError: () => toast.error("Gagal menyelesaikan retur"),
+            onSuccess: () => toast.success(t("supplierReturns.completeSuccess")),
+            onError: () => toast.error(t("supplierReturns.completeFailed")),
         });
     };
 
     const cancelReturn = () => {
         router.post(route("supplier-returns.cancel", ret.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Retur supplier dibatalkan"),
-            onError: () => toast.error("Gagal membatalkan retur"),
+            onSuccess: () => toast.success(t("supplierReturns.cancelSuccess")),
+            onError: () => toast.error(t("supplierReturns.cancelFailed")),
         });
     };
 
@@ -49,9 +51,7 @@ export default function Show({ return: ret }) {
                     href={route("supplier-returns.index")}
                     className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke daftar retur
-                </Link>
+                    <IconArrowLeft size={16} />{t("supplierReturns.backToList")}</Link>
                 <PageHeader
                     title={
                         <span className="inline-flex items-center gap-2">
@@ -67,17 +67,13 @@ export default function Show({ return: ret }) {
                                     type="button"
                                     onClick={completeReturn}
                                 >
-                                    <IconCheck size={18} />
-                                    Selesaikan Retur
-                                </Button>
+                                    <IconCheck size={18} />{t("supplierReturns.completeReturn")}</Button>
                                 <Button
                                     type="button"
                                     variant="danger"
                                     onClick={() => setConfirmingCancel(true)}
                                 >
-                                    <IconCircleX size={18} />
-                                    Batalkan
-                                </Button>
+                                    <IconCircleX size={18} />{t("common.buttons.cancelAction")}</Button>
                             </>
                         )
                     }
@@ -92,15 +88,15 @@ export default function Show({ return: ret }) {
 
             <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
                 <div className="space-y-6">
-                    <Table.Card title="Item Retur">
+                    <Table.Card title={t("supplierReturns.itemsTitle")}>
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>
-                                    <Table.Th>Produk</Table.Th>
-                                    <Table.Th>Qty Retur</Table.Th>
-                                    <Table.Th>Harga</Table.Th>
-                                    <Table.Th>Subtotal</Table.Th>
-                                    <Table.Th>Alasan</Table.Th>
+                                    <Table.Th>{t("products.title")}</Table.Th>
+                                    <Table.Th>{t("supplierReturns.qtyReturned")}</Table.Th>
+                                    <Table.Th>{t("common.labels.price")}</Table.Th>
+                                    <Table.Th>{t("common.labels.subtotal")}</Table.Th>
+                                    <Table.Th>{t("supplierReturns.reason")}</Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
                             <Table.Tbody>
@@ -109,7 +105,7 @@ export default function Show({ return: ret }) {
                                         <Table.Tr key={item.id}>
                                             <Table.Td>
                                                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                                                    {item.product?.title || "Produk #" + item.product_id}
+                                                    {item.product?.title || t("common.labels.productHash", { id: item.product_id })}
                                                 </p>
                                                 <p className="text-xs text-slate-500">{item.product?.sku || "-"}</p>
                                             </Table.Td>
@@ -123,7 +119,7 @@ export default function Show({ return: ret }) {
                                     ))
                                 ) : (
                                     <Table.Empty colSpan={5} message={
-                                        <div className="text-slate-500 dark:text-slate-400">Tidak ada item.</div>
+                                        <div className="text-slate-500 dark:text-slate-400">{t("supplierReturns.noItems")}</div>
                                     }>
                                         <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                             <IconTruckReturn size={28} className="text-slate-400" />
@@ -135,7 +131,7 @@ export default function Show({ return: ret }) {
                         {ret.items?.length > 0 && (
                             <div className="mt-4 flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
                                 <div className="text-right">
-                                    <p className="text-sm font-semibold text-slate-500">Total Retur</p>
+                                    <p className="text-sm font-semibold text-slate-500">{t("supplierReturns.totalReturn")}</p>
                                     <p className="text-xl font-bold text-danger-600">{formatCurrency(total)}</p>
                                 </div>
                             </div>
@@ -146,21 +142,21 @@ export default function Show({ return: ret }) {
                 <div className="space-y-6">
                     {ret.notes && (
                         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">Catatan</h2>
+                            <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.note")}</h2>
                             <p className="text-sm text-slate-600 dark:text-slate-400">{ret.notes}</p>
                         </div>
                     )}
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">Informasi</h2>
+                        <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">{t("common.labels.information")}</h2>
                         <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
-                                <span className="text-slate-500">Dokumen</span>
+                                <span className="text-slate-500">{t("supplierReturns.document")}</span>
                                 <span className="font-semibold text-slate-800 dark:text-white">{ret.document_number}</span>
                             </div>
                             {ret.goodsReceiving && (
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500">GR Referensi</span>
+                                    <span className="text-slate-500">{t("supplierReturns.grReference")}</span>
                                     <Link
                                         href={route("goods-receivings.show", ret.goodsReceiving.id)}
                                         className="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
@@ -171,7 +167,7 @@ export default function Show({ return: ret }) {
                             )}
                             {ret.payable && (
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500">Hutang Supplier</span>
+                                    <span className="text-slate-500">{t("supplierReturns.payableTitle")}</span>
                                     <Link
                                         href={route("payables.show", ret.payable.id)}
                                         className="font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
@@ -181,16 +177,16 @@ export default function Show({ return: ret }) {
                                 </div>
                             )}
                             <div className="flex justify-between">
-                                <span className="text-slate-500">Supplier</span>
+                                <span className="text-slate-500">{t("suppliers.singular")}</span>
                                 <span className="font-semibold text-slate-800 dark:text-white">{ret.supplier?.name || "-"}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-slate-500">Tanggal Dibuat</span>
+                                <span className="text-slate-500">{t("supplierReturns.createdAt")}</span>
                                 <span className="text-slate-800 dark:text-white">{formatDateTime(ret.created_at, { dateStyle: "medium", timeStyle: "short" })}</span>
                             </div>
                             {ret.returned_at && (
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500">Tanggal Selesai</span>
+                                    <span className="text-slate-500">{t("supplierReturns.completedAt")}</span>
                                     <span className="text-slate-800 dark:text-white">{formatDateTime(ret.returned_at, { dateStyle: "medium", timeStyle: "short" })}</span>
                                 </div>
                             )}
@@ -206,9 +202,9 @@ export default function Show({ return: ret }) {
                     setConfirmingCancel(false);
                     cancelReturn();
                 }}
-                title="Batalkan Retur Supplier"
+                title={t("supplierReturns.cancelTitle")}
                 description={`Batalkan retur ${ret.document_number}?`}
-                confirmLabel="Batalkan"
+                confirmLabel={t("common.buttons.cancelAction")}
             />
         </>
     );

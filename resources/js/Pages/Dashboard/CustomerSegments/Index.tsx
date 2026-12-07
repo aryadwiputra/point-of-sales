@@ -79,7 +79,7 @@ export default function Index({ segments, filters }) {
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Segment</Table.Th>
+                                <Table.Th>{t("common.labels.segment")}</Table.Th>
                                 <Table.Th>{t("common.labels.type")}</Table.Th>
                                 <Table.Th>{t("segments.members")}</Table.Th>
                                 <Table.Th>{t("common.labels.status")}</Table.Th>

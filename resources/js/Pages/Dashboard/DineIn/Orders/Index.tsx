@@ -16,6 +16,7 @@ import ConfirmDialog from "@/Components/UI/ConfirmDialog";
 import PromptDialog from "@/Components/UI/PromptDialog";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 const STATUS_ICONS = {
     submitted: IconClock,
@@ -26,10 +27,11 @@ const STATUS_ICONS = {
 };
 
 const PAY_CONFIG = {
-    pay_at_counter: { label: "Bayar di Kasir", color: "text-slate-600 dark:text-slate-400" },
+    pay_at_counter: { labelKey: "dineIn.payAtCounter", color: "text-slate-600 dark:text-slate-400" },
 };
 
 export default function Index({ orders }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const canProcess = can("dine-orders-process");
     const [confirmingOrder, setConfirmingOrder] = useState(null);
@@ -44,8 +46,8 @@ export default function Index({ orders }) {
             route("dine-orders.accept", confirmingOrder.id),
             {},
             {
-                onSuccess: () => toast.success("Pesanan diterima."),
-                onError: () => toast.error("Gagal menerima pesanan."),
+                onSuccess: () => toast.success(t("dineIn.orderAccepted")),
+                onError: () => toast.error(t("dineIn.orderAcceptFailed")),
                 onFinish: () => setConfirmingOrder(null),
             }
         );
@@ -57,8 +59,8 @@ export default function Index({ orders }) {
             route("dine-orders.reject", rejectingOrder.id),
             { reason },
             {
-                onSuccess: () => toast.success("Pesanan ditolak."),
-                onError: () => toast.error("Gagal menolak pesanan."),
+                onSuccess: () => toast.success(t("dineIn.orderRejected")),
+                onError: () => toast.error(t("dineIn.orderRejectFailed")),
                 onFinish: () => setRejectingOrder(null),
             }
         );
@@ -66,20 +68,21 @@ export default function Index({ orders }) {
 
     return (
         <>
-            <Head title="Pesanan Dine-In" />
+            <Head title={t("dineIn.ordersTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Pesanan Dine-In"
+                title={t("dineIn.ordersTitle")}
                 description={`${orders.length} pesanan`}
             />
 
             {orders.length > 0 ? (
                 <div className="space-y-4">
                     {orders.map((order) => {
-                        const status = statusMeta(dineOrderStatus, order.status);
+                        const status = statusMeta(dineOrderStatus, order.status, t);
                         const StatusIcon = STATUS_ICONS[order.status] ?? IconClock;
                         const pay = PAY_CONFIG[order.payment_option] ?? { label: order.payment_option, color: "text-slate-500" };
+                        const payLabel = pay.labelKey ? t(pay.labelKey) : pay.label;
 
                         return (
                             <div
@@ -91,7 +94,7 @@ export default function Index({ orders }) {
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {order.table?.name ?? "Meja"}
+                                                    {order.table?.name ?? t("dineIn.table")}
                                                 </span>
                                                 <Badge tone={status.tone} className="gap-1 px-2.5 py-0.5 font-medium">
                                                     <StatusIcon size={12} />
@@ -101,7 +104,7 @@ export default function Index({ orders }) {
                                             <div className="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
                                                 <span>{order.item_count} item</span>
                                                 <span>Subtotal: Rp {Number(order.subtotal ?? 0).toLocaleString("id-ID")}</span>
-                                                <span className={pay.color}>{pay.label}</span>
+                                                <span className={pay.color}>{payLabel}</span>
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
@@ -111,17 +114,13 @@ export default function Index({ orders }) {
                                                         onClick={() => handleAccept(order)}
                                                         className="bg-success-500 text-white hover:bg-success-600"
                                                     >
-                                                        <IconCheck size={16} strokeWidth={1.5} />
-                                                        Terima
-                                                    </Button>
+                                                        <IconCheck size={16} strokeWidth={1.5} />{t("dineIn.accept")}</Button>
                                                     <Button
                                                         variant="secondary"
                                                         onClick={() => handleReject(order)}
                                                         className="border-danger-200 text-danger-600 hover:bg-danger-50 dark:border-danger-800 dark:text-danger-400"
                                                     >
-                                                        <IconX size={16} strokeWidth={1.5} />
-                                                        Tolak
-                                                    </Button>
+                                                        <IconX size={16} strokeWidth={1.5} />{t("dineIn.reject")}</Button>
                                                 </>
                                             )}
                                             {order.dine_session_id && ["accepted", "completed"].includes(order.status) && (
@@ -133,9 +132,7 @@ export default function Index({ orders }) {
                                                             "border-primary-200 text-primary-600 hover:bg-primary-50 dark:border-primary-800 dark:text-primary-400",
                                                     })}
                                                 >
-                                                    <IconArmchair size={16} strokeWidth={1.5} />
-                                                    Lihat Meja & Bill
-                                                </Link>
+                                                    <IconArmchair size={16} strokeWidth={1.5} />{t("dineIn.viewTableBill")}</Link>
                                             )}
                                         </div>
                                     </div>
@@ -147,7 +144,7 @@ export default function Index({ orders }) {
                                             <div key={item.id} className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800 last:border-0">
                                                 <div>
                                                     <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                                                        {item.product?.title ?? "Produk"}
+                                                        {item.product?.title ?? t("products.title")}
                                                     </p>
                                                     {item.note && (
                                                         <p className="text-xs text-slate-400 mt-0.5">Catatan: {item.note}</p>
@@ -170,7 +167,7 @@ export default function Index({ orders }) {
                                     {order.notes && (
                                         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                                             <p className="text-sm text-slate-500 dark:text-slate-400">
-                                                <span className="font-medium">Catatan:</span> {order.notes}
+                                                <span className="font-medium">{t("dineIn.notesLabel")}</span> {order.notes}
                                             </p>
                                         </div>
                                     )}
@@ -193,12 +190,8 @@ export default function Index({ orders }) {
                     <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
                         <IconDatabaseOff size={32} className="text-slate-400" strokeWidth={1.5} />
                     </div>
-                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">
-                        Tidak Ada Pesanan
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Pesanan dari pelanggan akan muncul di sini.
-                    </p>
+                    <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-1">{t("dineIn.noOrdersTitle")}</h3>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{t("dineIn.noOrdersHint")}</p>
                 </div>
             )}
 
@@ -206,9 +199,9 @@ export default function Index({ orders }) {
                 open={Boolean(confirmingOrder)}
                 onClose={() => setConfirmingOrder(null)}
                 onConfirm={confirmAccept}
-                title="Terima Pesanan"
-                description="Terima pesanan ini dan lanjutkan ke kasir?"
-                confirmLabel="Terima"
+                title={t("dineIn.acceptOrder")}
+                description={t("dineIn.acceptConfirm")}
+                confirmLabel={t("dineIn.accept")}
                 variant="primary"
             />
 
@@ -216,11 +209,11 @@ export default function Index({ orders }) {
                 open={Boolean(rejectingOrder)}
                 onClose={() => setRejectingOrder(null)}
                 onSubmit={confirmReject}
-                title="Tolak Pesanan"
-                description="Alasan penolakan (opsional)."
-                label="Alasan"
-                placeholder="Opsional"
-                confirmLabel="Tolak"
+                title={t("dineIn.rejectOrder")}
+                description={t("dineIn.rejectReason")}
+                label={t("dineIn.reason")}
+                placeholder={t("dineIn.optional")}
+                confirmLabel={t("dineIn.reject")}
             />
         </>
     );

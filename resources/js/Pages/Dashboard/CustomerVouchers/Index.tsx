@@ -159,8 +159,8 @@ export default function Index({
                                             </p>
                                         </Table.Td>
                                         <Table.Td>
-                                            <Badge tone={voucherStatus(voucher).tone}>
-                                                {voucherStatus(voucher).label}
+                                            <Badge tone={voucherStatus(voucher, t).tone}>
+                                                {voucherStatus(voucher, t).label}
                                             </Badge>
                                         </Table.Td>
                                         <Table.Td>

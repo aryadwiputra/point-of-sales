@@ -127,7 +127,7 @@ export default function Form({
 
     return (
         <>
-            <Head title={isEdit ? "Edit Promo Harga" : "Buat Promo Harga"} />
+            <Head title={isEdit ? t("pricingRules.editTitle") : t("pricingRules.createTitle")} />
 
             <div className="w-full">
                 <div className="mb-6">
@@ -138,12 +138,10 @@ export default function Form({
                             className: "mb-3 px-0",
                         })}
                     >
-                        <IconArrowLeft size={18} />
-                        Kembali ke promo harga
-                    </Link>
+                        <IconArrowLeft size={18} />{t("pricingRules.backToPromos")}</Link>
                     <PageHeader
-                        title={isEdit ? "Edit Promo Harga" : "Buat Promo Harga"}
-                        description="Kelola promo standar, grosir, bundle, dan buy x get y dalam satu engine."
+                        title={isEdit ? t("pricingRules.editTitle") : t("pricingRules.createTitle")}
+                        description={t("pricingRules.formSubtitle")}
                     />
                 </div>
 
@@ -185,11 +183,11 @@ export default function Form({
                     />
 
                     <Card
-                        title="Jadwal & Catatan"
-                        description="Gunakan jadwal bila promo hanya aktif pada periode tertentu."
+                        title={t("pricingRules.scheduleTitle")}
+                        description={t("pricingRules.scheduleHint")}
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Mulai">
+                            <Field label={t("pricingRules.start")}>
                                 <DateTimeInput
                                     value={data.starts_at}
                                     onChange={(event) =>
@@ -197,7 +195,7 @@ export default function Form({
                                     }
                                 />
                             </Field>
-                            <Field label="Berakhir">
+                            <Field label={t("pricingRules.end")}>
                                 <DateTimeInput
                                     value={data.ends_at}
                                     onChange={(event) =>
@@ -205,7 +203,7 @@ export default function Form({
                                     }
                                 />
                             </Field>
-                            <Field label="Catatan" className="md:col-span-2">
+                            <Field label={t("common.labels.note")} className="md:col-span-2">
                                 <Textarea
                                     rows={3}
                                     value={data.notes}
@@ -214,7 +212,7 @@ export default function Form({
                                     }
                                 />
                             </Field>
-                            <Field label="Aktifkan rule ini">
+                            <Field label={t("pricingRules.activateRule")}>
                                 <Checkbox
                                     checked={data.is_active}
                                     onChange={(event) =>
@@ -242,7 +240,7 @@ export default function Form({
                             <IconDeviceFloppy size={18} />
                             {processing
                                 ? t("common.buttons.saving")
-                                : "Simpan Rule"}
+                                : t("pricingRules.saveRule")}
                         </FormButton>
                     </div>
                 </form>

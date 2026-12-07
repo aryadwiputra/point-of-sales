@@ -56,10 +56,10 @@ export default function Index({ areas }) {
     const submit = (e) => {
         e.preventDefault();
         const onSuccess = () => {
-            toast.success(editingArea ? "Area berhasil diperbarui." : "Area berhasil ditambahkan.");
+            toast.success(editingArea ? t("dineIn.areaUpdated") : t("dineIn.areaAdded"));
             setModalOpen(false);
         };
-        const onError = () => toast.error("Gagal menyimpan area.");
+        const onError = () => toast.error(t("dineIn.areaSaveFailed"));
 
         if (editingArea) {
             patch(route("dine-areas.update", editingArea.id), { onSuccess, onError });
@@ -71,19 +71,19 @@ export default function Index({ areas }) {
     const handleDelete = () => {
         if (!confirmingArea) return;
         router.delete(route("dine-areas.destroy", confirmingArea.id), {
-            onSuccess: () => toast.success("Area berhasil dihapus."),
-            onError: () => toast.error("Gagal menghapus area."),
+            onSuccess: () => toast.success(t("dineIn.areaDeleted")),
+            onError: () => toast.error(t("dineIn.areaDeleteFailed")),
             onFinish: () => setConfirmingArea(null),
         });
     };
 
     return (
         <>
-            <Head title="Area Dine-In" />
+            <Head title={t("dineIn.areasTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Area Dine-In"
+                title={t("dineIn.areasTitle")}
                 description={`${areas.length} area terdaftar`}
                 actions={
                     canCreate && (
@@ -91,22 +91,20 @@ export default function Index({ areas }) {
                             className="shadow-lg shadow-primary-500/30"
                             onClick={openCreate}
                         >
-                            <IconCirclePlus size={18} strokeWidth={1.5} />
-                            Tambah Area
-                        </Button>
+                            <IconCirclePlus size={18} strokeWidth={1.5} />{t("dineIn.addArea")}</Button>
                     )
                 }
             />
 
             {areas.length > 0 ? (
-                <Table.Card title={"Data Area"}>
+                <Table.Card title={t("dineIn.areaListTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th className="w-10">No</Table.Th>
-                                <Table.Th>Nama Area</Table.Th>
-                                <Table.Th>Jumlah Meja</Table.Th>
-                                <Table.Th>Status</Table.Th>
+                                <Table.Th className="w-10">{t("common.labels.no")}</Table.Th>
+                                <Table.Th>{t("dineIn.areaName")}</Table.Th>
+                                <Table.Th>{t("dineIn.tableCount")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
                                 <Table.Th></Table.Th>
                             </Table.Tr>
                         </Table.Thead>
@@ -135,7 +133,7 @@ export default function Index({ areas }) {
                                                     : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                                             }`}
                                         >
-                                            {area.is_active ? "Aktif" : "Nonaktif"}
+                                            {area.is_active ? t("common.labels.active") : t("common.labels.inactive")}
                                         </span>
                                     </Table.Td>
                                     <Table.Td>
@@ -170,15 +168,13 @@ export default function Index({ areas }) {
             ) : (
                 <EmptyState
                     icon={IconDatabaseOff}
-                    title="Belum Ada Area"
-                    description="Tambahkan area dine-in pertama Anda."
+                    title={t("dineIn.noAreasTitle")}
+                    description={t("dineIn.noAreasHint")}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         canCreate && (
                             <Button onClick={openCreate}>
-                                <IconCirclePlus size={18} />
-                                Tambah Area
-                            </Button>
+                                <IconCirclePlus size={18} />{t("dineIn.addArea")}</Button>
                         )
                     }
                 />
@@ -187,19 +183,19 @@ export default function Index({ areas }) {
             <Modal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                title={editingArea ? "Edit Area" : "Tambah Area"}
+                title={editingArea ? t("dineIn.editArea") : t("dineIn.addArea")}
                 size="2xl"
             >
                 <form onSubmit={submit} className="space-y-4">
-                    <Field label="Nama Area" error={errors.name} required>
+                    <Field label={t("dineIn.areaName")} error={errors.name} required>
                         <Input
                             value={data.name}
                             onChange={(e) => setData("name", e.target.value)}
-                            placeholder="Contoh: Indoor, Outdoor, VIP"
+                            placeholder={t("dineIn.areaPlaceholder")}
                             required
                         />
                     </Field>
-                    <Field label="Urutan" error={errors.sort_order}>
+                    <Field label={t("common.labels.sortOrder")} error={errors.sort_order}>
                         <Input
                             type="number"
                             min="0"
@@ -212,9 +208,7 @@ export default function Index({ areas }) {
                             checked={data.is_active}
                             onChange={(e) => setData("is_active", e.target.checked)}
                         />
-                        <span className="text-sm text-slate-700 dark:text-slate-300">
-                            Area aktif
-                        </span>
+                        <span className="text-sm text-slate-700 dark:text-slate-300">{t("dineIn.areaActive")}</span>
                     </label>
                     <div className="flex justify-end gap-3 pt-2">
                         <Button
@@ -234,7 +228,7 @@ export default function Index({ areas }) {
                 open={Boolean(confirmingArea)}
                 onClose={() => setConfirmingArea(null)}
                 onConfirm={handleDelete}
-                title="Hapus Area"
+                title={t("dineIn.deleteArea")}
                 description={`Hapus area "${confirmingArea?.name}"?`}
             />
         </>

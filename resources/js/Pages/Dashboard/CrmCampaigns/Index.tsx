@@ -12,7 +12,7 @@ import { IconBroadcast, IconCirclePlus, IconPencil, IconTrash } from "@tabler/ic
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 import Badge from "@/Components/UI/Badge";
-import { crmCampaignStatus } from "@/Utils/status";
+import { crmCampaignStatus, statusMeta } from "@/Utils/status";
 import { useTranslation } from "react-i18next";
 
 export default function Index({ campaigns, filters }) {
@@ -106,8 +106,8 @@ export default function Index({ campaigns, filters }) {
                                         </Table.Td>
                                         <Table.Td>{campaign.type}</Table.Td>
                                         <Table.Td>
-                                            <Badge tone={crmCampaignStatus[campaign.status]?.tone}>
-                                                {crmCampaignStatus[campaign.status]?.label ?? campaign.status}
+                                            <Badge tone={statusMeta(crmCampaignStatus, campaign.status, t).tone}>
+                                                {statusMeta(crmCampaignStatus, campaign.status, t).label}
                                             </Badge>
                                         </Table.Td>
                                         <Table.Td>{campaign.logs_count}</Table.Td>

@@ -20,6 +20,7 @@ import TableFilters from "@/Components/DineIn/TableFilters";
 import TableFormModal from "@/Components/DineIn/TableFormModal";
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Index({
     tables,
@@ -31,6 +32,7 @@ export default function Index({
     bankAccounts = [],
     filters,
 }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const canCreate = can("dine-tables-create");
     const canUpdate = can("dine-tables-update");
@@ -85,12 +87,12 @@ export default function Index({
 
             setData({ ...dragItem.current, pos_x: clampedX, pos_y: clampedY });
             patch(route("dine-tables.update", dragItem.current.id), {
-                onSuccess: () => toast.success("Posisi meja diperbarui."),
+                onSuccess: () => toast.success(t("dineIn.tablePositionUpdated")),
                 preserveScroll: true,
             });
             dragItem.current = null;
         },
-        [canUpdate, patch, setData]
+        [canUpdate, patch, setData, t]
     );
 
     const handleDragOver = (e) => {
@@ -141,10 +143,10 @@ export default function Index({
     const submit = (e) => {
         e.preventDefault();
         const onSuccess = () => {
-            toast.success(editingTable ? "Meja berhasil diperbarui." : "Meja berhasil ditambahkan.");
+            toast.success(editingTable ? t("dineIn.tableUpdated") : t("dineIn.tableAdded"));
             setModalOpen(false);
         };
-        const onError = () => toast.error("Gagal menyimpan meja.");
+        const onError = () => toast.error(t("dineIn.tableSaveFailed"));
 
         if (editingTable) {
             patch(route("dine-tables.update", editingTable.id), { onSuccess, onError });
@@ -156,8 +158,8 @@ export default function Index({
     const handleDelete = () => {
         if (!confirmingTable) return;
         router.delete(route("dine-tables.destroy", confirmingTable.id), {
-            onSuccess: () => toast.success("Meja berhasil dihapus."),
-            onError: () => toast.error("Gagal menghapus meja."),
+            onSuccess: () => toast.success(t("dineIn.tableDeleted")),
+            onError: () => toast.error(t("dineIn.tableDeleteFailed")),
             onFinish: () => setConfirmingTable(null),
         });
     };
@@ -208,11 +210,11 @@ export default function Index({
 
     return (
         <>
-            <Head title="Meja Dine-In" />
+            <Head title={t("dineIn.tablesTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Meja Dine-In"
+                title={t("dineIn.tablesTitle")}
                 description={`${tables.length} meja ditampilkan`}
                 actions={
                     <>
@@ -220,16 +222,14 @@ export default function Index({
                             variant="secondary"
                             onClick={() => setActiveView(activeView === "grid" ? "list" : "grid")}
                         >
-                            {activeView === "grid" ? "Daftar" : "Peta"}
+                            {activeView === "grid" ? t("dineIn.listView") : t("dineIn.mapView")}
                         </Button>
                         {canCreate && (
                             <Button
                                 className="shadow-lg shadow-primary-500/30"
                                 onClick={openCreate}
                             >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Meja
-                            </Button>
+                                <IconCirclePlus size={18} strokeWidth={1.5} />{t("dineIn.addTable")}</Button>
                         )}
                     </>
                 }
@@ -252,13 +252,13 @@ export default function Index({
                     icon={IconDatabaseOff}
                     title={
                         filterArea || filterStatus !== "all"
-                            ? "Tidak Ada Meja yang Cocok"
-                            : "Belum Ada Meja"
+                            ? t("dineIn.noMatchingTables")
+                            : t("dineIn.noTablesTitle")
                     }
                     description={
                         filterArea || filterStatus !== "all"
-                            ? "Coba ubah filter area atau status."
-                            : "Tambahkan meja dine-in pertama Anda."
+                            ? t("dineIn.adjustFilter")
+                            : t("dineIn.noTablesHint")
                     }
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
@@ -266,9 +266,7 @@ export default function Index({
                         !filterArea &&
                         filterStatus === "all" && (
                             <Button onClick={openCreate}>
-                                <IconCirclePlus size={18} />
-                                Tambah Meja
-                            </Button>
+                                <IconCirclePlus size={18} />{t("dineIn.addTable")}</Button>
                         )
                     }
                 />
@@ -291,14 +289,14 @@ export default function Index({
                     onEdit={openEdit}
                 />
             ) : tables.length > 0 ? (
-                <Table.Card title={"Daftar Meja"}>
+                <Table.Card title={t("dineIn.tableListTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Meja</Table.Th>
-                                <Table.Th>Area</Table.Th>
-                                <Table.Th>Kapasitas</Table.Th>
-                                <Table.Th>Status</Table.Th>
+                                <Table.Th>{t("dineIn.table")}</Table.Th>
+                                <Table.Th>{t("dineIn.area")}</Table.Th>
+                                <Table.Th>{t("dineIn.capacity")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
                                 <Table.Th></Table.Th>
                             </Table.Tr>
                         </Table.Thead>
@@ -334,7 +332,7 @@ export default function Index({
                                                     : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                                             }`}
                                         >
-                                            {table.is_active ? "Aktif" : "Nonaktif"}
+                                            {table.is_active ? t("common.labels.active") : t("common.labels.inactive")}
                                         </span>
                                     </Table.Td>
                                     <Table.Td>
@@ -379,15 +377,13 @@ export default function Index({
             ) : (
                 <EmptyState
                     icon={IconDatabaseOff}
-                    title="Belum Ada Meja"
-                    description="Tambahkan meja dine-in pertama Anda."
+                    title={t("dineIn.noTablesTitle")}
+                    description={t("dineIn.noTablesHint")}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         canCreate && (
                             <Button onClick={openCreate}>
-                                <IconCirclePlus size={18} />
-                                Tambah Meja
-                            </Button>
+                                <IconCirclePlus size={18} />{t("dineIn.addTable")}</Button>
                         )
                     }
                 />
@@ -411,7 +407,7 @@ export default function Index({
                 open={Boolean(confirmingTable)}
                 onClose={() => setConfirmingTable(null)}
                 onConfirm={handleDelete}
-                title="Hapus Meja"
+                title={t("dineIn.deleteTable")}
                 description={`Hapus meja "${confirmingTable?.name}"?`}
             />
 

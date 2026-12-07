@@ -16,8 +16,10 @@ import {
     IconTrash,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Create({ suppliers, products, warehouses = [] }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         supplier_id: "",
         warehouse_id: "",
@@ -35,7 +37,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
 
     const addItem = (product) => {
         if (data.items.some((i) => i.product_id === product.id)) {
-            toast.error("Produk sudah ada di daftar.");
+            toast.error(t("supplierReturns.duplicateProduct"));
             return;
         }
         setData("items", [
@@ -66,11 +68,11 @@ export default function Create({ suppliers, products, warehouses = [] }) {
     const submit = (e) => {
         e.preventDefault();
         if (data.items.length === 0) {
-            toast.error("Tambahkan minimal satu item.");
+            toast.error(t("supplierReturns.emptyItemsError"));
             return;
         }
         post(route("purchase-orders.store"), {
-            onError: () => toast.error("Gagal membuat purchase order"),
+            onError: () => toast.error(t("purchaseOrders.createFailed")),
         });
     };
 
@@ -78,62 +80,60 @@ export default function Create({ suppliers, products, warehouses = [] }) {
 
     return (
         <>
-            <Head title="Buat Purchase Order" />
+            <Head title={t("purchaseOrders.createTitle")} />
             <div className="mb-6">
                 <Link
                     href={route("purchase-orders.index")}
                     className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke daftar PO
-                </Link>
-                <PageHeader title="Buat Purchase Order" />
+                    <IconArrowLeft size={16} />{t("purchaseOrders.backToList")}</Link>
+                <PageHeader title={t("purchaseOrders.createTitle")} />
             </div>
 
             <form onSubmit={submit} className="max-w-5xl">
                 <div className="space-y-6">
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Informasi PO</h2>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("purchaseOrders.infoTitle")}</h2>
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                            <Field label="Supplier">
+                            <Field label={t("suppliers.singular")}>
                                 <Select
                                     value={data.supplier_id}
                                     onChange={(e) => setData("supplier_id", e.target.value)}
                                     className="h-11"
                                 >
-                                    <option value="">Pilih Supplier</option>
+                                    <option value="">{t("supplierReturns.selectSupplier")}</option>
                                     {suppliers.map((s) => (
                                         <option key={s.id} value={s.id}>{s.name}</option>
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Tujuan Gudang">
+                            <Field label={t("purchaseOrders.targetWarehouse")}>
                                 <Select
                                     value={data.warehouse_id}
                                     onChange={(e) => setData("warehouse_id", e.target.value)}
                                     className="h-11"
                                 >
-                                    <option value="">Pilih Gudang</option>
+                                    <option value="">{t("purchaseOrders.selectWarehouse")}</option>
                                     {warehouses.map((w) => (
                                         <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                                     ))}
                                 </Select>
                             </Field>
-                            <Field label="Nomor Dokumen">
+                            <Field label={t("purchaseOrders.documentNumber")}>
                                 <Input
                                     type="text"
                                     value={data.document_number}
                                     onChange={(e) => setData("document_number", e.target.value)}
-                                    placeholder="Kosongkan untuk auto-generate"
+                                    placeholder={t("purchaseOrders.autoGenerateHint")}
                                     className="h-11"
                                 />
                             </Field>
-                            <Field label="Catatan" error={errors.notes}>
+                            <Field label={t("common.labels.note")} error={errors.notes}>
                                 <Input
                                     type="text"
                                     value={data.notes}
                                     onChange={(e) => setData("notes", e.target.value)}
-                                    placeholder="Catatan PO"
+                                    placeholder={t("purchaseOrders.notes")}
                                     className="h-11"
                                 />
                             </Field>
@@ -141,13 +141,13 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                     </div>
 
                     <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Item Pembelian</h2>
+                        <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">{t("purchaseOrders.itemsTitle")}</h2>
                         <div className="mb-4 flex gap-3">
-                            <Field label="Cari Produk" className="flex-1">
+                            <Field label={t("supplierReturns.searchProduct")} className="flex-1">
                                 <SearchInput
                                     value={searchProduct}
                                     onChange={(e) => setSearchProduct(e.target.value)}
-                                    placeholder="Cari produk untuk ditambahkan..."
+                                    placeholder={t("supplierReturns.searchProductPlaceholder")}
                                     className="flex-1"
                                     inputClassName="h-11"
                                 />
@@ -179,10 +179,10 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                             <Table className="mt-4">
                                 <Table.Thead>
                                     <Table.Tr>
-                                        <Table.Th>Produk</Table.Th>
-                                        <Table.Th align="right">Qty</Table.Th>
-                                        <Table.Th align="right">Harga</Table.Th>
-                                        <Table.Th align="right">Subtotal</Table.Th>
+                                        <Table.Th>{t("products.title")}</Table.Th>
+                                        <Table.Th align="right">{t("common.labels.quantity")}</Table.Th>
+                                        <Table.Th align="right">{t("common.labels.price")}</Table.Th>
+                                        <Table.Th align="right">{t("common.labels.subtotal")}</Table.Th>
                                         <Table.Th className="w-16" />
                                     </Table.Tr>
                                 </Table.Thead>
@@ -232,7 +232,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                         </Table.Tr>
                                     ))}
                                     <Table.Tr>
-                                        <Table.Td colSpan={3} align="right" className="font-bold text-slate-800 dark:text-slate-200">Total</Table.Td>
+                                        <Table.Td colSpan={3} align="right" className="font-bold text-slate-800 dark:text-slate-200">{t("common.labels.total")}</Table.Td>
                                         <Table.Td align="right" className="font-bold text-primary-600 dark:text-primary-400">{formatCurrency(total)}</Table.Td>
                                         <Table.Td />
                                     </Table.Tr>
@@ -241,7 +241,7 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                         ) : (
                             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center dark:border-slate-700">
                                 <IconPackage size={40} className="mx-auto text-slate-300 dark:text-slate-600" />
-                                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Cari produk di atas untuk ditambahkan ke PO.</p>
+                                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t("purchaseOrders.emptyItemsHint2")}</p>
                             </div>
                         )}
                     </div>
@@ -253,16 +253,14 @@ export default function Create({ suppliers, products, warehouses = [] }) {
                                 variant: "secondary",
                                 className: "rounded-xl px-6",
                             })}
-                        >
-                            Batal
-                        </Link>
+                        >{t("common.buttons.cancel")}</Link>
                         <Button
                             type="submit"
                             loading={processing}
                             disabled={processing}
                         >
                             <IconPlus size={18} />
-                            {processing ? "Menyimpan..." : "Simpan PO"}
+                            {processing ? t("common.labels.saving") : t("purchaseOrders.savePO")}
                         </Button>
                     </div>
                 </div>

@@ -103,8 +103,8 @@ export default function AgingIndex() {
                             <div className="space-y-3 mb-6">
                                 {payableAgingSummary?.map((bucket) => (
                                     <div key={bucket.bucket} className="flex items-center justify-between">
-                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket).tone}>
-                                            {statusMeta(agingBucketStatus, bucket.bucket).label}
+                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket, t).tone}>
+                                            {statusMeta(agingBucketStatus, bucket.bucket, t).label}
                                         </Badge>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">
@@ -152,8 +152,8 @@ export default function AgingIndex() {
                             <div className="space-y-3 mb-6">
                                 {receivableAgingSummary?.map((bucket) => (
                                     <div key={bucket.bucket} className="flex items-center justify-between">
-                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket).tone}>
-                                            {statusMeta(agingBucketStatus, bucket.bucket).label}
+                                        <Badge tone={statusMeta(agingBucketStatus, bucket.bucket, t).tone}>
+                                            {statusMeta(agingBucketStatus, bucket.bucket, t).label}
                                         </Badge>
                                         <div className="text-right">
                                             <p className="text-sm font-bold text-slate-800 dark:text-white">

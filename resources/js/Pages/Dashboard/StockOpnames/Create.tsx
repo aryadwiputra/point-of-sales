@@ -8,8 +8,10 @@ import Textarea from "@/Components/UI/Textarea";
 import PageHeader from "@/Components/UI/PageHeader";
 import { IconArrowLeft, IconClipboardCheck } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Create({ warehouses = [] }) {
+    const { t } = useTranslation();
     const { errors } = usePage().props;
     const { data, setData, post, processing } = useForm({
         notes: "",
@@ -20,29 +22,27 @@ export default function Create({ warehouses = [] }) {
         event.preventDefault();
 
         post(route("stock-opnames.store"), {
-            onError: () => toast.error("Gagal membuat sesi stock opname"),
+            onError: () => toast.error(t("stockOpnames.createFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Buat Stock Opname" />
+            <Head title={t("stockOpnames.createTitle")} />
 
             <div className="mb-6">
                 <Link
                     href={route("stock-opnames.index")}
                     className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke daftar stock opname
-                </Link>
-                <PageHeader title="Buat Sesi Stock Opname" />
+                    <IconArrowLeft size={16} />{t("stockOpnames.backToList")}</Link>
+                <PageHeader title={t("stockOpnames.createSessionTitle")} />
             </div>
 
             <form onSubmit={submit} className="max-w-3xl">
                 <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                     <div className="mb-4">
-                        <Field label="Gudang / Cabang">
+                        <Field label={t("stockOpnames.warehouseBranch")}>
                             <Select
                                 value={data.warehouse_id}
                                 onChange={(e) => setData("warehouse_id", e.target.value)}
@@ -57,9 +57,9 @@ export default function Create({ warehouses = [] }) {
                         </Field>
                     </div>
 
-                    <Field label="Catatan Sesi" error={errors.notes}>
+                    <Field label={t("stockOpnames.sessionNotes")} error={errors.notes}>
                         <Textarea
-                            placeholder="Contoh: opname bulanan gudang depan"
+                            placeholder={t("stockOpnames.sessionNotesPlaceholder")}
                             value={data.notes}
                             onChange={(event) => setData("notes", event.target.value)}
                             rows={5}
@@ -73,7 +73,7 @@ export default function Create({ warehouses = [] }) {
                             disabled={processing}
                         >
                             <IconClipboardCheck size={18} />
-                            {processing ? "Menyimpan..." : "Buat Sesi"}
+                            {processing ? t("common.labels.saving") : t("stockOpnames.createSessionButton")}
                         </Button>
                     </div>
                 </div>

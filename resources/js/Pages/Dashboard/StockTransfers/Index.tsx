@@ -10,48 +10,48 @@ import { IconEye, IconPlus } from "@tabler/icons-react";
 import { useAuthorization } from "@/Utils/authorization";
 import { formatDateTime } from "@/Utils/format";
 import { statusMeta, stockTransferStatus } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ transfers }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
 
     return (
         <>
-            <Head title="Transfer Stok" />
+            <Head title={t("stockTransfers.pageTitle")} />
 
             <div className="space-y-6">
                 <PageHeader
-                    title="Transfer Stok"
-                    description="Kelola transfer stok antar gudang / cabang"
+                    title={t("stockTransfers.pageTitle")}
+                    description={t("stockTransfers.subtitle")}
                     actions={
                         can("stock-transfers-create") && (
                             <Link
                                 href={route("stock-transfers.create")}
                                 className={buttonStyles()}
                             >
-                                <IconPlus size={18} />
-                                Transfer Baru
-                            </Link>
+                                <IconPlus size={18} />{t("stockTransfers.newTransfer")}</Link>
                         )
                     }
                 />
 
-                <Table.Card title="Daftar Transfer Stok">
+                <Table.Card title={t("stockTransfers.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Dokumen</Table.Th>
-                                <Table.Th>Asal</Table.Th>
-                                <Table.Th>Tujuan</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th>Item</Table.Th>
-                                <Table.Th>Dibuat</Table.Th>
-                                <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("stockTransfers.document")}</Table.Th>
+                                <Table.Th>{t("stockTransfers.from")}</Table.Th>
+                                <Table.Th>{t("stockTransfers.to")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
+                                <Table.Th>{t("common.labels.item")}</Table.Th>
+                                <Table.Th>{t("stockTransfers.createdAt")}</Table.Th>
+                                <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
                             {transfers.data.length > 0 ? (
                                 transfers.data.map((t) => {
-                                    const status = statusMeta(stockTransferStatus, t.status);
+                                    const status = statusMeta(stockTransferStatus, t.status, t);
                                     return (
                                     <Table.Tr key={t.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                         <Table.Td>
@@ -75,7 +75,7 @@ export default function Index({ transfers }) {
                                     );
                                 })
                             ) : (
-                                <Table.Empty colSpan={7} message={<div className="text-slate-500 dark:text-slate-400">Belum ada transfer stok.</div>} />
+                                <Table.Empty colSpan={7} message={<div className="text-slate-500 dark:text-slate-400">{t("stockTransfers.empty")}</div>} />
                             )}
                         </Table.Tbody>
                     </Table>

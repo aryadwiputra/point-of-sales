@@ -15,6 +15,7 @@ import MoveTableModal from "@/Components/DineIn/MoveTableModal";
 import SettleBillModal from "@/Components/DineIn/SettleBillModal";
 import toast from "react-hot-toast";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 import { dineBillStatus, statusMeta } from "@/Utils/status";
 
 const durationFor = (openedAt) => {
@@ -35,6 +36,7 @@ export default function BillDrawer({
     onSelectBill,
     onClose,
 }) {
+    const { t } = useTranslation();
     const [splitBill, setSplitBill] = useState(null);
     const [mergeOpen, setMergeOpen] = useState(false);
     const [moveOpen, setMoveOpen] = useState(false);
@@ -120,7 +122,7 @@ export default function BillDrawer({
                                     }`}
                                 >
                                     <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                        Bill {bill.sequence} · {statusMeta(dineBillStatus, bill.status).label} · {(bill.items ?? []).length} item
+                                        Bill {bill.sequence} · {statusMeta(dineBillStatus, bill.status, t).label} · {(bill.items ?? []).length} item
                                     </span>
                                     <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                                         {formatCurrency(bill.grand_total)}

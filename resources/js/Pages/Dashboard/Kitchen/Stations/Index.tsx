@@ -200,12 +200,12 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Station Dapur" />
+            <Head title={t("kitchen.stationsTitle")} />
 
             <div className="space-y-5">
                 <PageHeader
-                    title="Station Dapur"
-                    description="Petakan kategori dan produk ke station, lalu tugaskan pengguna dapur."
+                    title={t("kitchen.stationsTitle")}
+                    description={t("kitchen.stationsSubtitle")}
                     actions={
                         <>
                             <Button
@@ -217,25 +217,27 @@ export default function Index({
                                         : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                                 }`}
                             >
-                                Kitchen display: {kitchenEnabled ? "Aktif" : "Nonaktif"}
+                                {t("kitchen.display", {
+                                    status: kitchenEnabled
+                                        ? t("common.labels.active")
+                                        : t("common.labels.inactive"),
+                                })}
                             </Button>
                             <Button onClick={openCreate}>
-                                <IconPlus size={16} strokeWidth={2} />
-                                Tambah station
-                            </Button>
+                                <IconPlus size={16} strokeWidth={2} />{t("kitchen.addStation")}</Button>
                         </>
                     }
                 />
 
                 <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                    <Field label="Outlet" className="w-64">
+                    <Field label={t("kitchen.outlet")} className="w-64">
                         <Select
                             value={defaultOutletId ?? ""}
                             onChange={changeOutlet}
                             fullWidth={false}
                             className="block w-64"
                         >
-                            <option value="">Tanpa outlet (legacy)</option>
+                            <option value="">{t("kitchen.legacyNoOutlet")}</option>
                             {outlets.map((outlet) => (
                                 <option key={outlet.id} value={outlet.id}>
                                     {outlet.name} ({outlet.code})
@@ -250,9 +252,7 @@ export default function Index({
                         <div className="flex items-start gap-2">
                             <IconAlertTriangle size={18} strokeWidth={1.8} className="mt-0.5 text-warning-700 dark:text-warning-400" />
                             <div>
-                                <p className="text-sm font-semibold text-warning-900 dark:text-warning-200">
-                                    Kategori belum dipetakan di outlet ini
-                                </p>
+                                <p className="text-sm font-semibold text-warning-900 dark:text-warning-200">{t("kitchen.unmappedCategories")}</p>
                                 <p className="mt-1 text-sm text-warning-800 dark:text-warning-300">
                                     {unmappedCategories.map((category) => category.name).join(", ")}
                                 </p>
@@ -268,17 +268,17 @@ export default function Index({
                     <Table>
                         <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Station</Table.Th>
-                            <Table.Th>Kategori</Table.Th>
-                            <Table.Th>Pengguna</Table.Th>
-                            <Table.Th>Override produk</Table.Th>
-                            <Table.Th>Status</Table.Th>
-                            <Table.Th className="text-right">Aksi</Table.Th>
+                            <Table.Th>{t("kitchen.station")}</Table.Th>
+                            <Table.Th>{t("common.labels.category")}</Table.Th>
+                            <Table.Th>{t("kitchen.users")}</Table.Th>
+                            <Table.Th>{t("kitchen.productOverride")}</Table.Th>
+                            <Table.Th>{t("common.labels.status")}</Table.Th>
+                            <Table.Th className="text-right">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                         {stations.length === 0 ? (
-                            <Table.Empty colSpan={6} message="Belum ada station untuk outlet ini." />
+                            <Table.Empty colSpan={6} message={t("kitchen.noStationsForOutlet")} />
                         ) : (
                             stations.map((station) => (
                                 <Table.Tr key={station.id}>
@@ -300,7 +300,7 @@ export default function Index({
                                                     : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                                             }`}
                                         >
-                                            {station.is_active ? "Aktif" : "Nonaktif"}
+                                            {station.is_active ? t("common.labels.active") : t("common.labels.inactive")}
                                         </span>
                                     </Table.Td>
                                     <Table.Td>
@@ -330,15 +330,15 @@ export default function Index({
                 </Table.Card>
             </div>
 
-            <Modal open={modalOpen} onClose={closeModal} title={editing ? "Ubah station" : "Tambah station"} size="2xl">
+            <Modal open={modalOpen} onClose={closeModal} title={editing ? t("kitchen.editStation") : t("kitchen.addStation")} size="2xl">
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                        <Field label="Outlet" error={form.errors.outlet_id}>
+                        <Field label={t("kitchen.outlet")} error={form.errors.outlet_id}>
                             <Select
                                 value={form.data.outlet_id ?? ""}
                                 onChange={(event) => form.setData("outlet_id", event.target.value)}
                             >
-                                <option value="">Tanpa outlet (legacy)</option>
+                                <option value="">{t("kitchen.legacyNoOutlet")}</option>
                                 {outlets.map((outlet) => (
                                     <option key={outlet.id} value={outlet.id}>
                                         {outlet.name} ({outlet.code})
@@ -347,16 +347,16 @@ export default function Index({
                             </Select>
                         </Field>
 
-                        <Field label="Nama station" error={form.errors.name}>
+                        <Field label={t("kitchen.stationName")} error={form.errors.name}>
                             <Input
                                 type="text"
                                 value={form.data.name}
                                 onChange={(event) => form.setData("name", event.target.value)}
-                                placeholder="Hot Kitchen"
+                                placeholder={t("kitchen.hotKitchen")}
                             />
                         </Field>
 
-                        <Field label="Urutan" error={form.errors.sort_order}>
+                        <Field label={t("common.labels.sortOrder")} error={form.errors.sort_order}>
                             <Input
                                 type="number"
                                 value={form.data.sort_order}
@@ -368,19 +368,17 @@ export default function Index({
                             <Checkbox
                                 checked={Boolean(form.data.is_active)}
                                 onChange={(event) => form.setData("is_active", event.target.checked)}
-                            />
-                            Station aktif
-                        </label>
+                            />{t("kitchen.stationActive")}</label>
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                            <p className="mb-1 text-sm font-medium text-slate-700">Mapping kategori</p>
+                            <p className="mb-1 text-sm font-medium text-slate-700">{t("kitchen.categoryMapping")}</p>
                             <Checklist
                                 items={categoryItems}
                                 selected={form.data.category_ids ?? []}
                                 onToggle={(id) => toggleArray("category_ids", id)}
-                                emptyLabel="Belum ada kategori."
+                                emptyLabel={t("kitchen.noCategories")}
                             />
                             {form.errors.category_ids ? (
                                 <p className="mt-1 text-xs text-danger-600">{form.errors.category_ids}</p>
@@ -388,12 +386,12 @@ export default function Index({
                         </div>
 
                         <div>
-                            <p className="mb-1 text-sm font-medium text-slate-700">Pengguna dapur</p>
+                            <p className="mb-1 text-sm font-medium text-slate-700">{t("kitchen.kitchenUsers")}</p>
                             <Checklist
                                 items={userItems}
                                 selected={form.data.user_ids ?? []}
                                 onToggle={(id) => toggleArray("user_ids", id)}
-                                emptyLabel="Belum ada pengguna dengan akses dapur."
+                                emptyLabel={t("kitchen.noKitchenUsers")}
                             />
                             {form.errors.user_ids ? (
                                 <p className="mt-1 text-xs text-danger-600">{form.errors.user_ids}</p>
@@ -403,7 +401,7 @@ export default function Index({
 
                     <div>
                         <div className="mb-1 flex items-center justify-between gap-2">
-                            <p className="text-sm font-medium text-slate-700">Override produk</p>
+                            <p className="text-sm font-medium text-slate-700">{t("kitchen.productOverride")}</p>
                             <div className="relative">
                                 <IconSearch
                                     size={15}
@@ -412,10 +410,10 @@ export default function Index({
                                 />
                                 <Input
                                     type="search"
-                                    aria-label="Cari produk"
+                                    aria-label={t("kitchen.searchProduct")}
                                     value={productSearch}
                                     onChange={(event) => setProductSearch(event.target.value)}
-                                    placeholder="Cari produk..."
+                                    placeholder={t("kitchen.searchProductPlaceholder")}
                                     className="w-56 pl-7"
                                 />
                             </div>
@@ -424,7 +422,7 @@ export default function Index({
                             items={productItems}
                             selected={form.data.product_ids ?? []}
                             onToggle={(id) => toggleArray("product_ids", id)}
-                            emptyLabel="Tidak ada produk yang cocok."
+                            emptyLabel={t("kitchen.noMatchingProducts")}
                         />
                         {form.errors.product_ids ? (
                             <p className="mt-1 text-xs text-danger-600">{form.errors.product_ids}</p>
@@ -450,7 +448,7 @@ export default function Index({
                 open={Boolean(confirmingStation)}
                 onClose={() => setConfirmingStation(null)}
                 onConfirm={destroy}
-                title="Hapus Station"
+                title={t("kitchen.deleteStation")}
                 description={`Hapus station "${confirmingStation?.name}"?`}
             />
         </DashboardLayout>

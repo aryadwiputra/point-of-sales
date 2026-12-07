@@ -19,6 +19,7 @@ import {
 import { useAuthorization } from "@/Utils/authorization";
 import toast from "react-hot-toast";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 const discountLabel = (rule) => {
     if (rule.kind === "bundle_price") {
@@ -40,27 +41,27 @@ const discountLabel = (rule) => {
     return `Potong ${formatCurrency(rule.discount_value)}`;
 };
 
-const targetLabel = (rule) => {
-    if (rule.target_type === "product") return rule.product?.title || "Produk";
+const targetLabel = (rule, t) => {
+    if (rule.target_type === "product") return rule.product?.title || t("pricingRules.product");
     if (rule.target_type === "category") {
-        return rule.category?.name || "Kategori";
+        return rule.category?.name || t("pricingRules.category");
     }
 
-    return "Semua Produk";
+    return t("pricingRules.allProducts");
 };
 
-const customerScopeLabel = (scope) => {
-    if (scope === "walk_in") return "Umum";
-    if (scope === "registered") return "Pelanggan";
-    if (scope === "member") return "Member";
-    return "Semua";
+const customerScopeLabel = (scope, t) => {
+    if (scope === "walk_in") return t("common.labels.generalCustomer");
+    if (scope === "registered") return t("customers.title");
+    if (scope === "member") return t("common.labels.member");
+    return t("common.labels.all");
 };
 
-const kindLabel = (kind) => {
-    if (kind === "qty_break") return "Grosir";
-    if (kind === "bundle_price") return "Bundle";
+const kindLabel = (kind, t) => {
+    if (kind === "qty_break") return t("pricingRules.kindWholesale");
+    if (kind === "bundle_price") return t("pricingRules.kindBundle");
     if (kind === "buy_x_get_y") return "BXGY";
-    return "Standar";
+    return t("pricingRules.kindStandard");
 };
 
 export default function Index({
@@ -74,6 +75,7 @@ export default function Index({
     summary?: { active?: number; scheduled?: number; expired?: number; inactive?: number };
     recentAudits?: AuditLogEntity[];
 }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [confirming, setConfirming] = useState(null);
     const hasData = rules.data.length > 0;
@@ -88,19 +90,19 @@ export default function Index({
 
     const handleDelete = () => {
         router.delete(route("pricing-rules.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("pricingRules.deleted"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="Promo Harga" />
+            <Head title={t("pricingRules.pageTitle")} />
 
             <div className="w-full">
                 <PageHeader
                     className="mb-6"
-                    title="Promo Harga"
-                    description="Atur diskon dan harga otomatis untuk POS."
+                    title={t("pricingRules.pageTitle")}
+                    description={t("pricingRules.subtitle")}
                     actions={
                         can("pricing-rules-create") && (
                             <Link
@@ -109,19 +111,17 @@ export default function Index({
                                     className: "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} />
-                                Buat Rule
-                            </Link>
+                                <IconCirclePlus size={18} />{t("pricingRules.createRule")}</Link>
                         )
                     }
                 />
 
                 <div className="mb-4 grid gap-3 md:grid-cols-4">
                     {[
-                        { label: "Aktif", value: summary.active || 0 },
-                        { label: "Terjadwal", value: summary.scheduled || 0 },
-                        { label: "Expired", value: summary.expired || 0 },
-                        { label: "Inactive", value: summary.inactive || 0 },
+                        { label: t("pricingRules.statusActive"), value: summary.active || 0 },
+                        { label: t("pricingRules.statusScheduled"), value: summary.scheduled || 0 },
+                        { label: t("pricingRules.statusExpired"), value: summary.expired || 0 },
+                        { label: t("pricingRules.statusInactive"), value: summary.inactive || 0 },
                     ].map((item) => (
                         <div
                             key={item.label}
@@ -145,11 +145,11 @@ export default function Index({
                                 onChange={(event) =>
                                     handleFilterChange("search", event.target.value)
                                 }
-                                label="Cari rule"
-                                placeholder="Cari nama rule..."
+                                label={t("pricingRules.searchRule")}
+                                placeholder={t("pricingRules.searchRulePlaceholder")}
                             />
                         </div>
-                        <Field label="Status">
+                        <Field label={t("common.labels.status")}>
                             <Select
                                 value={filters.status || ""}
                                 onChange={(event) =>
@@ -157,12 +157,12 @@ export default function Index({
                                 }
                                 className="h-11"
                             >
-                                <option value="">Semua Status</option>
-                                <option value="active">Aktif</option>
-                                <option value="inactive">Nonaktif</option>
+                                <option value="">{t("common.labels.allStatus")}</option>
+                                <option value="active">{t("common.labels.active")}</option>
+                                <option value="inactive">{t("common.labels.inactive")}</option>
                             </Select>
                         </Field>
-                        <Field label="Target">
+                        <Field label={t("crmReminders.target")}>
                             <Select
                                 value={filters.target_type || ""}
                                 onChange={(event) =>
@@ -170,13 +170,13 @@ export default function Index({
                                 }
                                 className="h-11"
                             >
-                                <option value="">Semua Target</option>
-                                <option value="all">Semua Produk</option>
-                                <option value="product">Produk</option>
-                                <option value="category">Kategori</option>
+                                <option value="">{t("pricingRules.allTargets")}</option>
+                                <option value="all">{t("pricingRules.allProducts")}</option>
+                                <option value="product">{t("products.title")}</option>
+                                <option value="category">{t("common.labels.category")}</option>
                             </Select>
                         </Field>
-                        <Field label="Jenis">
+                        <Field label={t("pricingRules.kind")}>
                             <Select
                                 value={filters.kind || ""}
                                 onChange={(event) =>
@@ -184,28 +184,28 @@ export default function Index({
                                 }
                                 className="h-11"
                             >
-                                <option value="">Semua Jenis</option>
-                                <option value="standard_discount">Standar</option>
-                                <option value="qty_break">Grosir</option>
-                                <option value="bundle_price">Bundle</option>
-                                <option value="buy_x_get_y">BXGY</option>
+                                <option value="">{t("pricingRules.allKinds")}</option>
+                                <option value="standard_discount">{t("pricingRules.kindStandard")}</option>
+                                <option value="qty_break">{t("pricingRules.kindWholesale")}</option>
+                                <option value="bundle_price">{t("pricingRules.kindBundle")}</option>
+                                <option value="buy_x_get_y">{t("pricingRules.kindBxgy")}</option>
                             </Select>
                         </Field>
                     </div>
                 </div>
 
-                <Table.Card title="Daftar Rule Pricing">
+                <Table.Card title={t("pricingRules.listTitle")}>
                     <Table>
                         <Table.Thead>
                             <Table.Tr>
-                                <Table.Th>Rule</Table.Th>
-                                <Table.Th>Target</Table.Th>
-                                <Table.Th>Scope</Table.Th>
-                                <Table.Th>Jenis</Table.Th>
-                                <Table.Th>Diskon</Table.Th>
-                                <Table.Th>Priority</Table.Th>
-                                <Table.Th>Status</Table.Th>
-                                <Table.Th className="w-28 text-center">Aksi</Table.Th>
+                                <Table.Th>{t("pricingRules.rule")}</Table.Th>
+                                <Table.Th>{t("crmReminders.target")}</Table.Th>
+                                <Table.Th>{t("pricingRules.scope")}</Table.Th>
+                                <Table.Th>{t("pricingRules.kind")}</Table.Th>
+                                <Table.Th>{t("common.labels.discount")}</Table.Th>
+                                <Table.Th>{t("pricingRules.priority")}</Table.Th>
+                                <Table.Th>{t("common.labels.status")}</Table.Th>
+                                <Table.Th className="w-28 text-center">{t("common.labels.action")}</Table.Th>
                             </Table.Tr>
                         </Table.Thead>
                         <Table.Tbody>
@@ -227,18 +227,18 @@ export default function Index({
                                                     <p className="text-xs text-slate-500 dark:text-slate-400">
                                                         {rule.starts_at
                                                             ? new Date(rule.starts_at).toLocaleString("id-ID")
-                                                            : "Tanpa jadwal mulai"}
+                                                            : t("pricingRules.noStartSchedule")}
                                                     </p>
                                                 </div>
                                             </div>
                                         </Table.Td>
-                                        <Table.Td>{targetLabel(rule)}</Table.Td>
+                                        <Table.Td>{targetLabel(rule, t)}</Table.Td>
                                         <Table.Td>
-                                            {customerScopeLabel(rule.customer_scope)}
+                                            {customerScopeLabel(rule.customer_scope, t)}
                                         </Table.Td>
                                         <Table.Td>
                                             <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                                {kindLabel(rule.kind)}
+                                                {kindLabel(rule.kind, t)}
                                             </span>
                                         </Table.Td>
                                         <Table.Td>{discountLabel(rule)}</Table.Td>
@@ -283,7 +283,7 @@ export default function Index({
                             ) : (
                                 <Table.Empty
                                     colSpan={8}
-                                    message="Belum ada rule promo harga."
+                                    message={t("pricingRules.empty")}
                                 >
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <IconChartInfographic
@@ -301,9 +301,7 @@ export default function Index({
 
                 {recentAudits.length > 0 && (
                     <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                            Aktivitas Promo Terbaru
-                        </h2>
+                        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{t("pricingRules.recentActivity")}</h2>
                         <div className="mt-4 space-y-3">
                             {recentAudits.map((audit) => (
                                 <div
@@ -332,7 +330,7 @@ export default function Index({
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Promo Harga"
+                title={t("pricingRules.deleteTitle")}
                 description={`Hapus rule "${confirming?.name}"?`}
             />
         </>

@@ -18,8 +18,10 @@ import {
     IconClipboardCheck,
     IconEye,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ stockOpnames, filters, warehouses = [] }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const canCreateStockOpnames = can("stock-opnames-create");
 
@@ -39,21 +41,19 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
 
     return (
         <>
-            <Head title="Stock Opname" />
+            <Head title={t("stockOpnames.pageTitle")} />
 
             <PageHeader
                 className="mb-6"
-                title="Stock Opname"
-                description="Kelola sesi audit stok fisik dan finalisasi adjustment stok."
+                title={t("stockOpnames.pageTitle")}
+                description={t("stockOpnames.subtitle")}
                 actions={
                     canCreateStockOpnames && (
                         <Link
                             href={route("stock-opnames.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} strokeWidth={1.5} />
-                            Buat Sesi Opname
-                        </Link>
+                            <IconCirclePlus size={18} strokeWidth={1.5} />{t("stockOpnames.createSession")}</Link>
                     )
                 }
             />
@@ -64,12 +64,12 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                     onChange={(event) =>
                         handleFilterChange("search", event.target.value)
                     }
-                    label="Cari kode sesi"
-                    placeholder="Cari kode sesi..."
+                    label={t("stockOpnames.searchCode")}
+                    placeholder={t("stockOpnames.searchCodePlaceholder")}
                     inputClassName="h-11"
                 />
 
-                <Field label="Status">
+                <Field label={t("common.labels.status")}>
                     <Select
                         value={filters.status || ""}
                         onChange={(event) =>
@@ -77,26 +77,26 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                         }
                         className="h-11"
                     >
-                        <option value="">Semua Status</option>
-                        <option value="draft">Draft</option>
-                        <option value="finalized">Finalized</option>
+                        <option value="">{t("common.labels.allStatus")}</option>
+                        <option value="draft">{t("purchaseOrders.status.draft")}</option>
+                        <option value="finalized">{t("stockOpnames.statusFinalized")}</option>
                     </Select>
                 </Field>
 
-                <Field label="Gudang">
+                <Field label={t("stockOpnames.warehouse")}>
                     <Select
                         value={filters.warehouse_id || ""}
                         onChange={(event) => handleFilterChange("warehouse_id", event.target.value)}
                         className="h-11"
                     >
-                        <option value="">Semua Gudang</option>
+                        <option value="">{t("stockOpnames.allWarehouses")}</option>
                         {warehouses.map((w) => (
                             <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
                         ))}
                     </Select>
                 </Field>
 
-                <Field label="Dari Tanggal">
+                <Field label={t("stockOpnames.fromDate")}>
                     <DateInput
                         
                         value={filters.date_from || ""}
@@ -106,7 +106,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                         className="h-11"
                     />
                 </Field>
-                <Field label="Sampai Tanggal">
+                <Field label={t("stockOpnames.toDate")}>
                     <DateInput
                         
                         value={filters.date_to || ""}
@@ -118,16 +118,16 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                 </Field>
             </div>
 
-            <Table.Card title="Daftar Sesi Stock Opname">
+            <Table.Card title={t("stockOpnames.listTitle")}>
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Kode</Table.Th>
-                            <Table.Th>Status</Table.Th>
-                            <Table.Th>Jumlah Item</Table.Th>
-                            <Table.Th>Dibuat Oleh</Table.Th>
-                            <Table.Th>Finalized</Table.Th>
-                            <Table.Th className="w-24 text-center">Aksi</Table.Th>
+                            <Table.Th>{t("stockOpnames.code")}</Table.Th>
+                            <Table.Th>{t("common.labels.status")}</Table.Th>
+                            <Table.Th>{t("stockOpnames.itemCount")}</Table.Th>
+                            <Table.Th>{t("stockOpnames.createdBy")}</Table.Th>
+                            <Table.Th>{t("stockOpnames.finalizedAt")}</Table.Th>
+                            <Table.Th className="w-24 text-center">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -143,13 +143,13 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                                                 {stockOpname.code}
                                             </p>
                                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                {stockOpname.notes || "Tanpa catatan"}
+                                                {stockOpname.notes || t("stockOpnames.withoutNotes")}
                                             </p>
                                         </div>
                                     </Table.Td>
                                     <Table.Td>
-                                        <Badge tone={statusMeta(stockOpnameStatus, stockOpname.status).tone}>
-                                            {statusMeta(stockOpnameStatus, stockOpname.status).label}
+                                        <Badge tone={statusMeta(stockOpnameStatus, stockOpname.status, t).tone}>
+                                            {statusMeta(stockOpnameStatus, stockOpname.status, t).label}
                                         </Badge>
                                     </Table.Td>
                                     <Table.Td>{stockOpname.items_count}</Table.Td>
@@ -174,9 +174,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                             <Table.Empty
                                 colSpan={6}
                                 message={
-                                    <div className="text-slate-500 dark:text-slate-400">
-                                        Belum ada sesi stock opname.
-                                    </div>
+                                    <div className="text-slate-500 dark:text-slate-400">{t("stockOpnames.empty")}</div>
                                 }
                             >
                                 <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">

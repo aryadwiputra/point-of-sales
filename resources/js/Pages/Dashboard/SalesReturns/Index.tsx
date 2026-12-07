@@ -11,9 +11,11 @@ import Table from "@/Components/UI/Table";
 import Select from "@/Components/UI/Select";
 import Badge from "@/Components/UI/Badge";
 import { formatCurrency, formatDate } from "@/Utils/format";
-import { salesReturnStatus, salesReturnType } from "@/Utils/status";
+import { salesReturnStatus, salesReturnType, statusMeta } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 export default function Index({ salesReturns, filters }) {
+    const { t } = useTranslation();
     const [form, setForm] = useState({
         code: filters.code || "",
         invoice: filters.invoice || "",
@@ -44,19 +46,19 @@ export default function Index({ salesReturns, filters }) {
 
     return (
         <>
-            <Head title="Retur Penjualan" />
+            <Head title={t("salesReturns.pageTitle")} />
 
             <div className="space-y-6">
                 <PageHeader
-                    title="Retur Penjualan"
-                    description="Histori retur penjualan berdasarkan transaksi asal."
+                    title={t("salesReturns.pageTitle")}
+                    description={t("salesReturns.subtitle")}
                 />
 
                 <form
                     onSubmit={submit}
                     className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2 xl:grid-cols-5 dark:border-slate-800 dark:bg-slate-900"
                 >
-                    <Field label="Kode Retur">
+                    <Field label={t("salesReturns.returnCode")}>
                         <Input
                             type="text"
                             value={form.code}
@@ -66,11 +68,11 @@ export default function Index({ salesReturns, filters }) {
                                     code: event.target.value,
                                 }))
                             }
-                            placeholder="Kode retur"
+                            placeholder={t("salesReturns.returnCodePlaceholder")}
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Invoice">
+                    <Field label={t("common.labels.invoice")}>
                         <Input
                             type="text"
                             value={form.invoice}
@@ -80,11 +82,11 @@ export default function Index({ salesReturns, filters }) {
                                     invoice: event.target.value,
                                 }))
                             }
-                            placeholder="Invoice transaksi"
+                            placeholder={t("salesReturns.invoicePlaceholder")}
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Dari Tanggal">
+                    <Field label={t("salesReturns.fromDate")}>
                         <DateInput
                             value={form.date_from}
                             onChange={(event) =>
@@ -96,7 +98,7 @@ export default function Index({ salesReturns, filters }) {
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Sampai Tanggal">
+                    <Field label={t("salesReturns.toDate")}>
                         <DateInput
                             value={form.date_to}
                             onChange={(event) =>
@@ -108,7 +110,7 @@ export default function Index({ salesReturns, filters }) {
                             className="h-11"
                         />
                     </Field>
-                    <Field label="Metode Retur">
+                    <Field label={t("salesReturns.returnMethod")}>
                         <div className="flex gap-2">
                             <Select
                                 value={form.return_type}
@@ -120,27 +122,27 @@ export default function Index({ salesReturns, filters }) {
                                 }
                                 className="h-11 flex-1"
                             >
-                                <option value="">Semua metode</option>
-                                <option value="refund_cash">Refund Tunai</option>
-                                <option value="store_credit">Saldo Toko</option>
+                                <option value="">{t("salesReturns.allMethods")}</option>
+                                <option value="refund_cash">{t("salesReturns.cashRefund")}</option>
+                                <option value="store_credit">{t("salesReturns.storeCredit")}</option>
                             </Select>
-                            <Button type="submit">Filter</Button>
+                            <Button type="submit">{t("salesReturns.filter")}</Button>
                         </div>
                     </Field>
                 </form>
 
-                <Table.Card title="Daftar Retur">
+                <Table.Card title={t("salesReturns.listTitle")}>
                     <Table>
                         <Table.Thead>
                         <Table.Tr>
-                            <Table.Th>Kode</Table.Th>
-                            <Table.Th>Invoice</Table.Th>
-                            <Table.Th>Tanggal</Table.Th>
-                            <Table.Th>Pelanggan</Table.Th>
-                            <Table.Th>Metode</Table.Th>
-                            <Table.Th className="text-right">Nominal</Table.Th>
-                            <Table.Th className="text-center">Status</Table.Th>
-                            <Table.Th className="text-center">Aksi</Table.Th>
+                            <Table.Th>{t("salesReturns.code")}</Table.Th>
+                            <Table.Th>{t("common.labels.invoice")}</Table.Th>
+                            <Table.Th>{t("common.labels.date")}</Table.Th>
+                            <Table.Th>{t("customers.title")}</Table.Th>
+                            <Table.Th>{t("salesReturns.method")}</Table.Th>
+                            <Table.Th className="text-right">{t("salesReturns.amount")}</Table.Th>
+                            <Table.Th className="text-center">{t("common.labels.status")}</Table.Th>
+                            <Table.Th className="text-center">{t("common.labels.action")}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -159,11 +161,11 @@ export default function Index({ salesReturns, filters }) {
                                         })}
                                     </Table.Td>
                                     <Table.Td>
-                                        {item.customer?.name || "Umum"}
+                                        {item.customer?.name || t("common.labels.generalCustomer")}
                                     </Table.Td>
                                     <Table.Td>
-                                        <Badge tone={salesReturnType[item.return_type]?.tone}>
-                                            {salesReturnType[item.return_type]?.label ?? item.return_type}
+                                        <Badge tone={statusMeta(salesReturnType, item.return_type, t).tone}>
+                                            {statusMeta(salesReturnType, item.return_type, t).label}
                                         </Badge>
                                     </Table.Td>
                                     <Table.Td className="text-right font-medium text-slate-900 dark:text-white">
@@ -172,8 +174,8 @@ export default function Index({ salesReturns, filters }) {
                                         )}
                                     </Table.Td>
                                     <Table.Td className="text-center">
-                                        <Badge tone={salesReturnStatus[item.status]?.tone}>
-                                            {salesReturnStatus[item.status]?.label ?? item.status}
+                                        <Badge tone={statusMeta(salesReturnStatus, item.status, t).tone}>
+                                            {statusMeta(salesReturnStatus, item.status, t).label}
                                         </Badge>
                                     </Table.Td>
                                     <Table.Td className="text-center">
@@ -183,16 +185,14 @@ export default function Index({ salesReturns, filters }) {
                                                 item.id
                                             )}
                                             className="inline-flex rounded-lg bg-primary-50 px-3 py-2 text-xs font-semibold text-primary-700 hover:bg-primary-100 dark:bg-primary-950/40 dark:text-primary-300"
-                                        >
-                                            Lihat
-                                        </Link>
+                                        >{t("salesReturns.view")}</Link>
                                     </Table.Td>
                                 </Table.Tr>
                             ))
                         ) : (
                             <Table.Empty
                                 colSpan={8}
-                                message="Belum ada retur penjualan."
+                                message={t("salesReturns.empty")}
                             />
                         )}
                     </Table.Tbody>

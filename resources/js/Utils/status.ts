@@ -1,161 +1,175 @@
 import type { BadgeTone } from "@/Components/UI/Badge";
 
+type TFunction = (key: string, options?: Record<string, unknown>) => string;
 type StatusMeta = { label: string; tone: BadgeTone };
-const map = (entries: Record<string, [string, BadgeTone]>): Record<string, StatusMeta> =>
+type StatusEntry = { key: string; tone: BadgeTone };
+
+const map = (entries: Record<string, [string, BadgeTone]>): Record<string, StatusEntry> =>
     Object.fromEntries(
-        Object.entries(entries).map(([value, [label, tone]]) => [value, { label, tone }]),
-    ) as Record<string, StatusMeta>;
+        Object.entries(entries).map(([value, [key, tone]]) => [value, { key, tone }]),
+    ) as Record<string, StatusEntry>;
+
 export const paymentStatus = map({
-    paid: ['Lunas', 'success'],
-    pending: ['Menunggu', 'warning'],
-    pending_approval: ['Menunggu Approval', 'slate'],
-    unpaid: ['Belum Lunas', 'danger'],
-    partial: ['Parsial', 'primary'],
-    overdue: ['Jatuh Tempo', 'danger'],
-    failed: ['Gagal', 'danger'],
+    paid: ['status.paid', 'success'],
+    pending: ['status.pending', 'warning'],
+    pending_approval: ['status.pendingApproval', 'slate'],
+    unpaid: ['status.unpaid', 'danger'],
+    partial: ['status.partial', 'primary'],
+    overdue: ['status.overdue', 'danger'],
+    failed: ['status.failed', 'danger'],
 });
 
 export const receivableStatus = map({
-    paid: ['Lunas', 'success'],
-    partial: ['Parsial', 'primary'],
-    overdue: ['Jatuh Tempo', 'danger'],
-    unpaid: ['Belum Lunas', 'warning'],
+    paid: ['status.paid', 'success'],
+    partial: ['status.partial', 'primary'],
+    overdue: ['status.overdue', 'danger'],
+    unpaid: ['status.unpaid', 'warning'],
 });
 
 export const payableStatus = map({
-    paid: ['Lunas', 'success'],
-    partial: ['Parsial', 'primary'],
-    overdue: ['Jatuh Tempo', 'danger'],
-    unpaid: ['Belum Lunas', 'warning'],
+    paid: ['status.paid', 'success'],
+    partial: ['status.partial', 'primary'],
+    overdue: ['status.overdue', 'danger'],
+    unpaid: ['status.unpaid', 'warning'],
 });
 
 export const purchaseOrderStatus = map({
-    draft: ['Draft', 'warning'],
-    ordered: ['Dipesan', 'primary'],
-    partial_received: ['Sebagian Diterima', 'primary'],
-    completed: ['Selesai', 'success'],
-    cancelled: ['Dibatalkan', 'danger'],
+    draft: ['status.draft', 'warning'],
+    ordered: ['status.ordered', 'primary'],
+    partial_received: ['status.partialReceived', 'primary'],
+    completed: ['status.completed', 'success'],
+    cancelled: ['status.cancelled', 'danger'],
 });
 
 export const supplierReturnStatus = map({
-    draft: ['Draft', 'warning'],
-    completed: ['Selesai', 'success'],
-    cancelled: ['Dibatalkan', 'danger'],
+    draft: ['status.draft', 'warning'],
+    completed: ['status.completed', 'success'],
+    cancelled: ['status.cancelled', 'danger'],
 });
 
 export const stockTransferStatus = map({
-    draft: ['Draft', 'slate'],
-    in_transit: ['In Transit', 'warning'],
-    completed: ['Selesai', 'success'],
-    cancelled: ['Batal', 'danger'],
+    draft: ['status.draft', 'slate'],
+    in_transit: ['status.inTransit', 'warning'],
+    completed: ['status.completed', 'success'],
+    cancelled: ['status.cancelShort', 'danger'],
 });
 
 export const crmCampaignStatus = map({
-    draft: ['draft', 'slate'],
-    ready: ['ready', 'primary'],
-    processed: ['processed', 'success'],
-    cancelled: ['cancelled', 'danger'],
+    draft: ['status.draft', 'slate'],
+    ready: ['status.ready', 'primary'],
+    processed: ['status.processed', 'success'],
+    cancelled: ['status.cancelledLower', 'danger'],
 });
 
 export const dineOrderStatus = map({
-    submitted: ['Menunggu', 'warning'],
-    accepted: ['Diterima', 'primary'],
-    completed: ['Selesai', 'success'],
-    rejected: ['Ditolak', 'danger'],
-    cancelled: ['Dibatalkan', 'slate'],
+    submitted: ['status.submitted', 'warning'],
+    accepted: ['status.accepted', 'primary'],
+    completed: ['status.completed', 'success'],
+    rejected: ['status.rejected', 'danger'],
+    cancelled: ['status.cancelled', 'slate'],
 });
 
 export const publicDineOrderStatus = map({
-    submitted: ['Menunggu Konfirmasi', 'warning'],
-    accepted: ['Diterima', 'primary'],
-    completed: ['Selesai', 'success'],
-    rejected: ['Ditolak', 'danger'],
-    cancelled: ['Dibatalkan', 'slate'],
+    submitted: ['status.submittedConfirm', 'warning'],
+    accepted: ['status.accepted', 'primary'],
+    completed: ['status.completed', 'success'],
+    rejected: ['status.rejected', 'danger'],
+    cancelled: ['status.cancelled', 'slate'],
 });
 
 export const dineBillStatus = map({
-    open: ['Terbuka', 'primary'],
-    pending_approval: ['Menunggu Approval', 'warning'],
-    settled: ['Lunas', 'success'],
-    void: ['Dibatalkan', 'danger'],
+    open: ['status.open', 'primary'],
+    pending_approval: ['status.pendingApproval', 'warning'],
+    settled: ['status.settled', 'success'],
+    void: ['status.void', 'danger'],
 });
 
 export const dineSessionStatus = map({
-    open: ['Terbuka', 'primary'],
-    closed: ['Ditutup', 'slate'],
+    open: ['status.open', 'primary'],
+    closed: ['status.closed', 'slate'],
 });
 
 export const kitchenTicketStatus = map({
-    open: ['Terbuka', 'primary'],
-    ready: ['Siap', 'success'],
-    cancelled: ['Dibatalkan', 'danger'],
-    closed: ['Ditutup', 'slate'],
+    open: ['status.open', 'primary'],
+    ready: ['status.readyTicket', 'success'],
+    cancelled: ['status.cancelled', 'danger'],
+    closed: ['status.closed', 'slate'],
 });
 
 export const kitchenItemStatus = map({
-    queued: ['Antrian', 'slate'],
-    cooking: ['Dimasak', 'warning'],
-    ready: ['Siap', 'success'],
-    cancelled: ['Dibatalkan', 'danger'],
+    queued: ['status.queued', 'slate'],
+    cooking: ['status.cooking', 'warning'],
+    ready: ['status.readyTicket', 'success'],
+    cancelled: ['status.cancelled', 'danger'],
 });
 
 export const salesReturnStatus = map({
-    draft: ['Draft', 'warning'],
-    completed: ['Selesai', 'success'],
+    draft: ['status.draft', 'warning'],
+    completed: ['status.completed', 'success'],
 });
 
 export const salesReturnType = map({
-    refund_cash: ['Refund Tunai', 'primary'],
-    store_credit: ['Kredit Toko', 'success'],
+    refund_cash: ['status.refundCash', 'primary'],
+    store_credit: ['status.storeCredit', 'success'],
 });
 
 export const orderType = map({
-    in_store: ['Di Toko', 'primary'],
-    takeaway: ['Bawa Pulang', 'warning'],
-    delivery: ['Dikirim', 'success'],
-    dine_in: ['Dine In', 'primary'],
+    in_store: ['status.inStore', 'primary'],
+    takeaway: ['status.takeaway', 'warning'],
+    delivery: ['status.delivery', 'success'],
+    dine_in: ['status.dineIn', 'primary'],
 });
 
 export const cashierShiftStatus = map({
-    open: ['Open', 'success'],
-    closed: ['Closed', 'slate'],
-    force_closed: ['Force Closed', 'danger'],
+    open: ['status.shiftOpen', 'success'],
+    closed: ['status.shiftClosed', 'slate'],
+    force_closed: ['status.forceClosed', 'danger'],
 });
 
 export const cashierShiftDetailStatus = map({
-    open: ['Shift Aktif', 'success'],
-    closed: ['Shift Closed', 'slate'],
-    force_closed: ['Force Closed', 'danger'],
+    open: ['status.shiftActive', 'success'],
+    closed: ['status.shiftClosedLong', 'slate'],
+    force_closed: ['status.forceClosed', 'danger'],
 });
 
 export const stockOpnameStatus = map({
-    draft: ['Draft', 'warning'],
-    finalized: ['Finalized', 'success'],
+    draft: ['status.draft', 'warning'],
+    finalized: ['status.finalized', 'success'],
 });
 
 export const agingBucketStatus = map({
-    current: ['Belum Jatuh Tempo', 'success'],
-    '0-30': ['1-30 Hari', 'success'],
-    '31-60': ['31-60 Hari', 'warning'],
-    '61-90': ['61-90 Hari', 'warning'],
-    '90+': ['90+ Hari', 'danger'],
-    paid: ['Lunas', 'slate'],
+    current: ['status.agingCurrent', 'success'],
+    '0-30': ['status.aging0to30', 'success'],
+    '31-60': ['status.aging31to60', 'warning'],
+    '61-90': ['status.aging61to90', 'warning'],
+    '90+': ['status.aging90plus', 'danger'],
+    paid: ['status.paid', 'slate'],
 });
 
-export function statusMeta(statusMap: Record<string, StatusMeta>, value: string, fallbackLabel = value): StatusMeta {
-    return statusMap[value] ?? { label: fallbackLabel ?? '-', tone: 'slate' };
+export function statusMeta(
+    statusMap: Record<string, StatusEntry>,
+    value: string | null | undefined,
+    t: TFunction,
+    fallbackLabel?: string,
+): StatusMeta {
+    const entry = value ? statusMap[value] : undefined;
+    if (entry) return { label: t(entry.key), tone: entry.tone };
+    return { label: fallbackLabel ?? value ?? '-', tone: 'slate' };
 }
 
-export function voucherStatus(voucher: { is_used?: boolean; is_active?: boolean; starts_at?: string | null; expires_at?: string | null }): { label: string; tone: "slate" | "danger" | "warning" | "success" } {
-    if (voucher.is_used) return { label: 'Sudah Dipakai', tone: 'slate' };
-    if (!voucher.is_active) return { label: 'Nonaktif', tone: 'danger' };
+export function voucherStatus(
+    voucher: { is_used?: boolean; is_active?: boolean; starts_at?: string | null; expires_at?: string | null },
+    t: TFunction,
+): StatusMeta {
+    if (voucher.is_used) return { label: t('status.used'), tone: 'slate' };
+    if (!voucher.is_active) return { label: t('status.inactive'), tone: 'danger' };
 
     const startsAt = voucher.starts_at ? new Date(voucher.starts_at) : null;
     const expiresAt = voucher.expires_at ? new Date(voucher.expires_at) : null;
     const now = new Date();
 
-    if (startsAt && startsAt > now) return { label: 'Terjadwal', tone: 'warning' };
-    if (expiresAt && expiresAt < now) return { label: 'Expired', tone: 'slate' };
+    if (startsAt && startsAt > now) return { label: t('status.scheduled'), tone: 'warning' };
+    if (expiresAt && expiresAt < now) return { label: t('status.expired'), tone: 'slate' };
 
-    return { label: 'Aktif', tone: 'success' };
+    return { label: t('status.active'), tone: 'success' };
 }

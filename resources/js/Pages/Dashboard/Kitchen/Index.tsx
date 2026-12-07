@@ -8,13 +8,14 @@ import PageHeader from "@/Components/UI/PageHeader";
 import Button, { buttonStyles } from "@/Components/UI/Button";
 import StationTabs from "@/Components/Kitchen/StationTabs";
 import TicketCard from "@/Components/Kitchen/TicketCard";
+import { useTranslation } from "react-i18next";
 
 const POLL_INTERVAL = 5000;
 
 const COLUMNS = [
-    { key: "queued", title: "Antre" },
-    { key: "cooking", title: "Dimasak" },
-    { key: "ready", title: "Siap" },
+    { key: "queued", titleKey: "kitchen.queued" },
+    { key: "cooking", titleKey: "kitchen.cooking" },
+    { key: "ready", titleKey: "kitchen.ready" },
 ];
 
 function columnFor(ticket) {
@@ -35,6 +36,7 @@ export default function Index({
     enabled = true,
     canManage = false,
 }) {
+    const { t } = useTranslation();
     const [stationId, setStationId] = useState(selectedStationId);
     const [tickets, setTickets] = useState([]);
     const [boardEnabled, setBoardEnabled] = useState(enabled);
@@ -68,11 +70,11 @@ export default function Index({
             setLastUpdated(new Date());
             setError("");
         } catch (requestError) {
-            setError((requestError as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Gagal memuat papan dapur.");
+            setError((requestError as { response?: { data?: { message?: string } } })?.response?.data?.message ?? t("kitchen.boardLoadFailed"));
         } finally {
             setLoading(false);
         }
-    }, [stationId]);
+    }, [stationId, t]);
 
     useEffect(() => {
         fetchBoard();
@@ -121,9 +123,9 @@ export default function Index({
         try {
             await request();
             await fetchBoard();
-            toast.success("Status diperbarui.");
+            toast.success(t("kitchen.statusUpdated"));
         } catch (requestError) {
-            toast.error((requestError as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Gagal memperbarui status.");
+            toast.error((requestError as { response?: { data?: { message?: string } } })?.response?.data?.message ?? t("kitchen.statusUpdateFailed"));
         } finally {
             setBusyKey(null);
         }
@@ -146,12 +148,12 @@ export default function Index({
 
     return (
         <DashboardLayout>
-            <Head title="Dapur" />
+            <Head title={t("kitchen.title")} />
 
             <div className="space-y-4">
                 <PageHeader
-                    title="Dapur"
-                    description="Papan pesanan dapur diperbarui otomatis setiap 5 detik."
+                    title={t("kitchen.title")}
+                    description={t("kitchen.subtitle")}
                     actions={
                         <>
                             {newCount > 0 ? (
@@ -160,17 +162,13 @@ export default function Index({
                                 </span>
                             ) : null}
                             <Button variant="secondary" onClick={fetchBoard}>
-                                <IconRefresh size={16} strokeWidth={1.8} />
-                                Segarkan
-                            </Button>
+                                <IconRefresh size={16} strokeWidth={1.8} />{t("kitchen.refresh")}</Button>
                             {canManage ? (
                                 <Link
                                     href={route("kitchen.stations.index")}
                                     className={buttonStyles({ variant: "secondary" })}
                                 >
-                                    <IconSettings size={16} strokeWidth={1.8} />
-                                    Kelola station
-                                </Link>
+                                    <IconSettings size={16} strokeWidth={1.8} />{t("kitchen.manageStations")}</Link>
                             ) : null}
                         </>
                     }
@@ -193,24 +191,22 @@ export default function Index({
                 {stations.length === 0 ? (
                     <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
                         <IconToolsKitchen2 size={36} strokeWidth={1.5} className="mx-auto text-slate-400 dark:text-slate-500" />
-                        <p className="mt-3 font-semibold text-slate-800 dark:text-slate-200">Belum ada station dapur.</p>
-                        <p className="text-sm text-slate-600 dark:text-slate-400">
-                            Hubungi admin untuk memetakan kategori menu ke station dapur.
-                        </p>
+                        <p className="mt-3 font-semibold text-slate-800 dark:text-slate-200">{t("kitchen.noStations")}</p>
+                        <p className="text-sm text-slate-600 dark:text-slate-400">{t("kitchen.noStationsHint")}</p>
                     </div>
                 ) : (
                     <div className="grid gap-4 lg:grid-cols-3">
                         {COLUMNS.map((column) => (
                             <section key={column.key} className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800/60">
                                 <h2 className="flex items-center justify-between text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                                    {column.title}
+                                    {t(column.titleKey)}
                                     <span className="rounded-full bg-white px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-900 dark:text-slate-300">
                                         {grouped[column.key].length}
                                     </span>
                                 </h2>
                                 <div className="mt-3 space-y-3">
                                     {loading && grouped[column.key].length === 0 ? (
-                                        <p className="text-sm text-slate-500 dark:text-slate-400">Memuat...</p>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">{t("common.labels.loading")}</p>
                                     ) : null}
                                     {grouped[column.key].map((ticket) => (
                                         <TicketCard
@@ -225,7 +221,7 @@ export default function Index({
                                         />
                                     ))}
                                     {!loading && grouped[column.key].length === 0 ? (
-                                        <p className="text-sm text-slate-500">Tidak ada tiket.</p>
+                                        <p className="text-sm text-slate-500">{t("kitchen.noTickets")}</p>
                                     ) : null}
                                 </div>
                             </section>
