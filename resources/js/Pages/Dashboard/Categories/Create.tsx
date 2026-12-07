@@ -37,24 +37,22 @@ export default function Create() {
     const submit = (e) => {
         e.preventDefault();
         post(route("categories.store"), {
-            onSuccess: () => toast.success("Kategori berhasil ditambahkan"),
-            onError: () => toast.error("Gagal menyimpan kategori"),
+            onSuccess: () => toast.success(t("categories.created")),
+            onError: () => toast.error(t("categories.createFailed")),
         });
     };
 
     return (
         <>
-            <Head title="Tambah Kategori" />
+            <Head title={t("categories.addCategory")} />
 
             <div className="mb-6">
                 <Link
                     href={route("categories.index")}
                     className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600 mb-3"
                 >
-                    <IconArrowLeft size={16} />
-                    Kembali ke Kategori
-                </Link>
-                <PageHeader title="Tambah Kategori Baru" />
+                    <IconArrowLeft size={16} />{t("categories.back")}</Link>
+                <PageHeader title={t("categories.createTitle")} />
             </div>
 
             <form onSubmit={submit}>
@@ -63,14 +61,12 @@ export default function Create() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                                    <IconPhoto size={16} />
-                                    Gambar
-                                </h3>
+                                    <IconPhoto size={16} />{t("common.labels.image")}</h3>
                                 <div className="aspect-video rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden mb-3">
                                     {imagePreview ? (
                                         <img
                                             src={imagePreview}
-                                            alt="Preview"
+                                            alt={t("common.labels.preview")}
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
@@ -80,7 +76,7 @@ export default function Create() {
                                         />
                                     )}
                                 </div>
-                                <Field label="Upload Gambar" error={errors.image}>
+                                <Field label={t("common.buttons.uploadImage")} error={errors.image}>
                                     <Input
                                         type="file"
                                         onChange={handleImageChange}
@@ -90,10 +86,10 @@ export default function Create() {
                             </div>
 
                             <div className="space-y-4">
-                                <Field label="Nama Kategori" error={errors.name}>
+                                <Field label={t("categories.categoryName")} error={errors.name}>
                                     <Input
                                         type="text"
-                                        placeholder="Masukkan nama"
+                                        placeholder={t("categories.namePlaceholder")}
                                         onChange={(e) =>
                                             setData("name", e.target.value)
                                         }
@@ -101,11 +97,11 @@ export default function Create() {
                                     />
                                 </Field>
                                 <Field
-                                    label="Deskripsi (opsional)"
+                                    label={t("categories.descriptionOptional")}
                                     error={errors.description}
                                 >
                                     <Textarea
-                                        placeholder="Deskripsi kategori"
+                                        placeholder={t("categories.descriptionPlaceholder")}
                                         onChange={(e) =>
                                             setData(
                                                 "description",

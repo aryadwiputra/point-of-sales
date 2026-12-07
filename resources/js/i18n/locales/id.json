@@ -32,7 +32,8 @@
       "update": "Perbarui",
       "clear": "Kosongkan",
       "markRead": "Tandai dibaca",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "uploadImage": "Upload Gambar"
     },
     "labels": {
       "no": "Tidak",
@@ -85,7 +86,12 @@
       "saved": "Tersimpan.",
       "read": "Dibaca",
       "noNotifications": "Tidak ada notifikasi",
-      "item": "Item"
+      "item": "Item",
+      "image": "Gambar",
+      "preview": "Preview",
+      "margin": "Margin",
+      "allStatus": "Semua Status",
+      "allTypes": "Semua Tipe"
     },
     "messages": {
       "confirmDelete": "Yakin ingin menghapus data ini?",
@@ -160,6 +166,10 @@
     "dialogs": {
       "promptTitle": "Masukkan data",
       "confirmTitle": "Konfirmasi"
+    },
+    "view": {
+      "grid": "Grid View",
+      "list": "List View"
     }
   },
   "setup": {
@@ -547,8 +557,66 @@
     },
     "empty": {
       "title": "Belum Ada Produk",
-      "description": "Mulai dengan menambahkan produk pertama Anda"
-    }
+      "description": "Mulai dengan menambahkan produk pertama Anda",
+      "descriptionStart": "Tambahkan produk pertama Anda untuk memulai."
+    },
+    "backToProducts": "Kembali ke Produk",
+    "createTitle": "Tambah Produk Baru",
+    "badgeComposite": "Komposit",
+    "importTitle": "Import produk",
+    "searchLabel": "Cari produk",
+    "searchPlaceholder": "Cari produk...",
+    "selectAllAria": "Pilih semua produk",
+    "deleteTitle": "Hapus Produk",
+    "selectCategory": "Pilih kategori",
+    "basicInfo": "Informasi Dasar",
+    "barcodeHint": "Opsional untuk menu F&B yang tidak memakai barcode.",
+    "descriptionPlaceholder": "Deskripsi produk (opsional)",
+    "componentsTitle": "Komponen Paket",
+    "selectComponent": "Pilih produk komponen",
+    "qty": "Qty",
+    "componentQty": "Jumlah komponen",
+    "imageTitle": "Gambar Produk",
+    "noImage": "Belum ada gambar",
+    "modifier": "Modifier",
+    "compositeHint": "Produk Komposit (bundling / paket)",
+    "trackStock": "Lacak stok",
+    "trackStockHint": "Matikan untuk menu F&B yang tidak perlu dihitung stoknya.",
+    "minStockFull": "Stok Minimum",
+    "maxStockFull": "Stok Maksimum",
+    "taxRatePercent": "Persentase Pajak (%)",
+    "profitEstimate": "Estimasi Profit per Item",
+    "conversion": "Konversi",
+    "conversionLabel": "Konversi satuan",
+    "sellPriceLower": "Harga jual",
+    "unitSellPrice": "Harga jual satuan",
+    "barcodeOptional": "Barcode (opsional)",
+    "unitBarcode": "Barcode satuan",
+    "baseUnit": "Dasar",
+    "selectUnit": "Pilih satuan",
+    "updated": "Produk berhasil diperbarui",
+    "updateFailed": "Gagal memperbarui produk",
+    "created": "Produk berhasil ditambahkan.",
+    "createFailed": "Gagal menambahkan produk.",
+    "codeEdit": "Kode produk",
+    "codePlaceholder": "Masukkan kode produk",
+    "changeImage": "Ganti Gambar",
+    "uploadImageOptional": "Upload Gambar (opsional)",
+    "saveProduct": "Simpan Produk",
+    "pricingEdit": "Harga Produk",
+    "pricingCreate": "Harga & Stok",
+    "autoFromComponents": "Otomatis dari komponen",
+    "stockFromComponents": "Dari stok komponen",
+    "compositeStock": "Stok Komposit",
+    "currentStock": "Stok Saat Ini",
+    "calculatedFromComponents": "Dihitung dari stok komponen",
+    "skuUnique": "SKU unik",
+    "skuPlaceholder": "Masukkan SKU unik",
+    "nameProduct": "Nama produk",
+    "namePlaceholder": "Masukkan nama produk",
+    "stockLabel": "Stok: {{stock}}",
+    "costLabel": "Modal: {{cost}}",
+    "registered": "{{count}} produk terdaftar"
   },
   "categories": {
     "title": "Kategori",
@@ -558,7 +626,21 @@
     "parentCategory": "Kategori Induk",
     "noParent": "Tanpa Induk",
     "icon": "Ikon",
-    "image": "Gambar"
+    "image": "Gambar",
+    "created": "Kategori berhasil ditambahkan",
+    "createFailed": "Gagal menyimpan kategori",
+    "updated": "Kategori berhasil diperbarui",
+    "updateFailed": "Gagal memperbarui kategori",
+    "createTitle": "Tambah Kategori Baru",
+    "back": "Kembali ke Kategori",
+    "namePlaceholder": "Masukkan nama",
+    "descriptionOptional": "Deskripsi (opsional)",
+    "descriptionPlaceholder": "Deskripsi kategori",
+    "searchLabel": "Cari kategori",
+    "searchPlaceholder": "Cari kategori...",
+    "emptyTitle": "Belum Ada Kategori",
+    "emptyDescription": "Tambahkan kategori pertama Anda.",
+    "deleteTitle": "Hapus Kategori"
   },
   "customers": {
     "title": "Pelanggan",

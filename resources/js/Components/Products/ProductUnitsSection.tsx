@@ -5,8 +5,10 @@ import Combobox from "@/Components/UI/Combobox";
 import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
+import { useTranslation } from "react-i18next";
 
 export default function ProductUnitsSection({ data, setData, units, errors }) {
+    const { t } = useTranslation();
     const addUnitRow = () => {
         const firstUnused = units.find(
             (u) => !data.units.some((row) => row.unit_id === u.id)
@@ -52,9 +54,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                    <IconRulerMeasure size={18} />
-                    Satuan
-                </h3>
+                    <IconRulerMeasure size={18} />{t("products.unit")}</h3>
                 <Button
                     type="button"
                     variant="ghost"
@@ -94,7 +94,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                 }
                                 displayValue={(option) => option?.code ?? ""}
                                 getKey={(option) => option.id}
-                                placeholder="Pilih satuan"
+                                placeholder={t("products.selectUnit")}
                                 error={errors[`units.${index}.unit_id`]}
                             />
                         </div>
@@ -112,9 +112,9 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                         e.target.value
                                     )
                                 }
-                                placeholder="Konversi"
+                                placeholder={t("products.conversion")}
                                 disabled={row.is_base}
-                                aria-label="Konversi satuan"
+                                aria-label={t("products.conversionLabel")}
                                 invalid={Boolean(
                                     errors[
                                         `units.${index}.conversion_factor`
@@ -151,8 +151,8 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                         e.target.value
                                     )
                                 }
-                                placeholder="Harga jual"
-                                aria-label="Harga jual satuan"
+                                placeholder={t("products.sellPriceLower")}
+                                aria-label={t("products.unitSellPrice")}
                                 invalid={Boolean(
                                     errors[`units.${index}.sell_price`]
                                 )}
@@ -178,8 +178,8 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                         e.target.value
                                     )
                                 }
-                                placeholder="Barcode (opsional)"
-                                aria-label="Barcode satuan"
+                                placeholder={t("products.barcodeOptional")}
+                                aria-label={t("products.unitBarcode")}
                                 invalid={Boolean(
                                     errors[`units.${index}.barcode`]
                                 )}
@@ -207,9 +207,7 @@ export default function ProductUnitsSection({ data, setData, units, errors }) {
                                         e.target.checked
                                     )
                                 }
-                            />
-                            Dasar
-                        </Label>
+                            />{t("products.baseUnit")}</Label>
                         <IconButton
                             label={`Hapus satuan ${index + 1}`}
                             variant="ghost"

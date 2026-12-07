@@ -20,6 +20,7 @@ import {
     IconList,
     IconCategory,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 // Category Card for Grid View
 function CategoryCard({ category, canUpdate, canDelete, onDelete }) {
@@ -95,6 +96,7 @@ function CategoryCard({ category, canUpdate, canDelete, onDelete }) {
 }
 
 export default function Index({ categories }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [viewMode, setViewMode] = useState("grid");
     const [search, setSearch] = useState("");
@@ -110,18 +112,18 @@ export default function Index({ categories }) {
 
     const handleDelete = () => {
         router.delete(route("categories.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
     return (
         <>
-            <Head title="Kategori" />
+            <Head title={t("categories.title")} />
 
             {/* Header */}
             <div className="mb-6">
                 <PageHeader
-                    title="Kategori"
+                    title={t("categories.title")}
                     description={`${categories.total || categories.data?.length || 0} kategori terdaftar`}
                     actions={
                         canCreateCategories && (
@@ -132,9 +134,7 @@ export default function Index({ categories }) {
                                         "shadow-lg shadow-primary-500/30",
                                 })}
                             >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Kategori
-                            </Link>
+                                <IconCirclePlus size={18} strokeWidth={1.5} />{t("categories.addCategory")}</Link>
                         )
                     }
                 />
@@ -146,20 +146,20 @@ export default function Index({ categories }) {
                     <SearchInput
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        label="Cari kategori"
-                        placeholder="Cari kategori..."
+                        label={t("categories.searchLabel")}
+                        placeholder={t("categories.searchPlaceholder")}
                     />
                 </form>
                 <div className="flex items-center gap-2">
                     <IconButton
-                        label="Grid View"
+                        label={t("common.view.grid")}
                         variant={viewMode === "grid" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("grid")}
                     >
                         <IconLayoutGrid size={20} />
                     </IconButton>
                     <IconButton
-                        label="List View"
+                        label={t("common.view.list")}
                         variant={viewMode === "list" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("list")}
                     >
@@ -189,9 +189,9 @@ export default function Index({ categories }) {
                         <Table>
                             <Table.Thead>
                                 <Table.Tr>
-                                    <Table.Th className="w-10">No</Table.Th>
-                                    <Table.Th>Kategori</Table.Th>
-                                    <Table.Th>Deskripsi</Table.Th>
+                                    <Table.Th className="w-10">{t("common.labels.no")}</Table.Th>
+                                    <Table.Th>{t("products.category")}</Table.Th>
+                                    <Table.Th>{t("common.labels.description")}</Table.Th>
                                     <Table.Th></Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
@@ -282,17 +282,15 @@ export default function Index({ categories }) {
                 /* Empty State */
                 <EmptyState
                     icon={IconDatabaseOff}
-                    title="Belum Ada Kategori"
-                    description="Tambahkan kategori pertama Anda."
+                    title={t("categories.emptyTitle")}
+                    description={t("categories.emptyDescription")}
                     className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                     action={
                         <Link
                             href={route("categories.create")}
                             className={buttonStyles()}
                         >
-                            <IconCirclePlus size={18} />
-                            Tambah Kategori
-                        </Link>
+                            <IconCirclePlus size={18} />{t("categories.addCategory")}</Link>
                     }
                 />
             )}
@@ -305,7 +303,7 @@ export default function Index({ categories }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Kategori"
+                title={t("categories.deleteTitle")}
                 description={`Hapus kategori "${confirming?.name}"?`}
             />
         </>

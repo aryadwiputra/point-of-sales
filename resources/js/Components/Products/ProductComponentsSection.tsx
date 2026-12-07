@@ -5,6 +5,7 @@ import Button, { IconButton } from "@/Components/UI/Button";
 import Combobox from "@/Components/UI/Combobox";
 import FieldError from "@/Components/UI/FieldError";
 import Input from "@/Components/UI/Input";
+import { useTranslation } from "react-i18next";
 
 type ProductComponentsSectionProps = {
     data: ProductFormData;
@@ -23,6 +24,7 @@ export default function ProductComponentsSection({
     product,
     embedded = false,
 }: ProductComponentsSectionProps) {
+    const { t } = useTranslation();
     const addComponent = () => {
         setData("components", [
             ...data.components,
@@ -78,9 +80,7 @@ export default function ProductComponentsSection({
         >
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                    <IconPackages size={18} />
-                    Komponen Paket
-                </h3>
+                    <IconPackages size={18} />{t("products.componentsTitle")}</h3>
                 <Button
                     type="button"
                     variant="ghost"
@@ -126,7 +126,7 @@ export default function ProductComponentsSection({
                                 }
                                 displayValue={(option) => option?.title ?? ""}
                                 getKey={(option) => option.id}
-                                placeholder="Pilih produk komponen"
+                                placeholder={t("products.selectComponent")}
                                 error={
                                     errors[
                                         `components.${index}.component_product_id`
@@ -147,8 +147,8 @@ export default function ProductComponentsSection({
                                         e.target.value
                                     )
                                 }
-                                placeholder="Qty"
-                                aria-label="Jumlah komponen"
+                                placeholder={t("products.qty")}
+                                aria-label={t("products.componentQty")}
                                 invalid={Boolean(
                                     errors[`components.${index}.qty`]
                                 )}

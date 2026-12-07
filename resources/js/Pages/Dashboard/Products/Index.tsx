@@ -30,6 +30,7 @@ import {
     IconDownload,
 } from "@tabler/icons-react";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 // Product Card for Grid View
 function ProductCard({
@@ -40,6 +41,7 @@ function ProductCard({
     canUpdate,
     canDelete,
 }) {
+    const { t } = useTranslation();
     const lowStock = product.stock > 0 && product.stock <= 5;
     const outOfStock = product.stock === 0;
     const isComposite = product.is_composite;
@@ -84,21 +86,17 @@ function ProductCard({
                 {/* Stock Badge */}
                 <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
                     {isComposite && (
-                        <span className="px-2 py-1 text-xs font-semibold bg-primary-500 text-white rounded-full">
-                            Komposit
-                        </span>
+                        <span className="px-2 py-1 text-xs font-semibold bg-primary-500 text-white rounded-full">{t("products.badgeComposite")}</span>
                     )}
                     {outOfStock ? (
-                        <span className="px-2 py-1 text-xs font-semibold bg-danger-500 text-white rounded-full">
-                            Habis
-                        </span>
+                        <span className="px-2 py-1 text-xs font-semibold bg-danger-500 text-white rounded-full">{t("products.status.outOfStock")}</span>
                     ) : lowStock ? (
                         <span className="px-2 py-1 text-xs font-semibold bg-warning-500 text-white rounded-full">
-                            Stok: {product.stock}
+                            {t("products.stockLabel", { stock: product.stock })}
                         </span>
                     ) : (
                         <span className="px-2 py-1 text-xs font-medium bg-slate-900/60 text-white rounded-full">
-                            Stok: {product.stock}
+                            {t("products.stockLabel", { stock: product.stock })}
                         </span>
                     )}
                 </div>
@@ -139,7 +137,7 @@ function ProductCard({
             <div className="p-3 sm:p-4">
                 <div className="flex items-start justify-between gap-2 mb-2">
                     <span className="px-2 py-0.5 text-xs font-medium bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-400 rounded-full truncate">
-                        {product.category?.name || "Kategori"}
+                        {product.category?.name || t("products.category")}
                     </span>
                 </div>
                 <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 line-clamp-2 mb-1">
@@ -169,7 +167,7 @@ function ProductCard({
                     {/* Buy Price - Subtle */}
                     <div className="flex items-center justify-between mt-1">
                         <p className="text-xs text-slate-400 dark:text-slate-500">
-                            Modal: {formatCurrency(product.buy_price)}
+                            {t("products.costLabel", { cost: formatCurrency(product.buy_price) })}
                         </p>
                         {/* Profit Indicator */}
                         {product.sell_price > product.buy_price && (
@@ -188,6 +186,7 @@ function ProductCard({
 }
 
 export default function Index({ products }) {
+    const { t } = useTranslation();
     const { can } = useAuthorization();
     const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'list'
     const [search, setSearch] = useState("");
@@ -206,7 +205,7 @@ export default function Index({ products }) {
 
     const handleDelete = () => {
         router.delete(route("products.destroy", confirming.id));
-        toast.success("Data berhasil dihapus!");
+        toast.success(t("common.messages.deletedSuccess"));
         setConfirming(null);
     };
 
@@ -246,13 +245,13 @@ export default function Index({ products }) {
 
     return (
         <>
-            <Head title="Produk" />
+            <Head title={t("products.title")} />
 
             {/* Header */}
             <div data-tour="products-header" className="mb-6">
                 <PageHeader
-                    title="Produk"
-                    description={`${products.total} produk terdaftar`}
+                    title={t("products.title")}
+                    description={t("products.registered", { count: products.total })}
                     actions={
                         <div
                             data-tour="products-actions"
@@ -263,9 +262,7 @@ export default function Index({ products }) {
                             onClick={handlePrintAllBarcodes}
                             className="w-full sm:w-auto"
                         >
-                            <IconBarcode size={18} />
-                            Cetak All Barcode
-                        </Button>
+                            <IconBarcode size={18} />{t("products.actions.printAllBarcode")}</Button>
                         {canCreateProducts && (
                             <>
                                 <a
@@ -275,9 +272,7 @@ export default function Index({ products }) {
                                         className: "w-full sm:w-auto",
                                     })}
                                 >
-                                    <IconDownload size={18} />
-                                    Export
-                                </a>
+                                    <IconDownload size={18} />{t("common.buttons.export")}</a>
                                 <Button
                                     type="button"
                                     variant="secondary"
@@ -290,15 +285,13 @@ export default function Index({ products }) {
                                     }
                                     className="w-full sm:w-auto"
                                 >
-                                    <IconUpload size={18} />
-                                    Import
-                                </Button>
+                                    <IconUpload size={18} />{t("common.buttons.import")}</Button>
                                 <Input
                                     id="import-products-input"
                                     type="file"
                                     accept=".xlsx,.xls,.csv"
                                     className="hidden"
-                                    aria-label="Import produk"
+                                    aria-label={t("products.importTitle")}
                                     onChange={function (e) {
                                         const file =
                                             e.target.files &&
@@ -320,9 +313,7 @@ export default function Index({ products }) {
                                         "shadow-lg shadow-primary-500/30 w-full sm:w-auto justify-center",
                                 })}
                             >
-                                <IconCirclePlus size={18} strokeWidth={1.5} />
-                                Tambah Produk
-                            </Link>
+                                <IconCirclePlus size={18} strokeWidth={1.5} />{t("products.addProduct")}</Link>
                         )}
                         </div>
                     }
@@ -339,8 +330,8 @@ export default function Index({ products }) {
                         <SearchInput
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            label="Cari produk"
-                            placeholder="Cari produk..."
+                            label={t("products.searchLabel")}
+                            placeholder={t("products.searchPlaceholder")}
                         />
                     </form>
                     {/* Select All Checkbox */}
@@ -352,11 +343,9 @@ export default function Index({ products }) {
                                 products.data.length > 0
                             }
                             onChange={toggleSelectAll}
-                            aria-label="Pilih semua produk"
+                            aria-label={t("products.selectAllAria")}
                         />
-                        <span className="text-sm text-slate-600 dark:text-slate-400 hidden sm:inline">
-                            Pilih Semua
-                        </span>
+                        <span className="text-sm text-slate-600 dark:text-slate-400 hidden sm:inline">{t("common.buttons.selectAll")}</span>
                     </label>
                 </div>
                 <div data-tour="products-view" className="flex items-center gap-2">
@@ -368,14 +357,14 @@ export default function Index({ products }) {
                         </Button>
                     )}
                     <IconButton
-                        label="Grid View"
+                        label={t("common.view.grid")}
                         variant={viewMode === "grid" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("grid")}
                     >
                         <IconLayoutGrid size={20} />
                     </IconButton>
                     <IconButton
-                        label="List View"
+                        label={t("common.view.list")}
                         variant={viewMode === "list" ? "secondary" : "ghost"}
                         onClick={() => setViewMode("list")}
                     >
@@ -408,12 +397,12 @@ export default function Index({ products }) {
                             <Table>
                                 <Table.Thead>
                                     <Table.Tr>
-                                        <Table.Th className="w-10">No</Table.Th>
-                                        <Table.Th>Produk</Table.Th>
-                                        <Table.Th>Kategori</Table.Th>
-                                        <Table.Th>Harga Beli</Table.Th>
-                                        <Table.Th>Harga Jual</Table.Th>
-                                        <Table.Th>Stok</Table.Th>
+                                        <Table.Th className="w-10">{t("common.labels.no")}</Table.Th>
+                                        <Table.Th>{t("products.title")}</Table.Th>
+                                        <Table.Th>{t("products.category")}</Table.Th>
+                                        <Table.Th>{t("products.buyPrice")}</Table.Th>
+                                        <Table.Th>{t("products.sellPrice")}</Table.Th>
+                                        <Table.Th>{t("products.stock")}</Table.Th>
                                         <Table.Th></Table.Th>
                                     </Table.Tr>
                                 </Table.Thead>
@@ -562,8 +551,8 @@ export default function Index({ products }) {
                     /* Empty State */
                     <EmptyState
                         icon={IconDatabaseOff}
-                        title="Belum Ada Produk"
-                        description="Tambahkan produk pertama Anda untuk memulai."
+                        title={t("products.empty.title")}
+                        description={t("products.empty.descriptionStart")}
                         className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800"
                         action={
                             canCreateProducts && (
@@ -571,9 +560,7 @@ export default function Index({ products }) {
                                     href={route("products.create")}
                                     className={buttonStyles()}
                                 >
-                                    <IconCirclePlus size={18} />
-                                    Tambah Produk
-                                </Link>
+                                    <IconCirclePlus size={18} />{t("products.addProduct")}</Link>
                             )
                         }
                     />
@@ -597,7 +584,7 @@ export default function Index({ products }) {
                 open={Boolean(confirming)}
                 onClose={() => setConfirming(null)}
                 onConfirm={handleDelete}
-                title="Hapus Produk"
+                title={t("products.deleteTitle")}
                 description={`Hapus produk "${confirming?.title}"?`}
             />
         </>

@@ -32,7 +32,8 @@
       "update": "Update",
       "clear": "Clear",
       "markRead": "Mark as read",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "uploadImage": "Upload Image"
     },
     "labels": {
       "no": "No",
@@ -85,7 +86,12 @@
       "saved": "Saved.",
       "read": "Read",
       "noNotifications": "No notifications",
-      "item": "Item"
+      "item": "Item",
+      "image": "Image",
+      "preview": "Preview",
+      "margin": "Margin",
+      "allStatus": "All Statuses",
+      "allTypes": "All Types"
     },
     "messages": {
       "confirmDelete": "Are you sure you want to delete this data?",
@@ -160,6 +166,10 @@
     "dialogs": {
       "promptTitle": "Enter data",
       "confirmTitle": "Confirm"
+    },
+    "view": {
+      "grid": "Grid View",
+      "list": "List View"
     }
   },
   "setup": {
@@ -547,8 +557,66 @@
     },
     "empty": {
       "title": "No Products Yet",
-      "description": "Start by adding your first product"
-    }
+      "description": "Start by adding your first product",
+      "descriptionStart": "Add your first product to get started."
+    },
+    "backToProducts": "Back to Products",
+    "createTitle": "Add New Product",
+    "badgeComposite": "Composite",
+    "importTitle": "Import products",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search products...",
+    "selectAllAria": "Select all products",
+    "deleteTitle": "Delete Product",
+    "selectCategory": "Select category",
+    "basicInfo": "Basic Information",
+    "barcodeHint": "Optional for F&B menus that do not use barcodes.",
+    "descriptionPlaceholder": "Product description (optional)",
+    "componentsTitle": "Package Components",
+    "selectComponent": "Select component product",
+    "qty": "Qty",
+    "componentQty": "Component quantity",
+    "imageTitle": "Product Image",
+    "noImage": "No image yet",
+    "modifier": "Modifier",
+    "compositeHint": "Composite Product (bundling / package)",
+    "trackStock": "Track stock",
+    "trackStockHint": "Disable for F&B menus that do not need stock tracking.",
+    "minStockFull": "Minimum Stock",
+    "maxStockFull": "Maximum Stock",
+    "taxRatePercent": "Tax Percentage (%)",
+    "profitEstimate": "Estimated Profit per Item",
+    "conversion": "Conversion",
+    "conversionLabel": "Unit conversion",
+    "sellPriceLower": "Selling price",
+    "unitSellPrice": "Unit selling price",
+    "barcodeOptional": "Barcode (optional)",
+    "unitBarcode": "Unit barcode",
+    "baseUnit": "Base",
+    "selectUnit": "Select unit",
+    "updated": "Product updated successfully",
+    "updateFailed": "Failed to update product",
+    "created": "Product added successfully.",
+    "createFailed": "Failed to add product.",
+    "codeEdit": "Product code",
+    "codePlaceholder": "Enter product code",
+    "changeImage": "Change Image",
+    "uploadImageOptional": "Upload Image (optional)",
+    "saveProduct": "Save Product",
+    "pricingEdit": "Product Pricing",
+    "pricingCreate": "Pricing & Stock",
+    "autoFromComponents": "Automatic from components",
+    "stockFromComponents": "From component stock",
+    "compositeStock": "Composite Stock",
+    "currentStock": "Current Stock",
+    "calculatedFromComponents": "Calculated from component stock",
+    "skuUnique": "Unique SKU",
+    "skuPlaceholder": "Enter unique SKU",
+    "nameProduct": "Product name",
+    "namePlaceholder": "Enter product name",
+    "stockLabel": "Stock: {{stock}}",
+    "costLabel": "Cost: {{cost}}",
+    "registered": "{{count}} products registered"
   },
   "categories": {
     "title": "Categories",
@@ -558,7 +626,21 @@
     "parentCategory": "Parent Category",
     "noParent": "No Parent",
     "icon": "Icon",
-    "image": "Image"
+    "image": "Image",
+    "created": "Category added successfully",
+    "createFailed": "Failed to save category",
+    "updated": "Category updated successfully",
+    "updateFailed": "Failed to update category",
+    "createTitle": "Add New Category",
+    "back": "Back to Categories",
+    "namePlaceholder": "Enter name",
+    "descriptionOptional": "Description (optional)",
+    "descriptionPlaceholder": "Category description",
+    "searchLabel": "Search categories",
+    "searchPlaceholder": "Search categories...",
+    "emptyTitle": "No Categories Yet",
+    "emptyDescription": "Add your first category.",
+    "deleteTitle": "Delete Category"
   },
   "customers": {
     "title": "Customers",

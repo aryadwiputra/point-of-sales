@@ -158,8 +158,8 @@ export default function ProductForm({
                 setData("sell_price", 0);
             }
             post(route("products.update", product.id), {
-                onSuccess: () => toast.success("Produk berhasil diperbarui"),
-                onError: () => toast.error("Gagal memperbarui produk"),
+                onSuccess: () => toast.success(t("products.updated")),
+                onError: () => toast.error(t("products.updateFailed")),
             });
             return;
         }
@@ -171,8 +171,8 @@ export default function ProductForm({
         }));
 
         post(route("products.store"), {
-            onSuccess: () => toast.success("Produk berhasil ditambahkan."),
-            onError: () => toast.error("Gagal menambahkan produk."),
+            onSuccess: () => toast.success(t("products.created")),
+            onError: () => toast.error(t("products.createFailed")),
         });
     };
 
@@ -183,7 +183,7 @@ export default function ProductForm({
                     <ProductImageSection
                         imagePreview={imagePreview}
                         label={
-                            isEdit ? "Ganti Gambar" : "Upload Gambar (opsional)"
+                            isEdit ? t("products.changeImage") : t("products.uploadImageOptional")
                         }
                         error={errors.image}
                         onChange={handleImageChange}
@@ -281,7 +281,7 @@ export default function ProductForm({
                                 ? t("common.buttons.saving")
                                 : isEdit
                                   ? t("common.buttons.saveChanges")
-                                  : "Simpan Produk"}
+                                  : t("products.saveProduct")}
                         </Button>
                     </div>
                 </div>

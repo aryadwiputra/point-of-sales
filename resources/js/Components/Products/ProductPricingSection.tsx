@@ -7,6 +7,7 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import Label from "@/Components/UI/Label";
 import Radio from "@/Components/UI/Radio";
+import { useTranslation } from "react-i18next";
 
 type ProductPricingSectionProps = {
     data: ProductFormData;
@@ -25,6 +26,7 @@ export default function ProductPricingSection({
     isEdit = false,
     children,
 }: ProductPricingSectionProps) {
+    const { t } = useTranslation();
     const toggleComposite = (checked) => {
         setData("is_composite", checked);
         if (checked) setData("units", []);
@@ -39,7 +41,7 @@ export default function ProductPricingSection({
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
             <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4 flex items-center gap-2">
                 <IconCurrencyDollar size={18} />
-                {isEdit ? "Harga Produk" : "Harga & Stok"}
+                {isEdit ? t("products.pricingEdit") : t("products.pricingCreate")}
             </h3>
             <label className="flex items-center gap-2 mb-4 cursor-pointer">
                 <Checkbox
@@ -48,9 +50,7 @@ export default function ProductPricingSection({
                     onChange={(e) => toggleComposite(e.target.checked)}
                 />
                 <span className="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <IconPackages size={16} />
-                    Produk Komposit (bundling / paket)
-                </span>
+                    <IconPackages size={16} />{t("products.compositeHint")}</span>
             </label>
             <label className="flex items-start gap-3 cursor-pointer mt-4">
                 <Checkbox
@@ -60,17 +60,13 @@ export default function ProductPricingSection({
                     className="mt-0.5"
                 />
                 <span>
-                    <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
-                        Lacak stok
-                    </span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">
-                        Matikan untuk menu F&B yang tidak perlu dihitung stoknya.
-                    </span>
+                    <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">{t("products.trackStock")}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{t("products.trackStockHint")}</span>
                 </span>
             </label>
             {isEdit ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field label="Harga Beli" error={errors.buy_price}>
+                    <Field label={t("products.buyPrice")} error={errors.buy_price}>
                         <Input
                             type="number"
                             value={data.buy_price}
@@ -80,7 +76,7 @@ export default function ProductPricingSection({
                             placeholder="0"
                         />
                     </Field>
-                    <Field label="Harga Jual" error={errors.sell_price}>
+                    <Field label={t("products.sellPrice")} error={errors.sell_price}>
                         <Input
                             type="number"
                             value={data.is_composite ? "" : data.sell_price}
@@ -90,7 +86,7 @@ export default function ProductPricingSection({
                             }
                             placeholder={
                                 data.is_composite
-                                    ? "Otomatis dari komponen"
+                                    ? t("products.autoFromComponents")
                                     : "0"
                             }
                         />
@@ -98,7 +94,7 @@ export default function ProductPricingSection({
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Field label="Harga Beli" error={errors.buy_price}>
+                    <Field label={t("products.buyPrice")} error={errors.buy_price}>
                         <Input
                             type="number"
                             value={data.buy_price}
@@ -108,7 +104,7 @@ export default function ProductPricingSection({
                             placeholder="0"
                         />
                     </Field>
-                    <Field label="Harga Jual" error={errors.sell_price}>
+                    <Field label={t("products.sellPrice")} error={errors.sell_price}>
                         <Input
                             type="number"
                             value={data.is_composite ? "" : data.sell_price}
@@ -118,12 +114,12 @@ export default function ProductPricingSection({
                             }
                             placeholder={
                                 data.is_composite
-                                    ? "Otomatis dari komponen"
+                                    ? t("products.autoFromComponents")
                                     : "0"
                             }
                         />
                     </Field>
-                    <Field label="Stok" error={errors.stock}>
+                    <Field label={t("products.stock")} error={errors.stock}>
                         <Input
                             type="number"
                             value={data.is_composite ? "" : data.stock}
@@ -131,7 +127,7 @@ export default function ProductPricingSection({
                             onChange={(e) => setData("stock", e.target.value)}
                             placeholder={
                                 data.is_composite
-                                    ? "Dari stok komponen"
+                                    ? t("products.stockFromComponents")
                                     : "0"
                             }
                         />
@@ -143,12 +139,12 @@ export default function ProductPricingSection({
                 <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         {data.is_composite
-                            ? "Stok Komposit"
-                            : "Stok Saat Ini"}
+                            ? t("products.compositeStock")
+                            : t("products.currentStock")}
                     </p>
                     <p className="mt-1 text-lg font-bold text-slate-900 dark:text-slate-100">
                         {data.is_composite
-                            ? "Dihitung dari stok komponen"
+                            ? t("products.calculatedFromComponents")
                             : product?.stock}
                     </p>
                     <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -159,7 +155,7 @@ export default function ProductPricingSection({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                <Field label="Stok Minimum" error={errors.min_stock}>
+                <Field label={t("products.minStockFull")} error={errors.min_stock}>
                     <Input
                         type="number"
                         value={data.min_stock}
@@ -167,7 +163,7 @@ export default function ProductPricingSection({
                         placeholder="0"
                     />
                 </Field>
-                <Field label="Stok Maksimum" error={errors.max_stock}>
+                <Field label={t("products.maxStockFull")} error={errors.max_stock}>
                     <Input
                         type="number"
                         value={data.max_stock}
@@ -187,9 +183,7 @@ export default function ProductPricingSection({
                     <Label
                         id="tax-type-label"
                         className="mb-2 dark:text-slate-300"
-                    >
-                        Tipe Pajak
-                    </Label>
+                    >{t("products.taxType")}</Label>
                     <div
                         className="flex gap-4"
                         role="radiogroup"
@@ -197,28 +191,24 @@ export default function ProductPricingSection({
                     >
                         <label className="flex items-center gap-2 text-sm">
                             <Radio
-                                aria-label="Exclusive"
+                                aria-label={t("products.taxExclusive")}
                                 name="tax_type"
                                 value="exclusive"
                                 checked={data.tax_type === "exclusive"}
                                 onChange={(e) =>
                                     setData("tax_type", e.target.value)
                                 }
-                            />
-                            Exclusive
-                        </label>
+                            />{t("products.taxExclusive")}</label>
                         <label className="flex items-center gap-2 text-sm">
                             <Radio
-                                aria-label="Inclusive"
+                                aria-label={t("products.taxInclusive")}
                                 name="tax_type"
                                 value="inclusive"
                                 checked={data.tax_type === "inclusive"}
                                 onChange={(e) =>
                                     setData("tax_type", e.target.value)
                                 }
-                            />
-                            Inclusive
-                        </label>
+                            />{t("products.taxInclusive")}</label>
                     </div>
                     {errors.tax_type && (
                         <p className="text-xs text-danger-500 dark:text-danger-400 mt-1">
@@ -227,7 +217,7 @@ export default function ProductPricingSection({
                     )}
                 </div>
                 <Field
-                    label="Persentase Pajak (%)"
+                    label={t("products.taxRatePercent")}
                     error={errors.tax_rate}
                 >
                     <Input
@@ -243,9 +233,7 @@ export default function ProductPricingSection({
                 <div className="mt-4 p-4 rounded-xl bg-success-50 dark:bg-success-950/30 border border-success-200 dark:border-success-900">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-sm text-success-700 dark:text-success-400 font-medium">
-                                Estimasi Profit per Item
-                            </p>
+                            <p className="text-sm text-success-700 dark:text-success-400 font-medium">{t("products.profitEstimate")}</p>
                             <p className="text-2xl font-bold text-success-600 dark:text-success-500 mt-1">
                                 + Rp{" "}
                                 {(
@@ -254,9 +242,7 @@ export default function ProductPricingSection({
                             </p>
                         </div>
                         <div className="text-right">
-                            <p className="text-sm text-success-700 dark:text-success-400 font-medium">
-                                Margin
-                            </p>
+                            <p className="text-sm text-success-700 dark:text-success-400 font-medium">{t("common.labels.margin")}</p>
                             <p className="text-xl font-bold text-success-600 dark:text-success-500 mt-1">
                                 {(
                                     ((Number(data.sell_price) - Number(data.buy_price)) /
