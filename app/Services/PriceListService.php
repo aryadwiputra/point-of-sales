@@ -9,8 +9,31 @@ use App\Models\Product;
 
 class PriceListService
 {
-    // ponytail: N+1 per product; eager-load items via priceList->items when pricing whole carts
+    /**
+     * Request-scoped memoization: the pricing engine resolves the applicable
+     * price list (and its item rows) once per request instead of once per
+     * product, which is the POS catalog N+1 hot spot. Data cannot change
+     * mid-request, so caching is safe and behaviour-identical.
+     *
+     * @var array<string, ?PriceList>
+     */
+    private array $applicableListCache = [];
+
+    /** @var array<int, array<int, int>> price_list_id => [product_id => price] */
+    private array $itemsCache = [];
+
     public function getApplicablePriceList(?Customer $customer, ?Outlet $outlet = null): ?PriceList
+    {
+        $key = ($customer?->id ?? 'anon').'|'.($outlet?->id ?? 'any');
+
+        if (! array_key_exists($key, $this->applicableListCache)) {
+            $this->applicableListCache[$key] = $this->resolveApplicablePriceList($customer, $outlet);
+        }
+
+        return $this->applicableListCache[$key];
+    }
+
+    private function resolveApplicablePriceList(?Customer $customer, ?Outlet $outlet = null): ?PriceList
     {
         $lists = PriceList::active()
             ->where(function ($query) use ($outlet) {
@@ -46,7 +69,14 @@ class PriceListService
 
     public function getProductPrice(PriceList $priceList, int $productId): ?int
     {
-        return $priceList->items()->where('product_id', $productId)->value('price');
+        if (! array_key_exists($priceList->id, $this->itemsCache)) {
+            $this->itemsCache[$priceList->id] = $priceList->items()
+                ->pluck('price', 'product_id')
+                ->map(fn ($price) => (int) $price)
+                ->all();
+        }
+
+        return $this->itemsCache[$priceList->id][$productId] ?? null;
     }
 
     public function getBasePrice(Product $product, ?Customer $customer, ?Outlet $outlet = null): int

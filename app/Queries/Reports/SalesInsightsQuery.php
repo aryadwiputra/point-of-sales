@@ -307,7 +307,7 @@ class SalesInsightsQuery
 
     public function repeatCustomerMetrics(array $filters): array
     {
-        $rows = $this->applyTransactionFilters(Transaction::query(), $filters)
+        $grouped = $this->applyTransactionFilters(Transaction::query(), $filters)
             ->whereNotNull('transactions.customer_id')
             ->leftJoin('customers', 'customers.id', '=', 'transactions.customer_id')
             ->selectRaw('
@@ -324,7 +324,33 @@ class SalesInsightsQuery
                 'customers.name',
                 'customers.is_loyalty_member',
                 'customers.loyalty_tier'
-            )
+            );
+
+        // Summaries and top-N are computed in SQL so we never pull the whole
+        // per-customer aggregate set into PHP (unbounded by sales volume).
+        $summaryRow = DB::query()
+            ->fromSub($grouped, 'g')
+            ->selectRaw('
+                COUNT(*) as active_customers,
+                COALESCE(SUM(CASE WHEN orders_count > 1 THEN 1 ELSE 0 END), 0) as repeat_customers,
+                COALESCE(SUM(CASE WHEN orders_count = 1 THEN 1 ELSE 0 END), 0) as new_customers,
+                COALESCE(SUM(CASE WHEN orders_count > 1 THEN revenue_total ELSE 0 END), 0) as repeat_revenue_total,
+                COALESCE(SUM(CASE WHEN is_loyalty_member > 0 THEN revenue_total ELSE 0 END), 0) as member_revenue_total,
+                COALESCE(SUM(CASE WHEN (is_loyalty_member IS NULL OR is_loyalty_member = 0) THEN revenue_total ELSE 0 END), 0) as non_member_revenue_total
+            ')
+            ->first();
+
+        $activeCustomers = (int) ($summaryRow?->active_customers ?? 0);
+        $repeatCustomers = (int) ($summaryRow?->repeat_customers ?? 0);
+        $memberRevenue = (int) ($summaryRow?->member_revenue_total ?? 0);
+        $nonMemberRevenue = (int) ($summaryRow?->non_member_revenue_total ?? 0);
+        $repeatRevenue = (int) ($summaryRow?->repeat_revenue_total ?? 0);
+
+        $topCustomers = (clone $grouped)
+            ->having('orders_count', '>', 1)
+            ->orderByDesc('orders_count')
+            ->orderByDesc('revenue_total')
+            ->limit(10)
             ->get()
             ->map(fn ($row) => [
                 'customer_id' => (int) $row->customer_id,
@@ -339,35 +365,25 @@ class SalesInsightsQuery
                 'last_purchase_at' => $row->last_purchase_at
                     ? Carbon::parse($row->last_purchase_at)->toIso8601String()
                     : null,
-            ]);
-
-        $activeCustomers = $rows->count();
-        $repeatCustomers = $rows->filter(fn (array $row) => $row['orders_count'] > 1)->values();
-        $newCustomers = $rows->filter(fn (array $row) => $row['orders_count'] === 1)->values();
-        $memberRevenue = $rows->where('is_loyalty_member', true)->sum('revenue_total');
-        $nonMemberRevenue = $rows->where('is_loyalty_member', false)->sum('revenue_total');
-        $repeatRevenue = $repeatCustomers->sum('revenue_total');
+            ])
+            ->all();
 
         return [
             'summary' => [
                 'active_customers' => $activeCustomers,
-                'repeat_customers' => $repeatCustomers->count(),
-                'new_customers' => $newCustomers->count(),
+                'repeat_customers' => $repeatCustomers,
+                'new_customers' => (int) ($summaryRow?->new_customers ?? 0),
                 'repeat_rate' => $activeCustomers > 0
-                    ? round(($repeatCustomers->count() / $activeCustomers) * 100, 2)
+                    ? round(($repeatCustomers / $activeCustomers) * 100, 2)
                     : 0,
-                'repeat_revenue_total' => (int) $repeatRevenue,
-                'member_revenue_total' => (int) $memberRevenue,
-                'non_member_revenue_total' => (int) $nonMemberRevenue,
+                'repeat_revenue_total' => $repeatRevenue,
+                'member_revenue_total' => $memberRevenue,
+                'non_member_revenue_total' => $nonMemberRevenue,
                 'member_revenue_share' => ($memberRevenue + $nonMemberRevenue) > 0
                     ? round(($memberRevenue / ($memberRevenue + $nonMemberRevenue)) * 100, 2)
                     : 0,
             ],
-            'top_customers' => $repeatCustomers
-                ->sortByDesc(fn (array $row) => [$row['orders_count'], $row['revenue_total']])
-                ->take(10)
-                ->values()
-                ->all(),
+            'top_customers' => $topCustomers,
         ];
     }
 

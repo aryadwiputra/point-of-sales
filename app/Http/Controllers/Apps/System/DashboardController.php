@@ -42,31 +42,39 @@ class DashboardController extends Controller
 
         $totalCategories = Category::count();
         $totalProducts = Product::count();
-        $totalTransactions = $scopeTransactions(Transaction::query())->count();
         $totalCustomers = Customer::count();
-        $totalRevenue = $scopeTransactions(Transaction::query())->sum('grand_total');
-        $totalProfit = $scopeProfits(Profit::query())->sum('total');
-        $averageOrder = $scopeTransactions(Transaction::query())->avg('grand_total') ?? 0;
 
         $todayStart = Carbon::today()->startOfDay();
         $todayEnd = Carbon::today()->endOfDay();
         $monthStart = Carbon::now()->startOfMonth();
         $monthEnd = Carbon::now()->endOfMonth();
 
-        $todayTransactions = $scopeTransactions(Transaction::where('created_at', '>=', $todayStart)->where('created_at', '<=', $todayEnd))->count();
+        // Merge the all-time / today / month aggregates into one pass per table
+        // instead of ~8 separate full scans.
+        $aggregate = $scopeTransactions(Transaction::query())
+            ->selectRaw('
+                COUNT(*) as total_transactions,
+                COALESCE(SUM(grand_total), 0) as total_revenue,
+                AVG(grand_total) as average_order,
+                SUM(CASE WHEN created_at >= ? AND created_at <= ? THEN 1 ELSE 0 END) as today_transactions,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND created_at <= ? THEN grand_total ELSE 0 END), 0) as today_sales,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND created_at <= ? THEN grand_total ELSE 0 END), 0) as current_month_sales
+            ', [$todayStart, $todayEnd, $todayStart, $todayEnd, $monthStart, $monthEnd])
+            ->first();
 
-        // New: Today's Sales and Profit
-        $todaySales = $scopeTransactions(Transaction::where('created_at', '>=', $todayStart)->where('created_at', '<=', $todayEnd))->sum('grand_total');
-        $todayProfit = $scopeProfits(Profit::where('created_at', '>=', $todayStart)->where('created_at', '<=', $todayEnd))->sum('total');
+        $profitAggregate = $scopeProfits(Profit::query())
+            ->selectRaw('
+                COALESCE(SUM(total), 0) as total_profit,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND created_at <= ? THEN total ELSE 0 END), 0) as today_profit
+            ', [$todayStart, $todayEnd])
+            ->first();
 
-        // New: Monthly Target (from settings)
+        // Monthly Target (from settings)
         $monthlyTarget = Setting::getForOutlet(
             'monthly_sales_target',
             $outletAccessService->activeOutlet(request()),
             0
         );
-        $currentMonthSales = $scopeTransactions(Transaction::where('created_at', '>=', $monthStart)->where('created_at', '<=', $monthEnd))
-            ->sum('grand_total');
 
         $revenueTrend = $scopeTransactions(Transaction::selectRaw('DATE(created_at) as date, SUM(grand_total) as total'))
             ->groupBy('date')
@@ -129,9 +137,11 @@ class DashboardController extends Controller
 
         // New: Slow Moving Products (no sales in 30 days)
         $thirtyDaysAgo = Carbon::now()->subDays(30);
+        // Keep as a subquery: WHERE NOT IN (...) instead of materializing the
+        // whole distinct product list into PHP.
         $recentlySoldProductIds = $scopeDetails(TransactionDetail::where('transaction_details.created_at', '>=', $thirtyDaysAgo))
             ->distinct()
-            ->pluck('product_id');
+            ->select('product_id');
 
         $slowMovingProducts = Product::query()
             ->joinSub(
@@ -197,23 +207,25 @@ class DashboardController extends Controller
                 ];
             });
 
-        $activeShifts = CashierShift::query()
+        $activeShiftModels = CashierShift::query()
             ->with('user:id,name')
             ->open()
             ->whereIn('warehouse_id', $warehouseIds)
             ->latest('opened_at')
             ->take(5)
-            ->get()
-            ->map(function (CashierShift $shift) use ($cashierShiftService) {
-                $summary = $cashierShiftService->calculateSummary($shift);
+            ->get();
+        $activeShiftSummaries = $cashierShiftService->summariesFor($activeShiftModels);
+        $activeShifts = $activeShiftModels
+            ->map(function (CashierShift $shift) use ($activeShiftSummaries) {
+                $summary = $activeShiftSummaries->get($shift->id, []);
 
                 return [
                     'id' => $shift->id,
                     'opened_at' => optional($shift->opened_at)?->toISOString(),
                     'opening_cash' => (int) $shift->opening_cash,
-                    'expected_cash' => $summary['expected_cash'],
-                    'transactions_count' => $summary['transactions_count'],
-                    'cash_sales_total' => $summary['cash_sales_total'],
+                    'expected_cash' => $summary['expected_cash'] ?? 0,
+                    'transactions_count' => $summary['transactions_count'] ?? 0,
+                    'cash_sales_total' => $summary['cash_sales_total'] ?? 0,
                     'user' => [
                         'id' => $shift->user?->id,
                         'name' => $shift->user?->name,
@@ -225,17 +237,17 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard/Index', [
             'totalCategories' => $totalCategories,
             'totalProducts' => $totalProducts,
-            'totalTransactions' => $totalTransactions,
+            'totalTransactions' => (int) $aggregate->total_transactions,
             'totalCustomers' => $totalCustomers,
             'revenueTrend' => $revenueTrend,
-            'totalRevenue' => (int) $totalRevenue,
-            'totalProfit' => (int) $totalProfit,
-            'averageOrder' => (int) round($averageOrder),
-            'todayTransactions' => (int) $todayTransactions,
-            'todaySales' => (int) $todaySales,
-            'todayProfit' => (int) $todayProfit,
+            'totalRevenue' => (int) $aggregate->total_revenue,
+            'totalProfit' => (int) $profitAggregate->total_profit,
+            'averageOrder' => (int) round((float) ($aggregate->average_order ?? 0)),
+            'todayTransactions' => (int) $aggregate->today_transactions,
+            'todaySales' => (int) $aggregate->today_sales,
+            'todayProfit' => (int) $profitAggregate->today_profit,
             'monthlyTarget' => (int) $monthlyTarget,
-            'currentMonthSales' => (int) $currentMonthSales,
+            'currentMonthSales' => (int) $aggregate->current_month_sales,
             'topProducts' => $topProducts,
             'lowStockProducts' => $lowStockProducts,
             'slowMovingProducts' => $slowMovingProducts,

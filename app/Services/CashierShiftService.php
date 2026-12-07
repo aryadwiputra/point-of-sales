@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\SalesReturnStatus;
 use App\Models\CashierShift;
 use App\Models\Outlet;
 use App\Models\SalesReturn;
@@ -10,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\TransactionTender;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -138,6 +140,95 @@ class CashierShiftService
             'sales_returns_count' => $salesReturnsCount,
             'expected_cash' => $expectedCash,
         ];
+    }
+
+    /**
+     * Batch variant of calculateSummary() for many open shifts (dashboard live
+     * view). Replaces the per-shift N+1 (~9 queries each) with 4 grouped queries.
+     * Returns a collection keyed by shift id with identical summary fields.
+     */
+    public function summariesFor(Collection $shifts): Collection
+    {
+        if ($shifts->isEmpty()) {
+            return collect();
+        }
+
+        $ids = $shifts->pluck('id')->all();
+
+        $txRows = Transaction::query()
+            ->whereIn('cashier_shift_id', $ids)
+            ->groupBy('cashier_shift_id')
+            ->selectRaw("
+                cashier_shift_id,
+                COUNT(*) as transactions_count,
+                COALESCE(SUM(CASE WHEN payment_method = 'cash' AND payment_status = 'paid' THEN grand_total ELSE 0 END), 0) as cash_sales_total,
+                COALESCE(SUM(CASE WHEN payment_method != 'cash' THEN grand_total ELSE 0 END), 0) as non_cash_sales_total
+            ")
+            ->get()
+            ->keyBy('cashier_shift_id');
+
+        $splitTenderRows = TransactionTender::query()
+            ->join('transactions', 'transactions.id', '=', 'transaction_tenders.transaction_id')
+            ->whereIn('transactions.cashier_shift_id', $ids)
+            ->where('transaction_tenders.method', TransactionTender::METHOD_CASH)
+            ->where('transactions.payment_method', 'split')
+            ->where('transactions.payment_status', 'paid')
+            ->groupBy('transactions.cashier_shift_id')
+            ->selectRaw('transactions.cashier_shift_id, COALESCE(SUM(transaction_tenders.cash_received), 0) as split_cash_total')
+            ->get()
+            ->keyBy('cashier_shift_id');
+
+        $returnRows = SalesReturn::query()
+            ->whereIn('cashier_shift_id', $ids)
+            ->where('status', SalesReturnStatus::Completed->value)
+            ->groupBy('cashier_shift_id')
+            ->selectRaw("
+                cashier_shift_id,
+                COUNT(*) as sales_returns_count,
+                COALESCE(SUM(CASE WHEN return_type = 'refund_cash' THEN refund_amount ELSE 0 END), 0) as cash_refund_total,
+                COALESCE(SUM(CASE WHEN return_type != 'refund_cash' THEN COALESCE(credited_amount, 0) ELSE 0 END), 0) as non_cash_refund_total
+            ")
+            ->get()
+            ->keyBy('cashier_shift_id');
+
+        $movementRows = ShiftCashMovement::query()
+            ->whereIn('cashier_shift_id', $ids)
+            ->groupBy('cashier_shift_id')
+            ->selectRaw("
+                cashier_shift_id,
+                COALESCE(SUM(CASE WHEN type = 'in' THEN amount ELSE 0 END), 0) as cash_in_total,
+                COALESCE(SUM(CASE WHEN type = 'out' THEN amount ELSE 0 END), 0) as cash_out_total
+            ")
+            ->get()
+            ->keyBy('cashier_shift_id');
+
+        return $shifts->mapWithKeys(function (CashierShift $shift) use ($txRows, $splitTenderRows, $returnRows, $movementRows) {
+            $tx = $txRows->get($shift->id);
+            $returns = $returnRows->get($shift->id);
+            $movements = $movementRows->get($shift->id);
+            $splitCashTotal = (int) ($splitTenderRows->get($shift->id)?->split_cash_total ?? 0);
+
+            $cashSalesTotal = (int) ($tx->cash_sales_total ?? 0) + $splitCashTotal;
+            $nonCashSalesTotal = (int) ($tx->non_cash_sales_total ?? 0) - $splitCashTotal;
+            $cashRefundTotal = (int) ($returns->cash_refund_total ?? 0);
+            $nonCashRefundTotal = (int) ($returns->non_cash_refund_total ?? 0);
+            $transactionsCount = (int) ($tx->transactions_count ?? 0);
+            $salesReturnsCount = (int) ($returns->sales_returns_count ?? 0);
+            $cashInTotal = (int) ($movements->cash_in_total ?? 0);
+            $cashOutTotal = (int) ($movements->cash_out_total ?? 0);
+
+            return [$shift->id => [
+                'cash_sales_total' => $cashSalesTotal,
+                'non_cash_sales_total' => $nonCashSalesTotal,
+                'cash_refund_total' => $cashRefundTotal,
+                'non_cash_refund_total' => $nonCashRefundTotal,
+                'cash_in_total' => $cashInTotal,
+                'cash_out_total' => $cashOutTotal,
+                'transactions_count' => $transactionsCount,
+                'sales_returns_count' => $salesReturnsCount,
+                'expected_cash' => (int) $shift->opening_cash + $cashSalesTotal - $cashRefundTotal + $cashInTotal - $cashOutTotal,
+            ]];
+        });
     }
 
     public function recordCashMovement(CashierShift $shift, User $actor, string $type, int $amount, ?string $note = null): ShiftCashMovement

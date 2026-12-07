@@ -67,9 +67,18 @@ class MarketingInsightsQuery
 
     public function loyaltyPerformance(array $filters, ?int $outletId = null): array
     {
-        $members = Customer::query()
+        // Aggregate member stats in SQL instead of loading every member into PHP.
+        $memberStats = Customer::query()
             ->where('is_loyalty_member', true)
-            ->get();
+            ->selectRaw("
+                COUNT(*) as total_members,
+                COALESCE(SUM(loyalty_points), 0) as points_balance_total,
+                COALESCE(SUM(CASE WHEN loyalty_tier = 'regular' THEN 1 ELSE 0 END), 0) as tier_regular,
+                COALESCE(SUM(CASE WHEN loyalty_tier = 'silver' THEN 1 ELSE 0 END), 0) as tier_silver,
+                COALESCE(SUM(CASE WHEN loyalty_tier = 'gold' THEN 1 ELSE 0 END), 0) as tier_gold,
+                COALESCE(SUM(CASE WHEN loyalty_tier = 'platinum' THEN 1 ELSE 0 END), 0) as tier_platinum
+            ")
+            ->first();
 
         $historyQuery = LoyaltyPointHistory::query();
         $this->applyDateRangeFilter($historyQuery, 'created_at', $filters);
@@ -82,8 +91,8 @@ class MarketingInsightsQuery
 
         return [
             'summary' => [
-                'total_members' => $members->count(),
-                'points_balance_total' => (int) $members->sum('loyalty_points'),
+                'total_members' => (int) ($memberStats->total_members ?? 0),
+                'points_balance_total' => (int) ($memberStats->points_balance_total ?? 0),
                 'points_earned' => (int) (clone $historyQuery)
                     ->where('type', LoyaltyPointHistory::TYPE_EARN)
                     ->sum('points_delta'),
@@ -94,10 +103,10 @@ class MarketingInsightsQuery
                     ->where('type', LoyaltyPointHistory::TYPE_VOUCHER)
                     ->sum('amount_delta'),
                 'tier_distribution' => [
-                    'regular' => $members->where('loyalty_tier', 'regular')->count(),
-                    'silver' => $members->where('loyalty_tier', 'silver')->count(),
-                    'gold' => $members->where('loyalty_tier', 'gold')->count(),
-                    'platinum' => $members->where('loyalty_tier', 'platinum')->count(),
+                    'regular' => (int) ($memberStats->tier_regular ?? 0),
+                    'silver' => (int) ($memberStats->tier_silver ?? 0),
+                    'gold' => (int) ($memberStats->tier_gold ?? 0),
+                    'platinum' => (int) ($memberStats->tier_platinum ?? 0),
                 ],
                 'voucher_summary' => [
                     'active' => $vouchers->filter(fn (CustomerVoucher $voucher) => $voucher->currentStatusLabel() === 'active')->count(),
@@ -136,12 +145,14 @@ class MarketingInsightsQuery
         $this->applyDateRangeFilter($campaignsQuery, 'created_at', $filters);
         $campaigns = $campaignsQuery->get();
 
-        $logsQuery = CustomerCampaignLog::query();
+        $logsQuery = CustomerCampaignLog::query()
+            ->selectRaw('status, COUNT(*) as cnt')
+            ->groupBy('status');
         $logsQuery->when($outletId, fn ($query) => $query->whereHas('campaign', function ($campaign) use ($outletId) {
             $campaign->whereNull('outlet_id')->orWhere('outlet_id', $outletId);
         }));
         $this->applyDateRangeFilter($logsQuery, 'created_at', $filters);
-        $logs = $logsQuery->get();
+        $logs = $logsQuery->pluck('cnt', 'status');
 
         return [
             'summary' => [
@@ -155,10 +166,10 @@ class MarketingInsightsQuery
                 'campaigns_ready' => $campaigns->where('status', CustomerCampaign::STATUS_READY)->count(),
                 'campaigns_processed' => $campaigns->where('status', CustomerCampaign::STATUS_PROCESSED)->count(),
                 'campaigns_cancelled' => $campaigns->where('status', CustomerCampaign::STATUS_CANCELLED)->count(),
-                'queue_pending' => $logs->where('status', CustomerCampaignLog::STATUS_PENDING)->count(),
-                'queue_ready_to_send' => $logs->where('status', CustomerCampaignLog::STATUS_READY_TO_SEND)->count(),
-                'queue_sent' => $logs->where('status', CustomerCampaignLog::STATUS_SENT)->count(),
-                'queue_skipped' => $logs->where('status', CustomerCampaignLog::STATUS_SKIPPED)->count(),
+                'queue_pending' => (int) ($logs[CustomerCampaignLog::STATUS_PENDING] ?? 0),
+                'queue_ready_to_send' => (int) ($logs[CustomerCampaignLog::STATUS_READY_TO_SEND] ?? 0),
+                'queue_sent' => (int) ($logs[CustomerCampaignLog::STATUS_SENT] ?? 0),
+                'queue_skipped' => (int) ($logs[CustomerCampaignLog::STATUS_SKIPPED] ?? 0),
             ],
             'recent_campaigns' => CustomerCampaign::query()
                 ->when($outletId, fn ($query) => $query->where(function ($scope) use ($outletId) {

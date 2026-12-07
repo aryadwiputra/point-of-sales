@@ -69,10 +69,15 @@ class TransactionIndexQuery
             })
             ->values();
 
-        $customers = Customer::latest()->get();
+        // Only the fields the POS actually renders; avoids shipping the entire
+        // customer table with addresses/emails/timestamps.
+        $customers = Customer::query()
+            ->select('id', 'name', 'no_telp', 'member_code', 'is_loyalty_member', 'loyalty_points', 'loyalty_tier')
+            ->latest()
+            ->get();
 
-        $products = Product::with(['category:id,name', 'units', 'modifierGroups.modifiers', 'modifierOverrides'])
-            ->select('id', 'barcode', 'title', 'description', 'image', 'buy_price', 'sell_price', 'stock', 'category_id', 'is_composite', 'track_stock')
+        $products = Product::with(['units', 'modifierGroups.modifiers', 'modifierOverrides'])
+            ->select('id', 'barcode', 'title', 'image', 'sell_price', 'stock', 'category_id', 'is_composite', 'track_stock')
             ->when($warehouseId, function ($q) use ($warehouseId) {
                 $q->where(function ($sub) use ($warehouseId) {
                     $sub->where('track_stock', false)
@@ -87,9 +92,21 @@ class TransactionIndexQuery
         $pricingBadges = $this->pricingService->previewProducts($products, null, null, $outlet);
         $products = $products->map(function (Product $product) use ($pricingBadges) {
             $pricing = $pricingBadges->get($product->id);
+            $attachableGroups = $this->modifierService->attachableGroups($product);
 
+            // Explicit whitelist instead of $product->toArray(): drops unused
+            // columns (description, buy_price, timestamps) and relation dumps
+            // (modifier_overrides) that bloated the Inertia payload.
             return [
-                ...$product->toArray(),
+                'id' => (int) $product->id,
+                'barcode' => $product->barcode,
+                'title' => $product->title,
+                'image' => $product->image,
+                'sell_price' => (int) $product->sell_price,
+                'stock' => (int) $product->stock,
+                'category_id' => (int) $product->category_id,
+                'is_composite' => (bool) $product->is_composite,
+                'track_stock' => (bool) $product->track_stock,
                 'units' => $product->units->map(fn ($u) => [
                     'unit_id' => $u->id,
                     'code' => $u->code,
@@ -106,8 +123,8 @@ class TransactionIndexQuery
                     'base_price' => $pricing['base_unit_price'],
                     'kind' => $pricing['pricing_rule']['kind'],
                 ] : null,
-                'has_modifiers' => $this->modifierService->attachableGroups($product)->isNotEmpty(),
-                'modifier_groups' => $this->modifierService->attachableGroups($product)->map(fn ($group) => [
+                'has_modifiers' => $attachableGroups->isNotEmpty(),
+                'modifier_groups' => $attachableGroups->map(fn ($group) => [
                     'id' => $group->id,
                     'name' => $group->name,
                     'selection_type' => $group->selection_type,
