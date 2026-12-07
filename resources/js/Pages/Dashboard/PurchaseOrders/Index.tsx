@@ -84,7 +84,7 @@ export default function Index({ orders, filters, suppliers }) {
                 </Field>
             </div>
 
-            <Table.Card title={t("purchaseOrders.listTitle")}>
+            <Table.Card title={t("purchaseOrders.listTitle")} className="hidden sm:block">
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
@@ -136,6 +136,64 @@ export default function Index({ orders, filters, suppliers }) {
                     </Table.Tbody>
                 </Table>
             </Table.Card>
+
+            <div className="flex flex-col gap-3 sm:hidden">
+                {orders.data.length ? (
+                    orders.data.map((order) => {
+                        const status = statusMeta(
+                            purchaseOrderStatus,
+                            order.status,
+                            t
+                        );
+                        return (
+                            <Link
+                                key={order.id}
+                                href={route("purchase-orders.show", order.id)}
+                                className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="space-y-1">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("supplierReturns.document")}
+                                        </p>
+                                        <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                            {order.document_number}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {order.created_at?.split("T")[0]}
+                                        </p>
+                                    </div>
+                                    <Badge tone={status.tone}>{status.label}</Badge>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("suppliers.singular")}
+                                        </p>
+                                        <p className="font-medium">
+                                            {order.supplier?.name || "-"}
+                                        </p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("common.labels.item")}
+                                        </p>
+                                        <p className="font-medium">{order.items_count}</p>
+                                    </div>
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    {t("supplierReturns.createdBy")}:{" "}
+                                    {order.creator?.name || "-"}
+                                </p>
+                            </Link>
+                        );
+                    })
+                ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                        {t("purchaseOrders.empty")}
+                    </div>
+                )}
+            </div>
 
             {orders.last_page > 1 && <Pagination links={orders.links} />}
         </>

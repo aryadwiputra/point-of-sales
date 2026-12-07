@@ -84,7 +84,7 @@ export default function Index({ returns, filters, suppliers }) {
                 </Field>
             </div>
 
-            <Table.Card title={t("supplierReturns.listTitle")}>
+            <Table.Card title={t("supplierReturns.listTitle")} className="hidden sm:block">
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
@@ -136,6 +136,70 @@ export default function Index({ returns, filters, suppliers }) {
                     </Table.Tbody>
                 </Table>
             </Table.Card>
+
+            <div className="flex flex-col gap-3 sm:hidden">
+                {returns.data.length ? (
+                    returns.data.map((ret) => {
+                        const status = statusMeta(
+                            supplierReturnStatus,
+                            ret.status,
+                            t
+                        );
+                        return (
+                            <Link
+                                key={ret.id}
+                                href={route("supplier-returns.show", ret.id)}
+                                className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="space-y-1">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("supplierReturns.document")}
+                                        </p>
+                                        <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                            {ret.document_number}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {formatDateTime(
+                                                ret.returned_at || ret.created_at,
+                                                {
+                                                    dateStyle: "medium",
+                                                    timeStyle: "short",
+                                                }
+                                            )}
+                                        </p>
+                                    </div>
+                                    <Badge tone={status.tone}>{status.label}</Badge>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("suppliers.singular")}
+                                        </p>
+                                        <p className="font-medium">
+                                            {ret.supplier?.name || "-"}
+                                        </p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("common.labels.item")}
+                                        </p>
+                                        <p className="font-medium">{ret.items_count}</p>
+                                    </div>
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    {t("supplierReturns.createdBy")}:{" "}
+                                    {ret.creator?.name || "-"}
+                                </p>
+                            </Link>
+                        );
+                    })
+                ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                        {t("supplierReturns.empty")}
+                    </div>
+                )}
+            </div>
 
             {returns.last_page > 1 && <Pagination links={returns.links} />}
         </>

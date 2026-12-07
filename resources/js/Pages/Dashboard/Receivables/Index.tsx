@@ -228,7 +228,7 @@ export default function ReceivablesIndex({
                             <Button type="submit" fullWidth>{t("payables.apply")}</Button>
                         </form>
 
-                        <Table.Card title={t("receivables.listTitle")}>
+                        <Table.Card title={t("receivables.listTitle")} className="hidden sm:block">
                             <Table>
                                 <Table.Thead>
                                     <Table.Tr>
@@ -280,6 +280,73 @@ export default function ReceivablesIndex({
                                 </Table.Tbody>
                             </Table>
                         </Table.Card>
+
+                        <div className="flex flex-col gap-3 sm:hidden">
+                            {rows.length ? (
+                                rows.map((item) => {
+                                    const status = statusMeta(
+                                        receivableStatus,
+                                        item.status,
+                                        t
+                                    );
+                                    return (
+                                        <Link
+                                            key={item.id}
+                                            href={route("receivables.show", item.id)}
+                                            className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="space-y-1">
+                                                    <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                                        {item.invoice}
+                                                    </p>
+                                                    {item.transaction_id && (
+                                                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                                            POS #{item.transaction_id}
+                                                        </p>
+                                                    )}
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                        {t("common.labels.dueDateColon")}{" "}
+                                                        {formatDate(item.due_date)}
+                                                    </p>
+                                                </div>
+                                                <Badge tone={status.tone}>
+                                                    {status.label}
+                                                </Badge>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                                <div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                        {t("common.labels.customerSingular")}
+                                                    </p>
+                                                    <p className="font-medium">
+                                                        {item.customer?.name ||
+                                                            t("common.labels.generalCustomer")}
+                                                    </p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                        {t("common.labels.total")}
+                                                    </p>
+                                                    <p className="font-medium">
+                                                        {formatCurrency(item.total)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <p className="text-right text-sm font-semibold text-primary-600 dark:text-primary-400">
+                                                {t("payables.remainingAmount", {
+                                                    amount: formatCurrency(item.remaining),
+                                                })}
+                                            </p>
+                                        </Link>
+                                    );
+                                })
+                            ) : (
+                                <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                                    {t("receivables.emptyNota")}
+                                </div>
+                            )}
+                        </div>
 
                         <Pagination links={receivables?.links} />
                     </>

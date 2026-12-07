@@ -131,7 +131,7 @@ export default function Index({ salesReturns, filters }) {
                     </Field>
                 </form>
 
-                <Table.Card title={t("salesReturns.listTitle")}>
+                <Table.Card title={t("salesReturns.listTitle")} className="hidden sm:block">
                     <Table>
                         <Table.Thead>
                         <Table.Tr>
@@ -198,6 +198,90 @@ export default function Index({ salesReturns, filters }) {
                     </Table.Tbody>
                     </Table>
                 </Table.Card>
+
+                <div className="flex flex-col gap-3 sm:hidden">
+                    {rows.length ? (
+                        rows.map((item) => {
+                            const status = statusMeta(
+                                salesReturnStatus,
+                                item.status,
+                                t
+                            );
+                            const method = statusMeta(
+                                salesReturnType,
+                                item.return_type,
+                                t
+                            );
+                            return (
+                                <Link
+                                    key={item.id}
+                                    href={route("sales-returns.show", item.id)}
+                                    className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="space-y-1">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {t("salesReturns.code")}
+                                            </p>
+                                            <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                                {item.code}
+                                            </p>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {formatDate(item.created_at, {
+                                                    dateStyle: "medium",
+                                                })}
+                                            </p>
+                                        </div>
+                                        <Badge tone={status.tone}>
+                                            {status.label}
+                                        </Badge>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                        <div>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {t("common.labels.invoice")}
+                                            </p>
+                                            <p className="font-medium">
+                                                {item.transaction?.invoice || "-"}
+                                            </p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {t("common.labels.customerSingular")}
+                                            </p>
+                                            <p className="font-medium">
+                                                {item.customer?.name ||
+                                                    t("common.labels.generalCustomer")}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-end justify-between gap-3">
+                                        <div>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {t("salesReturns.method")}
+                                            </p>
+                                            <Badge tone={method.tone}>{method.label}</Badge>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                {t("salesReturns.amount")}
+                                            </p>
+                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                {formatCurrency(
+                                                    item.total_return_amount
+                                                )}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </Link>
+                            );
+                        })
+                    ) : (
+                        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                            {t("salesReturns.empty")}
+                        </div>
+                    )}
+                </div>
 
                 {salesReturns.links?.length > 3 && (
                     <Pagination links={salesReturns.links} />

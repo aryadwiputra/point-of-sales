@@ -118,7 +118,7 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                 </Field>
             </div>
 
-            <Table.Card title={t("stockOpnames.listTitle")}>
+            <Table.Card title={t("stockOpnames.listTitle")} className="hidden sm:block">
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
@@ -185,6 +185,73 @@ export default function Index({ stockOpnames, filters, warehouses = [] }) {
                     </Table.Tbody>
                 </Table>
             </Table.Card>
+
+            <div className="flex flex-col gap-3 sm:hidden">
+                {stockOpnames.data.length ? (
+                    stockOpnames.data.map((stockOpname) => {
+                        const status = statusMeta(
+                            stockOpnameStatus,
+                            stockOpname.status,
+                            t
+                        );
+                        return (
+                            <Link
+                                key={stockOpname.id}
+                                href={route("stock-opnames.show", stockOpname.id)}
+                                className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="space-y-1">
+                                        <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                            {stockOpname.code}
+                                        </p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {stockOpname.notes ||
+                                                t("stockOpnames.withoutNotes")}
+                                        </p>
+                                    </div>
+                                    <Badge tone={status.tone}>
+                                        {status.label}
+                                    </Badge>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                    <div>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("stockOpnames.itemCount")}
+                                        </p>
+                                        <p className="font-medium">
+                                            {stockOpname.items_count}
+                                        </p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {t("stockOpnames.createdBy")}
+                                        </p>
+                                        <p className="font-medium">
+                                            {stockOpname.creator?.name || "-"}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    {stockOpname.finalized_at
+                                        ? `${stockOpname.finalizer?.name || "-"} • ${formatDateTime(
+                                              stockOpname.finalized_at,
+                                              {
+                                                  dateStyle: "medium",
+                                                  timeStyle: "short",
+                                              }
+                                          )}`
+                                        : "-"}
+                                </p>
+                            </Link>
+                        );
+                    })
+                ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                        {t("stockOpnames.empty")}
+                    </div>
+                )}
+            </div>
 
             {stockOpnames.last_page > 1 && (
                 <Pagination links={stockOpnames.links} />

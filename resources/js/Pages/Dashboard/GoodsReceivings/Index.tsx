@@ -55,7 +55,7 @@ export default function Index({ receivings, filters }) {
                 />
             </div>
 
-            <Table.Card title={t("goodsReceivings.listTitle")}>
+            <Table.Card title={t("goodsReceivings.listTitle")} className="hidden sm:block">
                 <Table>
                     <Table.Thead>
                         <Table.Tr>
@@ -110,6 +110,61 @@ export default function Index({ receivings, filters }) {
                     </Table.Tbody>
                 </Table>
             </Table.Card>
+
+            <div className="flex flex-col gap-3 sm:hidden">
+                {receivings.data.length ? (
+                    receivings.data.map((gr) => (
+                        <Link
+                            key={gr.id}
+                            href={route("goods-receivings.show", gr.id)}
+                            className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="space-y-1">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        {t("supplierReturns.document")}
+                                    </p>
+                                    <p className="text-base font-semibold text-slate-900 dark:text-white">
+                                        {gr.document_number}
+                                    </p>
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    {formatDateTime(gr.received_at, {
+                                        dateStyle: "medium",
+                                        timeStyle: "short",
+                                    })}
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                <div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        {t("suppliers.singular")}
+                                    </p>
+                                    <p className="font-medium">
+                                        {gr.supplier?.name || "-"}
+                                    </p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        {t("goodsReceivings.receivedBy")}
+                                    </p>
+                                    <p className="font-medium">
+                                        {gr.receiver?.name || "-"}
+                                    </p>
+                                </div>
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {t("goodsReceivings.poReference")}:{" "}
+                                {gr.purchase_order?.document_number || "-"}
+                            </p>
+                        </Link>
+                    ))
+                ) : (
+                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                        {t("goodsReceivings.empty")}
+                    </div>
+                )}
+            </div>
 
             {receivings.last_page > 1 && <Pagination links={receivings.links} />}
         </>
