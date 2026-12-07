@@ -31,6 +31,7 @@ The frontend mixed visual primitives, dashboard chrome, page orchestration, and 
 - Stat tiles use `UI/StatCard`: flat `tone` variant or `gradient` variant (`gradient` + optional `trend` + `progress`). Local gradient stat cards inside pages are not allowed.
 - Date controls use `UI/DateInput` (headlessui `Popover` for the panel: focus trap, escape, outside-click) with roving-tabindex arrow-key navigation (`←→` ±1 day, `↑↓` ±7 days, `Home`/`End`) and `aria-selected`/`aria-current` on day cells. The panel and grid are `role="grid"`/`columnheader`; day cells stay native buttons.
 - POS user-facing strings live in the `transactions` and `customers` namespaces (plus `common.*` for shared labels); no hardcoded strings in POS components, hooks, layout, or page. Cart items render through `Components/POS/CartItem` (extracted from the PosCartTable IIFE).
+- All user-facing strings across `Pages`, `Components`, and `Layouts` resolve through `react-i18next`; new keys are added to `id.json` and `en.json` together (the architecture test keeps the locales key-for-key aligned). UI primitives may import `react-i18next` only for presentational fallbacks (aria labels, placeholders, dialog defaults); the rest of a primitive's copy comes from props.
 
 ## Consequences
 

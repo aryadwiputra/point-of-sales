@@ -5,8 +5,10 @@ import Button from '@/Components/UI/Button';
 import Field from '@/Components/UI/Field';
 import Input from '@/Components/UI/Input';
 import PageHeader from '@/Components/UI/PageHeader';
+import { useTranslation } from "react-i18next";
 
 export default function ResetPassword({ token, email }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
         token: token,
         email: email,
@@ -28,17 +30,17 @@ export default function ResetPassword({ token, email }) {
 
     return (
         <PublicLayout>
-            <Head title="Reset Password" />
+            <Head title={t("auth.resetPassword.title")} />
 
             <div className="mx-auto max-w-md px-4 py-12">
                 <div className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                     <PageHeader
-                        title="Reset Password"
-                        description="Choose a new password for your account."
+                        title={t("auth.resetPassword.title")}
+                        description={t("auth.resetPassword.description")}
                     />
 
                     <form onSubmit={submit} className="space-y-4">
-                        <Field label="Email" error={errors.email}>
+                        <Field label={t("common.labels.email")} error={errors.email}>
                             <Input
                                 type="email"
                                 name="email"
@@ -48,7 +50,7 @@ export default function ResetPassword({ token, email }) {
                             />
                         </Field>
 
-                        <Field label="Password" error={errors.password}>
+                        <Field label={t("common.labels.password")} error={errors.password}>
                             <Input
                                 type="password"
                                 name="password"
@@ -59,7 +61,7 @@ export default function ResetPassword({ token, email }) {
                             />
                         </Field>
 
-                        <Field label="Confirm Password" error={errors.password_confirmation}>
+                        <Field label={t("auth.resetPassword.confirmPassword")} error={errors.password_confirmation}>
                             <Input
                                 type="password"
                                 name="password_confirmation"
@@ -71,7 +73,7 @@ export default function ResetPassword({ token, email }) {
 
                         <div className="flex items-center justify-end">
                             <Button type="submit" disabled={processing}>
-                                Reset Password
+                                {t("auth.resetPassword.submit")}
                             </Button>
                         </div>
                     </form>

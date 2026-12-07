@@ -24,7 +24,7 @@ function importsOf(file) {
 describe('frontend architecture', () => {
     it('keeps UI primitives free of framework and domain imports', () => {
         const uiRoot = join(sourceRoot, 'Components/UI');
-        const allowed = /^(react$|react\/|@headlessui\/react$|@tabler\/icons-react$|tailwind-merge$|\.\/)/;
+        const allowed = /^(react$|react\/|react-i18next$|@headlessui\/react$|@tabler\/icons-react$|tailwind-merge$|\.\/)/;
         const violations = walk(uiRoot)
             .filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.(ts|tsx)$/.test(file))
             .flatMap((file) => importsOf(file)

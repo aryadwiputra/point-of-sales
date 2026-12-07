@@ -3,6 +3,7 @@ import { IconCalendar, IconChevronLeft, IconChevronRight, IconX } from '@tabler/
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from './cn';
 import Input from './Input';
+import { useTranslation } from "react-i18next";
 
 export type DateInputProps = {
     className?: string;
@@ -17,8 +18,6 @@ export type DateInputProps = {
     placeholder?: string;
     mode?: 'date' | 'datetime';
 } & Record<string, unknown>;
-const weekdayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-
 function pad(value) {
     return String(value).padStart(2, '0');
 }
@@ -51,16 +50,18 @@ export default function DateInput({
     id,
     disabled = false,
     required = false,
-    placeholder = 'Pilih tanggal',
+    placeholder,
     mode = 'date',
     ...props
 }: DateInputProps) {
+    const { t } = useTranslation();
     const isControlled = value !== undefined;
     const [internalValue, setInternalValue] = useState(defaultValue ?? '');
     const currentValue = String(isControlled ? (value ?? '') : internalValue);
     const selectedDate = parseDate(currentValue);
     const selectedTime = timeOf(currentValue, mode);
     const [viewDate, setViewDate] = useState(() => selectedDate ?? new Date());
+    const weekdayLabels = t("common.weekdays", { returnObjects: true }) as unknown as string[];
     const dayRefs = useRef(new Map<number, HTMLButtonElement>());
 
     useEffect(() => {
@@ -81,12 +82,12 @@ export default function DateInput({
     }, [viewDate]);
 
     const displayValue = selectedDate
-        ? `${new Intl.DateTimeFormat('id-ID', {
+        ? `${new Intl.DateTimeFormat(document.documentElement.lang || 'id-ID', {
               day: '2-digit',
               month: 'short',
               year: 'numeric',
           }).format(selectedDate)}${selectedTime ? ` ${selectedTime}` : ''}`
-        : placeholder;
+        : (placeholder ?? t("common.placeholders.date"));
 
     const emitChange = (nextValue) => {
         if (!isControlled) setInternalValue(nextValue);
@@ -166,7 +167,7 @@ export default function DateInput({
                         <div className="mb-3 flex items-center justify-between gap-2">
                             <button
                                 type="button"
-                                aria-label="Bulan sebelumnya"
+                                aria-label={t("common.a11y.previousMonth")}
                                 onClick={() =>
                                     setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))
                                 }
@@ -175,11 +176,11 @@ export default function DateInput({
                                 <IconChevronLeft size={18} aria-hidden="true" />
                             </button>
                             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                {new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(viewDate)}
+                                {new Intl.DateTimeFormat(document.documentElement.lang || 'id-ID', { month: 'long', year: 'numeric' }).format(viewDate)}
                             </p>
                             <button
                                 type="button"
-                                aria-label="Bulan berikutnya"
+                                aria-label={t("common.a11y.nextMonth")}
                                 onClick={() =>
                                     setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))
                                 }
@@ -191,7 +192,7 @@ export default function DateInput({
 
                         <div
                             role="grid"
-                            aria-label="Pilih tanggal"
+                            aria-label={t("common.a11y.pickDate")}
                             onKeyDown={handleGridKeyDown}
                             className="grid grid-cols-7 gap-1 text-center"
                         >
@@ -237,7 +238,7 @@ export default function DateInput({
                         {mode === 'datetime' && (
                             <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-700">
                                 <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                                    Waktu
+                                    {t("common.labels.time")}
                                 </label>
                                 <Input
                                     type="time"
@@ -266,7 +267,7 @@ export default function DateInput({
                                     }}
                                     className="text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400"
                                 >
-                                    Hari ini
+                                    {t("common.labels.today")}
                                 </button>
                                 {selectedDate && (
                                     <button
@@ -278,7 +279,7 @@ export default function DateInput({
                                         className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-danger-600 dark:text-slate-400"
                                     >
                                         <IconX size={12} aria-hidden="true" />
-                                        Kosongkan
+                                        {t("common.buttons.clear")}
                                     </button>
                                 )}
                             </div>
@@ -287,7 +288,7 @@ export default function DateInput({
                                 onClick={() => close()}
                                 className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                             >
-                                Tutup
+                                {t("common.a11y.close")}
                             </button>
                         </div>
                     </>

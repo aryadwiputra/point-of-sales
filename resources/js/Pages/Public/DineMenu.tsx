@@ -9,8 +9,10 @@ import Field from "@/Components/UI/Field";
 import Modal from "@/Components/UI/Modal";
 import Textarea from "@/Components/UI/Textarea";
 import { formatCurrency } from "@/Utils/format";
+import { useTranslation } from "react-i18next";
 
 export default function DineMenu({ table, categories, products, selfOrderEnabled, storeName }) {
+    const { t } = useTranslation();
     const [cart, setCart] = useState([]);
     const [activeCategory, setActiveCategory] = useState("all");
     const [notes, setNotes] = useState("");
@@ -100,11 +102,11 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
 
     const handleSubmit = (paymentOption) => {
         if (!selfOrderEnabled) {
-            toast.error("Fitur pemesanan sementara nonaktif.");
+            toast.error(t("publicOrder.selfOrderDisabled"));
             return;
         }
         if (cart.length === 0) {
-            toast.error("Pilih minimal satu item.");
+            toast.error(t("publicOrder.selectAtLeastOne"));
             return;
         }
         setSubmitting(true);
@@ -114,7 +116,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
             {
                 onSuccess: () => setSubmitting(false),
                 onError: () => {
-                    toast.error("Gagal mengirim pesanan.");
+                    toast.error(t("publicOrder.submitFailed"));
                     setSubmitting(false);
                 },
             }
@@ -125,16 +127,16 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
 
     return (
         <>
-            <Head title={`Menu ${table.name} — ${storeName}`} />
+            <Head title={t("publicOrder.menuTitle", { table: table.name, storeName })} />
             <div className="min-h-screen bg-slate-50 flex flex-col">
                 <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
                     <div className="max-w-lg mx-auto px-4 py-3">
                         <PageHeader
                             title={storeName}
-                            description={`Meja ${table.name}${table.area_name ? ` · ${table.area_name}` : ""}`}
+                            description={`${t("publicOrder.table", { name: table.name })}${table.area_name ? ` · ${table.area_name}` : ""}`}
                             actions={
                                 <Button variant="ghost" size="sm" onClick={() => window.history.back()} className="text-sm text-slate-500">
-                                    Kembali
+                                    {t("common.buttons.back")}
                                 </Button>
                             }
                         />
@@ -149,7 +151,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                             onClick={() => setActiveCategory("all")}
                             className="h-auto flex-shrink-0 rounded-full px-3 py-1.5 text-sm"
                         >
-                            Semua
+                            {t("common.labels.all")}
                         </Button>
                         {categories.map((cat) => (
                             <Button
@@ -187,14 +189,14 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                                     onClick={() => addItem(product)}
                                                     className="h-auto py-1.5 text-xs"
                                                 >
-                                                    + Tambah
+                                                    + {t("common.buttons.add")}
                                                 </Button>
                                             ) : (
                                                 <div className="flex items-center gap-2 w-full">
                                                     <IconButton
                                                         variant="secondary"
                                                         size="sm"
-                                                        label="Kurangi"
+                                                        label={t("publicOrder.decrease")}
                                                         onClick={() => removeItem(cart.find((item) => item.product_id === product.id))}
                                                         className="h-7 w-7"
                                                     >
@@ -204,7 +206,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                                     <IconButton
                                                         variant="primary"
                                                         size="sm"
-                                                        label="Tambah"
+                                                        label={t("publicOrder.increase")}
                                                         onClick={() => addItem(product)}
                                                         className="h-7 w-7"
                                                     >
@@ -241,7 +243,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                 <Modal
                     open={cartOpen}
                     onClose={() => setCartOpen(false)}
-                    title="Pesanan Anda"
+                    title={t("publicOrder.orderTitle")}
                     size="lg"
                 >
                     <div className="space-y-3 max-h-64 overflow-y-auto">
@@ -262,7 +264,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                         )}
                                         {item.note && (
                                             <p className="text-xs italic text-slate-500">
-                                                Catatan: {item.note}
+                                                {t("publicOrder.noteInline", { note: item.note })}
                                             </p>
                                         )}
                                         <p className="text-xs text-slate-500">
@@ -273,7 +275,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                         <IconButton
                                             variant="secondary"
                                             size="sm"
-                                            label="Kurangi"
+                                            label={t("publicOrder.decrease")}
                                             onClick={() => removeItem(item)}
                                             className="h-7 w-7"
                                         >
@@ -285,7 +287,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                                         <IconButton
                                             variant="secondary"
                                             size="sm"
-                                            label="Tambah"
+                                            label={t("publicOrder.increase")}
                                             onClick={() => addLine(item.product_id, item.modifier_ids || [], item.note || "")}
                                             className="h-7 w-7"
                                         >
@@ -298,9 +300,9 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-slate-200">
-                        <Field label="Catatan Pesanan">
+                        <Field label={t("publicOrder.noteTitle")}>
                             <Textarea
-                                placeholder="Catatan pesanan (opsional)"
+                                placeholder={t("publicOrder.notePlaceholder")}
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 rows={2}
@@ -310,7 +312,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
 
                     <div className="mt-4 flex flex-col gap-2">
                         <div className="flex justify-between font-semibold">
-                            <span>Total</span>
+                            <span>{t("common.labels.total")}</span>
                             <span>{formatCurrency(cartTotal())}</span>
                         </div>
                         <Button
@@ -321,7 +323,7 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                             }}
                             disabled={submitting}
                         >
-                            {submitting ? "Mengirim..." : "Pesan — Bayar di Kasir"}
+                            {submitting ? t("publicOrder.submitting") : t("publicOrder.submit")}
                         </Button>
                     </div>
                 </Modal>

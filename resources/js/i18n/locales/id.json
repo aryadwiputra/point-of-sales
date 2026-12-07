@@ -29,7 +29,10 @@
       "downloadTemplate": "Download Template",
       "saving": "Menyimpan...",
       "saveChanges": "Simpan Perubahan",
-      "update": "Perbarui"
+      "update": "Perbarui",
+      "clear": "Kosongkan",
+      "markRead": "Tandai dibaca",
+      "refresh": "Refresh"
     },
     "labels": {
       "no": "Tidak",
@@ -71,7 +74,18 @@
       "dueDate": "Jatuh Tempo",
       "paidDate": "Tanggal Bayar",
       "overdue": "Terlambat",
-      "days": "hari"
+      "days": "hari",
+      "noResults": "Tidak ada hasil.",
+      "today": "Hari ini",
+      "noDataYet": "Belum ada data",
+      "value": "Nilai",
+      "email": "Email",
+      "password": "Password",
+      "avatar": "Avatar",
+      "saved": "Tersimpan.",
+      "read": "Dibaca",
+      "noNotifications": "Tidak ada notifikasi",
+      "item": "Item"
     },
     "messages": {
       "confirmDelete": "Yakin ingin menghapus data ini?",
@@ -89,7 +103,14 @@
       "of": "dari",
       "entries": "data",
       "previous": "Sebelumnya",
-      "next": "Selanjutnya"
+      "next": "Selanjutnya",
+      "label": "Pagination",
+      "page": "Halaman",
+      "show": "Tampilkan",
+      "perPage": "Jumlah data per halaman",
+      "perPageSuffix": "per halaman",
+      "previousPage": "Halaman sebelumnya",
+      "nextPage": "Halaman berikutnya"
     },
     "openMenu": "Buka menu",
     "closeMenu": "Tutup menu",
@@ -101,7 +122,45 @@
     "keluar": "Keluar",
     "profile": "Profil",
     "dashboard": "Dashboard",
-    "history": "Riwayat"
+    "history": "Riwayat",
+    "a11y": {
+      "close": "Tutup",
+      "previousMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya",
+      "pickDate": "Pilih tanggal",
+      "openOptions": "Buka pilihan",
+      "clearSearch": "Bersihkan pencarian",
+      "toggleSidebar": "Toggle Sidebar"
+    },
+    "placeholders": {
+      "select": "Pilih...",
+      "search": "Cari...",
+      "date": "Pilih tanggal"
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "stockOut": "Stok habis: {{title}}",
+      "batchExpired": "Batch kedaluwarsa: {{title}}",
+      "stock": "Stok: {{stock}}"
+    },
+    "builtWithLove": "Dibuat dengan cinta",
+    "selectOutlet": "Pilih outlet",
+    "outletLocked": "Tutup shift aktif untuk mengganti outlet",
+    "changeLanguage": "Ganti Bahasa",
+    "selectLanguage": "Pilih Bahasa",
+    "weekdays": [
+      "Min",
+      "Sen",
+      "Sel",
+      "Rab",
+      "Kam",
+      "Jum",
+      "Sab"
+    ],
+    "dialogs": {
+      "promptTitle": "Masukkan data",
+      "confirmTitle": "Konfirmasi"
+    }
   },
   "setup": {
     "title": "Pengaturan Awal",
@@ -264,7 +323,15 @@
       "submit": "Daftar Sekarang",
       "submitting": "Memproses...",
       "hasAccount": "Sudah punya akun?",
-      "loginHere": "Masuk disini"
+      "loginHere": "Masuk disini",
+      "heroTitle": "Bergabung Bersama Kami",
+      "heroDescription": "Mulai kelola bisnis Anda dengan Dikasir yang modern, cepat, dan mudah digunakan.",
+      "feature1": "Gratis untuk memulai",
+      "feature2": "Setup dalam 5 menit",
+      "feature3": "Dukungan penuh",
+      "description": "Daftarkan bisnis Anda sekarang",
+      "namePlaceholder": "Nama Anda",
+      "confirmPlaceholder": "Ulangi password"
     },
     "forgotPassword": {
       "title": "Lupa Password",
@@ -283,6 +350,24 @@
         "secure": "Aman & Terpercaya",
         "complete": "Fitur Lengkap"
       }
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "description": "Pilih password baru untuk akun Anda.",
+      "confirmPassword": "Konfirmasi Password",
+      "submit": "Reset Password"
+    },
+    "confirmPassword": {
+      "title": "Konfirmasi Password",
+      "description": "Proteksi Aksi Admin",
+      "descriptionBody": "Konfirmasi password ulang membantu menahan aksi sensitif saat sesi admin sudah lama aktif.",
+      "hint": "Untuk melanjutkan {{action}}, masukkan kembali password akun Anda.",
+      "action": "aksi sensitif",
+      "placeholder": "Masukkan password Anda",
+      "verifying": "Memverifikasi...",
+      "submit": "Lanjutkan",
+      "showPassword": "Tampilkan password",
+      "hidePassword": "Sembunyikan password"
     }
   },
   "sidebar": {
@@ -1215,6 +1300,63 @@
       "product": "Tambahkan produk pertama",
       "customer": "Daftarkan pelanggan pertama",
       "transaction": "Selesaikan transaksi pertama"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "info": {
+      "title": "Informasi Profil",
+      "description": "Perbarui informasi profil dan alamat email akun Anda.",
+      "preview": "Pratinjau"
+    },
+    "password": {
+      "title": "Perbarui Password",
+      "description": "Pastikan akun Anda menggunakan password yang panjang dan acak agar tetap aman.",
+      "current": "Password Saat Ini",
+      "new": "Password Baru",
+      "confirm": "Konfirmasi Password"
+    },
+    "deleteAccount": {
+      "title": "Hapus Akun",
+      "description": "Setelah akun dihapus, semua resource dan datanya akan dihapus permanen. Sebelum menghapus akun, silakan unduh data atau informasi yang ingin Anda simpan.",
+      "confirmTitle": "Yakin ingin menghapus akun Anda?",
+      "confirmDescription": "Setelah akun dihapus, semua resource dan datanya akan dihapus permanen. Masukkan password untuk mengonfirmasi."
+    }
+  },
+  "publicOrder": {
+    "selfOrderDisabled": "Fitur pemesanan sementara nonaktif.",
+    "selectAtLeastOne": "Pilih minimal satu item.",
+    "submitFailed": "Gagal mengirim pesanan.",
+    "menuTitle": "Menu {{table}} — {{storeName}}",
+    "pageTitle": "Status Pesanan — {{storeName}}",
+    "table": "Meja {{name}}",
+    "orderTitle": "Pesanan Anda",
+    "noteTitle": "Catatan Pesanan",
+    "notePlaceholder": "Catatan pesanan (opsional)",
+    "noteInline": "Catatan: {{note}}",
+    "noteLabel": "Catatan:",
+    "decrease": "Kurangi",
+    "increase": "Tambah",
+    "submitting": "Mengirim...",
+    "submit": "Pesan — Bayar di Kasir",
+    "statusTitle": "PESANAN DINE-IN",
+    "invoiceTitle": "INVOICE",
+    "tax": "PPN",
+    "shipping": "Ongkir",
+    "cash": "Tunai",
+    "change": "Kembali",
+    "remainingPayment": "Sisa Pembayaran",
+    "payNow": "Bayar Sekarang",
+    "thankYou": "Terima kasih telah berbelanja",
+    "orderNumber": "No. Pesanan: {{id}}",
+    "dueDate": "Jatuh tempo: {{date}}",
+    "productFallback": "Produk",
+    "status": {
+      "submitted": "Pesanan Anda sedang menunggu konfirmasi dari staff.",
+      "accepted": "Pesanan diterima. Silakan menuju kasir untuk pembayaran.",
+      "completed": "Pesanan sudah selesai.",
+      "rejected": "Pesanan ditolak oleh staff.",
+      "cancelled": "Pesanan dibatalkan."
     }
   }
 }

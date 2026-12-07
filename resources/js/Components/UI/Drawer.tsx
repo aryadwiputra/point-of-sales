@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 import { IconButton } from './Button';
+import { useTranslation } from "react-i18next";
 
 const sizes = {
     sm: 'max-w-sm',
@@ -36,6 +37,7 @@ export default function Drawer({
     children,
     footer,
 }: DrawerProps) {
+    const { t } = useTranslation();
     return (
         <Transition show={open} as={Fragment} leave="duration-150">
             <Dialog onClose={onClose} className={cn('relative z-50', className)}>
@@ -78,7 +80,7 @@ export default function Drawer({
                                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
                                         ) : null}
                                     </div>
-                                    <IconButton label="Tutup" variant="ghost" size="sm" onClick={onClose}>
+                                    <IconButton label={t("common.a11y.close")} variant="ghost" size="sm" onClick={onClose}>
                                         <IconX size={18} aria-hidden="true" />
                                     </IconButton>
                                 </div>

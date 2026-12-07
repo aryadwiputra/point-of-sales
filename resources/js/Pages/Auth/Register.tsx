@@ -15,8 +15,10 @@ import {
     IconLoader2,
     IconCheck,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function Register({ botGuard }) {
+    const { t } = useTranslation();
     const honeypotField = botGuard?.honeypot_field || "company_website";
     const tokenField = botGuard?.token_field || "bot_guard_token";
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -42,7 +44,7 @@ export default function Register({ botGuard }) {
 
     return (
         <>
-            <Head title="Daftar" />
+            <Head title={t("auth.register.title")} />
 
             <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
                 {/* Left - Decoration */}
@@ -50,17 +52,16 @@ export default function Register({ botGuard }) {
                     <div className="max-w-md text-center text-white">
                         <BrandLogo height={80} tone="white" className="mx-auto mb-8" />
                         <h2 className="text-3xl font-bold mb-4">
-                            Bergabung Bersama Kami
+                            {t("auth.register.heroTitle")}
                         </h2>
                         <p className="text-lg opacity-90">
-                            Mulai kelola bisnis Anda dengan Dikasir
-                            yang modern, cepat, dan mudah digunakan.
+                            {t("auth.register.heroDescription")}
                         </p>
                         <div className="mt-8 space-y-3">
                             {[
-                                "Gratis untuk memulai",
-                                "Setup dalam 5 menit",
-                                "Dukungan penuh",
+                                t("auth.register.feature1"),
+                                t("auth.register.feature2"),
+                                t("auth.register.feature3"),
                             ].map((feature, i) => (
                                 <div
                                     key={i}
@@ -89,8 +90,8 @@ export default function Register({ botGuard }) {
                                 <BrandLogo height={48} />
                             </Link>
                             <PageHeader
-                                title="Buat Akun Baru"
-                                description="Daftarkan bisnis Anda sekarang"
+                                title={t("auth.register.subtitle")}
+                                description={t("auth.register.description")}
                             />
                         </div>
 
@@ -111,7 +112,7 @@ export default function Register({ botGuard }) {
                                 <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
                                     <IconUser size={20} />
                                 </div>
-                                <Field label="Nama Lengkap" error={errors.name}>
+                                <Field label={t("auth.register.name")} error={errors.name}>
                                     <Input
                                         id="name"
                                         type="text"
@@ -119,7 +120,7 @@ export default function Register({ botGuard }) {
                                         onChange={(e) =>
                                             setData("name", e.target.value)
                                         }
-                                        placeholder="Nama Anda"
+                                        placeholder={t("auth.register.namePlaceholder")}
                                         className="h-12 rounded-lg pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
@@ -130,7 +131,7 @@ export default function Register({ botGuard }) {
                                 <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
                                     <IconMail size={20} />
                                 </div>
-                                <Field label="Email" error={errors.email}>
+                                <Field label={t("auth.login.email")} error={errors.email}>
                                     <Input
                                         id="email"
                                         type="email"
@@ -138,7 +139,7 @@ export default function Register({ botGuard }) {
                                         onChange={(e) =>
                                             setData("email", e.target.value)
                                         }
-                                        placeholder="nama@email.com"
+                                        placeholder={t("auth.login.emailPlaceholder")}
                                         className="h-12 rounded-lg pl-12 pr-4 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
@@ -149,7 +150,7 @@ export default function Register({ botGuard }) {
                                 <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
                                     <IconLock size={20} />
                                 </div>
-                                <Field label="Password" error={errors.password}>
+                                <Field label={t("auth.register.password")} error={errors.password}>
                                     <Input
                                         id="password"
                                         type={
@@ -159,7 +160,7 @@ export default function Register({ botGuard }) {
                                         onChange={(e) =>
                                             setData("password", e.target.value)
                                         }
-                                        placeholder="Minimal 8 karakter"
+                                        placeholder={t("auth.register.passwordHint")}
                                         className="h-12 rounded-lg pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
@@ -167,7 +168,7 @@ export default function Register({ botGuard }) {
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    label={showPassword ? t("auth.confirmPassword.hidePassword") : t("auth.confirmPassword.showPassword")}
                                     onClick={() =>
                                         setShowPassword(!showPassword)
                                     }
@@ -187,7 +188,7 @@ export default function Register({ botGuard }) {
                                     <IconLock size={20} />
                                 </div>
                                 <Field
-                                    label="Konfirmasi Password"
+                                    label={t("auth.register.confirmPassword")}
                                     error={errors.password_confirmation}
                                 >
                                     <Input
@@ -204,7 +205,7 @@ export default function Register({ botGuard }) {
                                                 e.target.value
                                             )
                                         }
-                                        placeholder="Ulangi password"
+                                        placeholder={t("auth.register.confirmPlaceholder")}
                                         className="h-12 rounded-lg pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                     />
                                 </Field>
@@ -212,7 +213,7 @@ export default function Register({ botGuard }) {
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    label={showConfirmPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    label={showConfirmPassword ? t("auth.confirmPassword.hidePassword") : t("auth.confirmPassword.showPassword")}
                                     onClick={() =>
                                         setShowConfirmPassword(
                                             !showConfirmPassword
@@ -241,21 +242,21 @@ export default function Register({ botGuard }) {
                                             size={20}
                                             className="animate-spin"
                                         />
-                                        Memproses...
+                                        {t("auth.register.submitting")}
                                     </>
                                 ) : (
-                                    "Daftar Sekarang"
+                                    t("auth.register.submit")
                                 )}
                             </Button>
 
                             {/* Login Link */}
                             <p className="text-center text-sm text-slate-600 dark:text-slate-400">
-                                Sudah punya akun?{" "}
+                                {t("auth.register.hasAccount")}{" "}
                                 <Link
                                     href="/login"
                                     className="text-primary-500 hover:text-primary-600 font-semibold"
                                 >
-                                    Masuk disini
+                                    {t("auth.register.loginHere")}
                                 </Link>
                             </p>
                         </form>

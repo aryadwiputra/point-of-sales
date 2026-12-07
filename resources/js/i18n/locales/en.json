@@ -29,7 +29,10 @@
       "downloadTemplate": "Download Template",
       "saving": "Saving...",
       "saveChanges": "Save Changes",
-      "update": "Update"
+      "update": "Update",
+      "clear": "Clear",
+      "markRead": "Mark as read",
+      "refresh": "Refresh"
     },
     "labels": {
       "no": "No",
@@ -71,7 +74,18 @@
       "dueDate": "Due Date",
       "paidDate": "Payment Date",
       "overdue": "Overdue",
-      "days": "days"
+      "days": "days",
+      "noResults": "No results.",
+      "today": "Today",
+      "noDataYet": "No data yet",
+      "value": "Value",
+      "email": "Email",
+      "password": "Password",
+      "avatar": "Avatar",
+      "saved": "Saved.",
+      "read": "Read",
+      "noNotifications": "No notifications",
+      "item": "Item"
     },
     "messages": {
       "confirmDelete": "Are you sure you want to delete this data?",
@@ -89,7 +103,14 @@
       "of": "of",
       "entries": "entries",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "label": "Pagination",
+      "page": "Page",
+      "show": "Show",
+      "perPage": "Rows per page",
+      "perPageSuffix": "per page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
     },
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -101,7 +122,45 @@
     "keluar": "Exit",
     "profile": "Profile",
     "dashboard": "Dashboard",
-    "history": "History"
+    "history": "History",
+    "a11y": {
+      "close": "Close",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "pickDate": "Pick a date",
+      "openOptions": "Open options",
+      "clearSearch": "Clear search",
+      "toggleSidebar": "Toggle Sidebar"
+    },
+    "placeholders": {
+      "select": "Select...",
+      "search": "Search...",
+      "date": "Pick a date"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "stockOut": "Out of stock: {{title}}",
+      "batchExpired": "Expired batch: {{title}}",
+      "stock": "Stock: {{stock}}"
+    },
+    "builtWithLove": "Built with love",
+    "selectOutlet": "Select outlet",
+    "outletLocked": "Close the active shift to switch outlets",
+    "changeLanguage": "Change Language",
+    "selectLanguage": "Select Language",
+    "weekdays": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "dialogs": {
+      "promptTitle": "Enter data",
+      "confirmTitle": "Confirm"
+    }
   },
   "setup": {
     "title": "Initial Setup",
@@ -264,7 +323,15 @@
       "submit": "Create Account",
       "submitting": "Processing...",
       "hasAccount": "Already have an account?",
-      "loginHere": "Sign in here"
+      "loginHere": "Sign in here",
+      "heroTitle": "Join Us",
+      "heroDescription": "Start managing your business with Dikasir — modern, fast, and easy to use.",
+      "feature1": "Free to start",
+      "feature2": "Set up in 5 minutes",
+      "feature3": "Full support",
+      "description": "Register your business now",
+      "namePlaceholder": "Your name",
+      "confirmPlaceholder": "Repeat password"
     },
     "forgotPassword": {
       "title": "Forgot Password",
@@ -283,6 +350,24 @@
         "secure": "Secure & Reliable",
         "complete": "Complete Features"
       }
+    },
+    "resetPassword": {
+      "title": "Reset Password",
+      "description": "Choose a new password for your account.",
+      "confirmPassword": "Confirm Password",
+      "submit": "Reset Password"
+    },
+    "confirmPassword": {
+      "title": "Confirm Password",
+      "description": "Admin Action Protection",
+      "descriptionBody": "Re-entering your password helps protect sensitive actions when an admin session has been active for a while.",
+      "hint": "To continue with {{action}}, please re-enter your account password.",
+      "action": "sensitive action",
+      "placeholder": "Enter your password",
+      "verifying": "Verifying...",
+      "submit": "Continue",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     }
   },
   "sidebar": {
@@ -1215,6 +1300,63 @@
       "product": "Add your first product",
       "customer": "Register your first customer",
       "transaction": "Complete your first transaction"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "info": {
+      "title": "Profile Information",
+      "description": "Update your account's profile information and email address.",
+      "preview": "Preview"
+    },
+    "password": {
+      "title": "Update Password",
+      "description": "Ensure your account is using a long, random password to stay secure.",
+      "current": "Current Password",
+      "new": "New Password",
+      "confirm": "Confirm Password"
+    },
+    "deleteAccount": {
+      "title": "Delete Account",
+      "description": "Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.",
+      "confirmTitle": "Are you sure you want to delete your account?",
+      "confirmDescription": "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account."
+    }
+  },
+  "publicOrder": {
+    "selfOrderDisabled": "Self-ordering is temporarily disabled.",
+    "selectAtLeastOne": "Select at least one item.",
+    "submitFailed": "Failed to submit the order.",
+    "menuTitle": "Menu {{table}} — {{storeName}}",
+    "pageTitle": "Order Status — {{storeName}}",
+    "table": "Table {{name}}",
+    "orderTitle": "Your Order",
+    "noteTitle": "Order Notes",
+    "notePlaceholder": "Order note (optional)",
+    "noteInline": "Note: {{note}}",
+    "noteLabel": "Note:",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "submitting": "Sending...",
+    "submit": "Order — Pay at Counter",
+    "statusTitle": "DINE-IN ORDER",
+    "invoiceTitle": "INVOICE",
+    "tax": "VAT",
+    "shipping": "Shipping",
+    "cash": "Cash",
+    "change": "Change",
+    "remainingPayment": "Remaining Payment",
+    "payNow": "Pay Now",
+    "thankYou": "Thank you for your purchase",
+    "orderNumber": "Order No.: {{id}}",
+    "dueDate": "Due date: {{date}}",
+    "productFallback": "Product",
+    "status": {
+      "submitted": "Your order is waiting for staff confirmation.",
+      "accepted": "Order accepted. Please proceed to the counter for payment.",
+      "completed": "The order is complete.",
+      "rejected": "The order was rejected by staff.",
+      "cancelled": "The order was cancelled."
     }
   }
 }

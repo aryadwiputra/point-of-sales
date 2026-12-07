@@ -4,6 +4,7 @@ import Button from "@/Components/UI/Button";
 import { IconCheck, IconClock, IconX, IconRefresh } from "@tabler/icons-react";
 import { formatCurrency } from "@/Utils/format";
 import { publicDineOrderStatus, statusMeta } from "@/Utils/status";
+import { useTranslation } from "react-i18next";
 
 const STATUS_ICONS = {
     submitted: IconClock,
@@ -11,14 +12,6 @@ const STATUS_ICONS = {
     completed: IconCheck,
     rejected: IconX,
     cancelled: IconX,
-};
-
-const STATUS_DESCRIPTIONS = {
-    submitted: "Pesanan Anda sedang menunggu konfirmasi dari staff.",
-    accepted: "Pesanan diterima. Silakan menuju kasir untuk pembayaran.",
-    completed: "Pesanan sudah selesai.",
-    rejected: "Pesanan ditolak oleh staff.",
-    cancelled: "Pesanan dibatalkan.",
 };
 
 const TONE_STYLES = {
@@ -30,6 +23,7 @@ const TONE_STYLES = {
 };
 
 export default function DineOrderStatus({ order, table, storeName }) {
+    const { t } = useTranslation();
     const [currentOrder, setCurrentOrder] = useState(order);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -60,17 +54,17 @@ export default function DineOrderStatus({ order, table, storeName }) {
 
     const status = statusMeta(publicDineOrderStatus, currentOrder.status);
     const StatusIcon = STATUS_ICONS[currentOrder.status] ?? IconClock;
-    const statusDescription = STATUS_DESCRIPTIONS[currentOrder.status] ?? "";
+    const statusDescription = currentOrder.status ? t(`publicOrder.status.${currentOrder.status}`) : "";
     const statusColor = TONE_STYLES[status.tone] ?? TONE_STYLES.slate;
 
     return (
         <>
-            <Head title={`Status Pesanan — ${storeName}`} />
+            <Head title={t("publicOrder.pageTitle", { storeName })} />
             <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-8">
                 <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div className="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-5 text-white text-center">
-                        <p className="text-sm opacity-80">PESANAN DINE-IN</p>
-                        <p className="text-lg font-bold mt-1">Meja {table.name}</p>
+                        <p className="text-sm opacity-80">{t("publicOrder.statusTitle")}</p>
+                        <p className="text-lg font-bold mt-1">{t("publicOrder.table", { name: table.name })}</p>
                         <p className="text-xs opacity-80 mt-1">{storeName}</p>
                     </div>
 
@@ -90,7 +84,7 @@ export default function DineOrderStatus({ order, table, storeName }) {
                                         <span className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-xs font-medium text-slate-600">
                                             {item.qty}
                                         </span>
-                                        <span className="text-sm text-slate-700">{item.product?.title ?? "Produk"}</span>
+                                        <span className="text-sm text-slate-700">{item.product?.title ?? t("publicOrder.productFallback")}</span>
                                     </div>
                                     <span className="text-sm text-slate-600">
                                         {formatCurrency(item.price)}
@@ -100,20 +94,20 @@ export default function DineOrderStatus({ order, table, storeName }) {
                         </div>
 
                         <div className="flex justify-between items-center pt-3 border-t border-slate-200">
-                            <span className="font-semibold text-slate-700">Total</span>
+                            <span className="font-semibold text-slate-700">{t("common.labels.total")}</span>
                             <span className="font-bold text-lg text-primary-600">{formatCurrency(currentOrder.subtotal)}</span>
                         </div>
 
                         {currentOrder.notes && (
                             <div className="mt-4 p-3 bg-slate-50 rounded-lg">
-                                <p className="text-xs text-slate-500 mb-1">Catatan:</p>
+                                <p className="text-xs text-slate-500 mb-1">{t("publicOrder.noteLabel")}</p>
                                 <p className="text-sm text-slate-700">{currentOrder.notes}</p>
                             </div>
                         )}
 
                         <div className="mt-4 flex flex-col gap-2">
                             <div className="flex items-center justify-between text-xs text-slate-400">
-                                <span>No. Pesanan: {currentOrder.id}</span>
+                                <span>{t("publicOrder.orderNumber", { id: currentOrder.id })}</span>
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -121,7 +115,7 @@ export default function DineOrderStatus({ order, table, storeName }) {
                                     className="h-auto px-1 py-0 text-xs text-slate-400 hover:text-slate-600"
                                 >
                                     <IconRefresh size={12} className={refreshing ? "animate-spin" : ""} />
-                                    Refresh
+                                    {t("common.buttons.refresh")}
                                 </Button>
                             </div>
                         </div>

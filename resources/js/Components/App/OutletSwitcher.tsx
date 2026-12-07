@@ -5,8 +5,10 @@ import {
     IconCheck,
     IconChevronDown,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function OutletSwitcher({ outlet, outlets = [], locked = false }) {
+    const { t } = useTranslation();
     if (outlets.length < 2) {
         return null;
     }
@@ -31,7 +33,7 @@ export default function OutletSwitcher({ outlet, outlets = [], locked = false })
                 <div className="relative">
                     <Listbox.Button
                         className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                        title={locked ? "Tutup shift aktif untuk mengganti outlet" : "Pilih outlet"}
+                        title={locked ? t("common.outletLocked") : t("common.selectOutlet")}
                     >
                         <IconBuildingStore size={18} className="shrink-0 text-primary-500" />
                         <span className="max-w-36 truncate">

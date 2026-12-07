@@ -4,6 +4,7 @@ import Button from './Button';
 import Field from './Field';
 import Input from './Input';
 import Modal from './Modal';
+import { useTranslation } from "react-i18next";
 
 type PromptDialogProps = {
     open: boolean;
@@ -25,17 +26,18 @@ export default function PromptDialog({
     open,
     onClose,
     onSubmit,
-    title = 'Masukkan data',
+    title,
     description,
-    label = 'Nilai',
+    label,
     placeholder,
     defaultValue = '',
-    confirmLabel = 'Simpan',
-    cancelLabel = 'Batal',
+    confirmLabel,
+    cancelLabel,
     required = false,
     loading = false,
     error,
 }: PromptDialogProps) {
+    const { t } = useTranslation();
     const [value, setValue] = useState(defaultValue);
     const formId = useId();
 
@@ -59,22 +61,22 @@ export default function PromptDialog({
         <Modal
             open={open}
             onClose={onClose}
-            title={title}
+            title={title ?? t("common.dialogs.promptTitle")}
             description={description}
             size="sm"
             footer={
                 <>
                     <Button variant="secondary" onClick={onClose} disabled={loading}>
-                        {cancelLabel}
+                        {cancelLabel ?? t("common.buttons.cancel")}
                     </Button>
                     <Button type="submit" form={formId} loading={loading}>
-                        {confirmLabel}
+                        {confirmLabel ?? t("common.buttons.save")}
                     </Button>
                 </>
             }
         >
             <form id={formId} onSubmit={submit}>
-                <Field label={label} error={error} required={required}>
+                <Field label={label ?? t("common.labels.value")} error={error} required={required}>
                     <Input
                         value={value}
                         onChange={(event) => setValue(event.target.value)}

@@ -12,8 +12,10 @@ import {
     IconEyeOff,
     IconLoader2,
 } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
 
 export default function ConfirmPassword({ challenge = null }) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
         password: "",
     });
@@ -27,11 +29,11 @@ export default function ConfirmPassword({ challenge = null }) {
 
     const challengeLabel = useMemo(() => {
         if (!challenge?.route) {
-            return "aksi sensitif";
+            return t("auth.confirmPassword.action");
         }
 
         return challenge.route.replaceAll(".", " / ");
-    }, [challenge]);
+    }, [challenge, t]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -41,7 +43,7 @@ export default function ConfirmPassword({ challenge = null }) {
 
     return (
         <>
-            <Head title="Konfirmasi Password" />
+            <Head title={t("auth.confirmPassword.title")} />
 
             <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
                 <div className="flex-1 flex items-center justify-center p-8">
@@ -54,8 +56,8 @@ export default function ConfirmPassword({ challenge = null }) {
                                 <IconShieldLock size={28} className="text-primary-600 dark:text-primary-400" />
                             </div>
                             <PageHeader
-                                title="Konfirmasi Password"
-                                description={`Untuk melanjutkan ${challengeLabel}, masukkan kembali password akun Anda.`}
+                                title={t("auth.confirmPassword.title")}
+                                description={t("auth.confirmPassword.hint", { action: challengeLabel })}
                             />
                         </div>
 
@@ -64,7 +66,7 @@ export default function ConfirmPassword({ challenge = null }) {
                                 <div className="absolute left-4 top-[3.125rem] -translate-y-1/2 text-slate-400">
                                     <IconLock size={20} />
                                 </div>
-                                <Field label="Password" error={errors.password}>
+                                <Field label={t("common.labels.password")} error={errors.password}>
                                     <Input
                                         id="password"
                                         type={showPassword ? "text" : "password"}
@@ -72,14 +74,14 @@ export default function ConfirmPassword({ challenge = null }) {
                                         onChange={(e) => setData("password", e.target.value)}
                                         className="h-12 rounded-lg pl-12 pr-12 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
                                         autoFocus
-                                        placeholder="Masukkan password Anda"
+                                        placeholder={t("auth.confirmPassword.placeholder")}
                                     />
                                 </Field>
                                 <IconButton
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                                    label={showPassword ? t("auth.confirmPassword.hidePassword") : t("auth.confirmPassword.showPassword")}
                                     onClick={() => setShowPassword((value) => !value)}
                                     className="absolute right-3 top-[3.125rem] -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                 >
@@ -96,10 +98,10 @@ export default function ConfirmPassword({ challenge = null }) {
                                 {processing ? (
                                     <>
                                         <IconLoader2 size={18} className="animate-spin" />
-                                        Memverifikasi...
+                                        {t("auth.confirmPassword.verifying")}
                                     </>
                                 ) : (
-                                    "Lanjutkan"
+                                    t("auth.confirmPassword.submit")
                                 )}
                             </Button>
                         </form>
@@ -111,9 +113,9 @@ export default function ConfirmPassword({ challenge = null }) {
                         <div className="w-24 h-24 rounded-lg bg-white/20 flex items-center justify-center mx-auto mb-8">
                             <IconShieldLock size={48} />
                         </div>
-                        <h2 className="text-3xl font-bold mb-4">Proteksi Aksi Admin</h2>
+                        <h2 className="text-3xl font-bold mb-4">{t("auth.confirmPassword.description")}</h2>
                         <p className="text-lg opacity-90">
-                            Konfirmasi password ulang membantu menahan aksi sensitif saat sesi admin sudah lama aktif.
+                            {t("auth.confirmPassword.descriptionBody")}
                         </p>
                     </div>
                 </div>

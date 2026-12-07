@@ -81,7 +81,7 @@ export default function AuthDropdown({ auth, isMobile }) {
                                             strokeWidth={"1.5"}
                                             size={"20"}
                                         />
-                                        Logout
+                                        {i18n.t("common.logout")}
                                     </Button>
                                 </Menu.Item>
                             </div>

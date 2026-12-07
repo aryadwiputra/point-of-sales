@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { usePage, router } from "@inertiajs/react";
 import Button, { IconButton } from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 const EMPTY_LIST = [];
 
@@ -34,6 +35,7 @@ const mapItems = (items) =>
     }));
 
 export default function Notification() {
+    const { t } = useTranslation();
     const {
         lowStockNotifications = EMPTY_LIST,
         expiringBatchNotifications = EMPTY_LIST,
@@ -48,8 +50,8 @@ export default function Notification() {
                     ...n,
                     id: `stock-${n.id}`,
                     originalId: n.id,
-                    title: `Stok habis: ${n.title}`,
-                    subtitle: `Stok: ${n.stock}`,
+                    title: t("common.notifications.stockOut", { title: n.title }),
+                    subtitle: t("common.notifications.stock", { stock: n.stock }),
                     type: "stock",
                 }))
             ),
@@ -57,8 +59,8 @@ export default function Notification() {
                 expiringBatchNotifications.map((n) => ({
                     ...n,
                     id: `batch-${n.id}`,
-                    title: `Batch kedaluwarsa: ${n.title}`,
-                    subtitle: `${n.batch_number} • Stok: ${n.stock}`,
+                    title: t("common.notifications.batchExpired", { title: n.title }),
+                    subtitle: `${n.batch_number} • ${t("common.notifications.stock", { stock: n.stock })}`,
                     type: "stock",
                     noAck: true,
                 }))
@@ -83,6 +85,7 @@ export default function Notification() {
             expiringBatchNotifications,
             receivableNotifications,
             payableNotifications,
+            t,
         ]
     );
 
@@ -148,7 +151,7 @@ export default function Notification() {
         <div className="flex flex-col gap-3 items-start max-h-80 overflow-y-auto pr-1">
             {badgeCount === 0 && (
                 <div className="text-sm text-slate-500 dark:text-slate-400">
-                    Tidak ada notifikasi
+                    {t("common.labels.noNotifications")}
                 </div>
             )}
             {data.map((item) => (
@@ -176,7 +179,7 @@ export default function Notification() {
                         className={`!h-auto gap-1 px-2.5 py-1 text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-900/30 border border-transparent hover:border-primary-200 dark:hover:border-primary-800 ${item.noAck ? "opacity-50 cursor-default" : ""}`}
                     >
                         <IconCircleCheck size={16} />
-                        Dibaca
+                        {t("common.labels.read")}
                     </Button>
                 </div>
             ))}
@@ -208,7 +211,7 @@ export default function Notification() {
                         <Menu.Items className="absolute rounded-xl w-[600px] max-w-[94vw] border md:right-0 z-[100] bg-white dark:bg-slate-950 dark:border-slate-900 shadow-2xl">
                             <div className="flex justify-between items-center gap-2 p-4 border-b dark:border-slate-900">
                                 <div className="text-xl font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                                    Notifikasi
+                                    {t("common.notifications.title")}
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {badgeCount > 0 && (
@@ -219,7 +222,7 @@ export default function Notification() {
                                             onClick={handleMarkAllRead}
                                             className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                                         >
-                                            Tandai dibaca
+                                            {t("common.buttons.markRead")}
                                         </Button>
                                     )}
                                     <IconDots className="text-slate-500 dark:text-slate-200" size={24} />
@@ -236,7 +239,7 @@ export default function Notification() {
                     <IconButton
                         type="button"
                         variant="ghost"
-                        label="Notifikasi"
+                        label={t("common.notifications.title")}
                         className="group relative border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900"
                         onClick={() => setIsOpen(!isOpen)}
                     >
@@ -252,7 +255,7 @@ export default function Notification() {
                     >
                         <div className="flex justify-between items-center gap-2 p-4 border-b mt-2 dark:border-slate-900 ">
                             <div className="text-base font-bold text-slate-500 dark:text-slate-400 ">
-                                Notifications
+                                {t("common.notifications.title")}
                             </div>
                             <IconDots className="text-slate-500 dark:text-slate-400" size={24} />
                         </div>

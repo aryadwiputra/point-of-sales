@@ -6,10 +6,12 @@ import LinkItemDropdown from "./LinkItemDropdown";
 import Menu from "@/Utils/Menu";
 import { resolveActiveHref } from "@/Utils/activeMenu";
 import { BrandLogo, BrandMark } from "@/Components/Brand/Logo";
+import { useTranslation } from "react-i18next";
 
 let lastSidebarScrollTop = 0;
 
 export default function Sidebar({ sidebarOpen }) {
+    const { t } = useTranslation();
     const { appVersion } = usePage().props;
     const { url } = usePage();
     const menuNavigation = Menu();
@@ -121,7 +123,7 @@ export default function Sidebar({ sidebarOpen }) {
                         Dikasir {appVersion}
                     </p>
                     <p className="mt-1 text-[10px] text-slate-400 dark:text-slate-600 flex items-center justify-center gap-1">
-                        <span>Built with love</span>
+                        <span>{t("common.builtWithLove")}</span>
                         <IconHeartFilled
                             size={10}
                             aria-hidden="true"

@@ -10,6 +10,7 @@ import { IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { Fragment, useId, useState } from 'react';
 import { cn } from './cn';
 import FieldError from './FieldError';
+import { useTranslation } from "react-i18next";
 
 type ComboboxOption = Record<string, unknown> | string | number;
 
@@ -40,13 +41,14 @@ export default function Combobox<T = ComboboxOption>({
     getKey = (option) => (option as Record<string, unknown>)?.id as (string | number) ?? (option as Record<string, unknown>)?.value as (string | number) ?? (option as string | number),
     renderOption,
     label,
-    placeholder = 'Pilih...',
-    emptyMessage = 'Tidak ada hasil.',
+    placeholder,
+    emptyMessage,
     error,
     disabled = false,
     className,
     inputClassName,
 }: ComboboxProps<T>) {
+    const { t } = useTranslation();
     const [query, setQuery] = useState('');
     const errorId = useId();
     const filtered = query ? options.filter((option) => filterOption(option, query)) : options;
@@ -68,7 +70,7 @@ export default function Combobox<T = ComboboxOption>({
                         aria-invalid={Boolean(error) || undefined}
                         aria-describedby={error ? errorId : undefined}
                         displayValue={displayValue}
-                        placeholder={placeholder}
+                        placeholder={placeholder ?? t("common.placeholders.select")}
                         onChange={(event) => setQuery(event.target.value)}
                         className={cn(
                             'block w-full rounded-lg border bg-white px-3 py-2 pr-9 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:bg-slate-50 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-primary-500 dark:focus:ring-primary-500/30 dark:disabled:border-slate-800 dark:disabled:bg-slate-900 dark:disabled:text-slate-500',
@@ -77,7 +79,7 @@ export default function Combobox<T = ComboboxOption>({
                         )}
                     />
                     <ComboboxButton
-                        aria-label="Buka pilihan"
+                        aria-label={t("common.a11y.openOptions")}
                         className="absolute inset-y-0 right-0 flex items-center px-2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
                     >
                         <IconChevronDown size={18} aria-hidden="true" />
@@ -91,7 +93,7 @@ export default function Combobox<T = ComboboxOption>({
                     >
                         <ComboboxOptions className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
                             {filtered.length === 0 ? (
-                                <div className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">{emptyMessage}</div>
+                                <div className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">{emptyMessage ?? t("common.labels.noResults")}</div>
                             ) : (
                                 filtered.map((option) => (
                                     <ComboboxOption

@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { cn } from './cn';
 import { IconButton } from './Button';
+import { useTranslation } from "react-i18next";
 
 const sizes = {
     sm: 'sm:max-w-sm',
@@ -37,6 +38,7 @@ export default function Modal({
     children,
     footer,
 }: ModalProps) {
+    const { t } = useTranslation();
     return (
         <Transition show={open} as={Fragment} leave="duration-150">
             <Dialog
@@ -82,7 +84,7 @@ export default function Modal({
                                             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
                                         )}
                                     </div>
-                                    <IconButton label="Tutup" variant="ghost" size="sm" onClick={onClose}>
+                                    <IconButton label={t("common.a11y.close")} variant="ghost" size="sm" onClick={onClose}>
                                         <IconX size={18} aria-hidden="true" />
                                     </IconButton>
                                 </div>

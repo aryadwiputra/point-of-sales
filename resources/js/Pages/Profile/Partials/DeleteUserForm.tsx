@@ -4,8 +4,10 @@ import Button from '@/Components/UI/Button';
 import Field from '@/Components/UI/Field';
 import Input from '@/Components/UI/Input';
 import Modal from '@/Components/UI/Modal';
+import { useTranslation } from "react-i18next";
 
 export default function DeleteUserForm({ className = '' }) {
+    const { t } = useTranslation();
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
     const passwordInput = useRef(null);
 
@@ -44,34 +46,33 @@ export default function DeleteUserForm({ className = '' }) {
     return (
         <section className={`space-y-6 ${className}`}>
             <header>
-                <h2 className="text-lg font-medium text-slate-900 dark:text-white">Delete Account</h2>
+                <h2 className="text-lg font-medium text-slate-900 dark:text-white">{t("profile.deleteAccount.title")}</h2>
 
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                    Once your account is deleted, all of its resources and data will be permanently deleted. Before
-                    deleting your account, please download any data or information that you wish to retain.
+                    {t("profile.deleteAccount.description")}
                 </p>
             </header>
 
-            <Button variant="danger" onClick={confirmUserDeletion}>Delete Account</Button>
+            <Button variant="danger" onClick={confirmUserDeletion}>{t("profile.deleteAccount.title")}</Button>
 
             <Modal
                 open={confirmingUserDeletion}
                 onClose={closeModal}
-                title="Are you sure you want to delete your account?"
-                description="Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account."
+                title={t("profile.deleteAccount.confirmTitle")}
+                description={t("profile.deleteAccount.confirmDescription")}
                 footer={
                     <>
                         <Button variant="secondary" onClick={closeModal} disabled={processing}>
-                            Cancel
+                            {t("common.buttons.cancel")}
                         </Button>
                         <Button variant="danger" onClick={deleteUser} loading={processing}>
-                            Delete Account
+                            {t("profile.deleteAccount.title")}
                         </Button>
                     </>
                 }
             >
                 <form onSubmit={deleteUser}>
-                    <Field label="Password" error={errors.password}>
+                    <Field label={t("common.labels.password")} error={errors.password}>
                         <Input
                             type="password"
                             name="password"
@@ -79,7 +80,7 @@ export default function DeleteUserForm({ className = '' }) {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             autoFocus
-                            placeholder="Password"
+                            placeholder={t("common.labels.password")}
                         />
                     </Field>
                 </form>

@@ -6,6 +6,7 @@ import {
     IconDots,
 } from "@tabler/icons-react";
 import Select from "@/Components/UI/Select";
+import { useTranslation } from "react-i18next";
 
 /**
  * Pagination — robust & responsive.
@@ -13,6 +14,7 @@ import Select from "@/Components/UI/Select";
  * disabled states, and wraps gracefully on mobile.
  */
 export default function Pagination({ links }) {
+    const { t } = useTranslation();
     const [perPage, setPerPage] = useState(
         () => new URLSearchParams(window.location.search).get("per_page") || "10"
     );
@@ -57,29 +59,29 @@ export default function Pagination({ links }) {
 
     return (
         <nav
-            aria-label="Pagination"
+            aria-label={t("common.pagination.label")}
             className="mt-4 lg:mt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
         >
             <div className="order-2 sm:order-1 flex items-center gap-3 flex-wrap">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Halaman <span className="font-medium text-slate-700 dark:text-slate-200">{current}</span> dari{" "}
+                    {t("common.pagination.page")} <span className="font-medium text-slate-700 dark:text-slate-200">{current}</span> {t("common.pagination.of")}{" "}
                     <span className="font-medium text-slate-700 dark:text-slate-200">{total}</span>
                 </p>
 
                 <label className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-                    <span className="hidden sm:inline">Tampilkan</span>
+                    <span className="hidden sm:inline">{t("common.pagination.show")}</span>
                     <Select
                         value={perPage}
                         onChange={(e) => changePerPage(e.target.value)}
                         size="sm"
                         fullWidth={false}
-                        aria-label="Jumlah data per halaman"
+                        aria-label={t("common.pagination.perPage")}
                     >
                         <option value="10">10</option>
                         <option value="25">25</option>
                         <option value="50">50</option>
                     </Select>
-                    <span className="hidden sm:inline">per halaman</span>
+                    <span className="hidden sm:inline">{t("common.pagination.perPageSuffix")}</span>
                 </label>
             </div>
 
@@ -91,7 +93,7 @@ export default function Pagination({ links }) {
                                 key={i}
                                 href={item.url}
                                 className={baseBtn}
-                                aria-label="Halaman sebelumnya"
+                                aria-label={t("common.pagination.previousPage")}
                             >
                                 <IconChevronLeft size={18} strokeWidth={1.5} />
                             </Link>
@@ -100,7 +102,7 @@ export default function Pagination({ links }) {
                                 key={i}
                                 className={`${baseBtn} ${disabledBtn}`}
                                 aria-disabled="true"
-                                aria-label="Halaman sebelumnya"
+                                aria-label={t("common.pagination.previousPage")}
                             >
                                 <IconChevronLeft size={18} strokeWidth={1.5} />
                             </span>
@@ -113,7 +115,7 @@ export default function Pagination({ links }) {
                                 key={i}
                                 href={item.url}
                                 className={baseBtn}
-                                aria-label="Halaman berikutnya"
+                                aria-label={t("common.pagination.nextPage")}
                             >
                                 <IconChevronRight size={18} strokeWidth={1.5} />
                             </Link>
@@ -122,7 +124,7 @@ export default function Pagination({ links }) {
                                 key={i}
                                 className={`${baseBtn} ${disabledBtn}`}
                                 aria-disabled="true"
-                                aria-label="Halaman berikutnya"
+                                aria-label={t("common.pagination.nextPage")}
                             >
                                 <IconChevronRight size={18} strokeWidth={1.5} />
                             </span>

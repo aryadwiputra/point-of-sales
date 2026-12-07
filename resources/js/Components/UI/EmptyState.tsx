@@ -2,21 +2,23 @@ import type { ReactNode } from 'react';
 import { IconInbox } from '@tabler/icons-react';
 import type { IconProps } from '@tabler/icons-react';
 import { cn } from './cn';
+import { useTranslation } from "react-i18next";
 
 export default function EmptyState({
     icon: Icon = IconInbox,
-    title = 'Belum ada data',
+    title,
     description,
     action,
     className,
     children,
 }: { icon?: React.ComponentType<IconProps>; title?: ReactNode; description?: ReactNode; action?: ReactNode; className?: string; children?: ReactNode }) {
+    const { t } = useTranslation();
     return (
         <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
                 <Icon size={24} aria-hidden="true" />
             </div>
-            <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+            <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">{title ?? t("common.labels.noDataYet")}</h3>
             {description ? <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{description}</p> : null}
             {children}
             {action ? <div className="mt-4">{action}</div> : null}

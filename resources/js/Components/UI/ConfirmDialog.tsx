@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Button from './Button';
 import Modal from './Modal';
+import { useTranslation } from "react-i18next";
 
 type ConfirmDialogProps = {
     open: boolean;
@@ -18,27 +19,28 @@ export default function ConfirmDialog({
     open,
     onClose,
     onConfirm,
-    title = 'Konfirmasi',
+    title,
     description,
-    confirmLabel = 'Hapus',
-    cancelLabel = 'Batal',
+    confirmLabel,
+    cancelLabel,
     variant = 'danger',
     loading = false,
 }: ConfirmDialogProps) {
+    const { t } = useTranslation();
     return (
         <Modal
             open={open}
             onClose={onClose}
-            title={title}
+            title={title ?? t("common.dialogs.confirmTitle")}
             description={description}
             size="sm"
             footer={
                 <>
                     <Button variant="secondary" onClick={onClose} disabled={loading}>
-                        {cancelLabel}
+                        {cancelLabel ?? t("common.buttons.cancel")}
                     </Button>
                     <Button variant={variant} onClick={onConfirm} loading={loading}>
-                        {confirmLabel}
+                        {confirmLabel ?? t("common.buttons.delete")}
                     </Button>
                 </>
             }

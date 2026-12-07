@@ -3,6 +3,7 @@ import { IconSearch, IconX } from '@tabler/icons-react';
 import { cn } from './cn';
 import Input from './Input';
 import Label from './Label';
+import { useTranslation } from "react-i18next";
 
 type SearchInputProps = {
     value?: string;
@@ -20,11 +21,12 @@ export default function SearchInput({
     onChange,
     onClear,
     label,
-    placeholder = 'Cari...',
+    placeholder,
     className,
     inputClassName,
     ...props
 }: SearchInputProps) {
+    const { t } = useTranslation();
     const generatedId = useId();
     const controlId = props.id ?? generatedId;
 
@@ -56,7 +58,7 @@ export default function SearchInput({
                     type="search"
                     value={value}
                     onChange={onChange}
-                    placeholder={placeholder}
+                    placeholder={placeholder ?? t("common.placeholders.search")}
                     aria-label={
                         label
                             ? undefined
@@ -72,7 +74,7 @@ export default function SearchInput({
                     <button
                         type="button"
                         onClick={clear}
-                        aria-label="Bersihkan pencarian"
+                        aria-label={t("common.a11y.clearSearch")}
                         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                     >
                         <IconX size={16} aria-hidden="true" />

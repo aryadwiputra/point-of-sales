@@ -15,8 +15,10 @@ import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
 import { BrandLogo } from "@/Components/Brand/Logo";
 import { IconButton } from "@/Components/UI/Button";
+import { useTranslation } from "react-i18next";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
+    const { t } = useTranslation();
     const { auth } = usePage().props;
     const { start: startTour, isActive: tourActive } = useTour("dashboard");
     const menuNavigation = Menu();
@@ -36,7 +38,7 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 return link.title;
             }
         }
-        return "Dashboard";
+        return t("common.dashboard");
     };
 
     const [isMobile, setIsMobile] = useState(false);
@@ -61,10 +63,10 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 <IconButton
                     type="button"
                     variant="ghost"
-                    label="Toggle Sidebar"
+                    label={t("common.a11y.toggleSidebar")}
                     onClick={toggleSidebar}
                     className="flex p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
-                    title="Toggle Sidebar"
+                    title={t("common.a11y.toggleSidebar")}
                 >
                     <IconMenu2 size={20} strokeWidth={1.5} />
                 </IconButton>
@@ -106,10 +108,10 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
                 <IconButton
                     type="button"
                     variant="ghost"
-                    label={darkMode ? "Light Mode" : "Dark Mode"}
+                    label={darkMode ? t("common.lightMode") : t("common.darkMode")}
                     onClick={themeSwitcher}
                     className="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors"
-                    title={darkMode ? "Light Mode" : "Dark Mode"}
+                    title={darkMode ? t("common.lightMode") : t("common.darkMode")}
                 >
                     {darkMode ? (
                         <IconSun
