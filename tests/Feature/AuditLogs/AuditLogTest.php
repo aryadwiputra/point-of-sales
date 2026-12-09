@@ -14,8 +14,10 @@ use App\Models\StockOpname;
 use App\Models\StockOpnameItem;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\AuditLogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -87,6 +89,152 @@ class AuditLogTest extends TestCase
                 ->where('auditLogs.data.0.target_label', 'Produk A'));
     }
 
+    public function test_auditing_package_schema_and_config_are_additive_and_inactive(): void
+    {
+        $this->assertTrue(Schema::hasTable('audits'));
+        $this->assertTrue(Schema::hasTable('audit_logs'));
+        $this->assertTrue(Schema::hasColumns('audit_logs', [
+            'before',
+            'after',
+            'meta',
+            'target_label',
+            'ip_address',
+            'user_agent',
+        ]));
+        $auditLogIndexes = collect(Schema::getIndexes('audit_logs'))
+            ->pluck('columns')
+            ->all();
+        $this->assertContains(['module', 'event'], $auditLogIndexes);
+        $this->assertContains(['auditable_type', 'auditable_id'], $auditLogIndexes);
+        $this->assertContains(['created_at'], $auditLogIndexes);
+        $this->assertSame(true, config('audit.enabled'));
+        $this->assertSame('database', config('audit.driver'));
+        $this->assertFalse(config('audit.console'));
+        $this->assertFalse(config('audit.queue.enable'));
+        $this->assertSame('sync', config('audit.queue.connection'));
+        $this->assertDatabaseCount('audits', 0);
+    }
+
+    public function test_audit_log_dashboard_applies_all_filters(): void
+    {
+        $user = $this->createUserWithPermissions(['audit-logs-access']);
+        $createdAt = now()->setTime(12, 0);
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'event' => 'filtered.updated',
+            'module' => 'filtered-module',
+            'target_label' => 'Filtered target',
+            'description' => 'Find this filtered entry',
+            'created_at' => $createdAt,
+        ]);
+        AuditLog::create([
+            'user_id' => $user->id,
+            'event' => 'other.created',
+            'module' => 'other-module',
+            'target_label' => 'Other target',
+            'description' => 'Do not find this entry',
+            'created_at' => $createdAt,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('audit-logs.index', [
+                'user_id' => $user->id,
+                'module' => 'filtered-module',
+                'event' => 'filtered.updated',
+                'date_from' => $createdAt->toDateString(),
+                'date_to' => $createdAt->toDateString(),
+                'search' => 'Find this',
+            ]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/AuditLogs/Index')
+                ->has('auditLogs.data', 1)
+                ->where('auditLogs.data.0.target_label', 'Filtered target')
+                ->where('filters.user_id', (string) $user->id)
+                ->where('filters.module', 'filtered-module')
+                ->where('filters.event', 'filtered.updated')
+                ->where('filters.date_from', $createdAt->toDateString())
+                ->where('filters.date_to', $createdAt->toDateString())
+                ->where('filters.search', 'Find this'));
+    }
+
+    public function test_audit_log_dashboard_paginates_with_query_string(): void
+    {
+        $user = $this->createUserWithPermissions(['audit-logs-access']);
+
+        foreach (range(1, 11) as $index) {
+            AuditLog::create([
+                'user_id' => $user->id,
+                'event' => 'page.viewed',
+                'module' => 'pagination',
+                'target_label' => 'Page item '.$index,
+                'description' => 'Page result '.$index,
+                'created_at' => now()->addSeconds($index),
+            ]);
+        }
+
+        $this->actingAs($user)
+            ->get(route('audit-logs.index', [
+                'module' => 'pagination',
+                'search' => 'Page',
+                'page' => 2,
+            ]))
+            ->assertOk()
+            ->assertSee('search=Page')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/AuditLogs/Index')
+                ->where('auditLogs.current_page', 2)
+                ->where('auditLogs.per_page', 10)
+                ->has('auditLogs.data', 1)
+                ->where('filters.module', 'pagination')
+                ->where('filters.search', 'Page'));
+    }
+
+    public function test_audit_log_dashboard_detail_preserves_payload(): void
+    {
+        $user = $this->createUserWithPermissions(['audit-logs-access']);
+        $auditLog = AuditLog::create([
+            'user_id' => $user->id,
+            'event' => 'product.updated',
+            'module' => 'products',
+            'auditable_type' => Product::class,
+            'auditable_id' => 42,
+            'target_label' => 'Product detail',
+            'description' => 'Product changed',
+            'before' => ['sell_price' => 100],
+            'after' => ['sell_price' => 120],
+            'meta' => ['source' => 'test'],
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'Audit test agent',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('audit-logs.show', $auditLog))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Dashboard/AuditLogs/Show')
+                ->where('auditLog.auditable_type', Product::class)
+                ->where('auditLog.auditable_id', 42)
+                ->where('auditLog.before', ['sell_price' => 100])
+                ->where('auditLog.after', ['sell_price' => 120])
+                ->where('auditLog.meta', ['source' => 'test'])
+                ->where('auditLog.ip_address', '127.0.0.1')
+                ->where('auditLog.user_agent', 'Audit test agent'));
+    }
+
+    public function test_account_number_masking_preserves_existing_output(): void
+    {
+        $service = app(AuditLogService::class);
+
+        $this->assertSame('*2345', $service->maskAccountNumber('12345'));
+        $this->assertSame('****', $service->maskAccountNumber('1234'));
+        $this->assertSame('******éé', $service->maskAccountNumber('ééééé'));
+        $this->assertNull($service->maskAccountNumber(null));
+        $this->assertNull($service->maskAccountNumber(''));
+    }
+
     public function test_product_crud_and_price_change_create_audit_logs(): void
     {
         Storage::fake('local');
@@ -147,6 +295,7 @@ class AuditLogTest extends TestCase
             'event' => 'product.deleted',
             'module' => 'products',
         ]);
+        $this->assertDatabaseCount('audits', 0);
     }
 
     public function test_payment_setting_update_masks_secrets_in_audit_log(): void
@@ -182,6 +331,7 @@ class AuditLogTest extends TestCase
         $this->assertSame('configured', $auditLog->before['midtrans_server_key']);
         $this->assertSame('updated', $auditLog->after['midtrans_server_key']);
         $this->assertNotEquals('new-server-key', $auditLog->after['midtrans_server_key']);
+        $this->assertDatabaseCount('audits', 0);
     }
 
     public function test_bank_account_and_cashier_shift_actions_are_audited(): void
@@ -228,6 +378,7 @@ class AuditLogTest extends TestCase
             'event' => 'cashier_shift.closed',
             'module' => 'cashier_shifts',
         ]);
+        $this->assertDatabaseCount('audits', 0);
     }
 
     public function test_stock_opname_finalize_and_payment_confirmation_are_audited(): void
@@ -300,6 +451,7 @@ class AuditLogTest extends TestCase
             'event' => 'transaction.payment_confirmed',
             'module' => 'transactions',
         ]);
+        $this->assertDatabaseCount('audits', 0);
     }
 
     public function test_sales_return_completion_is_audited(): void
@@ -382,6 +534,7 @@ class AuditLogTest extends TestCase
             'event' => 'sales_return.completed',
             'module' => 'sales_returns',
         ]);
+        $this->assertDatabaseCount('audits', 0);
     }
 
     private function createUserWithPermissions(array $permissions): User

@@ -30,6 +30,7 @@
         "laravel/tinker": "^3.0",
         "laravolt/indonesia": "^0.41",
         "maatwebsite/excel": "^3.1.69",
+        "owen-it/laravel-auditing": "^14.0",
         "picqer/php-barcode-generator": "^3.2",
         "sentry/sentry-laravel": "^4.27",
         "simplesoftwareio/simple-qrcode": "^4.2",
