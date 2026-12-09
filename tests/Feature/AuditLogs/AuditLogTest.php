@@ -15,6 +15,9 @@ use App\Models\StockOpnameItem;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\AuditLogService;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
@@ -31,6 +34,12 @@ class AuditLogTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed([
+            PermissionSeeder::class,
+            RoleSeeder::class,
+            UserSeeder::class,
+        ]);
 
         foreach ([
             'audit-logs-access',
@@ -61,6 +70,7 @@ class AuditLogTest extends TestCase
     public function test_user_without_audit_log_permission_cannot_open_audit_log_page(): void
     {
         $user = User::factory()->create();
+        $user->markEmailAsVerified();
 
         $this->actingAs($user)
             ->get(route('audit-logs.index'))
@@ -540,6 +550,7 @@ class AuditLogTest extends TestCase
     private function createUserWithPermissions(array $permissions): User
     {
         $user = User::factory()->create();
+        $user->markEmailAsVerified();
         $user->givePermissionTo($permissions);
 
         return $user;
