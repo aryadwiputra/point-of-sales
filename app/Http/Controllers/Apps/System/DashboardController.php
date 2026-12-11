@@ -14,6 +14,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Services\CashierShiftService;
 use App\Services\OutletAccessService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -172,6 +173,7 @@ class DashboardController extends Controller
                 return [
                     'invoice' => $transaction->invoice,
                     'date' => Carbon::parse($transaction->created_at)->format('d M Y'),
+                    'date_iso' => $transaction->created_at->toISOString(),
                     'customer' => $transaction->customer?->name ?? '-',
                     'cashier' => $transaction->cashier?->name ?? '-',
                     'total' => (int) $transaction->grand_total,
@@ -234,7 +236,7 @@ class DashboardController extends Controller
             })
             ->values();
 
-        return Inertia::render('Dashboard/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Index'), [
             'totalCategories' => $totalCategories,
             'totalProducts' => $totalProducts,
             'totalTransactions' => (int) $aggregate->total_transactions,

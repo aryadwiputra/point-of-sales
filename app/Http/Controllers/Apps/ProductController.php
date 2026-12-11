@@ -15,6 +15,7 @@ use App\Services\AuditLogService;
 use App\Services\ModifierService;
 use App\Services\OutletAccessService;
 use App\Services\StockMutationService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -42,7 +43,7 @@ class ProductController extends Controller
 
         $warehouses = $this->outletAccessService->warehousesFor($request->user());
 
-        return Inertia::render('Dashboard/Products/Index', [
+        return Inertia::render(Appearance::page($request->user(), 'Dashboard/Products/Index'), [
             'products' => $products,
             'warehouses' => $warehouses,
         ]);
@@ -64,7 +65,7 @@ class ProductController extends Controller
             ->get(['id', 'title', 'sell_price', 'is_composite']);
 
         // return inertia
-        return Inertia::render('Dashboard/Products/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Products/Create'), [
             'categories' => $categories,
             'products' => $products,
             'units' => Unit::orderBy('code')->get(['id', 'code', 'symbol']),
@@ -156,7 +157,7 @@ class ProductController extends Controller
             ->orderBy('title')
             ->get(['id', 'title', 'sell_price', 'is_composite']);
 
-        return Inertia::render('Dashboard/Products/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Products/Edit'), [
             'product' => $product->load('components', 'units'),
             'categories' => $categories,
             'products' => $products,

@@ -5,8 +5,19 @@ import Navbar from "@/Components/App/Navbar";
 import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import { useTranslation } from "react-i18next";
+import ModernDashboardLayout from "@/Themes/Modern/Layouts/DashboardLayout";
+import { normalizeAppearance } from "@/Themes/appearance";
 
 export default function AppLayout({ children }) {
+    const { appearance } = usePage().props;
+    if (normalizeAppearance(appearance).theme === 'modern') {
+        return <ModernDashboardLayout><div className="modern-legacy">{children}</div></ModernDashboardLayout>;
+    }
+
+    return <ClassicDashboardLayout>{children}</ClassicDashboardLayout>;
+}
+
+function ClassicDashboardLayout({ children }) {
     const { t } = useTranslation();
     const { darkMode, themeSwitcher } = useTheme();
     const { url } = usePage();

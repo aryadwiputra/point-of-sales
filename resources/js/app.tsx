@@ -2,14 +2,15 @@ import './bootstrap';
 import '../css/app.css';
 import i18n from './i18n';
 
-import { createRoot } from 'react-dom/client';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { ResolvedComponent } from '@inertiajs/react';
-import { ThemeSwitcherProvider } from './Context/ThemeSwitcherContext';
+import { stampAppearance, ThemeSwitcherProvider } from './Context/ThemeSwitcherContext';
 import { OnlineStatusProvider } from './Context/OnlineStatusContext';
 
 const appName = 'Dikasir';
+
+const pages = import.meta.glob(['./Pages/**/*.tsx', './Themes/Modern/Pages/**/*.tsx']);
 
 function resolveLocale(page) {
     const locale = page?.props?.seo?.locale ?? page?.props?.locale?.current ?? 'id';
@@ -28,7 +29,10 @@ function applyLocale(page) {
 
 router.on('navigate', (event) => {
     applyLocale(event.detail.page);
+    stampAppearance(event.detail.page.props);
 });
+
+router.on('beforeUpdate', (event) => stampAppearance(event.detail.page.props));
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -95,19 +99,18 @@ createInertiaApp({
         if (!title) return '';
         return title.includes(appName) ? title : `${title} - ${appName}`;
     },
-    resolve: (name) => resolvePageComponent(`./Pages/${name}.tsx`, import.meta.glob('./Pages/**/*.tsx') as Record<string, () => Promise<ResolvedComponent>>),
-    setup({ el, App, props }) {
-        applyLocale(props.initialPage);
-        const root = createRoot(el);
-
-        root.render(
-            <ThemeSwitcherProvider>
-                <OnlineStatusProvider>
-                    <App {...props} />
-                </OnlineStatusProvider>
-            </ThemeSwitcherProvider>
-        );
-    },
+    resolve: (name) =>
+        resolvePageComponent(
+            `${name.startsWith('Themes/Modern/Pages/') ? './' : './Pages/'}${name}.tsx`,
+            pages as Record<string, () => Promise<ResolvedComponent>>,
+        ),
+    withApp: (app, { page }) => (
+        <ThemeSwitcherProvider initialPage={page.props}>
+            <OnlineStatusProvider>
+                {app}
+            </OnlineStatusProvider>
+        </ThemeSwitcherProvider>
+    ),
     progress: {
         color: '#4B5563',
     },

@@ -164,7 +164,7 @@ export default function Index({
         <>
             <Head title={t("transactions.title")} />
 
-            <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
+            <div className="pos-workspace h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
                 <PosMobileTabs
                     mobileView={mobileView}
                     setMobileView={setMobileView}
@@ -173,7 +173,7 @@ export default function Index({
 
                 <div
                     data-tour="pos-products"
-                    className={`flex-1 bg-slate-100 dark:bg-slate-950 overflow-hidden ${
+                    className={`pos-catalog flex-1 bg-slate-100 dark:bg-slate-950 overflow-hidden ${
                         mobileView !== "products"
                             ? "hidden lg:flex lg:flex-col"
                             : "flex flex-col"
@@ -199,11 +199,15 @@ export default function Index({
                 </div>
 
                 <div
-                    className={`w-full min-w-0 lg:w-[420px] xl:w-[480px] flex flex-col bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 min-h-0 overflow-hidden ${
+                    className={`pos-order w-full min-w-0 lg:w-[420px] xl:w-[480px] flex flex-col bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 min-h-0 overflow-hidden ${
                         mobileView !== "cart" ? "hidden lg:flex" : "flex"
                     }`}
                     style={{ height: "calc(100vh - 4rem)" }}
                 >
+                    <div className="pos-order-intro hidden">
+                        <h2>{t("transactions.currentOrder")}</h2>
+                        <p>{t("transactions.currentOrderHint")}</p>
+                    </div>
                     {dineTables.length > 0 && (
                         <div className="border-b border-slate-200 dark:border-slate-800 flex-shrink-0 p-3">
                             <TableSelector

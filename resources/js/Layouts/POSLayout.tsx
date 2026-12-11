@@ -23,6 +23,10 @@ import { IconButton } from "@/Components/UI/Button";
 import { BrandLogo, BrandMark } from "@/Components/Brand/Logo";
 import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
+import { normalizeAppearance } from "@/Themes/appearance";
+import "@/Themes/Modern/styles/modern.css";
+import "@/Themes/Modern/styles/legacy.css";
+import POSHeader from "@/Themes/Modern/Components/App/POSHeader";
 import {
     getPendingCount,
     pruneExpiredPendingTransactions,
@@ -31,8 +35,9 @@ import { formatDate, formatNumber, formatTime } from "@/Utils/format";
 
 export default function POSLayout({ children }) {
     const { t } = useTranslation();
-    const { auth, activeCashierShift, appVersion } = usePage().props;
-    const { darkMode, themeSwitcher } = useTheme();
+    const { auth, activeCashierShift, appVersion, appearance: accountAppearance } = usePage().props;
+    const appearance = normalizeAppearance(accountAppearance);
+    const { darkMode, mode, themeSwitcher } = useTheme();
     const { start: startTour, isActive: tourActive } = useTour("pos");
     const [pendingSyncCount, setPendingSyncCount] = useState(0);
     const isOnline = useOnlineStatus();
@@ -82,8 +87,26 @@ export default function POSLayout({ children }) {
     }, [offlineScopeKey]);
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+        <div
+            className={appearance.theme === 'modern' ? 'modern-theme modern-legacy min-h-screen flex flex-col' : 'min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'}
+            data-m-mode={appearance.theme === 'modern' ? mode : undefined}
+            data-color={appearance.theme === 'modern' ? appearance.color : undefined}
+            data-font={appearance.theme === 'modern' ? appearance.font : undefined}
+        >
             {/* Top Navigation Bar */}
+            {appearance.theme === 'modern' ? (
+                <POSHeader
+                    auth={auth}
+                    shift={activeCashierShift}
+                    currentTime={currentTime}
+                    isFullscreen={isFullscreen}
+                    onToggleFullscreen={toggleFullscreen}
+                    darkMode={darkMode}
+                    onToggleTheme={themeSwitcher}
+                    onStartTour={startTour}
+                    tourActive={tourActive}
+                />
+            ) : (
             <header className="sticky top-0 z-50 h-16 flex items-center justify-between px-4 lg:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
                 {/* Left Section - Logo & Time */}
                 <div className="flex items-center gap-4 lg:gap-6">
@@ -237,6 +260,7 @@ export default function POSLayout({ children }) {
                     </Link>
                 </div>
             </header>
+            )}
 
             {!isOnline && (
                 <div className="bg-warning-500 text-white text-center text-xs font-medium py-1 px-4">{t("pos.offlineQueued")}</div>
@@ -304,13 +328,21 @@ export default function POSLayout({ children }) {
                     toastOptions={{
                         className: "text-sm",
                         duration: 3000,
-                        style: {
-                            background: darkMode ? "#1e293b" : "#fff",
-                            color: darkMode ? "#f1f5f9" : "#1e293b",
-                            border: `1px solid ${
-                                darkMode ? "#334155" : "#e2e8f0"
-                            }`,
-                        },
+                        style: appearance.theme === 'modern'
+                            ? {
+                                  background: "var(--m-surface-solid)",
+                                  color: "var(--m-text)",
+                                  border: "1px solid var(--m-border)",
+                                  borderRadius: "0.9rem",
+                                  fontSize: "0.875rem",
+                              }
+                            : {
+                                  background: darkMode ? "#1e293b" : "#fff",
+                                  color: darkMode ? "#f1f5f9" : "#1e293b",
+                                  border: `1px solid ${
+                                      darkMode ? "#334155" : "#e2e8f0"
+                                  }`,
+                              },
                     }}
                 />
                 {children}

@@ -1,7 +1,7 @@
 import React from "react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { IconShoppingBag } from "@tabler/icons-react";
+import { IconPlus, IconShoppingBag } from "@tabler/icons-react";
 import type { ProductEntity, NamedEntity } from "@/Types";
 import Button from "@/Components/UI/Button";
 import Input from "@/Components/UI/Input";
@@ -56,7 +56,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                 }
             }}
             className={`
-                group relative flex flex-col bg-white dark:bg-slate-900 text-left
+                pos-product-card group relative flex flex-col bg-white dark:bg-slate-900 text-left
                 rounded-xl border border-slate-200 dark:border-slate-800
                 overflow-hidden transition-all duration-200
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
@@ -68,7 +68,7 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
             `}
         >
             {/* Product Image — satu kartu, satu aksi tambah */}
-            <div className="relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="pos-product-image relative aspect-square w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <img
                     src={getProductImageUrl(product.image)}
                     alt={product.title}
@@ -79,6 +79,8 @@ function ProductCard({ product, onAddToCart, onSelectModifiers, isAdding }) {
                         event.currentTarget.src = "/images/product-placeholder.svg";
                     }}
                 />
+
+                <span className="pos-product-add hidden" aria-hidden="true"><IconPlus size={16} /></span>
 
                 {/* Stock Badge */}
                 {lowStock && (
@@ -179,6 +181,7 @@ function CategoryTab({ category, isActive, onClick }) {
     return (
         <Button
             variant={isActive ? "primary" : "secondary"}
+            aria-pressed={isActive}
             onClick={onClick}
             className={`min-h-11 whitespace-nowrap rounded-xl ${
                 isActive
@@ -281,10 +284,14 @@ export default function ProductGrid({
 
     return (
         <div className="h-full flex flex-col">
+            <div className="pos-catalog-intro hidden">
+                <h2>{t("transactions.selectProductsTitle")}</h2>
+                <p>{t("transactions.selectProductsHint")}</p>
+            </div>
             {/* Search Bar */}
             <div
                 data-tour="pos-search"
-                className="p-4 border-b border-slate-200 dark:border-slate-800"
+                className="pos-searchbar p-4 border-b border-slate-200 dark:border-slate-800"
             >
                 <SearchInput
                     value={searchQuery}
@@ -298,7 +305,7 @@ export default function ProductGrid({
             </div>
 
             {/* Category Tabs */}
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-hide">
+            <div className="pos-categories px-4 py-3 border-b border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-hide">
                 <div className="flex gap-2">
                     <CategoryTab
                         category={{ id: null, name: t("common.labels.all") }}
@@ -320,7 +327,7 @@ export default function ProductGrid({
             </div>
 
             {/* Products Grid */}
-            <div className="flex-1 overflow-y-auto p-4 scrollbar-thin">
+            <div className="pos-products flex-1 overflow-y-auto p-4 scrollbar-thin">
                 {filteredProducts.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                         {filteredProducts.map((product) => (

@@ -60,6 +60,10 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'appearance_theme',
+        'appearance_mode',
+        'appearance_color',
+        'appearance_font',
     ];
 
     /**

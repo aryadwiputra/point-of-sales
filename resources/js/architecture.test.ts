@@ -89,6 +89,7 @@ describe('frontend architecture', () => {
         const allowed = new Set([
             'Components/App/Navbar.tsx',
             'Components/UI/PageHeader.tsx',
+            'Themes/Modern/Components/UI/PageHeader.tsx',
             'Pages/Error.tsx',
             'Pages/Welcome.tsx',
             'Pages/Public/Contributing.tsx',
@@ -191,6 +192,7 @@ describe('frontend architecture', () => {
     it('does not use raw tables outside the UI layer and documented exceptions', () => {
         const allowed = new Set([
             'Components/UI/Table.tsx',
+            'Themes/Modern/Components/UI/Table.tsx',
             'Components/Receipt/PrintInvoiceView.tsx',
             'Pages/Public/Contributing.tsx',
         ]);
@@ -244,7 +246,7 @@ describe('frontend architecture', () => {
     });
 
     it('does not use raw modal shells outside UI and layouts', () => {
-        const allowed = /^(Components\/UI\/|Layouts\/)/;
+        const allowed = /^(Components\/UI\/|Layouts\/|Themes\/Modern\/)/;
         const violations = sourceFiles
             .filter((file) => !allowed.test(relative(sourceRoot, file)))
             .filter((file) => /fixed inset-0/.test(readFileSync(file, 'utf8')))
@@ -321,5 +323,28 @@ describe('frontend architecture', () => {
             });
 
         expect(violations).toEqual([]);
+    });
+
+    it('keeps classic pages/components decoupled from modern theme and modern UI off classic primitives', () => {
+        const classicViolations = sourceFiles
+            .filter((file) => /^(Pages|Components)\//.test(relative(sourceRoot, file)))
+            .filter((file) => /@\/Themes\/Modern\//.test(readFileSync(file, 'utf8')))
+            .map((file) => relative(sourceRoot, file));
+
+        const modernViolations = sourceFiles
+            .filter((file) => /^Themes\/Modern\//.test(relative(sourceRoot, file)))
+            .flatMap((file) =>
+                importsOf(file)
+                    .filter(
+                        (specifier) =>
+                            specifier.startsWith('@/Pages/') ||
+                            specifier.startsWith('@/Components/App/') ||
+                            (specifier.startsWith('@/Components/UI/') && specifier !== '@/Components/UI/cn'),
+                    )
+                    .map((specifier) => `${relative(sourceRoot, file)} -> ${specifier}`),
+            );
+
+        expect(classicViolations).toEqual([]);
+        expect(modernViolations).toEqual([]);
     });
 });

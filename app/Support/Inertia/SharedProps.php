@@ -16,6 +16,7 @@ use App\Services\CashierShiftService;
 use App\Services\OutletAccessService;
 use App\Services\PayableAgingService;
 use App\Services\ReceivableService;
+use App\Support\Appearance\Appearance;
 use App\Support\ProductionSecurityBaseline;
 use Closure;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class SharedProps
 
         return [
             'auth' => $this->auth($user, $activeShift, $activeOutlet, $availableOutlets),
+            'appearance' => Appearance::for($user),
             'locale' => $this->locale(),
             'lowStockNotifications' => $user ? $this->lowStockNotifications($user, $warehouseIds, $includeLegacy) : [],
             'expiringBatchNotifications' => $user ? $this->expiringBatchNotifications($warehouseIds) : [],

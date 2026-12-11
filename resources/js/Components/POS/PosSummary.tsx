@@ -13,7 +13,7 @@ export default function PosSummary({
     const { t } = useTranslation();
     return (
         <>
-            <div className="flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3">
+            <div className="pos-summary flex-shrink-0 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-3">
                 <div className="flex justify-between items-center mb-2 text-sm">
                     <span className="text-slate-500">{t("transactions.subtotalBase")}</span>
                     <span className="font-medium">
@@ -123,7 +123,7 @@ export default function PosSummary({
                         isLoadingPricing ||
                         checkout.isSubmitting
                     }
-                    className={`w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                    className={`pos-checkout-button w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
                         carts.length &&
                         selectedCustomer &&
                         (checkout.paymentMethod !== "cash" || checkout.cash >= pricing.payable)
@@ -160,7 +160,7 @@ export default function PosSummary({
                         type="button"
                         onClick={checkout.handleSendToTable}
                         disabled={!carts.length || !checkout.selectedDineBillId || checkout.isSubmitting}
-                        className={`w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                        className={`pos-checkout-button w-full !h-12 !rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
                             carts.length && checkout.selectedDineBillId && !checkout.isSubmitting
                                 ? "!bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/30"
                                 : "!bg-slate-200 dark:!bg-slate-800 !text-slate-400 cursor-not-allowed"

@@ -40,3 +40,20 @@ export function resolveActiveHref(items: MenuItem[], url: string): string | null
 
     return best;
 }
+
+type ContextItem = { title: string; href?: string; permissions?: boolean; subdetails?: ContextItem[] };
+type ContextSection = { title: string; details: ContextItem[] };
+
+export function resolveMenuContext(sections: ContextSection[], url: string) {
+    const candidates: { section: string; title: string; href: string }[] = [];
+    const collect = (items: ContextItem[], section: string) => {
+        items.forEach((item) => {
+            if (!item.permissions) return;
+            if (item.href) candidates.push({ section, title: item.title, href: item.href });
+            if (item.subdetails) collect(item.subdetails, section);
+        });
+    };
+    sections.forEach((section) => collect(section.details, section.title));
+    const href = resolveActiveHref(candidates, url);
+    return candidates.find((item) => item.href === href) ?? null;
+}
