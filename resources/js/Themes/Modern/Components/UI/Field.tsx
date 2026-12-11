@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/Components/UI/cn';
 
 const controlClasses =
@@ -10,14 +10,6 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
         return <input ref={ref} {...props} className={cn(controlClasses, className)} />;
     },
 );
-
-export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-    return (
-        <select {...props} className={cn(controlClasses, 'pr-8', className)}>
-            {children}
-        </select>
-    );
-}
 
 export function Field({
     label,

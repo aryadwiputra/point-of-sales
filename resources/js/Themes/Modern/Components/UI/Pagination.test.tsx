@@ -46,12 +46,22 @@ describe('modern pagination', () => {
         window.history.replaceState({}, '', '/dashboard/products?search=kopi&page=3');
         render(<Pagination links={links} />);
 
-        fireEvent.change(screen.getByLabelText('Jumlah data per halaman'), { target: { value: '25' } });
+        fireEvent.click(screen.getByLabelText('Jumlah data per halaman'));
+        fireEvent.click(screen.getByRole('option', { name: '25' }));
 
         expect(routerGet).toHaveBeenCalledWith(
             '/dashboard/products?search=kopi&per_page=25',
             {},
             { preserveState: true, preserveScroll: true },
         );
+    });
+
+    it('keeps the page-size control available on one page and reflects updated server data', () => {
+        const onePage = links.slice(0, 3);
+        const { rerender } = render(<Pagination links={onePage} perPage={50} />);
+
+        expect(screen.getByLabelText('Jumlah data per halaman')).toHaveTextContent('50');
+        rerender(<Pagination links={links} perPage={10} />);
+        expect(screen.getByLabelText('Jumlah data per halaman')).toHaveTextContent('10');
     });
 });

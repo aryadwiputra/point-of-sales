@@ -325,7 +325,7 @@ export default function Index({ products }: { products: Paginator }) {
                 )}
                 </div>
 
-                <Pagination links={products.links} />
+                <Pagination links={products.links} perPage={products.per_page} />
             </div>
 
             <BarcodePrintModal
@@ -407,7 +407,7 @@ function ProductCard({
                     </div>
                 )}
                 {(canEdit || canDelete) && (
-                    <div className="absolute inset-0 hidden items-center justify-center gap-2 bg-[var(--m-overlay)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 sm:flex">
+                    <div className="absolute inset-0 hidden items-center justify-center gap-2 bg-[var(--m-overlay)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 sm:flex [@media(hover:none)]:hidden">
                         {canEdit && (
                             <Link
                                 href={route('products.edit', product.id)}
@@ -435,7 +435,7 @@ function ProductCard({
                 <div className="flex items-start justify-between gap-2">
                     <Badge>{product.category?.name ?? t('products.category')}</Badge>
                     {(canEdit || canDelete) && (
-                        <div className="flex items-center gap-1 sm:hidden">
+                        <div className="flex items-center gap-1 sm:hidden [@media(hover:none)]:flex">
                             {canEdit && (
                                 <Link
                                     href={route('products.edit', product.id)}

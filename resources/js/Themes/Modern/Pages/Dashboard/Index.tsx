@@ -13,7 +13,7 @@ import {
     IconUsers,
 } from '@tabler/icons-react';
 import { loadChart } from '@/Utils/charts';
-import { formatCurrency } from '@/Utils/format';
+import { formatCurrency, formatDate } from '@/Utils/format';
 import { useTheme } from '@/Context/ThemeSwitcherContext';
 import PageHeader from '@/Themes/Modern/Components/UI/PageHeader';
 import Card from '@/Themes/Modern/Components/UI/Card';
@@ -65,7 +65,7 @@ export default function Dashboard({
     currentMonthSales?: number;
     topProducts?: { name: string; sku?: string; qty: number; total: number }[];
     slowMovingProducts?: { name: string; stock: number }[];
-    recentTransactions?: { invoice: string; date: string; customer: string; cashier: string; total: number }[];
+    recentTransactions?: { invoice: string; date_iso: string; customer: string; cashier: string; total: number }[];
     topCustomers?: { name: string; orders: number; total: number }[];
     topLocations?: { name: string; orders: number }[];
     lowStockProducts?: { name: string; stock: number }[];
@@ -227,7 +227,7 @@ export default function Dashboard({
                                         <div className="min-w-0">
                                             <p className="truncate text-sm font-medium text-[var(--m-text)]">{transaction.invoice}</p>
                                             <p className="text-xs text-[var(--m-muted)]">
-                                                {transaction.date} • {transaction.customer}
+                                                {formatDate(transaction.date_iso)} • {transaction.customer}
                                             </p>
                                         </div>
                                         <span className="text-sm font-semibold text-[var(--m-accent-text)]">

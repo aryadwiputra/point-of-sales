@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { IconChevronLeft, IconChevronRight, IconDots } from '@tabler/icons-react';
+import { Listbox } from '@headlessui/react';
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconDots } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/Components/UI/cn';
-import { Select } from '@/Themes/Modern/Components/UI/Field';
 
 type LinkItem = {
     url: string | null;
@@ -14,16 +13,10 @@ type LinkItem = {
 const base =
     'inline-flex h-9 min-w-9 items-center justify-center rounded-xl border border-[var(--m-border)] bg-[var(--m-surface-solid)] px-2 text-sm text-[var(--m-muted)] transition-colors hover:bg-[var(--m-surface-muted)] hover:text-[var(--m-text)]';
 
-export default function Pagination({ links = [] }: { links?: LinkItem[] }) {
+export default function Pagination({ links = [], perPage = 10 }: { links?: LinkItem[]; perPage?: number }) {
     const { t } = useTranslation();
-    const [perPage, setPerPage] = useState(() =>
-        typeof window === 'undefined' ? '10' : new URLSearchParams(window.location.search).get('per_page') || '10',
-    );
-
-    if (!links || links.length <= 3) return null;
 
     const changePerPage = (value: string) => {
-        setPerPage(value);
         const url = new URL(window.location.href);
         url.searchParams.set('per_page', value);
         url.searchParams.delete('page');
@@ -56,20 +49,24 @@ export default function Pagination({ links = [] }: { links?: LinkItem[] }) {
                     <span className="font-medium text-[var(--m-text)]">{total}</span>
                 </p>
 
-                <label className="flex items-center gap-1.5 text-sm text-[var(--m-muted)]">
+                <div className="flex items-center gap-1.5 text-sm text-[var(--m-muted)]">
                     <span className="hidden sm:inline">{t('common.pagination.show')}</span>
-                    <Select
-                        value={perPage}
-                        onChange={(event) => changePerPage(event.target.value)}
-                        aria-label={t('common.pagination.perPage')}
-                        className="!h-9 !w-auto rounded-xl pr-7 text-sm"
-                    >
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                    </Select>
+                    <Listbox value={String(perPage)} onChange={changePerPage}>
+                        <div className="relative">
+                            <Listbox.Button aria-label={t('common.pagination.perPage')} className={cn(base, 'gap-2')}>
+                                {perPage}<IconChevronDown size={14} aria-hidden="true" />
+                            </Listbox.Button>
+                            <Listbox.Options className="absolute bottom-full z-20 mb-1 min-w-full rounded-xl border border-[var(--m-border)] bg-[var(--m-surface-solid)] p-1 shadow-[var(--m-shadow-soft)] focus:outline-none">
+                                {['10', '25', '50'].map((value) => (
+                                    <Listbox.Option key={value} value={value} className={({ focus }) => cn('cursor-pointer rounded-lg px-3 py-2 text-sm text-[var(--m-text)]', focus && 'bg-[var(--m-surface-muted)]')}>
+                                        {value}
+                                    </Listbox.Option>
+                                ))}
+                            </Listbox.Options>
+                        </div>
+                    </Listbox>
                     <span className="hidden sm:inline">{t('common.pagination.perPageSuffix')}</span>
-                </label>
+                </div>
             </div>
 
             <ul className="order-1 flex flex-wrap items-center justify-end gap-1.5 sm:order-2">

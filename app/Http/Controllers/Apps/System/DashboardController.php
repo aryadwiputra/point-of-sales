@@ -173,6 +173,7 @@ class DashboardController extends Controller
                 return [
                     'invoice' => $transaction->invoice,
                     'date' => Carbon::parse($transaction->created_at)->format('d M Y'),
+                    'date_iso' => $transaction->created_at->toISOString(),
                     'customer' => $transaction->customer?->name ?? '-',
                     'cashier' => $transaction->cashier?->name ?? '-',
                     'total' => (int) $transaction->grand_total,

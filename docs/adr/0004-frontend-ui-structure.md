@@ -104,3 +104,4 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 - Permukaan Modern memakai warna netral dalam mode terang dan gelap. Layout dashboard menonjolkan penjualan hari ini, transaksi terbaru, dan stok menipis.
 - Registry Modern juga mencakup `Dashboard/Products/Create` dan `Dashboard/Products/Edit`. Kedua halaman memiliki shell dan header Modern, sementara operasi dan bagian form produk tetap dipakai bersama selama migrasi domain.
 - POS menggunakan shell dan tata letak Modern yang scoped, tetapi logika transaksi dan komponen domain masih digunakan bersama. Migrasi semua domain menjadi UI Modern khusus tetap merupakan pekerjaan lanjutan.
+- Dashboard Modern menggunakan panel ringkasan penjualan dan target sebagai komposisi khusus halaman: keduanya menggabungkan beberapa nilai dan tindakan visual, sehingga menjadi pengecualian dari `StatCard` generik untuk satu metrik.
