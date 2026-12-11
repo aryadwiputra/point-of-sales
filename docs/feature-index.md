@@ -98,6 +98,12 @@
 | Offline Mode | `docs/features/offline-mode.md` | ✅ (queue + auto-sync dengan batasan cart) |
 | **WhatsApp Gateway** | `docs/features/whatsapp-gateway.md` | ✅ |
 
+## Tampilan
+
+| Modul | File | Status |
+|-------|------|--------|
+| Appearance / Modern Theme (pilot) | `docs/features/appearance-theme.md` | ✅ (dashboard, produk, pengaturan) |
+
 ## App Versioning
 
 | Modul | File | Status |

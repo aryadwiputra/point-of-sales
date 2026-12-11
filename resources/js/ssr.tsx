@@ -8,6 +8,7 @@ import { ThemeSwitcherProvider } from './Context/ThemeSwitcherContext';
 import { OnlineStatusProvider } from './Context/OnlineStatusContext';
 
 const appName = 'Dikasir';
+const pages = import.meta.glob(['./Pages/**/*.tsx', './Themes/Modern/Pages/**/*.tsx']);
 
 function resolveLocale(page) {
     const locale = page?.props?.seo?.locale ?? page?.props?.locale?.current ?? 'id';
@@ -27,9 +28,12 @@ createServer(async (page) => {
             return title.includes(appName) ? title : `${title} - ${appName}`;
         },
         resolve: (name) =>
-            resolvePageComponent(`./Pages/${name}.tsx`, import.meta.glob('./Pages/**/*.tsx') as Record<string, () => Promise<ResolvedComponent>>),
+        resolvePageComponent(
+            `${name.startsWith('Themes/Modern/Pages/') ? './' : './Pages/'}${name}.tsx`,
+            pages as Record<string, () => Promise<ResolvedComponent>>,
+        ),
         setup: ({ App, props }) => (
-            <ThemeSwitcherProvider>
+            <ThemeSwitcherProvider initialPage={page.props}>
                 <OnlineStatusProvider>
                     <App {...props} />
                 </OnlineStatusProvider>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Apps\Admin\RegionController;
 use App\Http\Controllers\Apps\Admin\RoleController;
 use App\Http\Controllers\Apps\Admin\UserController;
 use App\Http\Controllers\Apps\AgingController;
+use App\Http\Controllers\Apps\AppearanceController;
 use App\Http\Controllers\Apps\AuditLogController;
 use App\Http\Controllers\Apps\BankAccountController;
 use App\Http\Controllers\Apps\CashierShiftController;
@@ -129,6 +130,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/outlet', [OutletContextController::class, 'switch'])->name('outlet.switch');
     Route::post('/tours/{tour}/complete', [TourController::class, 'complete'])->name('tours.complete');
     Route::post('/tours/reset', [TourController::class, 'reset'])->name('tours.reset');
+    Route::get('/appearance', [AppearanceController::class, 'edit'])->name('appearance.edit');
+    Route::put('/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+    Route::patch('/appearance/mode', [AppearanceController::class, 'updateMode'])->name('appearance.mode');
     Route::get('/', [DashboardController::class, 'index'])->middleware(['permission:dashboard-access'])->name('dashboard');
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:permissions-access')->name('permissions.index');
     // roles route

@@ -60,7 +60,8 @@ export default function ProductForm({
 }: ProductFormProps) {
     const { t } = useTranslation();
     const isEdit = mode === "edit";
-    const { errors } = usePage().props;
+    const { errors, appearance } = usePage().props;
+    const isModern = (appearance as { theme?: string } | undefined)?.theme === "modern";
     const productCategoryId = product?.category_id;
 
     const initialData: ProductFormData = isEdit
@@ -179,7 +180,7 @@ export default function ProductForm({
     return (
         <form onSubmit={submit}>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-1">
+                {!isModern && <div className="lg:col-span-1">
                     <ProductImageSection
                         imagePreview={imagePreview}
                         label={
@@ -188,9 +189,9 @@ export default function ProductForm({
                         error={errors.image}
                         onChange={handleImageChange}
                     />
-                </div>
+                </div>}
 
-                <div className="lg:col-span-2 space-y-6">
+                <div className={isModern ? "lg:col-span-3 space-y-6" : "lg:col-span-2 space-y-6"}>
                     <ProductBasicInfo
                         categories={categories}
                         data={data}
@@ -266,6 +267,17 @@ export default function ProductForm({
                                 />
                             )}
                         </>
+                    )}
+
+                    {isModern && (
+                        <div className="product-form-modern-image">
+                            <ProductImageSection
+                                imagePreview={imagePreview}
+                                label={isEdit ? t("products.changeImage") : t("products.uploadImageOptional")}
+                                error={errors.image}
+                                onChange={handleImageChange}
+                            />
+                        </div>
                     )}
 
                     <div className="flex justify-end gap-3">

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import {
     IconMenu2,
     IconMoon,
     IconSun,
     IconQuestionMark,
+    IconPalette,
 } from "@tabler/icons-react";
 import AuthDropdown from "./AuthDropdown";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -14,7 +15,7 @@ import Notification from "./Notification";
 import { useTour } from "@/Hooks/useTour";
 import i18n from "@/i18n";
 import { BrandLogo } from "@/Components/Brand/Logo";
-import { IconButton } from "@/Components/UI/Button";
+import { IconButton, buttonStyles } from "@/Components/UI/Button";
 import { useTranslation } from "react-i18next";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
@@ -103,6 +104,21 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
 
                 {/* Language Switcher */}
                 <LanguageSwitcher />
+
+                {/* Appearance settings */}
+                <Link
+                    href={route("appearance.edit")}
+                    aria-label={t("appearance.open")}
+                    title={t("appearance.open")}
+                    className={buttonStyles({
+                        variant: "ghost",
+                        iconOnly: true,
+                        className:
+                            "p-2.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800",
+                    })}
+                >
+                    <IconPalette size={20} strokeWidth={1.5} />
+                </Link>
 
                 {/* Theme Toggle */}
                 <IconButton

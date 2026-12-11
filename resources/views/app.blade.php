@@ -11,6 +11,11 @@
     $seoImageAlt = data_get($seo, 'imageAlt', 'Dikasir POS dashboard');
     $ogLocale = data_get($seo, 'ogLocale', $seoLocale === 'en' ? 'en_US' : 'id_ID');
     $ogLocaleAlternate = data_get($seo, 'ogLocaleAlternate', $seoLocale === 'en' ? 'id_ID' : 'en_US');
+    $appearance = data_get($page ?? [], 'props.appearance', []);
+    $appearanceTheme = ($appearance['theme'] ?? 'classic') === 'modern' ? 'modern' : 'classic';
+    $appearanceMode = in_array($appearance['mode'] ?? null, ['light', 'dark', 'system'], true) ? $appearance['mode'] : 'system';
+    $appearanceColor = in_array($appearance['color'] ?? null, ['indigo', 'emerald', 'rose', 'amber'], true) ? $appearance['color'] : 'indigo';
+    $appearanceFont = in_array($appearance['font'] ?? null, ['inter', 'jakarta', 'system'], true) ? $appearance['font'] : 'inter';
 @endphp
 <html lang="{{ str_replace('_', '-', $seoLocale) }}">
 
@@ -20,6 +25,21 @@
     <meta name="theme-color" content="#4f46e5">
     <meta name="author" content="Arya Dwi Putra">
     <link rel="author" href="https://aryadwip.com">
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.dataset.appearanceTheme = @json($appearanceTheme);
+            root.dataset.appearanceAccount = @json((bool) data_get($page ?? [], 'props.auth.user'));
+            root.dataset.appearanceAccountTheme = @json($appearance['theme'] ?? 'classic');
+            root.dataset.appearanceMode = @json($appearanceMode);
+            root.dataset.appearanceColor = @json($appearanceColor);
+            root.dataset.appearanceFont = @json($appearanceFont);
+            root.classList.toggle('modern-theme-tokens', @json($appearanceTheme === 'modern'));
+            root.dataset.mMode = @json($appearanceMode);
+            root.dataset.color = @json($appearanceColor);
+            root.dataset.font = @json($appearanceFont);
+        })();
+    </script>
     @if ($seo)
         <meta name="robots" content="index, follow" data-inertia="robots">
         <link rel="canonical" href="{{ $seoCanonical }}" data-inertia="canonical">
@@ -79,15 +99,48 @@
         body.light {
             background-color: rgb(248 250 252);
         }
+
+        html[data-appearance-theme="modern"][data-appearance-mode="dark"] {
+            background-color: #0b1020;
+            color-scheme: dark;
+        }
+
+        html[data-appearance-theme="modern"][data-appearance-mode="light"] {
+            background-color: #f4f6fb;
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            html[data-appearance-theme="modern"][data-appearance-mode="system"] {
+                background-color: #0b1020;
+                color-scheme: dark;
+            }
+        }
     </style>
 </head>
 
-<body class="font-sans antialiased bg-slate-50 transition-colors duration-200" onload="setInitialTheme()">
-
-    @inertia
+<body class="font-sans antialiased bg-slate-50 transition-colors duration-200">
     <script>
-        function setInitialTheme() {
-            const darkMode = localStorage.getItem('darkMode') === 'true';
+        (function setInitialTheme() {
+            // Mode preferensi akun menentukan dark/light klasik sebelum React mount;
+            // localStorage hanya fallback saat mode "system" tanpa preferensi sistem.
+            const mode = document.documentElement.dataset.appearanceMode || 'system';
+            const systemDark = window.matchMedia
+                && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            let darkMode;
+
+            if (mode === 'light') {
+                darkMode = false;
+            } else if (mode === 'dark') {
+                darkMode = true;
+            } else {
+                const stored = localStorage.getItem('darkMode');
+                darkMode = document.documentElement.dataset.appearanceAccount === 'true' || stored === null
+                    ? systemDark
+                    : stored === 'true';
+            }
+
             if (darkMode) {
                 document.body.classList.add('dark');
                 document.body.classList.remove('light');
@@ -95,8 +148,9 @@
                 document.body.classList.add('light');
                 document.body.classList.remove('dark');
             }
-        }
+        })();
     </script>
+    @inertia
 </body>
 
 </html>

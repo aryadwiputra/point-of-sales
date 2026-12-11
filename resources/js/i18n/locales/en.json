@@ -214,6 +214,8 @@
     },
     "notifications": {
       "title": "Notifications",
+      "count_one": "Notifications, {{count}} item",
+      "count_other": "Notifications, {{count}} items",
       "stockOut": "Out of stock: {{title}}",
       "batchExpired": "Expired batch: {{title}}",
       "stock": "Stock: {{stock}}"
@@ -658,6 +660,7 @@
     "actions": {
       "printBarcode": "Print Barcode",
       "printAllBarcode": "Print All Barcodes",
+      "printPageBarcode": "Print barcodes on this page",
       "exportProducts": "Export Products",
       "importProducts": "Import Products"
     },
@@ -669,7 +672,9 @@
     "empty": {
       "title": "No Products Yet",
       "description": "Start by adding your first product",
-      "descriptionStart": "Add your first product to get started."
+      "descriptionStart": "Add your first product to get started.",
+      "searchTitle": "No products found",
+      "searchDescription": "No products match “{{search}}”."
     },
     "backToProducts": "Back to Products",
     "createTitle": "Add New Product",
@@ -855,6 +860,10 @@
     "registeredCount_other": "{{count}} customers registered"
   },
   "transactions": {
+    "selectProductsTitle": "Choose products",
+    "selectProductsHint": "Search or select products to start a transaction.",
+    "currentOrder": "Current order",
+    "currentOrderHint": "Review items before payment.",
     "title": "Transactions",
     "pos": "POS",
     "newTransaction": "New Transaction",
@@ -3246,5 +3255,75 @@
     "status": "Status {{status}}",
     "errorState": "Error State",
     "hint": "Make sure the URL, access rights, or service status are correct before trying again."
+  },
+  "appearance": {
+    "saveError": "Could not save appearance. Please try again.",
+    "title": "Appearance",
+    "eyebrow": "Account preference",
+    "subtitle": "Choose how Dikasir looks for your account.",
+    "open": "Appearance settings",
+    "theme": "Theme",
+    "themeHint": "Your theme applies throughout the application for your account.",
+    "mode": "Color mode",
+    "modeHint": "Light, dark, or follow the device system preference.",
+    "color": "Accent color",
+    "colorHint": "The accent color is used for buttons, links, and active states.",
+    "font": "Font",
+    "fontHint": "System fonts stay readable when external fonts fail to load.",
+    "themes": {
+      "classic": "Classic",
+      "modern": "Modern"
+    },
+    "themeDescriptions": {
+      "classic": "The existing look, available on every page.",
+      "modern": "A modern appearance throughout the application."
+    },
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Follow system"
+    },
+    "colors": {
+      "indigo": "Indigo",
+      "emerald": "Emerald",
+      "rose": "Rose",
+      "amber": "Amber",
+      "cafe": "Cafe Noir"
+    },
+    "fonts": {
+      "inter": "Inter",
+      "jakarta": "Plus Jakarta Sans",
+      "system": "System font"
+    },
+    "fontDescriptions": {
+      "inter": "Neutral and compact for dense data.",
+      "jakarta": "Slightly wider and friendlier for headings.",
+      "system": "No extra font download."
+    },
+    "preview": "Preview",
+    "previewHint": "The preview uses your unsaved choices.",
+    "previewText": "Today's sales summary",
+    "previewPrimary": "Primary action",
+    "previewSecondary": "Secondary action",
+    "previewStatus": "Success",
+    "save": "Save appearance",
+    "saving": "Saving...",
+    "unsavedChanges": "You have unsaved changes.",
+    "restoreClassic": "Back to classic",
+    "accountNote": "Saved to your account. Other devices follow after signing in.",
+    "aboutTitle": "About themes",
+    "aboutBody": "Preferences are stored on the server per account, not in the browser. You can return to the classic theme at any time.",
+    "aboutClassic": "The classic theme remains the default and can be selected again at any time.",
+    "classicCardTitle": "Appearance preference",
+    "classicCardDescription": "Changes apply after the page reloads.",
+    "shell": {
+      "workspace": "Workspace",
+      "breadcrumb": "Page location",
+      "outletControl": "{{outlet}}. {{action}}",
+      "navigation": "Main navigation",
+      "signedInAs": "Signed in as {{name}}",
+      "userMenu": "User menu",
+      "overview": "Overview"
+    }
   }
 }

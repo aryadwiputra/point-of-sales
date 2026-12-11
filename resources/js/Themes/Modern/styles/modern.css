@@ -1,0 +1,315 @@
+/* Modern theme tokens. Every rule is scoped under the modern theme so the
+   classic Tailwind palette and surfaces are never changed. The token-only
+   class exists because Headless UI dialogs render in a portal outside the
+   shell; it carries the same variables without the page background. */
+
+:is(.modern-theme, .modern-theme-tokens) {
+    /* Keep white text readable on controls using primary-500. */
+    --color-primary-500: 79 70 229;
+    --m-page: #f4f4f3;
+    --m-surface: #ffffff;
+    --m-surface-solid: #ffffff;
+    --m-surface-muted: #f1f0ee;
+    --m-sidebar: #ffffff;
+    --m-topbar: #ffffff;
+    --m-border: #e4e3e0;
+    --m-border-strong: #c8c5bf;
+    --m-text: #1a1a1a;
+    --m-muted: #686660;
+    --m-faint: #77736c;
+    --m-accent: #4f46e5;
+    --m-accent-strong: #4338ca;
+    --m-accent-contrast: #ffffff;
+    --m-accent-text: #4338ca;
+    --m-accent-soft: color-mix(in srgb, var(--m-accent) 12%, transparent);
+    --m-success: #047857;
+    --m-success-soft: color-mix(in srgb, #10b981 14%, transparent);
+    --m-warning: #b45309;
+    --m-warning-soft: color-mix(in srgb, #f59e0b 16%, transparent);
+    --m-danger: #be123c;
+    --m-danger-soft: color-mix(in srgb, #f43f5e 12%, transparent);
+    --m-shadow: 0 24px 60px -32px rgba(15, 23, 42, 0.45);
+    --m-shadow-soft: 0 12px 32px -24px rgba(15, 23, 42, 0.35);
+    --m-overlay: rgba(15, 23, 42, 0.42);
+    --m-font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: light;
+}
+
+.modern-theme {
+    min-height: 100vh;
+    color: var(--m-text);
+    background-color: var(--m-page);
+    font-family: var(--m-font-sans);
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-m-mode='dark'] {
+    --m-page: #0c0c0c;
+    --m-surface: #191919;
+    --m-surface-solid: #191919;
+    --m-surface-muted: #282828;
+    --m-sidebar: #191919;
+    --m-topbar: #191919;
+    --m-border: #383838;
+    --m-border-strong: #6a6864;
+    --m-text: #f4f3f0;
+    --m-muted: #bcbab5;
+    --m-faint: #9d9b96;
+    --m-accent-text: color-mix(in srgb, var(--m-accent) 55%, white);
+    --m-success: #34d399;
+    --m-warning: #fbbf24;
+    --m-danger: #fb7185;
+    --m-shadow: 0 28px 70px -34px rgba(0, 0, 0, 0.7);
+    --m-shadow-soft: 0 14px 38px -26px rgba(0, 0, 0, 0.6);
+    --m-overlay: rgba(2, 6, 23, 0.68);
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :is(.modern-theme, .modern-theme-tokens)[data-m-mode='system'] {
+        --m-page: #0c0c0c;
+        --m-surface: #191919;
+        --m-surface-solid: #191919;
+        --m-surface-muted: #282828;
+        --m-sidebar: #191919;
+        --m-topbar: #191919;
+        --m-border: #383838;
+        --m-border-strong: #6a6864;
+        --m-text: #f4f3f0;
+        --m-muted: #bcbab5;
+        --m-faint: #9d9b96;
+        --m-accent-text: color-mix(in srgb, var(--m-accent) 55%, white);
+        --m-success: #34d399;
+        --m-warning: #fbbf24;
+        --m-danger: #fb7185;
+        --m-shadow: 0 28px 70px -34px rgba(0, 0, 0, 0.7);
+        --m-shadow-soft: 0 14px 38px -26px rgba(0, 0, 0, 0.6);
+        --m-overlay: rgba(2, 6, 23, 0.68);
+        color-scheme: dark;
+    }
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-color='emerald'] {
+    --color-primary-50: 236 253 245;
+    --color-primary-100: 209 250 229;
+    --color-primary-200: 167 243 208;
+    --color-primary-300: 110 231 183;
+    --color-primary-400: 52 211 153;
+    --color-primary-500: 4 120 87;
+    --color-primary-600: 4 120 87;
+    --color-primary-700: 6 95 70;
+    --color-primary-800: 6 78 59;
+    --color-primary-900: 2 67 52;
+    --color-primary-950: 2 44 34;
+    --m-accent: #047857;
+    --m-accent-strong: #065f46;
+    --m-accent-text: #047857;
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-color='rose'] {
+    --color-primary-50: 255 241 242;
+    --color-primary-100: 255 228 230;
+    --color-primary-200: 254 205 211;
+    --color-primary-300: 253 164 175;
+    --color-primary-400: 251 113 133;
+    --color-primary-500: 225 29 72;
+    --color-primary-600: 190 18 60;
+    --color-primary-700: 159 18 57;
+    --color-primary-800: 136 19 55;
+    --color-primary-900: 103 17 43;
+    --color-primary-950: 76 5 25;
+    --m-accent: #be123c;
+    --m-accent-strong: #9f1239;
+    --m-accent-text: #be123c;
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-color='amber'] {
+    --color-primary-50: 255 251 235;
+    --color-primary-100: 254 243 199;
+    --color-primary-200: 253 230 138;
+    --color-primary-300: 252 211 77;
+    --color-primary-400: 251 191 36;
+    --color-primary-500: 180 83 9;
+    --color-primary-600: 180 83 9;
+    --color-primary-700: 146 64 14;
+    --color-primary-800: 120 53 15;
+    --color-primary-900: 92 39 12;
+    --color-primary-950: 69 26 3;
+    --m-accent: #b45309;
+    --m-accent-strong: #92400e;
+    --m-accent-text: #b45309;
+}
+
+/* Cafe Noir uses gold for modern primary controls and a darker legacy primary
+   so white text on existing shared buttons remains readable. */
+:is(.modern-theme, .modern-theme-tokens)[data-color='cafe'] {
+    --color-primary-50: 255 251 235;
+    --color-primary-100: 254 243 199;
+    --color-primary-200: 253 230 138;
+    --color-primary-300: 242 190 92;
+    --color-primary-400: 215 153 45;
+    --color-primary-500: 146 75 8;
+    --color-primary-600: 133 65 5;
+    --color-primary-700: 110 52 4;
+    --color-primary-800: 90 42 4;
+    --color-primary-900: 70 32 4;
+    --color-primary-950: 48 22 3;
+    --m-accent: #f2be5c;
+    --m-accent-strong: #e3ac48;
+    --m-accent-contrast: #1a1a1a;
+    --m-accent-text: #80500e;
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-m-mode='dark'][data-color] {
+    --m-accent-text: color-mix(in srgb, var(--m-accent) 55%, white);
+}
+
+@media (prefers-color-scheme: dark) {
+    :is(.modern-theme, .modern-theme-tokens)[data-m-mode='system'][data-color] {
+        --m-accent-text: color-mix(in srgb, var(--m-accent) 55%, white);
+    }
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-font='jakarta'] {
+    --m-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:is(.modern-theme, .modern-theme-tokens)[data-font='system'] {
+    --m-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.modern-theme-tokens {
+    color: var(--m-text);
+    font-family: var(--m-font-sans);
+}
+
+:is(.modern-theme, .modern-theme-tokens) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--m-accent);
+    outline-offset: 2px;
+}
+
+.modern-theme ::selection {
+    background: var(--m-accent-soft);
+    color: var(--m-text);
+}
+
+.modern-theme .m-scroll {
+    scrollbar-color: var(--m-border-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.modern-theme .m-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.modern-theme .m-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--m-border-strong);
+}
+
+/* Give the page and nested scroll areas a custom track in Chromium/WebKit. */
+html.modern-theme-tokens::-webkit-scrollbar,
+:where(.modern-theme, .modern-theme-tokens) *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html.modern-theme-tokens::-webkit-scrollbar-track,
+:where(.modern-theme, .modern-theme-tokens) *::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html.modern-theme-tokens::-webkit-scrollbar-thumb,
+:where(.modern-theme, .modern-theme-tokens) *::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--m-border-strong);
+}
+
+/* Hide native scrollbar arrows while keeping the track scrollable. */
+html.modern-theme-tokens::-webkit-scrollbar-button,
+.modern-theme *::-webkit-scrollbar-button,
+.modern-theme-tokens *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Blink gives scrollbar-width precedence over WebKit scrollbar controls. */
+@supports selector(::-webkit-scrollbar) {
+    .modern-theme .m-scroll,
+    .modern-theme .scrollbar-thin,
+    .modern-theme-tokens .m-scroll,
+    .modern-theme-tokens .scrollbar-thin {
+        scrollbar-width: auto;
+    }
+}
+
+
+/* Keyboard focus opens the desktop rail without keeping it open after a mouse click. */
+.modern-sidebar:has(:focus-visible) { width: 19rem; }
+.modern-sidebar:has(:focus-visible) .modern-sidebar-heading { display: block; }
+.modern-sidebar:has(:focus-visible) .modern-sidebar-mark { display: none; }
+.modern-sidebar:has(:focus-visible) .modern-sidebar-logo { display: block; }
+.modern-sidebar:has(:focus-visible) .modern-sidebar-footer { display: block; }
+
+@supports not selector(:has(*)) {
+    .modern-sidebar:focus-within { width: 19rem; }
+    .modern-sidebar:focus-within .modern-sidebar-heading { display: block; }
+    .modern-sidebar:focus-within .modern-sidebar-mark { display: none; }
+    .modern-sidebar:focus-within .modern-sidebar-logo { display: block; }
+    .modern-sidebar:focus-within .modern-sidebar-footer { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.modern-theme, .modern-theme-tokens) *,
+    :is(.modern-theme, .modern-theme-tokens) *::before,
+    :is(.modern-theme, .modern-theme-tokens) *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* The compact rail expands on pointer hover. */
+.modern-sidebar .modern-sidebar-heading { display: none; }
+.modern-sidebar:hover .modern-sidebar-heading { display: block; }
+
+:is(.modern-theme, .modern-theme-tokens)[data-m-mode='dark'][data-color='cafe'] { --m-accent-text: #f2be5c; }
+@media (prefers-color-scheme: dark) {
+    :is(.modern-theme, .modern-theme-tokens)[data-m-mode='system'][data-color='cafe'] { --m-accent-text: #f2be5c; }
+}
+
+/* POS uses the same checkout logic, with modern surfaces and touch affordances. */
+.modern-theme .pos-workspace { gap: 1rem; padding: 1rem; }
+.modern-theme .pos-catalog { min-width: 0; border-radius: 1rem; background: var(--m-page); }
+.modern-theme .pos-order { height: 100% !important; border: 1px solid var(--m-border); border-radius: 1.25rem; background: var(--m-surface-solid); box-shadow: var(--m-shadow-soft); }
+.modern-theme .pos-catalog-intro, .modern-theme .pos-order-intro { display: block; padding: 1rem 1rem .25rem; }
+.modern-theme .pos-order-intro { flex-shrink: 0; border-bottom: 1px solid var(--m-border); padding: 1.1rem 1rem; }
+.modern-theme .pos-catalog-intro h2, .modern-theme .pos-order-intro h2 { margin: 0; color: var(--m-text); font-size: 1.125rem; font-weight: 600; }
+.modern-theme .pos-catalog-intro p, .modern-theme .pos-order-intro p { margin: .25rem 0 0; color: var(--m-muted); font-size: .8125rem; }
+.modern-theme .pos-searchbar, .modern-theme .pos-categories { border: 0; }
+.modern-theme .pos-searchbar { padding-bottom: .5rem; }
+.modern-theme .pos-categories { padding-top: .5rem; padding-bottom: .5rem; }
+.modern-theme .pos-categories button { border-radius: 9999px; box-shadow: none; }
+.modern-theme .pos-categories button[aria-pressed='true'] { background: var(--m-accent); color: var(--m-accent-contrast); border-color: var(--m-accent); }
+.modern-theme .pos-products { padding-top: .75rem; }
+.modern-theme .pos-product-card { border-color: var(--m-border); background: var(--m-surface-solid); box-shadow: var(--m-shadow-soft); }
+.modern-theme .pos-product-image { aspect-ratio: 1.48; }
+.modern-theme .pos-product-add { position: absolute; z-index: 1; right: .5rem; bottom: .5rem; display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--m-surface-solid); color: var(--m-accent-text); box-shadow: var(--m-shadow-soft); }
+.modern-theme .pos-summary { background: var(--m-surface-solid); border-color: var(--m-border); }
+.modern-theme .pos-checkout-button:not(:disabled) { background-image: none !important; background-color: var(--m-accent) !important; color: var(--m-accent-contrast) !important; box-shadow: none; }
+.modern-theme .pos-mobile-tabs { flex-shrink: 0; border: 1px solid var(--m-border); border-radius: 1rem; overflow: hidden; background: var(--m-surface-solid); }
+@media (max-width: 1023px) {
+    .modern-theme .pos-workspace { gap: .5rem; padding: .75rem; }
+    .modern-theme .pos-order { flex: 1; height: auto !important; }
+}
+
+/* Optional image follows essential product information in the modern form. */
+.modern-theme .product-form-modern-image .aspect-square { aspect-ratio: auto; min-height: 9rem; max-height: 16rem; }
+@media (min-width: 1024px) {
+    .modern-theme .pos-products > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+    .modern-theme .pos-products > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -14,6 +14,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Services\CashierShiftService;
 use App\Services\OutletAccessService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -234,7 +235,7 @@ class DashboardController extends Controller
             })
             ->values();
 
-        return Inertia::render('Dashboard/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Index'), [
             'totalCategories' => $totalCategories,
             'totalProducts' => $totalProducts,
             'totalTransactions' => (int) $aggregate->total_transactions,

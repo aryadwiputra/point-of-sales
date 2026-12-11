@@ -25,6 +25,8 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 - `app/Policies/` — otorisasi objek
 - `app/Events/`, `app/Listeners/`, `app/Jobs/` — event domain dan job antrian
 - `app/Support/Inertia/SharedProps.php` — perakit shared props Inertia
+- `app/Support/Appearance/Appearance.php` — validasi preferensi tampilan dan resolver halaman modern
+- `app/Actions/Appearance/UpdateAppearanceAction.php` — simpan preferensi milik user login
 - `app/Http/Controllers/Reports/` — controller laporan (sales, profit, insights)
 - `app/Http/Controllers/DocumentController.php` — PDF documents
 - `app/Http/Controllers/PublicPortalController.php` — customer self-service
@@ -38,7 +40,9 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 - `resources/js/Components/UI/` — presentational primitives (form controls, overlay, table, card, feedback)
 - `resources/js/Components/App/` — dashboard chrome (sidebar, navbar, outlet/language switcher, notification)
 - `resources/js/Components/{POS,DineIn,Kitchen,Receipt,Barcode,Brand}/` — domain composition
-- `resources/js/Layouts/` — page shell: POSLayout, DashboardLayout, PublicLayout
+- `resources/js/Layouts/` — page shell klasik: POSLayout, DashboardLayout, PublicLayout
+- `resources/js/Themes/appearance.ts` — kontrak/preset tampilan yang dipakai kedua tema
+- `resources/js/Themes/Modern/` — layout, halaman pilot, komponen, token, dan style tema modern opt-in
 - `resources/js/Utils/` — escpos (WebUSB), offlineDb (IndexedDB), tours (driver.js), authorization, format (currency/date/number)
 - `database/migrations/` — 97 migration
 - `database/seeders/` — seeder inti (PermissionSeeder, RoleSeeder, PaymentSettingSeeder, DineInSettingsSeeder) dan seeder demo/coverage (DemoOutletSeeder, UserSeeder, SampleDataSeeder, OperationalCoreSeeder, FeatureCoverageSeeder, FeatureDemoSeeder) yang dijalankan secara eksplisit

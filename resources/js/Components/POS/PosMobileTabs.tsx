@@ -9,7 +9,7 @@ export default function PosMobileTabs({
 }) {
     const { t } = useTranslation();
     return (
-        <div className="lg:hidden flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="pos-mobile-tabs lg:hidden flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <Button
                 type="button"
                 variant="ghost"

@@ -78,3 +78,29 @@ New pages compose existing primitives. Reviewers can reject a page that invents 
 - Mobile cards are one `Link` per document to its detail page; the card shows the document identity, status badge, party, and document-specific metadata. Lists never duplicate detail actions.
 - Card lists mirror the table empty copy with the same i18n key. Desktop columns, filters, and pagination stay unchanged.
 - New card fields use singular labels (`common.labels.customerSingular`, `suppliers.singular`) even when the desktop table header uses the plural noun.
+
+## Follow-up hardening (2026-12-09, modern theme pilot)
+
+- The application now has **two UI systems** with one shared backend: the existing classic Inertia pages under `Pages/`, `Layouts/`, and `Components/`, and an opt-in modern theme under `Themes/Modern/`.
+- The classic theme remains the default for every account and every guest. A user opts in from `dashboard/appearance`; the choice is stored on the authenticated user as `appearance_theme`, `appearance_mode`, `appearance_color`, and `appearance_font`.
+- Controllers still name logical pages. `App\Support\Appearance\Appearance::page()` swaps only registry entries in `config/appearance.php` (`Dashboard/Index`, `Dashboard/Products/Index`, `Settings/Appearance`) to `Themes/Modern/Pages/...`. Every other page keeps its classic component and complete classic layout, so fallback never nests two shells.
+- `resources/js/app.tsx` and `resources/js/ssr.tsx` resolve both page roots. The modern resolver is deterministic per response; there is no per-request global theme state. The Blade root stamps `data-appearance-theme` from the resolved page component, not the account preference, so the document identifies the rendered layout.
+- Appearance changes are saved first, then a full document navigation reloads the bundle, styles, and layout. The modern mode (`light`/`dark`/`system`) is rendered from server data; both layouts derive dark mode from the account mode in `ThemeSwitcherContext`, with `system` following changes to `prefers-color-scheme`. The Blade preload applies the same rule. The classic toggle saves an explicit mode on the account; guest toggles use `localStorage`.
+- Modern styles live in `Themes/Modern/styles/modern.css` and are scoped under `.modern-theme`; a `.modern-theme-tokens` companion carries variables into Headless UI portals without painting the page shell. Modern primitives are separate from `Components/UI` and do not import classic primitives as their visual base. Shared formatting, i18n, authorization, and domain utilities remain shared.
+- The architecture test now documents the second UI system: the modern `PageHeader` and `Table` are explicit exceptions for heading/table ownership, and `Themes/Modern/` is allowed to own dialog shells.
+- The pilot includes the modern shell, dashboard, product list, and appearance settings. POS, public pages, auth, setup, print, and the rest of the dashboard remain classic until each domain is migrated explicitly.
+
+
+## Follow-up: account-wide appearance
+
+- The account theme applies to all authenticated dashboard layouts and the POS shell. Ordinary dashboard pages keep their existing components, but `Layouts/DashboardLayout` selects the modern shell when requested. The existing registry selects specialized modern page implementations, not a different theme for unregistered pages.
+- Shared semantic tokens and a scoped compatibility stylesheet adapt existing controls and portalled dialogs. Primary Tailwind colors resolve from the theme palette; classic retains its original defaults. Print layouts and guest pages keep their own rendering context.
+- This supersedes the pilot's full classic-layout fallback. Existing components with hardcoded colors need verification as they are changed; styling compatibility is not a substitute for checking every state and workflow.
+
+
+## Follow-up: Cafe Noir dan alur produk Modern
+
+- `cafe` adalah preset warna opsional yang memakai emas Cafe Noir. Preferensi warna yang tersimpan tetap dihormati; perubahan palet tidak memigrasikan pilihan akun.
+- Permukaan Modern memakai warna netral dalam mode terang dan gelap. Layout dashboard menonjolkan penjualan hari ini, transaksi terbaru, dan stok menipis.
+- Registry Modern juga mencakup `Dashboard/Products/Create` dan `Dashboard/Products/Edit`. Kedua halaman memiliki shell dan header Modern, sementara operasi dan bagian form produk tetap dipakai bersama selama migrasi domain.
+- POS menggunakan shell dan tata letak Modern yang scoped, tetapi logika transaksi dan komponen domain masih digunakan bersama. Migrasi semua domain menjadi UI Modern khusus tetap merupakan pekerjaan lanjutan.

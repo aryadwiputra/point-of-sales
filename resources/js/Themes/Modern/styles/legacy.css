@@ -1,0 +1,50 @@
+/* Shared semantic surfaces for application pages that still use Tailwind's
+   classic palette. Portalled dialogs inherit tokens from the document root. */
+@media screen {
+    html.modern-theme-tokens body {
+        font-family: var(--m-font-sans);
+    }
+    :where(.modern-legacy, html.modern-theme-tokens #headlessui-portal-root) :is(.bg-white) {
+        background-color: var(--m-surface-solid);
+    }
+    :where(.modern-legacy, html.modern-theme-tokens #headlessui-portal-root) :is(.bg-slate-50, .bg-slate-100) {
+        background-color: var(--m-surface-muted);
+    }
+    :where(.modern-legacy, html.modern-theme-tokens #headlessui-portal-root) :is(.border-slate-200, .border-slate-300) {
+        border-color: var(--m-border);
+    }
+    :where(.modern-legacy, html.modern-theme-tokens #headlessui-portal-root) :is(.text-slate-800, .text-slate-900) {
+        color: var(--m-text);
+    }
+    :where(.modern-legacy, html.modern-theme-tokens #headlessui-portal-root) :is(.text-slate-500, .text-slate-600, .text-slate-700) {
+        color: var(--m-muted);
+    }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:bg-slate-950) { background-color: var(--m-page); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:bg-slate-900) { background-color: var(--m-surface-solid); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:bg-slate-800) { background-color: var(--m-surface-muted); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:bg-slate-800\/40, .dark\:bg-slate-800\/50, .dark\:bg-slate-800\/60, .dark\:bg-slate-800\/70, .dark\:bg-slate-700) { background-color: var(--m-surface-muted); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:bg-slate-900\/40, .dark\:bg-slate-900\/50, .dark\:bg-slate-900\/60, .dark\:bg-slate-900\/70, .dark\:bg-slate-900\/80) { background-color: var(--m-surface-solid); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:border-slate-700, .dark\:border-slate-800) { border-color: var(--m-border); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:text-slate-100, .dark\:text-slate-200) { color: var(--m-text); }
+    :where(html.modern-theme-tokens) body.dark :where(.modern-legacy, #headlessui-portal-root) :is(.dark\:text-slate-300, .dark\:text-slate-400) { color: var(--m-muted); }
+
+    html.modern-theme-tokens .swal2-popup,
+    html.modern-theme-tokens .driver-popover {
+        background-color: var(--m-surface-solid);
+        color: var(--m-text);
+        font-family: var(--m-font-sans);
+    }
+    html.modern-theme-tokens .driver-popover :is(.driver-popover-progress-text, .driver-popover-close-btn) {
+        color: var(--m-muted);
+    }
+    html.modern-theme-tokens .driver-popover-footer-btn {
+        background: var(--m-surface-muted);
+        border-color: var(--m-border);
+        color: var(--m-text);
+        text-shadow: none;
+    }
+    html.modern-theme-tokens .driver-popover-arrow-side-top { border-top-color: var(--m-surface-solid); }
+    html.modern-theme-tokens .driver-popover-arrow-side-bottom { border-bottom-color: var(--m-surface-solid); }
+    html.modern-theme-tokens .driver-popover-arrow-side-left { border-left-color: var(--m-surface-solid); }
+    html.modern-theme-tokens .driver-popover-arrow-side-right { border-right-color: var(--m-surface-solid); }
+}

@@ -42,6 +42,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `docs/features/settings-payments.md` — payment gateways, bank accounts, store profile, target
 - `docs/features/rbac-users-roles.md` — users, roles, permissions
 - `docs/features/audit-logs.md` — audit trail
+- `docs/features/appearance-theme.md` — preferensi tampilan & tema modern pilot 🆕
 
 ### Reports & Documents
 - `docs/features/reports-documents.md` — sales, profit, insights, PDF

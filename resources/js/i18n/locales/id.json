@@ -214,6 +214,8 @@
     },
     "notifications": {
       "title": "Notifikasi",
+      "count_one": "Notifikasi, {{count}} item",
+      "count_other": "Notifikasi, {{count}} item",
       "stockOut": "Stok habis: {{title}}",
       "batchExpired": "Batch kedaluwarsa: {{title}}",
       "stock": "Stok: {{stock}}"
@@ -658,6 +660,7 @@
     "actions": {
       "printBarcode": "Cetak Barcode",
       "printAllBarcode": "Cetak All Barcode",
+      "printPageBarcode": "Cetak barcode halaman ini",
       "exportProducts": "Export Produk",
       "importProducts": "Import Produk"
     },
@@ -669,7 +672,9 @@
     "empty": {
       "title": "Belum Ada Produk",
       "description": "Mulai dengan menambahkan produk pertama Anda",
-      "descriptionStart": "Tambahkan produk pertama Anda untuk memulai."
+      "descriptionStart": "Tambahkan produk pertama Anda untuk memulai.",
+      "searchTitle": "Produk tidak ditemukan",
+      "searchDescription": "Tidak ada produk yang cocok dengan “{{search}}”."
     },
     "backToProducts": "Kembali ke Produk",
     "createTitle": "Tambah Produk Baru",
@@ -855,6 +860,10 @@
     "registeredCount_other": "{{count}} pelanggan terdaftar"
   },
   "transactions": {
+    "selectProductsTitle": "Pilih produk",
+    "selectProductsHint": "Cari atau pilih produk untuk memulai transaksi.",
+    "currentOrder": "Pesanan saat ini",
+    "currentOrderHint": "Periksa item sebelum pembayaran.",
     "title": "Transaksi",
     "pos": "Kasir",
     "newTransaction": "Transaksi Baru",
@@ -3246,5 +3255,75 @@
     "status": "Status {{status}}",
     "errorState": "Error State",
     "hint": "Pastikan URL, hak akses, atau status layanan sudah sesuai sebelum mencoba lagi."
+  },
+  "appearance": {
+    "saveError": "Gagal menyimpan tampilan. Silakan coba lagi.",
+    "title": "Tampilan",
+    "eyebrow": "Preferensi akun",
+    "subtitle": "Pilih bagaimana Dikasir tampil untuk akun Anda.",
+    "open": "Pengaturan tampilan",
+    "theme": "Tema",
+    "themeHint": "Tema berlaku di seluruh aplikasi untuk akun Anda.",
+    "mode": "Mode warna",
+    "modeHint": "Mode terang, gelap, atau mengikuti pengaturan sistem perangkat.",
+    "color": "Warna aksen",
+    "colorHint": "Warna aksen dipakai untuk tombol, tautan, dan status aktif.",
+    "font": "Font",
+    "fontHint": "Font sistem tetap terbaca saat font eksternal gagal dimuat.",
+    "themes": {
+      "classic": "Klasik",
+      "modern": "Modern"
+    },
+    "themeDescriptions": {
+      "classic": "Tampilan yang sudah ada, berlaku untuk semua halaman.",
+      "modern": "Tampilan modern untuk seluruh aplikasi."
+    },
+    "modes": {
+      "light": "Terang",
+      "dark": "Gelap",
+      "system": "Ikuti sistem"
+    },
+    "colors": {
+      "indigo": "Indigo",
+      "emerald": "Emerald",
+      "rose": "Rose",
+      "amber": "Amber",
+      "cafe": "Cafe Noir"
+    },
+    "fonts": {
+      "inter": "Inter",
+      "jakarta": "Plus Jakarta Sans",
+      "system": "Font sistem"
+    },
+    "fontDescriptions": {
+      "inter": "Netral dan rapat untuk data padat.",
+      "jakarta": "Sedikit lebih lebar dan ramah untuk judul.",
+      "system": "Tanpa unduhan font tambahan."
+    },
+    "preview": "Pratinjau",
+    "previewHint": "Warna dan font pratinjau memakai pilihan yang belum disimpan.",
+    "previewText": "Ringkasan penjualan hari ini",
+    "previewPrimary": "Aksi utama",
+    "previewSecondary": "Aksi sekunder",
+    "previewStatus": "Berhasil",
+    "save": "Simpan tampilan",
+    "saving": "Menyimpan...",
+    "unsavedChanges": "Perubahan belum disimpan.",
+    "restoreClassic": "Kembali ke klasik",
+    "accountNote": "Disimpan ke akun Anda. Perangkat lain mengikuti setelah masuk.",
+    "aboutTitle": "Tentang tema",
+    "aboutBody": "Preferensi disimpan di server per akun, bukan di browser. Anda dapat kembali ke tema klasik kapan saja.",
+    "aboutClassic": "Tema klasik tetap menjadi pilihan default dan dapat dipilih kembali kapan saja.",
+    "classicCardTitle": "Preferensi tampilan",
+    "classicCardDescription": "Perubahan diterapkan setelah halaman dimuat ulang.",
+    "shell": {
+      "workspace": "Ruang kerja",
+      "breadcrumb": "Lokasi halaman",
+      "outletControl": "{{outlet}}. {{action}}",
+      "navigation": "Navigasi utama",
+      "signedInAs": "Masuk sebagai {{name}}",
+      "userMenu": "Menu pengguna",
+      "overview": "Ringkasan"
+    }
   }
 }
