@@ -78,8 +78,9 @@ jobs:
             cd /var/www/dikasir.web.id
             export GIT_SSH_COMMAND="ssh -o ConnectTimeout=20 -o BatchMode=yes"
 
-            # Ensure deploy user can modify the web root (fix root-owned dirs from manual ops)
-            sudo chown -R deploy:deploy public
+            # Ensure deploy user can modify the web root (fix root-owned dirs from manual ops).
+            # `public` only exists after the code sync below, so tolerate its absence here.
+            sudo chown -R deploy:deploy public 2>/dev/null || true
 
             echo "==> Sync code to production (main)"
             FETCH_OK=0
