@@ -1,0 +1,9 @@
+import type { ComponentProps } from 'react';
+import DashboardLayout from '@/Themes/Modern/Layouts/DashboardLayout';
+import Form from '@/Themes/Modern/Pages/Dashboard/CrmCampaigns/Form';
+
+export default function Edit(props: ComponentProps<typeof Form>) {
+    return <Form {...props} mode="edit" />;
+}
+
+Edit.layout = (page) => <DashboardLayout children={page} />;

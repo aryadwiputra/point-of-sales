@@ -1,0 +1,532 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import DashboardLayout from '@/Themes/Modern/Layouts/DashboardLayout';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import Button, { IconButton } from '@/Themes/Modern/Components/UI/Button';
+import ConfirmDialog from '@/Themes/Modern/Components/UI/ConfirmDialog';
+import { Field, Input } from '@/Themes/Modern/Components/UI/Field';
+import DialogShell from '@/Themes/Modern/Components/UI/Dialog';
+import Table from '@/Themes/Modern/Components/UI/Table';
+import Textarea from '@/Themes/Modern/Components/UI/Textarea';
+import PageHeader from '@/Themes/Modern/Components/UI/PageHeader';
+import Badge from '@/Themes/Modern/Components/UI/Badge';
+import Card from '@/Themes/Modern/Components/UI/Card';
+import { statusMeta, stockOpnameStatus } from '@/Utils/status';
+import {
+    IconArrowLeft,
+    IconCheck,
+    IconDeviceFloppy,
+    IconClipboardCheck,
+    IconPackage,
+    IconPlus,
+} from '@tabler/icons-react';
+import toast from 'react-hot-toast';
+import { useAuthorization } from '@/Utils/authorization';
+import { formatDateTime } from '@/Utils/format';
+import { useTranslation } from 'react-i18next';
+
+type ModernTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+
+const toneMap: Record<string, ModernTone> = {
+    slate: 'neutral',
+    primary: 'accent',
+    success: 'success',
+    warning: 'warning',
+    danger: 'danger',
+    neutral: 'neutral',
+    accent: 'accent',
+};
+
+const modernTone = (tone: string): ModernTone => toneMap[tone] ?? 'neutral';
+
+function SummaryCard({ label, value, tone = 'default' }) {
+    const toneClasses = {
+        default: 'border-[var(--m-border)] bg-[var(--m-surface-solid)] text-[var(--m-text)]',
+        success: 'border-[var(--m-success)] bg-[var(--m-success-soft)] text-[var(--m-success)]',
+        warning: 'border-[var(--m-warning)] bg-[var(--m-warning-soft)] text-[var(--m-warning)]',
+    };
+
+    return (
+        <Card className={toneClasses[tone]} bodyClassName="!p-4">
+            <p className="text-xs font-medium uppercase tracking-wide opacity-80">{label}</p>
+            <p className="mt-2 text-2xl font-bold">{value}</p>
+        </Card>
+    );
+}
+
+export default function Show({ stockOpname, availableProducts, productFilters }) {
+    const { t } = useTranslation();
+    const { can } = useAuthorization();
+    const canEditStockOpname = can('stock-opnames-create');
+    const canFinalizeStockOpname = can('stock-opnames-finalize');
+    const isDraft = stockOpname.status === 'draft';
+    const canManageDraft = isDraft && canEditStockOpname;
+    const [localItems, setLocalItems] = useState(stockOpname.items);
+    const [savingItemId, setSavingItemId] = useState(null);
+    const [showProductModal, setShowProductModal] = useState(false);
+    const [confirmingFinalize, setConfirmingFinalize] = useState(false);
+    const [productSearchInput, setProductSearchInput] = useState(productFilters.search || '');
+    const productSearchRef = useRef(null);
+
+    const notesForm = useForm({
+        notes: stockOpname.notes || '',
+    });
+    const { setData: setNotesData } = notesForm;
+
+    useEffect(() => {
+        setLocalItems(stockOpname.items);
+        setNotesData('notes', stockOpname.notes || '');
+    }, [stockOpname.items, stockOpname.notes, setNotesData]);
+
+    useEffect(() => {
+        setProductSearchInput(productFilters.search || '');
+    }, [productFilters.search]);
+
+    const filters = useMemo(
+        () => ({
+            product_search: productFilters.search || '',
+        }),
+        [productFilters],
+    );
+
+    const updateFilter = useCallback(
+        (key, value) => {
+            router.get(
+                route('stock-opnames.show', stockOpname.id),
+                { ...filters, [key]: value },
+                { preserveState: true, preserveScroll: true, replace: true },
+            );
+        },
+        [filters, stockOpname.id],
+    );
+
+    const isWaitingSearch =
+        showProductModal && productSearchInput.trim() !== (filters.product_search || '').trim();
+
+    const summary = useMemo(() => {
+        const totalItems = localItems.length;
+        const countedItems = localItems.filter(
+            (item) => item.physical_stock !== null && item.physical_stock !== '',
+        );
+        const matchedItems = countedItems.filter((item) => Number(item.difference || 0) === 0);
+        const differentItems = countedItems.filter((item) => Number(item.difference || 0) !== 0);
+        const totalAdjustment = countedItems.reduce((carry, item) => carry + Number(item.difference || 0), 0);
+
+        return {
+            totalItems,
+            matchedItems: matchedItems.length,
+            differentItems: differentItems.length,
+            totalAdjustment,
+            hasMissingReasons: differentItems.some((item) => !item.adjustment_reason),
+        };
+    }, [localItems]);
+
+    useEffect(() => {
+        if (!showProductModal) {
+            return;
+        }
+
+        const timeoutId = setTimeout(() => {
+            if (productSearchInput === (filters.product_search || '')) {
+                return;
+            }
+
+            updateFilter('product_search', productSearchInput);
+        }, 1200);
+
+        return () => clearTimeout(timeoutId);
+    }, [productSearchInput, showProductModal, filters.product_search, updateFilter]);
+
+    const saveNotes = (event) => {
+        event.preventDefault();
+
+        notesForm.patch(route('stock-opnames.update', stockOpname.id), {
+            preserveScroll: true,
+            onSuccess: () => toast.success(t('stockOpnames.sessionNotesUpdated')),
+            onError: () => toast.error(t('stockOpnames.sessionNotesUpdateFailed')),
+        });
+    };
+
+    const addProduct = (productId) => {
+        router.post(
+            route('stock-opnames.items.store', stockOpname.id),
+            { product_id: productId },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setShowProductModal(false);
+                    toast.success(t('stockOpnames.productAdded'));
+                },
+                onError: () => toast.error(t('stockOpnames.productAddFailed')),
+            },
+        );
+    };
+
+    const setItemField = (itemId, key, value) => {
+        setLocalItems((currentItems) =>
+            currentItems.map((item) => {
+                if (item.id !== itemId) {
+                    return item;
+                }
+
+                const nextPhysicalStock =
+                    key === 'physical_stock'
+                        ? value === ''
+                            ? null
+                            : Number(value)
+                        : item.physical_stock;
+
+                const nextDifference =
+                    nextPhysicalStock === null ? null : nextPhysicalStock - Number(item.system_stock);
+
+                return {
+                    ...item,
+                    [key]: value,
+                    physical_stock: nextPhysicalStock,
+                    difference: nextDifference,
+                    adjustment_reason:
+                        nextDifference === 0
+                            ? ''
+                            : key === 'adjustment_reason'
+                              ? value
+                              : item.adjustment_reason,
+                };
+            }),
+        );
+    };
+
+    const persistItem = (item) => {
+        if (!canManageDraft) {
+            return;
+        }
+
+        setSavingItemId(item.id);
+
+        router.patch(
+            route('stock-opnames.items.update', [stockOpname.id, item.id]),
+            {
+                physical_stock: item.physical_stock === '' ? null : item.physical_stock,
+                adjustment_reason: item.adjustment_reason || '',
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success(t('stockOpnames.itemUpdated')),
+                onError: () => toast.error(t('stockOpnames.itemUpdateFailed')),
+                onFinish: () => setSavingItemId(null),
+            },
+        );
+    };
+
+    const finalize = () => {
+        router.post(
+            route('stock-opnames.finalize', stockOpname.id),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success(t('stockOpnames.finalized')),
+                onError: () => toast.error(t('stockOpnames.finalizeFailed')),
+            },
+        );
+    };
+
+    const status = statusMeta(stockOpnameStatus, stockOpname.status, t);
+
+    return (
+        <>
+            <Head title={stockOpname.code} />
+
+            <div className="mb-6">
+                <Link
+                    href={route('stock-opnames.index')}
+                    className="mb-3 inline-flex items-center gap-2 text-sm text-[var(--m-muted)] hover:text-[var(--m-accent-text)]"
+                >
+                    <IconArrowLeft size={16} aria-hidden="true" />
+                    {t('stockOpnames.backToList')}
+                </Link>
+
+                <PageHeader
+                    title={
+                        <span className="inline-flex items-center gap-2">
+                            {stockOpname.code}
+                            <Badge tone={modernTone(status.tone)}>{status.label}</Badge>
+                        </span>
+                    }
+                    description={`Dibuat oleh ${stockOpname.creator?.name || '-'} • ${formatDateTime(stockOpname.created_at, { dateStyle: 'medium', timeStyle: 'short' })}`}
+                    actions={
+                        isDraft && canFinalizeStockOpname && (
+                            <Button
+                                type="button"
+                                onClick={() => setConfirmingFinalize(true)}
+                                disabled={localItems.length === 0 || summary.hasMissingReasons}
+                            >
+                                <IconCheck size={18} aria-hidden="true" />
+                                {t('stockOpnames.finalizeTitle')}
+                            </Button>
+                        )
+                    }
+                >
+                    {!isDraft && (
+                        <p className="mt-1 text-sm text-[var(--m-muted)]">
+                            {t('stockOpnames.finalizedByWithName', { name: stockOpname.finalizer?.name || '-' })} •{' '}
+                            {formatDateTime(stockOpname.finalized_at, { dateStyle: 'medium', timeStyle: 'short' })}
+                        </p>
+                    )}
+                </PageHeader>
+            </div>
+
+            <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <SummaryCard label={t('stockOpnames.totalItems')} value={summary.totalItems} />
+                <SummaryCard label={t('stockOpnames.matchingItems')} value={summary.matchedItems} tone="success" />
+                <SummaryCard label={t('stockOpnames.differenceItems')} value={summary.differentItems} tone="warning" />
+                <SummaryCard
+                    label={t('stockOpnames.totalAdjustment')}
+                    value={summary.totalAdjustment > 0 ? `+${summary.totalAdjustment}` : summary.totalAdjustment}
+                    tone={summary.totalAdjustment === 0 ? 'default' : 'warning'}
+                />
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
+                <div className="space-y-6">
+                    <Card
+                        title={t('stockOpnames.itemsTitle')}
+                        action={
+                            canManageDraft && (
+                                <Button type="button" onClick={() => setShowProductModal(true)}>
+                                    <IconPlus size={18} aria-hidden="true" />
+                                    {t('stockOpnames.addProduct')}
+                                </Button>
+                            )
+                        }
+                        bodyClassName="!p-0"
+                    >
+                        <Table>
+                            <Table.Thead>
+                                <Table.Tr>
+                                    <Table.Th>{t('products.title')}</Table.Th>
+                                    <Table.Th>{t('stockOpnames.systemStock')}</Table.Th>
+                                    <Table.Th>{t('stockOpnames.physicalStock')}</Table.Th>
+                                    <Table.Th>{t('stockOpnames.difference')}</Table.Th>
+                                    <Table.Th>{t('stockOpnames.reason')}</Table.Th>
+                                    <Table.Th className="w-24 text-center">{t('common.buttons.save')}</Table.Th>
+                                </Table.Tr>
+                            </Table.Thead>
+                            <Table.Tbody>
+                                {localItems.length > 0 ? (
+                                    localItems.map((item) => {
+                                        const difference = Number(item.difference || 0);
+                                        const isDifferent =
+                                            item.physical_stock !== null && difference !== 0;
+
+                                        return (
+                                            <Table.Tr key={item.id}>
+                                                <Table.Td>
+                                                    <div>
+                                                        <p className="font-medium text-[var(--m-text)]">{item.product.title}</p>
+                                                        <p className="text-xs text-[var(--m-muted)]">
+                                                            {item.product.category?.name || '-'} •{' '}
+                                                            {item.product.barcode || item.product.sku || '-'}
+                                                        </p>
+                                                    </div>
+                                                </Table.Td>
+                                                <Table.Td>{item.system_stock}</Table.Td>
+                                                <Table.Td>
+                                                    <Input
+                                                        type="number"
+                                                        min="0"
+                                                        aria-label={t('common.a11y.physicalStockFor', { name: item.product.title })}
+                                                        value={item.physical_stock ?? ''}
+                                                        disabled={!canManageDraft}
+                                                        onChange={(event) => setItemField(item.id, 'physical_stock', event.target.value)}
+                                                        className="h-10 w-24"
+                                                    />
+                                                </Table.Td>
+                                                <Table.Td>
+                                                    <span
+                                                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                                            item.physical_stock === null
+                                                                ? 'bg-[var(--m-surface-muted)] text-[var(--m-muted)]'
+                                                                : difference === 0
+                                                                  ? 'bg-[var(--m-success-soft)] text-[var(--m-success)]'
+                                                                  : 'bg-[var(--m-warning-soft)] text-[var(--m-warning)]'
+                                                        }`}
+                                                    >
+                                                        {item.physical_stock === null
+                                                            ? t('stockOpnames.notCounted')
+                                                            : difference > 0
+                                                              ? `+${difference}`
+                                                              : difference}
+                                                    </span>
+                                                </Table.Td>
+                                                <Table.Td>
+                                                    <Input
+                                                        type="text"
+                                                        value={item.adjustment_reason || ''}
+                                                        disabled={!canManageDraft}
+                                                        onChange={(event) => setItemField(item.id, 'adjustment_reason', event.target.value)}
+                                                        aria-label={`Alasan penyesuaian ${item.product.title}`}
+                                                        placeholder={
+                                                            isDifferent
+                                                                ? t('stockOpnames.reasonRequired')
+                                                                : t('stockOpnames.reasonNotRequired')
+                                                        }
+                                                        className="h-10 w-full min-w-48"
+                                                    />
+                                                </Table.Td>
+                                                <Table.Td className="text-center">
+                                                    {canManageDraft ? (
+                                                        <IconButton
+                                                            type="button"
+                                                            variant="secondary"
+                                                            size="sm"
+                                                            label={t('common.a11y.saveName', { name: item.product.title })}
+                                                            onClick={() => persistItem(item)}
+                                                            disabled={savingItemId === item.id}
+                                                        >
+                                                            <IconDeviceFloppy size={18} aria-hidden="true" />
+                                                        </IconButton>
+                                                    ) : (
+                                                        '-'
+                                                    )}
+                                                </Table.Td>
+                                            </Table.Tr>
+                                        );
+                                    })
+                                ) : (
+                                    <Table.Td colSpan={6}>
+                                        <div className="flex min-h-40 items-center justify-center px-6 py-10 text-center">
+                                            <div>
+                                                <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--m-surface-muted)]">
+                                                    <IconPackage size={28} aria-hidden="true" className="text-[var(--m-faint)]" />
+                                                </div>
+                                                <p className="text-sm text-[var(--m-muted)]">{t('stockOpnames.emptyItems')}</p>
+                                            </div>
+                                        </div>
+                                    </Table.Td>
+                                )}
+                            </Table.Tbody>
+                        </Table>
+                    </Card>
+                </div>
+
+                <div className="space-y-6">
+                    <Card title={t('stockOpnames.sessionNotes')}>
+                        <form onSubmit={saveNotes}>
+                            <Field label={t('stockOpnames.sessionNotes')}>
+                                <Textarea
+                                    value={notesForm.data.notes}
+                                    disabled={!canManageDraft}
+                                    onChange={(event) => notesForm.setData('notes', event.target.value)}
+                                    rows={4}
+                                    placeholder={t('stockOpnames.sessionNotePlaceholder')}
+                                />
+                            </Field>
+                            {canManageDraft && (
+                                <div className="mt-4 flex justify-end">
+                                    <Button type="submit">
+                                        <IconDeviceFloppy size={18} aria-hidden="true" />
+                                        {t('stockOpnames.saveNotes')}
+                                    </Button>
+                                </div>
+                            )}
+                        </form>
+                    </Card>
+
+                    <Card title={t('stockOpnames.sessionInfo')}>
+                        <div className="space-y-3 text-sm text-[var(--m-muted)]">
+                            <div className="rounded-xl border border-[var(--m-border)] bg-[var(--m-surface-muted)] p-4">
+                                <p className="font-medium text-[var(--m-text)]">{t('stockOpnames.howToUse')}</p>
+                                <ul className="mt-2 space-y-2">
+                                    <li>{t('stockOpnames.step1')}</li>
+                                    <li>{t('stockOpnames.step2')}</li>
+                                    <li>{t('stockOpnames.step3')}</li>
+                                    <li>{t('stockOpnames.step4')}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </Card>
+                </div>
+            </div>
+
+            <DialogShell
+                open={showProductModal && canManageDraft}
+                onClose={() => setShowProductModal(false)}
+                title={
+                    <span className="flex items-center gap-2">
+                        <IconClipboardCheck size={18} aria-hidden="true" />
+                        {t('stockOpnames.searchProductTitle')}
+                    </span>
+                }
+                size="2xl"
+            >
+                <div className="space-y-4">
+                    <Field label={t('stockOpnames.searchProductTitle')}>
+                        <Input
+                            ref={productSearchRef}
+                            type="text"
+                            value={productSearchInput}
+                            onChange={(event) => setProductSearchInput(event.target.value)}
+                            aria-label={t('stockOpnames.searchProductTitle')}
+                            placeholder={t('stockOpnames.searchProductPlaceholder')}
+                            className="h-12"
+                        />
+                    </Field>
+
+                    {isWaitingSearch ? (
+                        <div className="rounded-xl border border-dashed border-[var(--m-border-strong)] p-6 text-center text-sm text-[var(--m-muted)]">
+                            {t('stockOpnames.searchDebounceHint')}
+                        </div>
+                    ) : filters.product_search ? (
+                        availableProducts.length > 0 ? (
+                            <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
+                                {availableProducts.map((product) => (
+                                    <Button
+                                        key={product.id}
+                                        type="button"
+                                        variant="ghost"
+                                        fullWidth
+                                        onClick={() => addProduct(product.id)}
+                                        className="!h-auto items-start justify-between gap-3 rounded-xl border border-[var(--m-border)] p-4 text-left hover:border-[var(--m-accent)] hover:bg-[var(--m-accent-soft)]"
+                                    >
+                                        <div>
+                                            <p className="font-medium text-[var(--m-text)]">{product.title}</p>
+                                            <p className="mt-1 text-xs text-[var(--m-muted)]">
+                                                {product.category?.name || '-'} • {product.barcode || product.sku || '-'}
+                                            </p>
+                                            <p className="mt-1 text-xs text-[var(--m-muted)]">
+                                                {t('stockOpnames.systemStockColon')} {product.stock}
+                                            </p>
+                                        </div>
+                                        <span className="inline-flex rounded-lg bg-[var(--m-accent)] px-3 py-2 text-xs font-semibold text-[var(--m-accent-contrast)]">
+                                            {t('common.buttons.add')}
+                                        </span>
+                                    </Button>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-dashed border-[var(--m-border-strong)] p-6 text-center text-sm text-[var(--m-muted)]">
+                                {t('stockOpnames.noMatchingProducts')}
+                            </div>
+                        )
+                    ) : (
+                        <div className="rounded-xl border border-dashed border-[var(--m-border-strong)] p-6 text-center text-sm text-[var(--m-muted)]">
+                            {t('stockOpnames.searchHint')}
+                        </div>
+                    )}
+                </div>
+            </DialogShell>
+
+            <ConfirmDialog
+                open={confirmingFinalize}
+                onClose={() => setConfirmingFinalize(false)}
+                onConfirm={() => {
+                    setConfirmingFinalize(false);
+                    finalize();
+                }}
+                title={t('stockOpnames.finalizeTitle')}
+                description={t('stockOpnames.finalizeDescription', { code: stockOpname.code })}
+                confirmLabel={t('stockOpnames.finalizeTitle')}
+            />
+        </>
+    );
+}
+
+Show.layout = (page) => <DashboardLayout children={page} />;
