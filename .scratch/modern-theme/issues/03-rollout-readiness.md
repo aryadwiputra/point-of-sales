@@ -53,11 +53,11 @@ cakupan terpasang, verifikasi, rollout operasional, dan backlog tersisa.
 | Profile | 4 (Edit + Partials) | Belum masuk registry. |
 | Publik/Auth/Setup | Login, Register, Forgot/Reset/ConfirmPassword, Setup/Wizard, Welcome, Public/*, Error | Klasik sampai keputusan eksplisit (baris 8 inventaris plan). |
 
-## Keputusan yang menunggu pengguna
+## Keputusan pengguna (2026-12-12)
 
-1. **Default tema** — tetap `classic` sampai domain prioritas (POS & transaksi operasional harian) disetujui penuh, atau buka default `modern` sekarang?
-2. **Area publik/auth/setup** — tetap klasik, atau buka tema modern?
-3. **Backlog Settings/Members/SalesReturns/CashierShifts/AuditLogs/Profile** — migrasikan, atau cukup shell modern + legacy.css?
+1. **Default tema** — **tetap `classic`.** Buka `modern` sebagai default setelah domain prioritas (POS & transaksi operasional harian) disetujui penuh. Tidak ada perubahan default otomatis.
+2. **Area publik/auth/setup** — **tetap klasik.** Tidak dibuka ke tema modern sampai keputusan eksplisit berikutnya.
+3. **Backlog Settings/Members/SalesReturns/CashierShifts/AuditLogs/Profile** — **ditunda.** Cukup shell modern + `legacy.css` untuk sekarang; migrasi penuh menyusul bila diminta.
 
 ## Petunjuk pemulihan
 
