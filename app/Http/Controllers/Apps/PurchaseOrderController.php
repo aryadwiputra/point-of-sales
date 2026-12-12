@@ -11,8 +11,8 @@ use App\Models\Supplier;
 use App\Queries\PurchaseOrders\PurchaseOrderQuery;
 use App\Services\OutletAccessService;
 use App\Services\PurchaseOrderService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller

@@ -9,8 +9,8 @@ use App\Models\CustomerVoucher;
 use App\Queries\CustomerVouchers\CustomerVoucherQuery;
 use App\Services\AuditLogService;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CustomerVoucherController extends Controller

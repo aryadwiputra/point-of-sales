@@ -13,8 +13,8 @@ use App\Models\Receivable;
 use App\Queries\Receivables\ReceivableQuery;
 use App\Services\OutletAccessService;
 use App\Services\ReceivableService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ReceivableController extends Controller

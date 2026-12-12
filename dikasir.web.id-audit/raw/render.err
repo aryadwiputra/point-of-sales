@@ -1,0 +1,3 @@
+claude-seo warning: Chromium's sandbox is unavailable on this system, so the page is rendered without it: a browser exploit is not contained.
+Ubuntu 23.10 and later block unprivileged user namespaces by default; to enable the sandbox see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+Set CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX=1 to fail instead of rendering unsandboxed.

@@ -12,9 +12,9 @@ use App\Models\DiningTable;
 use App\Models\PaymentSetting;
 use App\Queries\Dine\DineTableQuery;
 use App\Services\DineSessionService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 

@@ -19,9 +19,9 @@ use App\Models\StockOpname;
 use App\Models\StockOpnameItem;
 use App\Queries\StockOpnames\StockOpnameQuery;
 use App\Services\OutletAccessService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 

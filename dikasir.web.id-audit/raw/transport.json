@@ -1,0 +1,180 @@
+{
+  "url": "https://dikasir.web.id",
+  "host": "dikasir.web.id",
+  "tls": {
+    "host": "dikasir.web.id",
+    "port": 443,
+    "connected_ip": "103.92.214.124",
+    "verified": true,
+    "verify_error": null,
+    "verify_code": null,
+    "certificate_read": true,
+    "subject": {
+      "common_name": "dikasir.web.id",
+      "organization": null
+    },
+    "issuer": {
+      "common_name": "YE1",
+      "organization": "Let's Encrypt"
+    },
+    "not_before": "2026-10-23T04:25:48Z",
+    "not_after": "2027-01-21T04:25:47Z",
+    "days_until_expiry": 48,
+    "expired": false,
+    "not_yet_valid": false,
+    "san": [
+      "dikasir.web.id"
+    ],
+    "san_count": 1,
+    "covers_host": true,
+    "sibling_host": "www.dikasir.web.id",
+    "covers_sibling": false,
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "cipher_bits": 256
+  },
+  "headers": {
+    "url": "https://dikasir.web.id/",
+    "status": 200,
+    "https": true,
+    "hsts": {
+      "present": true,
+      "value": "max-age=31536000; includeSubDomains",
+      "max_age": 31536000,
+      "include_subdomains": true,
+      "preload": false,
+      "meets_preload_requirements": false,
+      "preload_gaps": [
+        "The preload directive is missing."
+      ],
+      "preload_scope_note": "Covers the header directives, the certificate and the same-host HTTP redirect when those sections ran. Not checked: that every subdomain serves HTTPS, and that this host is the registrable domain the preload list requires.",
+      "issues": []
+    },
+    "csp": {
+      "present": false,
+      "report_only": true,
+      "policies": 1,
+      "issues": [
+        "Only a report-only policy was sent, so nothing is enforced.",
+        "'unsafe-eval' in script-src.",
+        "'unsafe-inline' in script-src."
+      ]
+    },
+    "x_content_type_options": {
+      "present": true,
+      "value": "nosniff",
+      "ok": true
+    },
+    "framing": {
+      "x_frame_options": "DENY",
+      "frame_ancestors": false,
+      "ok": true
+    },
+    "referrer_policy": {
+      "present": true,
+      "value": "strict-origin-when-cross-origin",
+      "ok": true
+    },
+    "permissions_policy": {
+      "present": true,
+      "feature_policy_present": false
+    },
+    "cookies": [
+      {
+        "name": "XSRF-TOKEN",
+        "secure": false,
+        "http_only": false,
+        "same_site": "Lax",
+        "issues": [
+          "Missing Secure on an HTTPS site.",
+          "Missing HttpOnly; fine only if scripts must read this cookie."
+        ]
+      },
+      {
+        "name": "dikasir_session",
+        "secure": false,
+        "http_only": true,
+        "same_site": "Lax",
+        "issues": [
+          "Missing Secure on an HTTPS site."
+        ]
+      }
+    ]
+  },
+  "redirects": {
+    "http_to_https": {
+      "checked_url": "http://dikasir.web.id/",
+      "redirects_to_https": true,
+      "one_hop": true,
+      "first_hop_status": 301,
+      "first_hop_target": "https://dikasir.web.id/",
+      "first_hop_same_host": true,
+      "permanent": true,
+      "hops": 1,
+      "final_url": "https://dikasir.web.id/",
+      "error": null
+    },
+    "www": {
+      "host": "dikasir.web.id",
+      "sibling_host": "www.dikasir.web.id",
+      "host_final_url": "https://dikasir.web.id/",
+      "sibling_final_url": null,
+      "sibling_resolves": false,
+      "sibling_tls_error": null,
+      "same_final_url": null,
+      "error": "url_safety: DNS resolution failed for www.dikasir.web.id: [Errno -2] Name or service not known"
+    }
+  },
+  "findings": [
+    {
+      "id": "csp-report-only",
+      "severity": "Low",
+      "message": "The Content-Security-Policy is report-only, so nothing is enforced.",
+      "evidence": {
+        "issues": [
+          "Only a report-only policy was sent, so nothing is enforced.",
+          "'unsafe-eval' in script-src.",
+          "'unsafe-inline' in script-src."
+        ]
+      }
+    },
+    {
+      "id": "cookie-missing-secure",
+      "severity": "Low",
+      "message": "One or more cookies are set without the Secure flag.",
+      "evidence": {
+        "cookies": [
+          "XSRF-TOKEN",
+          "dikasir_session"
+        ]
+      }
+    },
+    {
+      "id": "www-sibling-unreachable",
+      "severity": "Info",
+      "message": "The www or non-www counterpart of the host did not answer.",
+      "evidence": {
+        "sibling_host": "www.dikasir.web.id",
+        "error": "url_safety: DNS resolution failed for www.dikasir.web.id: [Errno -2] Name or service not known"
+      }
+    },
+    {
+      "id": "cookie-missing-httponly",
+      "severity": "Info",
+      "message": "One or more cookies are readable by scripts because HttpOnly is not set.",
+      "evidence": {
+        "cookies": [
+          "XSRF-TOKEN"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 0,
+    "Low": 2,
+    "Info": 2,
+    "total": 4
+  }
+}

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Outlet;
 use App\Services\CrmAutomationService;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CrmReminderController extends Controller

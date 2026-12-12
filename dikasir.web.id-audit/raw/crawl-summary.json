@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "start_url": "https://dikasir.web.id/",
+    "canonical_host": "dikasir.web.id",
+    "pages_crawled": 1,
+    "max_pages": 100,
+    "robots_skipped": 0,
+    "robots_status": "ok",
+    "robots_http_status": 200,
+    "robots_error": null,
+    "crawl_blocked_reason": null,
+    "errors_count": 0,
+    "sitemap_urls_count": 0,
+    "depth_limited": false,
+    "rate_limited": false,
+    "truncated": false,
+    "crawl_complete": true
+  },
+  "summary": {
+    "status_counts": {
+      "200": 1
+    },
+    "duplicate_titles": [],
+    "duplicate_descriptions": [],
+    "duplicate_h1s": [],
+    "missing_titles": [],
+    "missing_descriptions": [
+      "https://dikasir.web.id/"
+    ],
+    "thin_pages_under_300w": [
+      "https://dikasir.web.id/"
+    ],
+    "redirect_chains": [],
+    "broken_internal_links": [],
+    "orphan_urls": [],
+    "orphans_verified": true,
+    "unverified_orphan_candidates": [],
+    "uncrawled_sitemap_urls": [],
+    "ai_directive_pages": [],
+    "top_linked_pages": [
+      {
+        "url": "https://dikasir.web.id/",
+        "inlinks": 0
+      }
+    ],
+    "least_linked_pages": [
+      {
+        "url": "https://dikasir.web.id/",
+        "inlinks": 0
+      }
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://dikasir.web.id/",
+      "final_url": "https://dikasir.web.id/",
+      "status": 200,
+      "depth": 0,
+      "redirect_hops": 0,
+      "title": "Dikasir",
+      "title_len": 7,
+      "meta_description": null,
+      "desc_len": 0,
+      "h1": [],
+      "h1_count": 0,
+      "word_count": 1,
+      "canonical": null,
+      "inlinks": 0,
+      "outlinks": 0,
+      "images_total": 0,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "Person",
+        "SoftwareApplication",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    }
+  ]
+}

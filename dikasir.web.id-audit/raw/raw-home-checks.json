@@ -1,0 +1,137 @@
+{
+  "url": "https://dikasir.web.id/",
+  "source": "file",
+  "status_code": null,
+  "headers_available": false,
+  "facts": {
+    "title": "Dikasir",
+    "title_length": 7,
+    "title_count": 1,
+    "meta_description": "",
+    "meta_description_length": 0,
+    "h1": [],
+    "h1_count": 0,
+    "heading_level_skips": 0,
+    "template_heading_level_skips": 0,
+    "canonical": null,
+    "canonical_status": "missing",
+    "canonical_note": null,
+    "meta_robots": null,
+    "x_robots_tag": null,
+    "x_robots_other_agents": [],
+    "hreflang_count": 0,
+    "lang": "id",
+    "has_doctype": true,
+    "meta_charset": "utf-8",
+    "header_charset": null,
+    "has_viewport": true,
+    "images": {
+      "total": 0,
+      "missing_alt": 0,
+      "empty_alt": 0,
+      "missing_dimensions": 0,
+      "first_image_lazy": false
+    },
+    "links": {
+      "total": 0,
+      "without_text": 0,
+      "generic_anchor": 0,
+      "http_on_https": 0
+    },
+    "mixed_content": 0,
+    "url": {
+      "length": 23,
+      "query_params": []
+    },
+    "html_bytes": 87176,
+    "dom": {
+      "nodes": 42,
+      "max_depth": 3,
+      "max_children": 36,
+      "widest_element": "head"
+    },
+    "open_graph": {
+      "og:site_name": "Dikasir",
+      "og:title": "Dikasir \u2014 Sistem Kasir Open Source untuk UMKM",
+      "og:description": "POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode. Laravel 13 + React 19.",
+      "og:type": "website",
+      "og:url": "https://dikasir.web.id",
+      "og:locale": "id_ID",
+      "og:locale:alternate": "en_US",
+      "og:image": "https://dikasir.web.id/images/og-image.png",
+      "og:image:width": "1200",
+      "og:image:height": "630"
+    },
+    "jsonld_blocks": 1,
+    "jsonld_invalid": 0,
+    "word_count": 0,
+    "words_measured": true,
+    "title_relevance": 0.0,
+    "description_relevance": null
+  },
+  "findings": [
+    {
+      "id": "title-too-short",
+      "severity": "Medium",
+      "message": "The title is shorter than 30 characters. A very short title rarely describes the page well enough to earn a click. This is a heuristic, not a search engine rule.",
+      "evidence": "7 characters: Dikasir"
+    },
+    {
+      "id": "missing-meta-description",
+      "severity": "Medium",
+      "message": "The page has no meta description. Search engines write their own snippet when none is given.",
+      "evidence": "no <meta name=\"description\"> with content"
+    },
+    {
+      "id": "missing-h1",
+      "severity": "Medium",
+      "message": "No H1 heading was found on the page.",
+      "evidence": "no H1 element with text"
+    },
+    {
+      "id": "missing-canonical",
+      "severity": "Medium",
+      "message": "The page has no canonical link. Search engines then choose the preferred URL themselves.",
+      "evidence": "no <link rel=\"canonical\"> with an href"
+    },
+    {
+      "id": "thin-content",
+      "severity": "Medium",
+      "message": "The page has fewer than 200 words of visible body text. Google has no minimum word count, so this is not a ranking rule. Check that the page fully answers what a visitor came for.",
+      "evidence": "0 words of visible body text"
+    }
+  ],
+  "not_checked": [
+    {
+      "id": "noindex-header",
+      "reason": "no response headers were supplied"
+    },
+    {
+      "id": "charset-mismatch",
+      "reason": "no response headers were supplied"
+    }
+  ],
+  "thresholds": {
+    "title_min_chars": 30,
+    "title_max_chars": 60,
+    "meta_description_min_chars": 120,
+    "meta_description_max_chars": 160,
+    "url_max_chars": 100,
+    "html_max_bytes": 2000000,
+    "thin_content_min_words": 200,
+    "dom_max_depth": 32,
+    "dom_max_children": 60,
+    "title_relevance_min": 0.3,
+    "description_relevance_min": 0.2,
+    "relevance_min_words": 50,
+    "evidence_max_chars": 200
+  },
+  "summary": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 5,
+    "Low": 0,
+    "total": 5,
+    "checks_run": 45
+  }
+}

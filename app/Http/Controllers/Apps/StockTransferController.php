@@ -8,9 +8,9 @@ use App\Models\Product;
 use App\Models\StockTransfer;
 use App\Services\OutletAccessService;
 use App\Services\StockTransferService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 

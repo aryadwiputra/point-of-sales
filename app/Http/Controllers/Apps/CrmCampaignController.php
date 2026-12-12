@@ -10,8 +10,8 @@ use App\Models\Receivable;
 use App\Models\Transaction;
 use App\Queries\Crm\CrmCampaignQuery;
 use App\Services\CrmAutomationService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CrmCampaignController extends Controller

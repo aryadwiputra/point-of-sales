@@ -16,9 +16,8 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class SampleDataSeeder extends Seeder
 {
@@ -89,7 +88,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Customer>
+     * @return Collection<string, Customer>
      */
     private function seedCustomers()
     {
@@ -125,7 +124,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Supplier>
+     * @return Collection<string, Supplier>
      */
     private function seedSuppliers()
     {
@@ -145,7 +144,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @return \Illuminate\Support\Collection<string, Category>
+     * @return Collection<string, Category>
      */
     private function seedCategories()
     {
@@ -173,8 +172,8 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Category>  $categories
-     * @return \Illuminate\Support\Collection<string, Product>
+     * @param  Collection<string, Category>  $categories
+     * @return Collection<string, Product>
      */
     private function seedProducts($categories)
     {
@@ -257,8 +256,8 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Product>  $products
-     * @param  \Illuminate\Support\Collection<string, Warehouse>  $warehouses
+     * @param  Collection<string, Product>  $products
+     * @param  Collection<string, Warehouse>  $warehouses
      */
     private function seedWarehouseStock($products, $warehouses): void
     {
@@ -293,8 +292,8 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
-     * @return \Illuminate\Support\Collection<string, CustomerVoucher>
+     * @param  Collection<string, Customer>  $customers
+     * @return Collection<string, CustomerVoucher>
      */
     private function seedCustomerVouchers($customers)
     {
@@ -330,10 +329,10 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Product>  $products
-     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
-     * @param  \Illuminate\Support\Collection<string, CustomerVoucher>  $vouchers
-     * @param  \Illuminate\Support\Collection<string, Warehouse>  $warehouses
+     * @param  Collection<string, Product>  $products
+     * @param  Collection<string, Customer>  $customers
+     * @param  Collection<string, CustomerVoucher>  $vouchers
+     * @param  Collection<string, Warehouse>  $warehouses
      */
     private function seedTransactions($products, $customers, $vouchers, $warehouses): void
     {
@@ -523,7 +522,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Product>  $products
+     * @param  Collection<string, Product>  $products
      */
     private function createTransaction(
         User $cashier,
@@ -616,7 +615,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Customer>  $customers
+     * @param  Collection<string, Customer>  $customers
      */
     private function seedReceivables($customers): void
     {
@@ -659,7 +658,7 @@ class SampleDataSeeder extends Seeder
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<string, Supplier>  $suppliers
+     * @param  Collection<string, Supplier>  $suppliers
      */
     private function seedPayables($suppliers): void
     {

@@ -2,6 +2,11 @@
 
 namespace Tests\Feature\Console;
 
+use App\Models\Category;
+use App\Models\DiningTable;
+use App\Models\KitchenStation;
+use App\Models\KitchenTicket;
+use App\Models\ModifierGroup;
 use App\Models\Outlet;
 use App\Models\PaymentSetting;
 use App\Models\Product;
@@ -61,11 +66,11 @@ class SeedDemoCommandTest extends TestCase
         $this->assertGreaterThan(0, Product::count());
         $this->assertSame(4, Outlet::count());
         $this->assertSame(4, Warehouse::whereIn('code', ['PUSAT', 'WH-TJH', 'WH-CBN', 'WH-BGT'])->count());
-        $this->assertSame(0, \App\Models\Category::whereIn('name', ['Perawatan Tubuh', 'Kebutuhan Rumah'])->count());
-        $this->assertSame(6, \App\Models\ModifierGroup::count());
-        $this->assertSame(9, \App\Models\KitchenStation::count());
-        $this->assertGreaterThanOrEqual(2, \App\Models\KitchenTicket::count());
-        $this->assertSame(8, \App\Models\DiningTable::whereHas('area', fn ($query) => $query->where('outlet_id', Warehouse::where('code', 'WH-TJH')->value('outlet_id')))->count());
+        $this->assertSame(0, Category::whereIn('name', ['Perawatan Tubuh', 'Kebutuhan Rumah'])->count());
+        $this->assertSame(6, ModifierGroup::count());
+        $this->assertSame(9, KitchenStation::count());
+        $this->assertGreaterThanOrEqual(2, KitchenTicket::count());
+        $this->assertSame(8, DiningTable::whereHas('area', fn ($query) => $query->where('outlet_id', Warehouse::where('code', 'WH-TJH')->value('outlet_id')))->count());
         $this->assertSame(4, Warehouse::count());
         $this->assertTrue(Setting::getBool('app_setup_completed'));
         $this->assertFalse((bool) Warehouse::where('code', 'PUSAT')->first()->outlet->is_sales_enabled);

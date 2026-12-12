@@ -7,8 +7,8 @@ use App\Models\Customer;
 use App\Models\User;
 use App\Queries\Reports\SalesReportQuery;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SalesReportController extends Controller

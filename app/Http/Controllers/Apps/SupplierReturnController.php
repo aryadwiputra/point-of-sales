@@ -11,8 +11,8 @@ use App\Models\SupplierReturn;
 use App\Queries\SupplierReturns\SupplierReturnQuery;
 use App\Services\OutletAccessService;
 use App\Services\SupplierReturnService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SupplierReturnController extends Controller

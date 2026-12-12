@@ -1,0 +1,22 @@
+{
+  "status": "success",
+  "data": {
+    "domain": "dikasir.web.id",
+    "in_crawl": false,
+    "in_rankings": false,
+    "pagerank": null,
+    "pagerank_rank": null,
+    "harmonic_centrality": null,
+    "harmonic_centrality_rank": null,
+    "n_hosts": null,
+    "note": "Domain not found in Common Crawl data. It may be too new, too small, or not yet crawled."
+  },
+  "error": null,
+  "metadata": {
+    "source": "commoncrawl",
+    "release": "cc-main-2026-sep-oct-nov",
+    "from_cache": false,
+    "timestamp": "2026-12-03T23:27:14Z",
+    "cached_at": 1796340434.1768796
+  }
+}

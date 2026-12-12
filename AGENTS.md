@@ -167,3 +167,19 @@ API tests must use `Sanctum::actingAs($user, ['*'])` or real tokens via `$user->
 - Profile URL: `/dashboard/profile` (NOT `/apps/profile`)
 - Public invoice: `/share/transactions/{invoice}?token={access_token}`
 - README contribution flow: branch features from `development` and target PRs to `development`; releases go to `main` through a release branch. Run `php artisan test` before submitting. Do not infer CI/deploy behavior from this checkout; no workflow files are present here.
+
+<!-- engineering-workflow:begin -->
+## Agent skills
+
+### Issue tracker
+
+Issues and specs for this repo live as markdown files under `.scratch/<feature>/issues/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical triage roles map 1:1 to repo labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the repo root plus ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+<!-- engineering-workflow:end -->

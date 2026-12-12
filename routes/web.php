@@ -61,6 +61,7 @@ use App\Http\Controllers\Reports\SalesReportController;
 use App\Http\Controllers\Setup\SetupController;
 use App\Models\Setting;
 use App\Services\GitHubRepositoryService;
+use App\Support\Appearance\Appearance;
 use App\Support\PublicPageSeo;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -102,7 +103,7 @@ Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
 ]))->name('contributing.index');
 
 Route::get('/dashboard/access', function () {
-    return Inertia::render(\App\Support\Appearance\Appearance::page(request()->user(), 'Dashboard/Access'));
+    return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Access'));
 })->middleware(['auth'])->name('dashboard.access');
 
 // Beacon error JavaScript dari browser (tanpa CSRF, di-throttle).

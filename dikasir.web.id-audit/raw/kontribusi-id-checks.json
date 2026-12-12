@@ -1,0 +1,137 @@
+{
+  "url": "https://dikasir.web.id/kontribusi?lang=id",
+  "source": "file",
+  "status_code": null,
+  "headers_available": false,
+  "facts": {
+    "title": "Kontribusi \u2014 Dikasir - Dikasir",
+    "title_length": 30,
+    "title_count": 1,
+    "meta_description": "Cara berkontribusi ke Dikasir: git workflow, setup lingkungan dev, testing, dan checklist pull request.",
+    "meta_description_length": 103,
+    "h1": [
+      "Bantu Dikasir Tumbuh"
+    ],
+    "h1_count": 1,
+    "heading_level_skips": 0,
+    "template_heading_level_skips": 0,
+    "canonical": "https://dikasir.web.id/kontribusi",
+    "canonical_status": "other",
+    "canonical_note": null,
+    "meta_robots": null,
+    "x_robots_tag": null,
+    "x_robots_other_agents": [],
+    "hreflang_count": 3,
+    "lang": "id",
+    "has_doctype": true,
+    "meta_charset": "utf-8",
+    "header_charset": null,
+    "has_viewport": true,
+    "images": {
+      "total": 0,
+      "missing_alt": 0,
+      "empty_alt": 0,
+      "missing_dimensions": 0,
+      "first_image_lazy": false
+    },
+    "links": {
+      "total": 24,
+      "without_text": 1,
+      "generic_anchor": 0,
+      "http_on_https": 0
+    },
+    "mixed_content": 0,
+    "url": {
+      "length": 41,
+      "query_params": [
+        "lang"
+      ]
+    },
+    "html_bytes": 118356,
+    "dom": {
+      "nodes": 283,
+      "max_depth": 12,
+      "max_children": 59,
+      "widest_element": "head"
+    },
+    "open_graph": {
+      "og:site_name": "Dikasir",
+      "og:title": "Dikasir \u2014 Sistem Kasir Open Source untuk UMKM",
+      "og:description": "POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode. Laravel 13 + React 19.",
+      "og:type": "website",
+      "og:url": "https://dikasir.web.id/kontribusi",
+      "og:locale": "id_ID",
+      "og:locale:alternate": "en_US",
+      "og:image": "https://dikasir.web.id/images/og-image.png",
+      "og:image:width": "1200",
+      "og:image:height": "630"
+    },
+    "jsonld_blocks": 1,
+    "jsonld_invalid": 0,
+    "word_count": 230,
+    "words_measured": true,
+    "title_relevance": 1.0,
+    "description_relevance": 0.92
+  },
+  "findings": [
+    {
+      "id": "canonical-points-elsewhere",
+      "severity": "High",
+      "message": "The canonical names a different URL, so this page asks search engines to index that URL instead. Confirm this is intended.",
+      "evidence": "canonical https://dikasir.web.id/kontribusi vs page https://dikasir.web.id/kontribusi?lang=id (a trailing slash difference alone is tolerated)"
+    },
+    {
+      "id": "hreflang-missing-self",
+      "severity": "Medium",
+      "message": "The page has hreflang links but none of them points to the page itself. Hreflang sets should include a self reference.",
+      "evidence": "3 hreflang link(s) (id, en, x-default), none points to https://dikasir.web.id/kontribusi?lang=id"
+    },
+    {
+      "id": "links-without-text",
+      "severity": "Medium",
+      "message": "Some links have no accessible text: no link text, no label and no image alt text.",
+      "evidence": "1 link(s): /",
+      "count": 1
+    },
+    {
+      "id": "url-has-parameters",
+      "severity": "Medium",
+      "message": "The URL has query parameters other than tracking parameters. Parameters can create duplicate versions of the same page.",
+      "evidence": "parameters: lang (tracking parameters are ignored)",
+      "count": 1
+    }
+  ],
+  "not_checked": [
+    {
+      "id": "noindex-header",
+      "reason": "no response headers were supplied"
+    },
+    {
+      "id": "charset-mismatch",
+      "reason": "no response headers were supplied"
+    }
+  ],
+  "thresholds": {
+    "title_min_chars": 30,
+    "title_max_chars": 60,
+    "meta_description_min_chars": 120,
+    "meta_description_max_chars": 160,
+    "url_max_chars": 100,
+    "html_max_bytes": 2000000,
+    "thin_content_min_words": 200,
+    "dom_max_depth": 32,
+    "dom_max_children": 60,
+    "title_relevance_min": 0.3,
+    "description_relevance_min": 0.2,
+    "relevance_min_words": 50,
+    "evidence_max_chars": 200
+  },
+  "summary": {
+    "Critical": 0,
+    "High": 1,
+    "Medium": 3,
+    "Low": 0,
+    "total": 4,
+    "checks_run": 45
+  }
+}

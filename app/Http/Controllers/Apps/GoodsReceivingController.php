@@ -10,8 +10,8 @@ use App\Models\PurchaseOrder;
 use App\Models\Warehouse;
 use App\Services\GoodsReceivingService;
 use App\Services\OutletAccessService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class GoodsReceivingController extends Controller

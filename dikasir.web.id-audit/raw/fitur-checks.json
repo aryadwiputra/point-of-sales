@@ -1,0 +1,147 @@
+{
+  "url": "https://dikasir.web.id/fitur",
+  "source": "file",
+  "status_code": null,
+  "headers_available": false,
+  "facts": {
+    "title": "Full Feature Set \u2014 Dikasir - Dikasir",
+    "title_length": 36,
+    "title_count": 1,
+    "meta_description": "Cashier, multi-warehouse inventory, purchasing, receivables, CRM, reports, and API \u2014 every Dikasir module you can use today.",
+    "meta_description_length": 124,
+    "h1": [
+      "A Complete Feature Set for Real Businesses"
+    ],
+    "h1_count": 1,
+    "heading_level_skips": 0,
+    "template_heading_level_skips": 0,
+    "canonical": "https://dikasir.web.id/fitur?lang=en",
+    "canonical_status": "other",
+    "canonical_note": null,
+    "meta_robots": null,
+    "x_robots_tag": null,
+    "x_robots_other_agents": [],
+    "hreflang_count": 3,
+    "lang": "en",
+    "has_doctype": true,
+    "meta_charset": "utf-8",
+    "header_charset": null,
+    "has_viewport": true,
+    "images": {
+      "total": 10,
+      "missing_alt": 0,
+      "empty_alt": 0,
+      "missing_dimensions": 10,
+      "first_image_lazy": true
+    },
+    "links": {
+      "total": 23,
+      "without_text": 1,
+      "generic_anchor": 0,
+      "http_on_https": 0
+    },
+    "mixed_content": 0,
+    "url": {
+      "length": 28,
+      "query_params": []
+    },
+    "html_bytes": 149749,
+    "dom": {
+      "nodes": 552,
+      "max_depth": 13,
+      "max_children": 66,
+      "widest_element": "head"
+    },
+    "open_graph": {
+      "og:site_name": "Dikasir",
+      "og:title": "Dikasir \u2014 Sistem Kasir Open Source untuk UMKM",
+      "og:description": "POS gratis & open source: multi-warehouse, PPN, loyalty & CRM, WhatsApp gateway, offline mode. Laravel 13 + React 19.",
+      "og:type": "website",
+      "og:url": "https://dikasir.web.id/fitur",
+      "og:locale": "id_ID",
+      "og:locale:alternate": "en_US",
+      "og:image": "https://dikasir.web.id/images/og-image.png",
+      "og:image:width": "1200",
+      "og:image:height": "630"
+    },
+    "jsonld_blocks": 1,
+    "jsonld_invalid": 0,
+    "word_count": 498,
+    "words_measured": true,
+    "title_relevance": 1.0,
+    "description_relevance": 0.83
+  },
+  "findings": [
+    {
+      "id": "canonical-points-elsewhere",
+      "severity": "High",
+      "message": "The canonical names a different URL, so this page asks search engines to index that URL instead. Confirm this is intended.",
+      "evidence": "canonical https://dikasir.web.id/fitur?lang=en vs page https://dikasir.web.id/fitur (a trailing slash difference alone is tolerated)"
+    },
+    {
+      "id": "images-missing-dimensions",
+      "severity": "Medium",
+      "message": "Some images have no width and height attributes, which lets the layout shift while they load.",
+      "evidence": "10 of 10 images: /screenshots/02-pos-checkout.png, /screenshots/07-warehouses.png, /screenshots/09-purchase-orders.png, /screenshots/12-receivables.png, /screenshots/19-members.png (+5 more)",
+      "count": 10
+    },
+    {
+      "id": "first-image-lazy-loaded",
+      "severity": "Medium",
+      "message": "The first image in the main content is lazy loaded. It is often the largest paint, and lazy loading delays it.",
+      "evidence": "loading=\"lazy\" on /screenshots/02-pos-checkout.png"
+    },
+    {
+      "id": "links-without-text",
+      "severity": "Medium",
+      "message": "Some links have no accessible text: no link text, no label and no image alt text.",
+      "evidence": "1 link(s): /",
+      "count": 1
+    },
+    {
+      "id": "og-url-differs-from-canonical",
+      "severity": "Low",
+      "message": "og:url differs from the canonical, so social shares may point at a different URL than search engines use.",
+      "evidence": "og:url https://dikasir.web.id/fitur vs canonical https://dikasir.web.id/fitur?lang=en (a trailing slash difference alone is tolerated)"
+    },
+    {
+      "id": "wide-dom-node",
+      "severity": "Low",
+      "message": "One element has more than 60 direct children, which is slow to lay out (Lighthouse guidance).",
+      "evidence": "<head> has 66 direct children"
+    }
+  ],
+  "not_checked": [
+    {
+      "id": "noindex-header",
+      "reason": "no response headers were supplied"
+    },
+    {
+      "id": "charset-mismatch",
+      "reason": "no response headers were supplied"
+    }
+  ],
+  "thresholds": {
+    "title_min_chars": 30,
+    "title_max_chars": 60,
+    "meta_description_min_chars": 120,
+    "meta_description_max_chars": 160,
+    "url_max_chars": 100,
+    "html_max_bytes": 2000000,
+    "thin_content_min_words": 200,
+    "dom_max_depth": 32,
+    "dom_max_children": 60,
+    "title_relevance_min": 0.3,
+    "description_relevance_min": 0.2,
+    "relevance_min_words": 50,
+    "evidence_max_chars": 200
+  },
+  "summary": {
+    "Critical": 0,
+    "High": 1,
+    "Medium": 3,
+    "Low": 2,
+    "total": 6,
+    "checks_run": 45
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "brand": "Dikasir",
+  "tagline": "Kasir cepat, laporan tepercaya",
+  "brief": "Aplikasi kasir untuk UMKM: transaksi harian, stok, dan laporan keuangan dalam satu tempat. Kesan yang dicari: cepat dan tepercaya, tapi tetap ramah dan membumi. Bukan software korporat yang dingin, bukan aplikasi mainan.",
+  "adjectives": [
+    "cepat",
+    "tepercaya",
+    "ramah",
+    "membumi"
+  ],
+  "criteria": "Berhasil bila: tidak memakai klise kasir (struk, barcode, troli, register), tetap terbaca di 16 px, jalan satu warna, dan tetap terasa ramah tanpa kehilangan wibawa.",
+  "mockups": [
+    "payment-card",
+    "signage",
+    "shopping-bag",
+    "app-icon",
+    "website",
+    "social"
+  ],
+  "nav": [
+    "Kasir",
+    "Stok",
+    "Laporan",
+    "Pelanggan"
+  ],
+  "brand_color": "#4F46E5",
+  "greyscale": false,
+  "final": true,
+  "concepts": [
+    {
+      "name": "Peti",
+      "symbol": "../src/dikasir-symbol-color.svg",
+      "lockup": "../src/dikasir-lockup-horizontal-color.svg",
+      "stacked": "../src/dikasir-lockup-stacked-color.svg",
+      "avatar": "../src/dikasir-icon.svg",
+      "idea": "Satu peti uang dengan penutup dan pegangan: satu benda yang menyimpan nilai, digambar sebagai huruf yang terbaca.",
+      "rationale": [
+        "Bentuk benda, bukan klise kasir: tidak ada struk, barcode, troli, atau register",
+        "Dua celah (penutup dan pegangan) tetap terbaca sampai 16 px",
+        "Warna indigo membawa wibawa, satu aksen cyan di pegangan memberi rasa ramah",
+        "Simetris dan tenang, aman dipakai di layar sempit maupun signage"
+      ]
+    }
+  ],
+  "recommendation": "Peti: paling khas dari kategori POS, paling tahan kecil, dan ceritanya (menyimpan nilai) sejalan dengan janji produk: catatan yang rapi dan bisa dipercaya.",
+  "next_steps": [
+    "Review arah ini, tandai yang belum kena",
+    "Kunci geometri, warna, dan ukuran minimum",
+    "Serahkan paket file: SVG, varian, ikon web, dan panduan singkat"
+  ]
+}

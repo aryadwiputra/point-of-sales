@@ -9,9 +9,9 @@ use App\Models\Outlet;
 use App\Models\User;
 use App\Queries\Users\UserQuery;
 use App\Services\AuditLogService;
+use App\Support\Appearance\Appearance;
 use DomainException;
 use Illuminate\Support\Facades\Storage;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 

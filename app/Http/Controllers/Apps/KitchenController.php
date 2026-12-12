@@ -11,9 +11,9 @@ use App\Models\KitchenTicketItem;
 use App\Models\Setting;
 use App\Services\AuditLogService;
 use App\Services\KitchenTicketService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 

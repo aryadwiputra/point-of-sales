@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Apps;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Queries\DiscountApprovals\DiscountApprovalQuery;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class DiscountApprovalController extends Controller

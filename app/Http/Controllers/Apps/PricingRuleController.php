@@ -12,8 +12,8 @@ use App\Models\PricingRule;
 use App\Queries\Pricing\PricingRuleQuery;
 use App\Services\OutletAccessService;
 use App\Services\PricingService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PricingRuleController extends Controller

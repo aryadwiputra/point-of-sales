@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
-use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CategoryController extends Controller

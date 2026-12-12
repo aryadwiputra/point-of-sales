@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\DineOrder;
 use App\Queries\Dine\DineOrderQuery;
 use App\Services\DineOrderService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class DineOrderController extends Controller

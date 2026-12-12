@@ -9,8 +9,8 @@ use App\Models\Customer;
 use App\Models\CustomerSegment;
 use App\Queries\CustomerSegments\CustomerSegmentQuery;
 use App\Services\CustomerSegmentationService;
-use Illuminate\Http\Request;
 use App\Support\Appearance\Appearance;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CustomerSegmentController extends Controller
