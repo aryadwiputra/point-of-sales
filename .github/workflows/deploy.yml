@@ -73,6 +73,7 @@ jobs:
           port: 22
           script: |
             set -e
+            mkdir -p /var/www/dikasir.web.id
             cd /var/www/dikasir.web.id
             export GIT_SSH_COMMAND="ssh -o ConnectTimeout=20 -o BatchMode=yes"
 
