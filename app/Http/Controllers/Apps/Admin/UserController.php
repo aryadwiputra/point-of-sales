@@ -11,6 +11,7 @@ use App\Queries\Users\UserQuery;
 use App\Services\AuditLogService;
 use DomainException;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 
@@ -37,7 +38,7 @@ class UserController extends Controller
             ->withQueryString();
 
         // render view
-        return Inertia::render('Dashboard/Users/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Users/Index'), [
             'users' => $users,
         ]);
     }
@@ -54,7 +55,7 @@ class UserController extends Controller
             ->get();
 
         // render view
-        return Inertia::render('Dashboard/Users/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Users/Create'), [
             'roles' => $roles,
             'outlets' => Outlet::active()->orderBy('name')->get(['id', 'code', 'name']),
         ]);
@@ -114,7 +115,7 @@ class UserController extends Controller
         $user->load(['roles' => fn ($query) => $query->select('id', 'name'), 'roles.permissions' => fn ($query) => $query->select('id', 'name'), 'outlets']);
 
         // render view
-        return Inertia::render('Dashboard/Users/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Users/Edit'), [
             'roles' => $roles,
             'user' => $user,
             'outlets' => Outlet::active()->orderBy('name')->get(['id', 'code', 'name']),

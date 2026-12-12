@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Apps;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Supplier\SupplierRequest;
 use App\Models\Supplier;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class SupplierController extends Controller
@@ -13,7 +14,7 @@ class SupplierController extends Controller
     {
         $suppliers = Supplier::orderBy('name')->get();
 
-        return Inertia::render('Dashboard/Suppliers/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Suppliers/Index'), [
             'suppliers' => $suppliers,
         ]);
     }

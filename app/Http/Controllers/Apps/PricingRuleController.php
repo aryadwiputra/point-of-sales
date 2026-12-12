@@ -13,6 +13,7 @@ use App\Queries\Pricing\PricingRuleQuery;
 use App\Services\OutletAccessService;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class PricingRuleController extends Controller
@@ -34,7 +35,7 @@ class PricingRuleController extends Controller
 
         $outlet = $this->outletAccess->activeOutlet($request);
 
-        return Inertia::render('Dashboard/PricingRules/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PricingRules/Index'), [
             'rules' => $query->forIndex($filters, $outlet, $this->perPage()),
             'filters' => $filters,
             'summary' => $query->summary($outlet),
@@ -44,7 +45,7 @@ class PricingRuleController extends Controller
 
     public function create(PricingRuleQuery $query)
     {
-        return Inertia::render('Dashboard/PricingRules/Create', $query->formOptions());
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PricingRules/Create'), $query->formOptions());
     }
 
     public function store(SavePricingRuleRequest $request, SavePricingRuleAction $action)
@@ -66,7 +67,7 @@ class PricingRuleController extends Controller
     {
         abort_unless($this->pricingRuleQuery->canUse(request()->user(), $pricingRule), 404);
 
-        return Inertia::render('Dashboard/PricingRules/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PricingRules/Edit'), [
             ...$query->formOptions(),
             'rule' => $query->detail($pricingRule),
         ]);

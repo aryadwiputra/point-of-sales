@@ -1,8 +1,8 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Form from "./Form";
+import PricingRuleForm from "@/Components/PricingRules/PricingRuleForm";
 
 export default function Edit(props) {
-    return <Form {...props} mode="edit" />;
+    return <PricingRuleForm {...props} mode="edit" />;
 }
 
 Edit.layout = (page) => <DashboardLayout children={page} />;

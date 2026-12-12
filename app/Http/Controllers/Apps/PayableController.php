@@ -15,6 +15,7 @@ use App\Queries\Payables\PayableQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class PayableController extends Controller
@@ -39,7 +40,7 @@ class PayableController extends Controller
 
         $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('Dashboard/Payables/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Payables/Index'), [
             'payables' => $payables,
             'filters' => $filters,
             'suppliers' => $suppliers,
@@ -78,7 +79,7 @@ class PayableController extends Controller
             ->ordered()
             ->get(['id', 'bank_name', 'account_number', 'account_name', 'logo']);
 
-        return Inertia::render('Dashboard/Payables/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Payables/Show'), [
             'payable' => $payable,
             'bankAccounts' => $bankAccounts,
         ]);

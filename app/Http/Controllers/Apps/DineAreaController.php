@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DineArea\SaveDineAreaRequest;
 use App\Models\DineArea;
 use App\Queries\Dine\DineAreaQuery;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class DineAreaController extends Controller
@@ -14,7 +15,7 @@ class DineAreaController extends Controller
 
     public function index()
     {
-        return Inertia::render('Dashboard/DineIn/Areas/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/DineIn/Areas/Index'), [
             'areas' => $this->dineAreaQuery->listForRequest(request()),
         ]);
     }

@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Laravolt\Indonesia\Models\City;
 use Laravolt\Indonesia\Models\District;
@@ -50,7 +51,7 @@ class CustomerController extends Controller
         })->latest()->paginate($this->perPage())->withQueryString();
 
         // return inertia
-        return Inertia::render('Dashboard/Customers/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Customers/Index'), [
             'customers' => $customers,
         ]);
     }
@@ -64,7 +65,7 @@ class CustomerController extends Controller
     {
         $provinces = Province::select('code', 'name')->orderBy('name')->get();
 
-        return Inertia::render('Dashboard/Customers/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Customers/Create'), [
             'provinces' => $provinces,
             'tierOptions' => $this->loyaltyService->tierOptions(),
         ]);
@@ -184,7 +185,7 @@ class CustomerController extends Controller
             ? Village::where('district_code', $customer->district_id)->select('code', 'name')->orderBy('name')->get()
             : [];
 
-        return Inertia::render('Dashboard/Customers/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Customers/Edit'), [
             'customer' => $customer,
             'tierOptions' => $this->loyaltyService->tierOptions(),
             'provinces' => $provinces,
@@ -256,7 +257,7 @@ class CustomerController extends Controller
                 'is_used' => (bool) $voucher->is_used,
             ]);
 
-        return Inertia::render('Dashboard/Customers/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Customers/Show'), [
             'customer' => $customer,
             'segments' => $this->segmentationService->serializeCustomerSegments($customer),
             'manualSegmentIds' => $customer->segmentMemberships()

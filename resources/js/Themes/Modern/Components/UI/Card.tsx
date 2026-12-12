@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
+import { forwardRef } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { cn } from '@/Components/UI/cn';
 
-export default function Card({
+function Card({
     title,
     description,
     action,
     children,
     className,
     bodyClassName,
+    ref,
 }: {
     title?: ReactNode;
     description?: ReactNode;
@@ -15,9 +17,11 @@ export default function Card({
     children?: ReactNode;
     className?: string;
     bodyClassName?: string;
+    ref?: Ref<HTMLElement>;
 }) {
     return (
         <section
+            ref={ref}
             className={cn(
                 'overflow-hidden rounded-2xl border border-[var(--m-border)] bg-[var(--m-surface-solid)] shadow-[var(--m-shadow-soft)]',
                 className,
@@ -38,3 +42,5 @@ export default function Card({
         </section>
     );
 }
+
+export default forwardRef(Card);

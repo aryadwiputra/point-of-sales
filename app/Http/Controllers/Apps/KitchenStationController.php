@@ -16,6 +16,7 @@ use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
@@ -59,7 +60,7 @@ class KitchenStationController extends Controller
                 ->get(['id', 'name'])
             : collect();
 
-        return Inertia::render('Dashboard/Kitchen/Stations/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Kitchen/Stations/Index'), [
             'outlets' => $outlets->map(fn ($outlet) => ['id' => $outlet->id, 'code' => $outlet->code, 'name' => $outlet->name])->values(),
             'stations' => $stations->map(fn (KitchenStation $station) => [
                 'id' => $station->id,

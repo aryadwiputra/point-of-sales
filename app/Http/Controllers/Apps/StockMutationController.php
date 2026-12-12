@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Queries\StockMutations\StockMutationQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +31,7 @@ class StockMutationController extends Controller
         $stockMutations = $this->stockMutationQuery
             ->paginate($request->user(), $filters, $this->perPage());
 
-        return Inertia::render('Dashboard/StockMutations/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockMutations/Index'), [
             'stockMutations' => $stockMutations,
             'products' => Product::query()->orderBy('title')->get(['id', 'title', 'barcode', 'sku']),
             'warehouses' => $this->outletAccessService->warehousesFor($request->user()),

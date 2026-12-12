@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Queries\Reports\ProfitReportQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class ProfitReportController extends Controller
@@ -18,7 +19,7 @@ class ProfitReportController extends Controller
 
     public function index(Request $request, OutletAccessService $outletAccessService)
     {
-        return Inertia::render('Dashboard/Reports/Profit', $this->reportData($request, $outletAccessService));
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Reports/Profit'), $this->reportData($request, $outletAccessService));
     }
 
     public function reportData(Request $request, OutletAccessService $outletAccessService): array

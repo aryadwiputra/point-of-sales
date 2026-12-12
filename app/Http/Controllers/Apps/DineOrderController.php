@@ -7,6 +7,7 @@ use App\Models\DineOrder;
 use App\Queries\Dine\DineOrderQuery;
 use App\Services\DineOrderService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class DineOrderController extends Controller
@@ -18,7 +19,7 @@ class DineOrderController extends Controller
 
     public function index(Request $request)
     {
-        return Inertia::render('Dashboard/DineIn/Orders/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/DineIn/Orders/Index'), [
             'orders' => $this->dineOrderQuery->listForRequest($request),
         ]);
     }

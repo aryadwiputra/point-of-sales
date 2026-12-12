@@ -12,6 +12,7 @@ use App\Queries\PurchaseOrders\PurchaseOrderQuery;
 use App\Services\OutletAccessService;
 use App\Services\PurchaseOrderService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
@@ -47,7 +48,7 @@ class PurchaseOrderController extends Controller
         $orders = $query->paginate($this->perPage())->withQueryString();
         $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('Dashboard/PurchaseOrders/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PurchaseOrders/Index'), [
             'orders' => $orders,
             'filters' => $filters,
             'suppliers' => $suppliers,
@@ -60,7 +61,7 @@ class PurchaseOrderController extends Controller
         $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'buy_price', 'stock']);
         $warehouses = $this->outletAccessService->warehousesFor(request()->user());
 
-        return Inertia::render('Dashboard/PurchaseOrders/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PurchaseOrders/Create'), [
             'suppliers' => $suppliers,
             'products' => $products,
             'warehouses' => $warehouses,
@@ -92,7 +93,7 @@ class PurchaseOrderController extends Controller
             'payable:id,purchase_order_id,total,paid,status,document_number',
         ]);
 
-        return Inertia::render('Dashboard/PurchaseOrders/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/PurchaseOrders/Show'), [
             'order' => $purchaseOrder,
         ]);
     }

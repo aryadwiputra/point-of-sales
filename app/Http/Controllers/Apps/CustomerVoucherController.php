@@ -10,6 +10,7 @@ use App\Queries\CustomerVouchers\CustomerVoucherQuery;
 use App\Services\AuditLogService;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CustomerVoucherController extends Controller
@@ -33,7 +34,7 @@ class CustomerVoucherController extends Controller
             $this->perPage(),
         );
 
-        return Inertia::render('Dashboard/CustomerVouchers/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerVouchers/Index'), [
             'vouchers' => $vouchers,
             'filters' => $filters,
         ]);
@@ -41,7 +42,7 @@ class CustomerVoucherController extends Controller
 
     public function create()
     {
-        return Inertia::render('Dashboard/CustomerVouchers/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerVouchers/Create'), [
             'customers' => Customer::orderBy('name')->get(['id', 'name', 'no_telp', 'is_loyalty_member', 'loyalty_tier', 'loyalty_points']),
         ]);
     }
@@ -74,7 +75,7 @@ class CustomerVoucherController extends Controller
     {
         abort_unless($this->customerVoucherQuery->canUse(request()->user(), $customerVoucher), 404);
 
-        return Inertia::render('Dashboard/CustomerVouchers/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerVouchers/Edit'), [
             'voucher' => $customerVoucher->load('customer:id,name,no_telp'),
             'customers' => Customer::orderBy('name')->get(['id', 'name', 'no_telp', 'is_loyalty_member', 'loyalty_tier', 'loyalty_points']),
         ]);

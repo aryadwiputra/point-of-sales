@@ -102,7 +102,7 @@ Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
 ]))->name('contributing.index');
 
 Route::get('/dashboard/access', function () {
-    return Inertia::render('Dashboard/Access');
+    return Inertia::render(\App\Support\Appearance\Appearance::page(request()->user(), 'Dashboard/Access'));
 })->middleware(['auth'])->name('dashboard.access');
 
 // Beacon error JavaScript dari browser (tanpa CSRF, di-throttle).

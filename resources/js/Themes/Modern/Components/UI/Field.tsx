@@ -16,18 +16,23 @@ export function Field({
     hint,
     error,
     htmlFor,
+    className,
+    required,
     children,
 }: {
     label: ReactNode;
     hint?: ReactNode;
     error?: ReactNode;
     htmlFor?: string;
+    className?: string;
+    required?: boolean;
     children: ReactNode;
 }) {
     return (
-        <div className="space-y-1.5">
+        <div className={cn('space-y-1.5', className)}>
             <label htmlFor={htmlFor} className="block text-sm font-medium text-[var(--m-text)]">
                 {label}
+                {required && <span className="text-[var(--m-danger)]"> *</span>}
             </label>
             {children}
             {hint && <p className="text-xs leading-relaxed text-[var(--m-muted)]">{hint}</p>}

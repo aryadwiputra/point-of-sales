@@ -14,6 +14,7 @@ use App\Queries\Dine\DineTableQuery;
 use App\Services\DineSessionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
@@ -74,7 +75,7 @@ class DineTableController extends Controller
 
         $paymentSetting = PaymentSetting::forOutlet($outlet);
 
-        return Inertia::render('Dashboard/DineIn/Tables/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/DineIn/Tables/Index'), [
             'tables' => $tables,
             'areas' => $areas,
             'sessions' => $sessions,

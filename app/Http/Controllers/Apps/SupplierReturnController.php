@@ -12,6 +12,7 @@ use App\Queries\SupplierReturns\SupplierReturnQuery;
 use App\Services\OutletAccessService;
 use App\Services\SupplierReturnService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class SupplierReturnController extends Controller
@@ -45,7 +46,7 @@ class SupplierReturnController extends Controller
         $returns = $query->paginate($this->perPage())->withQueryString();
         $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
 
-        return Inertia::render('Dashboard/SupplierReturns/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SupplierReturns/Index'), [
             'returns' => $returns,
             'filters' => $filters,
             'suppliers' => $suppliers,
@@ -71,7 +72,7 @@ class SupplierReturnController extends Controller
 
         $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'buy_price', 'stock']);
 
-        return Inertia::render('Dashboard/SupplierReturns/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SupplierReturns/Create'), [
             'suppliers' => $suppliers,
             'goodsReceivings' => $goodsReceivings,
             'products' => $products,
@@ -106,7 +107,7 @@ class SupplierReturnController extends Controller
             'creator:id,name',
         ]);
 
-        return Inertia::render('Dashboard/SupplierReturns/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SupplierReturns/Show'), [
             'return' => $supplierReturn,
         ]);
     }

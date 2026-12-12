@@ -7,12 +7,14 @@ export default function PageHeader({
     actions,
     eyebrow,
     className,
+    children,
 }: {
     title: ReactNode;
     description?: ReactNode;
     actions?: ReactNode;
     eyebrow?: ReactNode;
     className?: string;
+    children?: ReactNode;
 }) {
     return (
         <div className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
@@ -28,6 +30,7 @@ export default function PageHeader({
                 {description && (
                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--m-muted)]">{description}</p>
                 )}
+                {children}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>

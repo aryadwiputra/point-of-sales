@@ -10,6 +10,7 @@ use App\Models\CustomerSegment;
 use App\Queries\CustomerSegments\CustomerSegmentQuery;
 use App\Services\CustomerSegmentationService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CustomerSegmentController extends Controller
@@ -28,7 +29,7 @@ class CustomerSegmentController extends Controller
 
         $segments = $this->customerSegmentQuery->paginate($request, $this->perPage());
 
-        return Inertia::render('Dashboard/CustomerSegments/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerSegments/Index'), [
             'segments' => $segments,
             'filters' => $filters,
         ]);
@@ -36,7 +37,7 @@ class CustomerSegmentController extends Controller
 
     public function create()
     {
-        return Inertia::render('Dashboard/CustomerSegments/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerSegments/Create'), [
             'segment' => null,
         ]);
     }
@@ -57,12 +58,12 @@ class CustomerSegmentController extends Controller
 
     public function show(CustomerSegment $customerSegment)
     {
-        return Inertia::render('Dashboard/CustomerSegments/Show', $this->customerSegmentQuery->showData($customerSegment));
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerSegments/Show'), $this->customerSegmentQuery->showData($customerSegment));
     }
 
     public function edit(CustomerSegment $customerSegment)
     {
-        return Inertia::render('Dashboard/CustomerSegments/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CustomerSegments/Edit'), [
             'segment' => $customerSegment,
         ]);
     }

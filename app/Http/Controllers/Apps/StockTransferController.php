@@ -10,6 +10,7 @@ use App\Services\OutletAccessService;
 use App\Services\StockTransferService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -36,7 +37,7 @@ class StockTransferController extends Controller
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return Inertia::render('Dashboard/StockTransfers/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockTransfers/Index'), [
             'transfers' => $transfers,
         ]);
     }
@@ -46,7 +47,7 @@ class StockTransferController extends Controller
         $warehouses = $this->outletAccessService->warehousesFor(request()->user());
         $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'stock']);
 
-        return Inertia::render('Dashboard/StockTransfers/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockTransfers/Create'), [
             'warehouses' => $warehouses,
             'products' => $products,
         ]);
@@ -77,7 +78,7 @@ class StockTransferController extends Controller
             'creator:id,name',
         ]);
 
-        return Inertia::render('Dashboard/StockTransfers/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockTransfers/Show'), [
             'transfer' => $stockTransfer,
         ]);
     }

@@ -11,6 +11,7 @@ use App\Models\Warehouse;
 use App\Services\GoodsReceivingService;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class GoodsReceivingController extends Controller
@@ -39,7 +40,7 @@ class GoodsReceivingController extends Controller
 
         $receivings = $query->paginate($this->perPage())->withQueryString();
 
-        return Inertia::render('Dashboard/GoodsReceivings/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/GoodsReceivings/Index'), [
             'receivings' => $receivings,
             'filters' => $filters,
         ]);
@@ -64,7 +65,7 @@ class GoodsReceivingController extends Controller
             $orders = $orders->where('id', $purchaseOrderId);
         }
 
-        return Inertia::render('Dashboard/GoodsReceivings/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/GoodsReceivings/Create'), [
             'orders' => $orders,
         ]);
     }
@@ -125,7 +126,7 @@ class GoodsReceivingController extends Controller
             'receiver:id,name',
         ]);
 
-        return Inertia::render('Dashboard/GoodsReceivings/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/GoodsReceivings/Show'), [
             'receiving' => $goodsReceiving,
         ]);
     }

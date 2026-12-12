@@ -7,6 +7,7 @@ use App\Http\Requests\Modifier\ModifierGroupRequest;
 use App\Http\Requests\Modifier\ModifierOptionRequest;
 use App\Models\Modifier;
 use App\Models\ModifierGroup;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class ModifierController extends Controller
@@ -19,7 +20,7 @@ class ModifierController extends Controller
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('Dashboard/Modifiers/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Modifiers/Index'), [
             'groups' => $groups,
         ]);
     }

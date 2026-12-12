@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Queries\Crm\CrmCampaignQuery;
 use App\Services\CrmAutomationService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CrmCampaignController extends Controller
@@ -43,7 +44,7 @@ class CrmCampaignController extends Controller
             ->paginate($this->perPage())->withQueryString()
             ->withQueryString();
 
-        return Inertia::render('Dashboard/CrmCampaigns/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CrmCampaigns/Index'), [
             'campaigns' => $campaigns,
             'filters' => $filters,
         ]);
@@ -51,7 +52,7 @@ class CrmCampaignController extends Controller
 
     public function create()
     {
-        return Inertia::render('Dashboard/CrmCampaigns/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CrmCampaigns/Create'), [
             'campaign' => null,
             'audienceOptions' => $this->crmAutomationService->audienceOptions(),
         ]);
@@ -83,7 +84,7 @@ class CrmCampaignController extends Controller
             'logs.receivable:id,invoice,due_date',
         ]);
 
-        return Inertia::render('Dashboard/CrmCampaigns/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CrmCampaigns/Show'), [
             'campaign' => $crmCampaign,
         ]);
     }
@@ -92,7 +93,7 @@ class CrmCampaignController extends Controller
     {
         abort_unless($this->crmCampaignQuery->canUse(request()->user(), $crmCampaign), 404);
 
-        return Inertia::render('Dashboard/CrmCampaigns/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CrmCampaigns/Edit'), [
             'campaign' => $crmCampaign,
             'audienceOptions' => $this->crmAutomationService->audienceOptions(),
         ]);

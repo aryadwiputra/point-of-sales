@@ -7,6 +7,7 @@ use App\Models\Outlet;
 use App\Services\CrmAutomationService;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CrmReminderController extends Controller
@@ -42,7 +43,7 @@ class CrmReminderController extends Controller
             ->paginate($this->perPage())->withQueryString()
             ->withQueryString();
 
-        return Inertia::render('Dashboard/CrmReminders/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CrmReminders/Index'), [
             'campaigns' => $campaigns,
             'filters' => $filters,
         ]);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RoleRequest;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -37,7 +38,7 @@ class RoleController extends Controller
             ->get();
 
         // render view
-        return Inertia::render('Dashboard/Roles/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Roles/Index'), [
             'roles' => $roles,
             'permissions' => $permissions,
         ]);

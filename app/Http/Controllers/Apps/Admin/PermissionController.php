@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Apps\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Permission;
 
@@ -22,7 +23,7 @@ class PermissionController extends Controller
             ->withQueryString();
 
         // render view
-        return Inertia::render('Dashboard/Permissions/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Permissions/Index'), [
             'permissions' => $permissions,
         ]);
     }

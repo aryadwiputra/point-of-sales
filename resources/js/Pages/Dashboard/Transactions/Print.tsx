@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Head, router, usePage } from "@inertiajs/react";
+import { normalizeAppearance } from "@/Themes/appearance";
 import ThermalReceipt, {
     ThermalReceipt58mm,
 } from "@/Components/Receipt/ThermalReceipt";
@@ -19,7 +20,8 @@ import { useTranslation } from "react-i18next";
 
 export default function Print({ transaction }) {
     const { t } = useTranslation();
-    const { storeProfile, printerSettings } = usePage().props;
+    const { storeProfile, printerSettings, appearance: accountAppearance } = usePage().props;
+    const appearance = normalizeAppearance(accountAppearance);
     const { can } = useAuthorization();
     const [printMode, setPrintMode] = useState("invoice");
     const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -297,7 +299,16 @@ export default function Print({ transaction }) {
         <>
             <Head title={t("transactions.invoiceTitle")} />
 
-            <div className="min-h-screen bg-slate-100 dark:bg-slate-950 py-8 px-4 print:bg-white print:p-0">
+            <div
+                className={
+                    appearance.theme === 'modern'
+                        ? 'modern-theme modern-legacy min-h-screen bg-[var(--m-page)] py-8 px-4 print:bg-white print:p-0'
+                        : 'min-h-screen bg-slate-100 dark:bg-slate-950 py-8 px-4 print:bg-white print:p-0'
+                }
+                data-m-mode={appearance.theme === 'modern' ? appearance.mode : undefined}
+                data-color={appearance.theme === 'modern' ? appearance.color : undefined}
+                data-font={appearance.theme === 'modern' ? appearance.font : undefined}
+            >
                 <div className="max-w-4xl mx-auto space-y-6">
                     <PrintToolbar
                         transaction={transaction}

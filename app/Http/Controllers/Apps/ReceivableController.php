@@ -14,6 +14,7 @@ use App\Queries\Receivables\ReceivableQuery;
 use App\Services\OutletAccessService;
 use App\Services\ReceivableService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class ReceivableController extends Controller
@@ -37,7 +38,7 @@ class ReceivableController extends Controller
 
         $receivables = $this->receivableQuery->paginate($request->user(), $filters, $this->perPage());
 
-        return Inertia::render('Dashboard/Receivables/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Receivables/Index'), [
             'receivables' => $receivables,
             'filters' => $filters,
         ]);
@@ -57,7 +58,7 @@ class ReceivableController extends Controller
         $outlet = $this->outletAccessService->activeOutlet(request());
         $bankAccounts = BankAccount::active()->forOutlet($outlet)->ordered()->get(['id', 'bank_name', 'account_number', 'account_name', 'logo']);
 
-        return Inertia::render('Dashboard/Receivables/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Receivables/Show'), [
             'receivable' => $receivable,
             'bankAccounts' => $bankAccounts,
         ]);

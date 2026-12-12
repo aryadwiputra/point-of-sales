@@ -8,6 +8,7 @@ use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class CategoryController extends Controller
@@ -25,7 +26,7 @@ class CategoryController extends Controller
         })->latest()->paginate($this->perPage())->withQueryString();
 
         // return inertia
-        return Inertia::render('Dashboard/Categories/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Categories/Index'), [
             'categories' => $categories,
         ]);
     }
@@ -37,7 +38,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Dashboard/Categories/Create');
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Categories/Create'));
     }
 
     /**
@@ -70,7 +71,7 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        return Inertia::render('Dashboard/Categories/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Categories/Edit'), [
             'category' => $category,
         ]);
     }

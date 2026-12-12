@@ -13,6 +13,7 @@ use App\Services\AuditLogService;
 use App\Services\KitchenTicketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,7 +29,7 @@ class KitchenController extends Controller
         $user = $request->user();
         $stations = $this->kitchenTicketService->stationsFor($user);
 
-        return Inertia::render('Dashboard/Kitchen/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Kitchen/Index'), [
             'stations' => $stations->map(fn (KitchenStation $station) => [
                 'id' => $station->id,
                 'name' => $station->name,

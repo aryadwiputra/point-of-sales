@@ -1,8 +1,8 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import Form from "./Form";
+import PricingRuleForm from "@/Components/PricingRules/PricingRuleForm";
 
 export default function Create(props) {
-    return <Form {...props} mode="create" />;
+    return <PricingRuleForm {...props} mode="create" />;
 }
 
 Create.layout = (page) => <DashboardLayout children={page} />;

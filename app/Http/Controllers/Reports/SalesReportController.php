@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Queries\Reports\SalesReportQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class SalesReportController extends Controller
@@ -18,7 +19,7 @@ class SalesReportController extends Controller
 
     public function index(Request $request, OutletAccessService $outletAccessService)
     {
-        return Inertia::render('Dashboard/Reports/Sales', $this->reportData($request, $outletAccessService));
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Reports/Sales'), $this->reportData($request, $outletAccessService));
     }
 
     public function reportData(Request $request, OutletAccessService $outletAccessService): array

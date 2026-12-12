@@ -21,6 +21,7 @@ use App\Queries\StockOpnames\StockOpnameQuery;
 use App\Services\OutletAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -65,7 +66,7 @@ class StockOpnameController extends Controller
             ->paginate($this->perPage())->withQueryString()
             ->withQueryString();
 
-        return Inertia::render('Dashboard/StockOpnames/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockOpnames/Index'), [
             'stockOpnames' => $stockOpnames,
             'filters' => $filters,
             'warehouses' => $this->outletAccessService->warehousesFor($request->user()),
@@ -76,7 +77,7 @@ class StockOpnameController extends Controller
     {
         $warehouses = $this->outletAccessService->warehousesFor(request()->user());
 
-        return Inertia::render('Dashboard/StockOpnames/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockOpnames/Create'), [
             'warehouses' => $warehouses,
         ]);
     }
@@ -135,7 +136,7 @@ class StockOpnameController extends Controller
                     ];
                 });
 
-        return Inertia::render('Dashboard/StockOpnames/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/StockOpnames/Show'), [
             'stockOpname' => $stockOpname,
             'availableProducts' => $availableProducts,
             'productFilters' => $productFilters,

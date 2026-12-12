@@ -1,0 +1,251 @@
+import { useState } from 'react';
+import { Head, Link, usePage, useForm } from '@inertiajs/react';
+import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { IconArrowLeft, IconDeviceFloppy, IconShield } from '@tabler/icons-react';
+import Button, { buttonStyles } from '@/Themes/Modern/Components/UI/Button';
+import Card from '@/Themes/Modern/Components/UI/Card';
+import Checkbox from '@/Themes/Modern/Components/UI/Checkbox';
+import Fieldset from '@/Themes/Modern/Components/UI/Fieldset';
+import Label from '@/Themes/Modern/Components/UI/Label';
+import PageHeader from '@/Themes/Modern/Components/UI/PageHeader';
+import Select from '@/Themes/Modern/Components/UI/Select';
+import { Field, Input } from '@/Themes/Modern/Components/UI/Field';
+import type { RoleEntity, OutletEntity } from '@/Types';
+
+export default function UserEditor({ user }) {
+    const { roles, outlets = [] } = usePage<{
+        roles: RoleEntity[];
+        outlets: OutletEntity[];
+    }>().props;
+    const { t } = useTranslation();
+    const isEdit = Boolean(user);
+
+    const { data, setData, post, errors, processing } = useForm({
+        name: user?.name ?? '',
+        email: user?.email ?? '',
+        password: '',
+        password_confirmation: '',
+        selectedRoles: user ? user.roles.map((role) => role.name) : [],
+        avatar: null,
+        ...(isEdit ? { _method: 'PUT' } : {}),
+        outlet_ids: user ? (user.outlets?.map((outlet) => outlet.id) ?? []) : [],
+        default_outlet_id: user
+            ? (user.outlets?.find((outlet) => outlet.pivot?.is_default)?.id ?? null)
+            : null,
+    });
+
+    const [avatarPreview, setAvatarPreview] = useState(user?.avatar || null);
+
+    const setSelectedRoles = (e) => {
+        let items = [...data.selectedRoles];
+        if (items.includes(e.target.value)) {
+            items = items.filter((name) => name !== e.target.value);
+        } else {
+            items.push(e.target.value);
+        }
+        setData('selectedRoles', items);
+    };
+
+    const submit = (e) => {
+        e.preventDefault();
+        post(isEdit ? route('users.update', user.id) : route('users.store'), {
+            onSuccess: () => toast.success(isEdit ? t('users.updated') : t('users.created')),
+            onError: () => toast.error(isEdit ? t('users.updateFailed') : t('users.createFailed')),
+        });
+    };
+
+    return (
+        <>
+            <Head title={isEdit ? t('users.editUser') : t('users.addUser')} />
+
+            <PageHeader
+                title={isEdit ? t('users.editUser') : t('users.createTitle')}
+                actions={
+                    <Link
+                        href={route('users.index')}
+                        className="inline-flex items-center gap-2 text-sm text-[var(--m-muted)] hover:text-[var(--m-accent-text)]"
+                    >
+                        <IconArrowLeft size={16} />{t('users.back')}
+                    </Link>
+                }
+            />
+
+            <form onSubmit={submit}>
+                <div className="max-w-2xl space-y-6">
+                    <Card>
+                        <h3 className="mb-4 text-sm font-semibold text-[var(--m-text)]">{t('users.accountInfo')}</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="md:col-span-2 flex items-center gap-3">
+                                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--m-surface-tint)] font-semibold text-[var(--m-muted)]">
+                                    {avatarPreview ? (
+                                        <img
+                                            src={avatarPreview}
+                                            alt={t('common.labels.preview')}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <span>
+                                            {data.name
+                                                ? data.name.charAt(0).toUpperCase()
+                                                : '?'}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex-1">
+                                    <Field label={t('common.labels.avatar')} error={errors.avatar}>
+                                        <Input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => {
+                                                const file = e.target.files[0];
+                                                if (file) {
+                                                    setData('avatar', file);
+                                                    setAvatarPreview(URL.createObjectURL(file));
+                                                }
+                                            }}
+                                        />
+                                    </Field>
+                                </div>
+                            </div>
+                            <Field label={t('users.fullName')} error={errors.name}>
+                                <Input
+                                    type="text"
+                                    placeholder={isEdit ? t('users.namePlaceholder') : t('common.placeholders.name')}
+                                    value={data.name}
+                                    onChange={(e) => setData('name', e.target.value)}
+                                />
+                            </Field>
+                            <Field label={t('common.labels.email')} error={errors.email}>
+                                <Input
+                                    type="email"
+                                    placeholder={t('users.emailPlaceholder')}
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                />
+                            </Field>
+                            <Field
+                                label={isEdit ? t('users.newPasswordKata') : t('users.password')}
+                                error={errors.password}
+                            >
+                                <Input
+                                    type="password"
+                                    placeholder={isEdit ? t('users.passwordKeepHint') : t('auth.register.passwordHint')}
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                />
+                            </Field>
+                            <Field
+                                label={t('users.confirmPasswordLabel')}
+                                error={errors.password_confirmation}
+                            >
+                                <Input
+                                    type="password"
+                                    placeholder={isEdit ? t('users.confirmNewPlaceholder') : t('users.confirmPlaceholder')}
+                                    value={data.password_confirmation}
+                                    onChange={(e) => setData('password_confirmation', e.target.value)}
+                                />
+                            </Field>
+                        </div>
+                    </Card>
+
+                    <Fieldset
+                        legend={t('users.allowedOutlets')}
+                        className="rounded-xl border border-[var(--m-border)] bg-[var(--m-surface-solid)] p-6"
+                    >
+                        <div className="space-y-3">
+                            {outlets.map((outlet) => (
+                                <Label
+                                    key={outlet.id}
+                                    htmlFor={`outlet-${outlet.id}`}
+                                    className="!flex items-center gap-3 text-sm text-[var(--m-text)]"
+                                >
+                                    <Checkbox
+                                        id={`outlet-${outlet.id}`}
+                                        checked={data.outlet_ids.includes(outlet.id)}
+                                        onChange={(event) =>
+                                            setData(
+                                                'outlet_ids',
+                                                event.target.checked
+                                                    ? [...data.outlet_ids, outlet.id]
+                                                    : data.outlet_ids.filter((id) => id !== outlet.id)
+                                                )
+                                        }
+                                    />
+                                    {outlet.name} ({outlet.code})
+                                </Label>
+                            ))}
+                        </div>
+                        <Field label={t('users.defaultOutlet')} className="mt-4">
+                            <Select
+                                id="default_outlet_id"
+                                value={data.default_outlet_id ?? ''}
+                                onChange={(event) =>
+                                    setData(
+                                        'default_outlet_id',
+                                        event.target.value ? Number(event.target.value) : null
+                                    )
+                                }
+                            >
+                                <option value="">{t('users.defaultOutletOptional')}</option>
+                                {outlets.map((outlet) => (
+                                    <option key={outlet.id} value={outlet.id}>
+                                        {outlet.name}
+                                    </option>
+                                ))}
+                            </Select>
+                        </Field>
+                    </Fieldset>
+
+                    <Fieldset
+                        legend={
+                            <span className="flex items-center gap-2">
+                                <IconShield size={16} aria-hidden="true" />{t('users.accessGroup')}
+                            </span>
+                        }
+                        error={errors.selectedRoles}
+                        className="rounded-xl border border-[var(--m-border)] bg-[var(--m-surface-solid)] p-6"
+                    >
+                        <div className="flex flex-wrap gap-4">
+                            {roles.map((role, i) => (
+                                <Label
+                                    key={i}
+                                    htmlFor={`role-${i}`}
+                                    className={`!flex items-center gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-all ${
+                                        data.selectedRoles.includes(role.name)
+                                            ? 'border-[var(--m-accent)] bg-[var(--m-accent)]/10'
+                                            : 'border-[var(--m-border)] hover:border-[var(--m-accent)]'
+                                    }`}
+                                >
+                                    <Checkbox
+                                        id={`role-${i}`}
+                                        value={role.name}
+                                        onChange={setSelectedRoles}
+                                        checked={data.selectedRoles.includes(role.name)}
+                                    />
+                                    <span className="text-sm font-medium capitalize text-[var(--m-text)]">
+                                        {role.name}
+                                    </span>
+                                </Label>
+                            ))}
+                        </div>
+                    </Fieldset>
+
+                    <div className="flex justify-end gap-3">
+                        <Link href={route('users.index')} className={buttonStyles({ variant: 'secondary' })}>
+                            {t('common.buttons.cancel')}
+                        </Link>
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            loading={processing}
+                        >
+                            <IconDeviceFloppy size={18} />
+                            {processing ? t('common.buttons.saving') : t('common.buttons.save')}
+                        </Button>
+                    </div>
+                </div>
+            </form>
+        </>
+    );
+}

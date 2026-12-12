@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Queries\DiscountApprovals\DiscountApprovalQuery;
 use Illuminate\Http\Request;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class DiscountApprovalController extends Controller
@@ -16,7 +17,7 @@ class DiscountApprovalController extends Controller
 
     public function pending()
     {
-        return Inertia::render('Dashboard/DiscountApprovals', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/DiscountApprovals'), [
             'pendingTransactions' => $this->discountApprovalQuery->pendingFor(request()->user()),
         ]);
     }
