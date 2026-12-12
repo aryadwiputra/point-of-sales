@@ -102,7 +102,7 @@
 
 | Modul | File | Status |
 |-------|------|--------|
-| Appearance / Modern Theme (pilot) | `docs/features/appearance-theme.md` | ✅ (dashboard, produk, pengaturan) |
+| Appearance / Modern Theme | `docs/features/appearance-theme.md` | ✅ (65 halaman terdaftar; domain 1–8 + POS; publik/auth klasik) |
 
 ## App Versioning
 

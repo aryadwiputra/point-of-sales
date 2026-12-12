@@ -72,3 +72,49 @@ Mode akun (`light`/`dark`/`system`) berlaku di kedua tema, bukan hanya tema mode
 - `npm run typecheck`, `npm run lint`, `npm test`
 - `npm run build` (client + SSR)
 - Browser: pilih modern, refresh, buka halaman dashboard lain dan POS, ganti mode/warna/font, lalu kembali ke klasik.
+
+## Status rollout (Paket 6, 2026-12-12)
+
+- Pilot lulus seluruh matriks penerimaan; catatan verifikasi dan risiko: `.scratch/modern-theme/issues/02-verifikasi-risiko.md`.
+- Inventaris halaman dan urutan migrasi per domain (POS = paket tersendiri): `.scratch/modern-theme/issues/01-inventaris-migrasi.md`.
+- Tema klasik tetap default sampai keputusan eksplisit setelah migrasi selesai.
+
+## Migrasi domain 1 — master data (2026-12-12)
+
+Domain 1 selesai: Categories, Customers, Suppliers, PricingRules, Modifiers, Access kini punya halaman Modern khusus (registry `config/appearance.php`), dengan halaman klasik sebagai fallback. PricingRules form bersama dibungkus `modern-legacy` via `PricingRuleEditor` (pola `ProductEditor`); `Form.tsx` dipindah ke `Components/PricingRules/PricingRuleForm.tsx`. Primitive Modern baru: `Select`, `Textarea`, `EmptyState`, `ConfirmDialog`; `DialogShell` mendapat ukuran `2xl`. Tes resolver diperluas ke 14 test.
+
+## Migrasi domain 2 — stok (2026-12-12)
+
+Domain 2 selesai: StockOpnames, StockTransfers, StockMutations, GoodsReceivings kini punya halaman Modern khusus (registry), dengan fallback klasik. Primitive Modern `DateInput` ditambahkan (kalender popover, mode date/datetime, token modern). Kontroler domain resolve via `Appearance::page()`; resolver test mencakup kedua domain.
+
+## Migrasi domain 3 — purchasing (2026-12-12)
+
+Domain 3 selesai: PurchaseOrders, SupplierReturns, Payables kini punya halaman Modern khusus (registry), dengan fallback klasik. Kontroler domain resolve via `Appearance::page()`; resolver test mencakup domain 1–3. Primitive Modern `Card` kini mendukung `ref` (forwardRef) untuk kebutuhan print area.
+
+## Migrasi domain 4 — keuangan (2026-12-12)
+
+Domain 4 selesai: Receivables (Index + Show), Aging (Index), DiscountApprovals kini punya halaman Modern khusus (registry), dengan fallback klasik. Halaman Receivables Index mempertahankan tab list/aging dengan fetch JSON. Kontroler domain resolve via `Appearance::page()`; resolver test mencakup domain 1–4.
+
+## Migrasi domain 5 — CRM (2026-12-12)
+
+Domain 5 selesai: CrmCampaigns, CrmReminders, CustomerSegments, CustomerVouchers kini punya halaman Modern khusus (registry), dengan fallback klasik. Form bersama (campaign/segment/voucher) di-migrasi penuh ke primitive Modern. Primitive baru: SearchInput modern, DateTimeInput (wrapper DateInput modern). Kontroler domain resolve via `Appearance::page()`; resolver test mencakup domain 1–5.
+
+## Migrasi domain 6 — F&B (2026-12-12)
+
+Domain 6 selesai: DineIn (Areas/Tables/Orders) dan Kitchen (Index/Stations) kini punya halaman Modern khusus (registry), dengan fallback klasik. Komponen bersama DineIn/Kitchen yang kompleks (FloorMap, BillDrawer, TableFormModal, TableFilters, OpenTableModal, StationTabs, TicketCard) dibungkus `modern-legacy`; shell, list, empty state, dialog, dan aksi dirender native Modern. Primitive baru: PromptDialog; `Field` + `required`. Kontroler domain resolve via `Appearance::page()`.
+
+## Migrasi domain 7 — Users/Roles/Permissions (2026-12-12)
+
+Domain 7 selesai: Users (Index/Create/Edit), Roles (Index), Permissions (Index) kini punya halaman Modern khusus (registry), dengan fallback klasik. Form Users Create/Edit digabung jadi komponen bersama `UserEditor`. Primitive baru: `Label`, `Fieldset` (modern). Kontroler Admin resolve via `Appearance::page()`.
+
+## Migrasi domain 8 — Reports (2026-12-12)
+
+Domain 8 selesai: Reports Sales, Profit, Insights kini punya halaman Modern khusus (registry), dengan fallback klasik. SummaryCard + Combobox modern baru; Insights (komposisi 11 komponen chart/tables) dibungkus `modern-legacy` — shell, header, filter toggle, dan summary dirender native Modern. Kontroler Reports resolve via `Appearance::page()`.
+
+## Migrasi POS (2026-12-12)
+
+POS selesai sebagai paket tersendiri. POSLayout sudah menukar ke modern `POSHeader` + shell `modern-theme modern-legacy`; `modern.css` punya seksi POS khusus (workspace, product grid, summary, checkout, mobile tabs). Index + History modern melalui layout tersebut. Halaman Print (invoice) kini theme-aware (`normalizeAppearance` + wrapper modern + data-m-mode/color/font) — sebelumnya bare tanpa layout.
+
+## Rollout (Paket 8, 2026-12-12)
+
+Paket 1–7 selesai: 65 halaman terdaftar di `config/appearance.php` (69 halaman modern; 3 `Form` bersama + 1 test di luar registry), 30 halaman klasik-only sebagai fallback (Settings 13, Members 5, SalesReturns 4, Profile 4, CashierShifts 2, AuditLogs 2). Default tema `classic` (opt-in, additive). Verifikasi penuh: suite Laravel 5360 assertions, typecheck/lint bersih, vitest 104, build client+SSR, browser QA desktop+mobile light/dark kedua tema. Rollback: preferensi additive + escape hatch `appearance_theme='classic'`. Backlog tersisa & keputusan pengguna: `.scratch/modern-theme/issues/03-rollout-readiness.md`.

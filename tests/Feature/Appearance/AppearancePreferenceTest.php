@@ -163,12 +163,338 @@ class AppearancePreferenceTest extends TestCase
         $this->actingAs($admin)
             ->get(route('categories.index'))
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Dashboard/Categories/Index'));
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Categories/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Customers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('suppliers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Suppliers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('pricing-rules.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/PricingRules/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('modifiers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Modifiers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.access'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Access'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-opnames.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/StockOpnames/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-transfers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/StockTransfers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-mutations.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/StockMutations/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('goods-receivings.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/GoodsReceivings/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('purchase-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/PurchaseOrders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('supplier-returns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/SupplierReturns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('payables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Payables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('receivables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Receivables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('aging.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Aging/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('discount-approvals.pending'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/DiscountApprovals'));
+
+        $this->actingAs($admin)
+            ->get(route('crm-campaigns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/CrmCampaigns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('crm-reminders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/CrmReminders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customer-segments.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/CustomerSegments/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customer-vouchers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/CustomerVouchers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-areas.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/DineIn/Areas/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-tables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/DineIn/Tables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/DineIn/Orders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('kitchen.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Kitchen/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('kitchen.stations.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Kitchen/Stations/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Users/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('users.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Users/Create'));
+
+        $this->actingAs($admin)
+            ->get(route('roles.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Roles/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('permissions.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Permissions/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.sales.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Reports/Sales'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.profits.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Reports/Profit'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.insights.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Reports/Insights'));
 
         $this->actingAs($admin)
             ->get(route('appearance.edit'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Settings/Appearance'));
+    }
+
+    public function test_domain_one_pages_fall_back_to_classic_for_classic_accounts(): void
+    {
+        $admin = $this->admin();
+        $admin->forceFill([
+            'appearance_theme' => 'classic',
+            'appearance_mode' => 'system',
+            'appearance_color' => 'indigo',
+            'appearance_font' => 'inter',
+        ])->save();
+
+        $this->actingAs($admin)
+            ->get(route('categories.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Categories/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Customers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('suppliers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Suppliers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('pricing-rules.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/PricingRules/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('modifiers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Modifiers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.access'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Access'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-opnames.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/StockOpnames/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-transfers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/StockTransfers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('stock-mutations.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/StockMutations/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('goods-receivings.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/GoodsReceivings/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('purchase-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/PurchaseOrders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('supplier-returns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/SupplierReturns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('payables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Payables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('receivables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Receivables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('aging.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Aging/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('discount-approvals.pending'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/DiscountApprovals'));
+
+        $this->actingAs($admin)
+            ->get(route('crm-campaigns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/CrmCampaigns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('crm-reminders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/CrmReminders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customer-segments.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/CustomerSegments/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('customer-vouchers.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/CustomerVouchers/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-areas.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/DineIn/Areas/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-tables.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/DineIn/Tables/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('dine-orders.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/DineIn/Orders/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('kitchen.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Kitchen/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('kitchen.stations.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Kitchen/Stations/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Users/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('users.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Users/Create'));
+
+        $this->actingAs($admin)
+            ->get(route('roles.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Roles/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('permissions.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Permissions/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.sales.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Reports/Sales'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.profits.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Reports/Profit'));
+
+        $this->actingAs($admin)
+            ->get(route('reports.insights.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Reports/Insights'));
     }
 
     public function test_product_creation_uses_the_account_theme(): void
