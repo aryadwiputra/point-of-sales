@@ -82,6 +82,13 @@ jobs:
             # `public` only exists after the code sync below, so tolerate its absence here.
             sudo chown -R deploy:deploy public 2>/dev/null || true
 
+            # Bootstrap a fresh web root: clone when no repository exists yet.
+            if [ ! -d .git ]; then
+              echo "==> Web root is empty; cloning repository"
+              sudo -u deploy git clone --branch main --single-branch \
+                git@github.com:aryadwiputra/point-of-sales.git .
+            fi
+
             echo "==> Sync code to production (main)"
             FETCH_OK=0
             for i in 1 2 3 4 5; do
