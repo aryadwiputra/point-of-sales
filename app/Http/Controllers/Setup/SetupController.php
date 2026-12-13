@@ -133,6 +133,8 @@ class SetupController extends Controller
             Setting::set('store_logo', $path, 'Logo toko');
         }
 
-        return redirect()->route('login')->with('success', __('setup.completed'));
+        // Halaman login membaca flash `status` (lihat AuthenticatedSessionController),
+        // bukan `success` — pakai `status` agar konfirmasi setup terlihat.
+        return redirect()->route('login')->with('status', __('setup.completed'));
     }
 }
