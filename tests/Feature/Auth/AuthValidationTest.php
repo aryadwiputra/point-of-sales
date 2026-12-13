@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -10,6 +11,14 @@ use Tests\TestCase;
 class AuthValidationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gate `setup.gate` membuka register/forgot/reset hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+    }
 
     public function test_web_registration_requires_name_email_and_password(): void
     {

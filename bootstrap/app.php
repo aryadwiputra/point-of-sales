@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureActiveCashierShift;
 use App\Http\Middleware\EnsureApiStepUp;
 use App\Http\Middleware\EnsureBotGuard;
 use App\Http\Middleware\EnsureNotInstalled;
+use App\Http\Middleware\EnsureSetupGate;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -54,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'registration.enabled' => EnsurePublicRegistrationEnabled::class,
             'bot.guard' => EnsureBotGuard::class,
             'setup.notinstalled' => EnsureNotInstalled::class,
+            'setup.gate' => EnsureSetupGate::class,
             'step_up' => EnsureRecentPasswordConfirmation::class,
             'api_step_up' => EnsureApiStepUp::class,
             'abilities' => CheckAbilities::class,

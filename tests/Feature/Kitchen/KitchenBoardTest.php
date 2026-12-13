@@ -27,6 +27,9 @@ class KitchenBoardTest extends TestCase
     {
         parent::setUp();
 
+        // Gate `setup.gate` membuka login hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+
         $this->seed([PermissionSeeder::class, RoleSeeder::class]);
 
         $outlet = Outlet::create(['code' => 'OUT-A', 'name' => 'Outlet A', 'is_active' => true, 'is_sales_enabled' => true]);

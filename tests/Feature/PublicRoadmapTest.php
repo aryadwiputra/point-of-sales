@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,6 +11,14 @@ use Tests\TestCase;
 class PublicRoadmapTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gate `setup.gate` membuka roadmap hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+    }
 
     public function test_roadmap_page_exposes_latest_github_commit(): void
     {

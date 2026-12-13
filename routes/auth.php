@@ -8,7 +8,9 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
+// Pre-setup (app_setup_completed=false) hanya wizard /setup yang terbuka:
+// guest auth di bawah di-gate ke wizard sampai instalasi selesai.
+Route::middleware(['guest', 'setup.gate'])->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->middleware('registration.enabled')
         ->name('register');

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\BotGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,6 +12,14 @@ use Tests\TestCase;
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gate `setup.gate` membuka login hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+    }
 
     public function test_login_screen_can_be_rendered(): void
     {

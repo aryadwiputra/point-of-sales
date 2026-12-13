@@ -79,28 +79,33 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
         'seo' => PublicPageSeo::for('home'),
     ]);
-});
+})->name('home');
 
-// First-install setup wizard (locked out once app_setup_completed = true)
+// First-install setup wizard (locked out once app_setup_completed = true).
+// Sebelum instalasi selesai hanya wizard ini yang terbuka — login, register,
+// dan landing page publik di-gate oleh `setup.gate` di bawah.
 Route::middleware('setup.notinstalled')->group(function () {
     Route::get('/setup', [SetupController::class, 'index'])->name('setup.index');
     Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:10,1')->name('setup.store');
 });
 
-// Public marketing pages (open source)
-Route::get('/fitur', fn () => Inertia::render('Public/Features', [
-    'seo' => PublicPageSeo::for('features'),
-]))->name('features.index');
-Route::get('/dokumentasi', fn () => Inertia::render('Public/Documentation', [
-    'seo' => PublicPageSeo::for('documentation'),
-]))->name('documentation.index');
-Route::get('/roadmap', fn () => Inertia::render('Public/Roadmap', [
-    'latestCommit' => app(GitHubRepositoryService::class)->latestCommit(),
-    'seo' => PublicPageSeo::for('roadmap'),
-]))->name('roadmap.index');
-Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
-    'seo' => PublicPageSeo::for('contributing'),
-]))->name('contributing.index');
+// Public marketing pages (open source). Pre-setup semuanya redirect ke
+// wizard; setelah selesai baru bisa diakses bebas.
+Route::middleware('setup.gate')->group(function () {
+    Route::get('/fitur', fn () => Inertia::render('Public/Features', [
+        'seo' => PublicPageSeo::for('features'),
+    ]))->name('features.index');
+    Route::get('/dokumentasi', fn () => Inertia::render('Public/Documentation', [
+        'seo' => PublicPageSeo::for('documentation'),
+    ]))->name('documentation.index');
+    Route::get('/roadmap', fn () => Inertia::render('Public/Roadmap', [
+        'latestCommit' => app(GitHubRepositoryService::class)->latestCommit(),
+        'seo' => PublicPageSeo::for('roadmap'),
+    ]))->name('roadmap.index');
+    Route::get('/kontribusi', fn () => Inertia::render('Public/Contributing', [
+        'seo' => PublicPageSeo::for('contributing'),
+    ]))->name('contributing.index');
+});
 
 Route::get('/dashboard/access', function () {
     return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Access'));

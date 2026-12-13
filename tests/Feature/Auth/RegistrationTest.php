@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,6 +11,14 @@ use Tests\TestCase;
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gate `setup.gate` membuka register/login hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+    }
 
     public function test_registration_screen_returns_404_when_public_registration_is_disabled(): void
     {

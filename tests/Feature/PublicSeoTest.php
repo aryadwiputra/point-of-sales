@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -9,6 +10,14 @@ use Tests\TestCase;
 class PublicSeoTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Gate `setup.gate` membuka halaman publik hanya setelah instalasi selesai.
+        Setting::set('app_setup_completed', true);
+    }
 
     public function test_public_page_has_server_rendered_metadata(): void
     {
