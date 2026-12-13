@@ -52,5 +52,5 @@ Menyediakan master data customer yang lebih kaya daripada POS basic, termasuk al
 ## File Sentral
 
 - `app/Http/Controllers/Apps/CustomerController.php`
-- `app/Http/Controllers/RegionController.php`
+- `app/Http/Controllers/Apps/Admin/RegionController.php`
 - `resources/js/Pages/Dashboard/Customers`

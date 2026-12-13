@@ -57,6 +57,16 @@ php artisan inertia:start-ssr
 6. selesaikan wizard untuk membuat akun admin, profil toko, kategori, dan gudang utama
 7. login menggunakan akun yang dibuat pada wizard setup
 
+Semua langkah 2–4 sekaligus (fresh install, tanpa data demo):
+
+```bash
+php artisan migrate:fresh --seed --force
+php artisan storage:link
+composer run dev
+```
+
+`migrate --seed` menjalankan `DatabaseSeeder` (permission, role, payment setting, dine-in setting, warehouse `PUSAT`, **dan data wilayah Indonesia** — 38 provinsi / 514 kabupaten/kota / 83.762 desa dari package `laravolt/indonesia`, dipakai form pelanggan & member). Tanpa ini, dropdown wilayah di form pelanggan kosong.
+
 ## Seed Data
 
 `DatabaseSeeder` hanya akan membuat:

@@ -19,6 +19,7 @@
 | Kitchen Operations (KDS) | [kitchen.md](features/kitchen.md) | ✅ |
 | Sales Return | `docs/features/sales-returns.md` | ✅ |
 | Customer Portal (self-service) | `docs/features/customer-portal.md` | ✅ |
+| Customers & Region Master Data | [customers-regions.md](features/customers-regions.md) | ✅ (data wilayah ter-seed oleh `DatabaseSeeder`) |
 | Offline Mode | `docs/features/offline-mode.md` | ✅ (queue + auto-sync dengan batasan cart) |
 
 ## Inventory & Warehouse
