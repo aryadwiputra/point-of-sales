@@ -34,6 +34,19 @@ router.on('navigate', (event) => {
 
 router.on('beforeUpdate', (event) => stampAppearance(event.detail.page.props));
 
+// Inertia v3 hanya emit `navigate` pada full page load; in-page visit
+// (form, tombol toggle) melewati hook ini, sehingga language switch yang
+// mengubah cookie/locale perlu di-sync ulang di sini.
+router.on('finish', (event) => {
+    const page = event.detail.visit?.component
+        ? { props: event.detail.visit.pageProps }
+        : null;
+
+    if (page) {
+        applyLocale(page);
+    }
+});
+
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js');

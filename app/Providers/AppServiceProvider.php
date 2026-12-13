@@ -28,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! app()->isProduction());
 
+        // Cookie `locale` ditulis plain oleh wizard (document.cookie); tanpa
+        // pengecualian ini EncryptCookies menolaknya sebagai payload
+        // encrypted dan SetLocale tidak pernah melihat pilihan bahasa user.
+        // Static: middleware di-resolve ulang per request, instance tidak cukup.
+        \Illuminate\Cookie\Middleware\EncryptCookies::except(['locale']);
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(env('API_RATE_LIMIT_PER_MINUTE', 120))
                 ->by($request->user()?->id ?: $request->ip());

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 import { BrandLogo } from "@/Components/Brand/Logo";
 import Button from "@/Components/UI/Button";
@@ -16,6 +16,18 @@ import {
     IconBuilding,
 } from "@tabler/icons-react";
 
+const DRAFT_KEY = "setup:wizard-draft";
+
+function readDraft<T>(fallback: T): T {
+    try {
+        const raw = window.localStorage.getItem(DRAFT_KEY);
+
+        return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 const STEPS = [
     "store",
     "businessType",
@@ -26,18 +38,15 @@ const STEPS = [
 
 export default function Wizard({ businessTypes, primaryWarehouse }) {
     const { t, i18n } = useTranslation();
-    const { props } = usePage();
-    const currentLocale = props.locale?.current;
-    const [step, setStep] = useState(0);
+    const draft = readDraft(null);
+    const [step, setStep] = useState(draft?.step ?? 0);
 
-    useEffect(() => {
-        if (currentLocale && currentLocale !== i18n.language) {
-            i18n.changeLanguage(currentLocale);
-        }
-    }, [i18n, currentLocale]);
-
+    // Bahasa awal diset oleh applyLocale() di app.tsx dari props.locale.
+    // Toggle di bawah hanya mengubah client-side + cookie; tidak ada effect
+    // yang me-revert, sehingga hasil klik langsung terlihat tanpa refresh.
     const changeLanguage = (locale) => {
         i18n.changeLanguage(locale);
+        document.documentElement.lang = locale;
         document.cookie = `locale=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
         window.localStorage.setItem("i18nextLng", locale);
     };
@@ -51,7 +60,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
         errors,
         setError,
         clearErrors,
-    } = useForm({
+    } = useForm(readDraft({
             store_name: "",
             store_address: "",
             store_phone: "",
@@ -74,8 +83,17 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
             warehouse_id: primaryWarehouse?.id ?? "",
             warehouse_code: primaryWarehouse?.code ?? "",
             warehouse_name: primaryWarehouse?.name ?? "",
-        });
+    }));
     const [customCategory, setCustomCategory] = useState("");
+
+    // Simpan draft agar isi wizard tidak hilang saat refresh.
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, ...data }));
+        }, 300);
+
+        return () => window.clearTimeout(timer);
+    }, [data, step]);
 
     const addBranch = () => {
         setData("branches", [
@@ -204,7 +222,10 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                         : category;
                 }),
             }));
-        post(route("setup.store"), { forceFormData: true });
+        post(route("setup.store"), {
+            forceFormData: true,
+            onSuccess: () => window.localStorage.removeItem(DRAFT_KEY),
+        });
     };
 
     const selectedType = businessTypes?.find(
