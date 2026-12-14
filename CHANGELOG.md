@@ -21,6 +21,15 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Network thermal printing** (`laneNext` #3). Printer mode is now selectable in
+  Settings > Printer: `usb` (WebUSB, Chromium) or `network` (TCP/IP). In network mode the
+  receipt is printed server-side — `POST /dashboard/transactions/{invoice}/print/network`
+  runs `ThermalPrintService::generateReceiptText` through a new `NetworkPrintService`
+  (`fsockopen` to host:port, default 9100) — so Firefox/Safari and Windows machines without
+  a USB driver can print. `printer_mode`/`printer_host`/`printer_port` are per-outlet
+  settings exposed via `SharedProps.printerSettings` and the v1 settings API; `escpos.ts`
+  gained `setPrinterMode()` and routes network prints to the server endpoint. Closes the
+  `laneNext` roadmap item "Cetak thermal via jaringan".
 - **Receivable payment approval.** Payments above `receivable_payment_approval_threshold` are
   stored as `pending` and leave the receivable balance untouched until a manager approves or
   denies them (`receivable-approvals.pending|approve|deny`, ability

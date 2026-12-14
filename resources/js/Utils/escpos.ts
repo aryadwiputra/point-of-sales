@@ -1,4 +1,5 @@
 import i18n from "@/i18n";
+import axios from "axios";
 // ponytail: raw ESC/POS byte generator — no heavy lib, 58mm/80mm + cutter + drawer kick
 // Upgrade path: image/logo support, codepage mapping if store sells non-ASCII heavy.
 
@@ -139,7 +140,56 @@ const getPrinter: (() => Promise<USBDevice | null>) & { cached?: USBDevice } = O
     }
 }, {});
 
-export async function printBytes(bytes) {
+/**
+ * Print destination resolved from the shared printer settings. Network mode prints
+ * server-side (any browser); usb mode uses WebUSB (Chromium only).
+ */
+let printerMode = "usb";
+
+export function setPrinterMode(mode) {
+    printerMode = mode === "network" ? "network" : "usb";
+}
+
+export function getPrinterMode() {
+    return printerMode;
+}
+
+/**
+ * POST the receipt to the server-side network printer. Resolves true on success.
+ * Throws when the request fails or the printer is unreachable.
+ */
+async function printViaNetwork(
+    routeName: string,
+    invoice: string,
+    payload?: Record<string, unknown>
+) {
+    try {
+        await axios.post(route(routeName, invoice), payload ?? {}, {
+            headers: { Accept: "application/json" },
+        });
+
+        return true;
+    } catch (error) {
+        const axiosError = error as { response?: { data?: { message?: string } } };
+        const message =
+            axiosError?.response?.data?.message ||
+            (error instanceof Error ? error.message : "");
+
+        throw new Error(message || i18n.t("receipt.printerSendFailed"));
+    }
+}
+
+interface NetworkPrintOptions {
+    networkRoute?: string;
+    invoice?: string;
+    payload?: Record<string, unknown>;
+}
+
+export async function printBytes(bytes, options: NetworkPrintOptions = {}) {
+    if (printerMode === "network" && options.networkRoute && options.invoice) {
+        return printViaNetwork(options.networkRoute, options.invoice, options.payload);
+    }
+
     const device = await getPrinter();
     if (!device) throw new Error(i18n.t("receipt.printerNotConnected"));
     if (!device.opened || !device._endpoint) {
@@ -153,11 +203,19 @@ export async function printBytes(bytes) {
     }
 }
 
-export async function printReceipt(data, paperSize) {
-    await printBytes(buildReceiptBytes(data, paperSize));
+export async function printReceipt(data, paperSize, options: NetworkPrintOptions = {}) {
+    if (printerMode === "network" && options.networkRoute && options.invoice) {
+        return printViaNetwork(options.networkRoute, options.invoice, options.payload);
+    }
+
+    await printBytes(buildReceiptBytes(data, paperSize), options);
 }
 
-export async function kickDrawer() {
+export async function kickDrawer(options: NetworkPrintOptions = {}) {
+    if (printerMode === "network" && options.networkRoute && options.invoice) {
+        return printViaNetwork(options.networkRoute, options.invoice, options.payload);
+    }
+
     await printBytes(drawerKickBytes());
 }
 

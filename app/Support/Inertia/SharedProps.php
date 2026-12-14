@@ -308,12 +308,18 @@ class SharedProps
             return [
                 'autoPrint' => false,
                 'paperSize' => '80mm',
+                'mode' => 'usb',
+                'host' => null,
+                'port' => 9100,
             ];
         }
 
         return [
             'autoPrint' => Setting::getBoolForOutlet('printer_auto_print', $outlet, false),
             'paperSize' => Setting::getForOutlet('printer_paper_size', $outlet, '80mm'),
+            'mode' => Setting::getForOutlet('printer_mode', $outlet, 'usb'),
+            'host' => Setting::getForOutlet('printer_host', $outlet),
+            'port' => (int) Setting::getForOutlet('printer_port', $outlet, 9100),
         ];
     }
 

@@ -809,7 +809,7 @@
             },
             "laneNext": {
                 "label": "Next",
-                "desc": "Agreed on. Two items shipped, one remaining.",
+                "desc": "Agreed on. All three items shipped.",
                 "items": [
                     {
                         "title": "Dine-in online payment",
@@ -823,7 +823,7 @@
                     },
                     {
                         "title": "Network thermal printing",
-                        "desc": "Network and Windows connectors beyond WebUSB.",
+                        "desc": "Shipped: TCP/IP network mode printed server-side — any browser & Windows.",
                         "tag": "Hardware"
                     }
                 ]

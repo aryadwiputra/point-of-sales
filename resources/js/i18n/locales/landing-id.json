@@ -809,7 +809,7 @@
             },
             "laneNext": {
                 "label": "Berikutnya",
-                "desc": "Sudah disepakati. Dua item sudah rilis, satu tersisa.",
+                "desc": "Sudah disepakati. Ketiganya sudah rilis.",
                 "items": [
                     {
                         "title": "Pembayaran online dine-in",
@@ -823,7 +823,7 @@
                     },
                     {
                         "title": "Cetak thermal via jaringan",
-                        "desc": "Connector jaringan dan Windows selain WebUSB.",
+                        "desc": "Rilis: mode jaringan TCP/IP dicetak dari server — semua browser & Windows.",
                         "tag": "Perangkat"
                     }
                 ]

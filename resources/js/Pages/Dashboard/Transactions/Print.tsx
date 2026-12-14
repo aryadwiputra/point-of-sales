@@ -9,7 +9,12 @@ import PrintToolbar from "@/Components/Receipt/PrintToolbar";
 import PrintInvoiceView from "@/Components/Receipt/PrintInvoiceView";
 import PrintPaymentModal from "@/Components/Receipt/PrintPaymentModal";
 import { useAuthorization } from "@/Utils/authorization";
-import { hasCachedPrinter, kickDrawer, printReceipt } from "@/Utils/escpos";
+import {
+    hasCachedPrinter,
+    kickDrawer,
+    printReceipt,
+    setPrinterMode,
+} from "@/Utils/escpos";
 import toast from "react-hot-toast";
 import {
     formatCurrency,
@@ -30,6 +35,13 @@ export default function Print({ transaction }) {
         transaction?.payment_status || "pending"
     );
     const canConfirmPayment = can("transactions-confirm-payment");
+
+    const printerMode = printerSettings?.mode === "network" ? "network" : "usb";
+    const isNetworkPrinter = printerMode === "network";
+
+    useEffect(() => {
+        setPrinterMode(printerMode);
+    }, [printerMode]);
 
     const showQris =
         Boolean(transaction?.qr_string) && liveStatus === "pending";
@@ -227,8 +239,33 @@ export default function Print({ transaction }) {
         }
     };
 
+    const networkOptions = {
+        networkRoute: "transactions.print.network",
+        invoice: transaction?.invoice,
+    };
+
     const handleThermalPrint = async () => {
         const paperSize = printMode === "thermal58" ? "58mm" : "80mm";
+
+        // Network mode prints server-side; the browser dialog fallback is usb-only.
+        if (isNetworkPrinter) {
+            try {
+                await printReceipt(receiptData, paperSize, networkOptions);
+                toast.success(t("transactions.printedToThermal"));
+                if (!isNonCash) {
+                    await kickDrawer(networkOptions).catch((error) => {
+                        const message = error instanceof Error ? error.message : "";
+                        toast.error(t("transactions.drawerOpenFailed", { message }));
+                    });
+                }
+            } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                toast.error(message || t("transactions.printPreviewFailed"));
+            }
+
+            return;
+        }
+
         const fallbackWindow = window.open("", "_blank", "width=400,height=600");
 
         try {
@@ -255,15 +292,21 @@ export default function Print({ transaction }) {
 
     useEffect(() => {
         if (!printerSettings?.autoPrint) return;
-        if (!hasCachedPrinter()) return;
+        if (!isNetworkPrinter && !hasCachedPrinter()) return;
         if (!transaction?.details?.length) return;
         if (showQris) return;
         (async () => {
             try {
-                await printReceipt(receiptData, printerSettings.paperSize);
+                if (isNetworkPrinter) {
+                    await printReceipt(receiptData, printerSettings.paperSize, networkOptions);
+                } else {
+                    await printReceipt(receiptData, printerSettings.paperSize);
+                }
                 toast.success(t("transactions.printedAuto"));
                 if (!isNonCash) {
-                    await kickDrawer().catch((error) => {
+                    await (isNetworkPrinter
+                        ? kickDrawer(networkOptions)
+                        : kickDrawer()).catch((error) => {
                         toast.error(t("transactions.drawerOpenFailed", { message: error.message }));
                     });
                 }
@@ -273,7 +316,7 @@ export default function Print({ transaction }) {
             }
         })();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [transaction?.id, printerSettings?.autoPrint, receiptData]);
+    }, [transaction?.id, printerSettings?.autoPrint, receiptData, isNetworkPrinter]);
 
     const handleConfirmPayment = () => {
         setIsConfirming(true);

@@ -153,6 +153,9 @@ class SettingController extends Controller
             'settings' => [
                 'printer_auto_print' => Setting::getBoolForOutlet('printer_auto_print', $outlet, false),
                 'printer_paper_size' => Setting::getForOutlet('printer_paper_size', $outlet, '80mm'),
+                'printer_mode' => Setting::getForOutlet('printer_mode', $outlet, 'usb'),
+                'printer_host' => Setting::getForOutlet('printer_host', $outlet),
+                'printer_port' => (int) Setting::getForOutlet('printer_port', $outlet, 9100),
             ],
         ]);
     }
@@ -162,8 +165,14 @@ class SettingController extends Controller
         $outlet = $this->outletAccessService->activeOutlet($request);
         $validated = $request->validated();
 
-        Setting::setForOutlet('printer_auto_print', $validated['printer_auto_print'] ? '1' : '0', $outlet, 'Auto-print receipt setelah transaksi');
+        Setting::setForOutlet('printer_auto_print', ! empty($validated['printer_auto_print']) ? '1' : '0', $outlet, 'Auto-print receipt setelah transaksi');
         Setting::setForOutlet('printer_paper_size', $validated['printer_paper_size'], $outlet, 'Ukuran kertas printer thermal');
+        Setting::setForOutlet('printer_mode', $validated['printer_mode'], $outlet, 'Mode printer: usb (WebUSB) atau network (TCP/IP)');
+
+        if ($validated['printer_mode'] === 'network') {
+            Setting::setForOutlet('printer_host', $validated['printer_host'], $outlet, 'Host/IP printer jaringan');
+            Setting::setForOutlet('printer_port', $validated['printer_port'] ?? 9100, $outlet, 'Port printer jaringan (default 9100)');
+        }
 
         return back()->with('success', 'Pengaturan printer disimpan.');
     }

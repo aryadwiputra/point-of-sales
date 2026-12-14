@@ -16,6 +16,7 @@ use App\Models\CustomerVoucher;
 use App\Models\DiscountApprovalLog;
 use App\Models\PaymentSetting;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionTender;
 use App\Queries\Transactions\TransactionIndexQuery;
@@ -25,10 +26,12 @@ use App\Services\CashierShiftService;
 use App\Services\CheckoutService;
 use App\Services\LoyaltyService;
 use App\Services\ModifierService;
+use App\Services\NetworkPrintService;
 use App\Services\OutletAccessService;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\PriceListService;
 use App\Services\PricingService;
+use App\Services\ThermalPrintService;
 use App\Services\TransactionTenderService;
 use App\Services\UnitConversionService;
 use App\Support\CartLineSignature;
@@ -54,6 +57,8 @@ class TransactionController extends Controller
         protected readonly CheckoutService $checkoutService,
         protected readonly ModifierService $modifierService,
         protected readonly TransactionIndexQuery $transactionIndexQuery,
+        protected readonly NetworkPrintService $networkPrintService,
+        protected readonly ThermalPrintService $thermalPrintService,
     ) {}
 
     /**
@@ -672,6 +677,36 @@ class TransactionController extends Controller
         return Inertia::render('Dashboard/Transactions/Print', [
             'transaction' => $transaction,
         ]);
+    }
+
+    /**
+     * Send the receipt to the configured network printer (TCP/IP) and report the result.
+     *
+     * Used when printer_mode=network so any browser can print without WebUSB.
+     */
+    public function printNetwork(Request $request, $invoice)
+    {
+        $transaction = $this->transactionIndexQuery->findByInvoice($invoice, [
+            'details.product',
+            'details.modifiers',
+            'cashier',
+            'customer',
+            'warehouse.outlet',
+        ]);
+        abort_unless($transaction, 404);
+        $this->ensureTransactionAccess($request, $transaction, 'print');
+
+        $outlet = $transaction->warehouse?->outlet;
+        $paperSize = Setting::getForOutlet('printer_paper_size', $outlet, '80mm');
+
+        try {
+            $text = $this->thermalPrintService->generateReceiptText($transaction, $paperSize);
+            $this->networkPrintService->send($text, $outlet);
+
+            return response()->json(['printed' => true, 'mode' => 'network']);
+        } catch (\RuntimeException $e) {
+            return response()->json(['printed' => false, 'message' => $e->getMessage()], 502);
+        }
     }
 
     public function status(Request $request, $invoice)

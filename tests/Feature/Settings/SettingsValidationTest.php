@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -63,12 +64,64 @@ class SettingsValidationTest extends TestCase
         $user = $this->userWith(['dashboard-access']);
 
         $this->actingAs($user)
-            ->post(route('settings.printer.update'), [])
-            ->assertSessionHasErrors('printer_paper_size');
+            ->post(route('settings.printer.update'), [
+                'printer_paper_size' => '80mm',
+                'printer_mode' => 'usb',
+            ])
+            ->assertSessionHasNoErrors();
 
         $this->actingAs($user)
             ->post(route('settings.printer.update'), ['printer_paper_size' => 'A4'])
             ->assertSessionHasErrors('printer_paper_size');
+    }
+
+    public function test_web_printer_network_mode_requires_host_and_port(): void
+    {
+        $user = $this->userWith(['dashboard-access']);
+
+        // network without host/port → both required
+        $this->actingAs($user)
+            ->post(route('settings.printer.update'), [
+                'printer_paper_size' => '80mm',
+                'printer_mode' => 'network',
+            ])
+            ->assertSessionHasErrors(['printer_host', 'printer_port']);
+
+        // network with host + valid port → ok, persisted
+        $this->actingAs($user)
+            ->post(route('settings.printer.update'), [
+                'printer_paper_size' => '80mm',
+                'printer_mode' => 'network',
+                'printer_host' => '192.168.1.50',
+                'printer_port' => 9100,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('network', Setting::where('key', 'printer_mode')->value('value'));
+        $this->assertSame('192.168.1.50', Setting::where('key', 'printer_host')->value('value'));
+        $this->assertSame('9100', Setting::where('key', 'printer_port')->value('value'));
+
+        // invalid mode rejected
+        $this->actingAs($user)
+            ->post(route('settings.printer.update'), [
+                'printer_paper_size' => '80mm',
+                'printer_mode' => 'bluetooth',
+            ])
+            ->assertSessionHasErrors('printer_mode');
+    }
+
+    public function test_web_printer_network_port_range(): void
+    {
+        $user = $this->userWith(['dashboard-access']);
+
+        $this->actingAs($user)
+            ->post(route('settings.printer.update'), [
+                'printer_paper_size' => '80mm',
+                'printer_mode' => 'network',
+                'printer_host' => '10.0.0.5',
+                'printer_port' => 70000,
+            ])
+            ->assertSessionHasErrors('printer_port');
     }
 
     public function test_web_loyalty_requires_fields_and_ordered_tiers(): void
@@ -124,6 +177,39 @@ class SettingsValidationTest extends TestCase
         $this->postJson('/api/v1/settings/printer', [])
             ->assertStatus(422)
             ->assertJsonValidationErrors('printer_paper_size');
+    }
+
+    public function test_api_printer_network_mode_persists_host_and_port(): void
+    {
+        Sanctum::actingAs($this->userWith(['dashboard-access']), ['dashboard-access']);
+
+        $this->postJson('/api/v1/settings/printer', [
+            'printer_paper_size' => '80mm',
+            'printer_mode' => 'network',
+            'printer_host' => '192.168.1.50',
+            'printer_port' => 9100,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.settings.printer_mode', 'network')
+            ->assertJsonPath('data.settings.printer_host', '192.168.1.50');
+
+        $this->getJson('/api/v1/settings/printer')
+            ->assertOk()
+            ->assertJsonPath('data.settings.printer_mode', 'network')
+            ->assertJsonPath('data.settings.printer_host', '192.168.1.50')
+            ->assertJsonPath('data.settings.printer_port', 9100);
+    }
+
+    public function test_api_printer_network_mode_requires_host(): void
+    {
+        Sanctum::actingAs($this->userWith(['dashboard-access']), ['dashboard-access']);
+
+        $this->postJson('/api/v1/settings/printer', [
+            'printer_paper_size' => '80mm',
+            'printer_mode' => 'network',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['printer_host', 'printer_port']);
     }
 
     public function test_api_loyalty_requires_fields_and_ordered_tiers(): void

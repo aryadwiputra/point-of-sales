@@ -108,7 +108,7 @@
 |-------|------|--------|
 | Import/Export CSV+Excel | `docs/features/import-export.md` | ✅ |
 | Mobile POS / PWA | `docs/features/mobile-pos.md` | ✅ |
-| Thermal Printer | `docs/features/thermal-printer.md` | ✅ (ESC/POS WebUSB + auto-print) |
+| Thermal Printer | `docs/features/thermal-printer.md` | ✅ (ESC/POS WebUSB + jaringan TCP + auto-print) |
 | Offline Mode | `docs/features/offline-mode.md` | ✅ (queue + auto-sync dengan batasan cart) |
 | **WhatsApp Gateway** | `docs/features/whatsapp-gateway.md` | ✅ |
 

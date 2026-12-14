@@ -2052,7 +2052,15 @@
       "connectFailed": "Gagal menghubungkan printer",
       "testFailed": "Gagal test print",
       "drawerFailed": "Gagal kick drawer",
-      "testProductName": "Produk Uji Cetak"
+      "testProductName": "Produk Uji Cetak",
+      "mode": "Mode Printer",
+      "modeUsb": "USB (WebUSB)",
+      "modeUsbHint": "Printer tersambung via USB, hanya Chromium",
+      "modeNetwork": "Jaringan (TCP/IP)",
+      "modeNetworkHint": "Printer via LAN — semua browser & Windows",
+      "host": "Host / IP Printer",
+      "port": "Port",
+      "networkNote": "Printer jaringan dicetak dari server (TCP). Isi host/IP dan port printer (default 9100)."
     },
     "loyalty": {
       "title": "Pengaturan Loyalty",

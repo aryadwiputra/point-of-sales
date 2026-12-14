@@ -394,11 +394,12 @@ class V1AdminApiTest extends TestCase
     {
         $this->getJson('/api/v1/settings/printer')
             ->assertOk()
-            ->assertJsonStructure(['data' => ['settings' => ['printer_auto_print', 'printer_paper_size']]]);
+            ->assertJsonStructure(['data' => ['settings' => ['printer_auto_print', 'printer_paper_size', 'printer_mode', 'printer_host', 'printer_port']]]);
 
         $this->postJson('/api/v1/settings/printer', [
             'printer_auto_print' => true,
             'printer_paper_size' => '58mm',
+            'printer_mode' => 'usb',
         ])->assertOk();
     }
 

@@ -105,7 +105,7 @@ After seeding, a default `PUSAT` warehouse is created and existing product stock
 - **Charts**: `chart.js`
 - **Routing**: Ziggy `route()` helper available
 - **Offline mode**: `resources/js/Utils/offlineDb.ts` (IndexedDB via `idb`) queues transactions when offline, flushes on reconnect; idempotent via `client_uuid` — server price wins
-- **ESC/POS printing**: `resources/js/Utils/escpos.ts` (WebUSB, Chromium-only; fallback `window.print()`)
+- **ESC/POS printing**: `resources/js/Utils/escpos.ts` (WebUSB Chromium-only, fallback `window.print()`; `printer_mode=network` prints server-side via `NetworkPrintService` for any browser/Windows)
 - **Tailwind tokens**: `primary` (indigo), `accent` (cyan), `success` (emerald), `warning` (amber), `danger` (rose)
 - **i18n**: Indonesian (`id.json`) and English (`en.json`) in `resources/js/i18n/locales`
 

@@ -2052,7 +2052,15 @@
       "connectFailed": "Failed to connect printer",
       "testFailed": "Test print failed",
       "drawerFailed": "Failed to kick drawer",
-      "testProductName": "Test Print Product"
+      "testProductName": "Test Print Product",
+      "mode": "Printer Mode",
+      "modeUsb": "USB (WebUSB)",
+      "modeUsbHint": "USB-connected printer, Chromium only",
+      "modeNetwork": "Network (TCP/IP)",
+      "modeNetworkHint": "LAN printer — any browser & Windows",
+      "host": "Printer Host / IP",
+      "port": "Port",
+      "networkNote": "Network printer is printed server-side over TCP. Enter the printer host/IP and port (default 9100)."
     },
     "loyalty": {
       "title": "Loyalty Settings",

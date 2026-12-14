@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Outlet;
 use App\Models\PaymentSetting;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -157,6 +158,43 @@ class TransactionFlowTest extends TestCase
                     ->where('transaction.details.0.product.title', $product->title)
                     ->where('transaction.details.0.qty', 3)
             );
+    }
+
+    public function test_network_print_endpoint_reports_printer_failure(): void
+    {
+        $cashier = $this->createCashier();
+        $shift = $this->openShiftFor($cashier);
+        $product = $this->createProduct();
+
+        $transaction = Transaction::create([
+            'cashier_id' => $cashier->id,
+            'cashier_shift_id' => $shift->id,
+            'warehouse_id' => $shift->warehouse_id,
+            'invoice' => 'TRX-NET-'.Str::upper(Str::random(8)),
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+            'grand_total' => $product->sell_price,
+            'cash' => $product->sell_price,
+            'change' => 0,
+            'discount' => 0,
+            'tax_total' => 0,
+        ]);
+
+        $transaction->details()->create([
+            'product_id' => $product->id,
+            'qty' => 1,
+            'price' => $product->sell_price,
+        ]);
+
+        // network mode pointing at a dead port → endpoint reports failure (502)
+        Setting::set('printer_mode', 'network');
+        Setting::set('printer_host', '127.0.0.1');
+        Setting::set('printer_port', 59100);
+
+        $this->actingAs($cashier)
+            ->postJson(route('transactions.print.network', $transaction->invoice))
+            ->assertStatus(502)
+            ->assertJson(['printed' => false]);
     }
 
     public function test_transaction_page_serializes_product_and_category_numeric_fields_as_integers(): void

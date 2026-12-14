@@ -4,7 +4,7 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 
 ## Tujuan
 
-Cetak receipt ke printer thermal (ESC/POS protocol) langsung dari browser via WebUSB, atau melalui server-side text generation.
+Cetak receipt ke printer thermal (ESC/POS protocol) via WebUSB dari browser (Chromium), atau via TCP/IP jaringan dari server (semua browser + Windows).
 
 ## Fitur Saat Ini
 
@@ -21,6 +21,7 @@ Cetak receipt ke printer thermal (ESC/POS protocol) langsung dari browser via We
 ### Printer Settings
 - Paper size: 80mm / 58mm
 - Auto-print toggle (cetak otomatis setelah transaksi)
+- **Mode printer**: `usb` (WebUSB) atau `network` (TCP/IP) + host/port per outlet
 
 ## ESC/POS WebUSB (Client-side)
 
@@ -40,6 +41,7 @@ Cetak langsung byte ESC/POS ke printer via WebUSB (tanpa dialog print browser):
 | Route | Method | Fungsi |
 |-------|--------|--------|
 | `pdf.transactions.thermal` | GET | HTML receipt thermal |
+| `transactions.print.network` | POST | Cetak receipt via printer jaringan (server-side TCP) |
 | `settings.printer` | GET | Halaman settings printer |
 | `settings.printer.update` | POST | Simpan settings printer |
 
@@ -72,5 +74,38 @@ Kembali              11.150
 
 ## Catatan
 
-- Untuk print via jaringan: gunakan `NetworkPrintConnector` atau `WindowsPrintConnector` (belum ada di codebase)
 - Print shift X/Z report juga memakai ThermalPrintService (`generateShiftReportText`)
+
+## Mode Printer: USB vs Jaringan
+
+Printer thermal mendukung dua connector, dipilih di **Settings > Printer** (`printer_mode`):
+
+| Mode | Transport | Browser | Catatan |
+|---|---|---|---|
+| `usb` (default) | WebUSB (`escpos.ts`) | Chromium saja | Butuh gesture "Hubungkan Printer"; fallback `window.print()` |
+| `network` | TCP/IP socket server-side (`NetworkPrintService`) | Semua browser + Windows | Printer di host:port (default 9100); dicetak dari server, bukan browser |
+
+### Why network mode
+
+Browser tidak bisa membuka raw TCP, jadi mode jaringan dikirim **server-side**: `POST
+/dashboard/transactions/{invoice}/print/network` → `ThermalPrintService::generateReceiptText`
+→ `NetworkPrintService::send` (ESC @ + teks + GS V cut) via `fsockopen`. Ini memberi dukungan
+Firefox/Safari dan mesin Windows tanpa driver USB.
+
+### Settings
+
+| Key | Default | Fungsi |
+|---|---|---|
+| `printer_mode` | `usb` | `usb` atau `network` |
+| `printer_host` | — | Host/IP printer (wajib saat mode network) |
+| `printer_port` | `9100` | Port printer (1–65535) |
+
+Semua per-outlet (`getForOutlet`/`setForOutlet`), terekspos di `SharedProps.printerSettings`
+(`mode`/`host`/`port`) dan API `GET/POST /api/v1/settings/printer`.
+
+### Frontend
+
+`escpos.ts` punya `setPrinterMode(mode)`; saat mode `network`, `printReceipt`/`kickDrawer`
+meneruskan ke endpoint server (`transactions.print.network`) alih-alih WebUSB. Halaman
+`Print.tsx` menyinkronkan mode dari `printerSettings.mode` dan melewati fallback browser-print
+hanya untuk mode USB. Tombol connect/test/disconnect hanya tampil saat mode USB.
