@@ -82,7 +82,7 @@ class DineSettlementPaymentTest extends TestCase
         ]);
     }
 
-    private function makeBill(int $qty = 2, int $price = 10000): array
+    private function makeBill(int $qty = 2, int $price = 10000, string $paymentOption = DineOrder::PAY_AT_COUNTER): array
     {
         self::$seq++;
         $product = Product::create([
@@ -114,6 +114,7 @@ class DineSettlementPaymentTest extends TestCase
             'access_token' => 'pay-'.uniqid(),
             'status' => DineOrder::STATUS_ACCEPTED,
             'source' => DineOrder::SOURCE_QR,
+            'payment_option' => $paymentOption,
             'subtotal' => $price * $qty,
         ]);
         $order->items()->create([
@@ -228,5 +229,20 @@ class DineSettlementPaymentTest extends TestCase
         $this->assertSame(18000, $result->grandTotal);
         $this->assertSame(1000, (int) $result->transaction->customer_voucher_discount);
         $this->assertSame(10, (int) $result->transaction->loyalty_points_redeemed);
+    }
+
+    public function test_prepaid_pay_online_bill_settles_without_tender(): void
+    {
+        [$bill] = $this->makeBill(2, 10000, DineOrder::PAY_ONLINE);
+
+        $result = app(DineBillSettlementService::class)->settle($bill, new DineSettlementContext(
+            userId: $this->cashier->id,
+            isCashPayment: true,
+            cashAmount: 20000,
+        ));
+
+        $this->assertSame(DineOrder::PAY_ONLINE, $result->transaction->payment_method);
+        $this->assertSame(PaymentStatus::Paid, $result->transaction->payment_status);
+        $this->assertSame(0, TransactionTender::count());
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\DineBillStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DineBill;
+use App\Models\DineOrder;
 use App\Models\DineOrderItem;
 use App\Models\DiscountApprovalLog;
 use App\Models\Outlet;
@@ -69,10 +70,15 @@ class DineBillSettlementService
             $this->sessionService->assertOutletAccess($bill->session->table, $outlet);
 
             $items = $bill->items()
-                ->with(['product', 'modifiers'])
+                ->with(['product', 'modifiers', 'order'])
                 ->whereNull('voided_at')
                 ->lockForUpdate()
                 ->get();
+
+            // A bill whose every order was paid online at the table is already settled
+            // by the customer — skip the tender step instead of charging twice.
+            $allPrepaid = $items->isNotEmpty()
+                && $items->every(fn (DineOrderItem $item) => $item->order?->payment_option === DineOrder::PAY_ONLINE);
 
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages([
@@ -94,17 +100,21 @@ class DineBillSettlementService
 
             $tenderCash = (int) collect($tenders)->where('method', TransactionTender::METHOD_CASH)->sum('cash_received');
             $tenderChange = (int) collect($tenders)->sum('change');
-            $paymentMethod = $context->useTenders
-                ? (count($tenders) > 1 ? 'split' : $tenders[0]['method'])
-                : ($context->isPayLater ? 'pay_later' : ($context->paymentGateway ?: 'cash'));
-            $paymentStatus = $context->useTenders
-                ? $this->tenderService->aggregateStatus($tenders)
-                : ($context->isCashPayment ? 'paid' : ($context->isPayLater ? 'unpaid' : 'pending'));
+            $paymentMethod = $allPrepaid
+                ? DineOrder::PAY_ONLINE
+                : ($context->useTenders
+                    ? (count($tenders) > 1 ? 'split' : $tenders[0]['method'])
+                    : ($context->isPayLater ? 'pay_later' : ($context->paymentGateway ?: 'cash')));
+            $paymentStatus = $allPrepaid
+                ? \App\Enums\PaymentStatus::Paid->value
+                : ($context->useTenders
+                    ? $this->tenderService->aggregateStatus($tenders)
+                    : ($context->isCashPayment ? 'paid' : ($context->isPayLater ? 'unpaid' : 'pending')));
             $tenderBankAccountId = $context->useTenders
                 ? (collect($tenders)->firstWhere('bank_account_id', '!==', null)['bank_account_id'] ?? null)
                 : ($context->paymentGateway === 'bank_transfer' ? $context->bankAccountId : null);
 
-            if ($context->isCashPayment && $context->cashAmount < $grandTotal) {
+            if ($context->isCashPayment && ! $allPrepaid && $context->cashAmount < $grandTotal) {
                 throw ValidationException::withMessages([
                     'cash' => 'Uang tunai kurang dari total belanja.',
                 ]);
@@ -170,7 +180,7 @@ class DineBillSettlementService
                 ]);
             }
 
-            if (! $needsApproval) {
+            if (! $needsApproval && ! $allPrepaid) {
                 $this->createGatewayPayments(
                     $transaction,
                     $context,

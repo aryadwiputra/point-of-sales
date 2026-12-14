@@ -98,6 +98,17 @@ export default function DineOrderStatus({ order, table, storeName }) {
                             <span className="font-bold text-lg text-primary-600">{formatCurrency(currentOrder.subtotal)}</span>
                         </div>
 
+                        {currentOrder.payment_url && (
+                            <a
+                                href={currentOrder.payment_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-4 flex items-center justify-center gap-2 w-full rounded-xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                            >
+                                {t("publicOrder.payNow")}
+                            </a>
+                        )}
+
                         {currentOrder.notes && (
                             <div className="mt-4 p-3 bg-slate-50 rounded-lg">
                                 <p className="text-xs text-slate-500 mb-1">{t("publicOrder.noteLabel")}</p>

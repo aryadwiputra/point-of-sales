@@ -14,6 +14,7 @@ class Product extends Model
     protected $casts = [
         'id' => 'integer',
         'category_id' => 'integer',
+        'is_active' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'buy_price' => 'integer',
@@ -31,6 +32,7 @@ class Product extends Model
         'barcode',
         'sku',
         'title',
+        'is_active',
         'description',
         'buy_price',
         'sell_price',

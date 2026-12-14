@@ -22,7 +22,7 @@ class StoreDineOrderRequest extends FormRequest
             'items.*.modifier_ids' => ['nullable', 'array'],
             'items.*.modifier_ids.*' => ['integer'],
             'notes' => ['nullable', 'string', 'max:500'],
-            'payment_option' => ['required', 'in:pay_at_counter'],
+            'payment_option' => ['required', 'in:pay_at_counter,pay_online'],
         ];
     }
 }

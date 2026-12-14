@@ -85,7 +85,7 @@ Dikontrol via `Setting` table:
 |-----|---------|-----------|
 | `dine_in_enabled` | true | Fitur dine-in aktif |
 | `dine_in_self_order_enabled` | true | Pelanggan bisa pesan sendiri |
-| `dine_in_pay_online_enabled` | false (seeder set `'0'`) | Pengaturan legacy; pembayaran online belum tersedia dan endpoint hanya menerima `pay_at_counter` |
+| `dine_in_pay_online_enabled` | false (seeder set `'0'`) | Menampilkan tombol "Bayar Online" di QR menu; saat aktif endpoint `/dine/{token}/order` menerima `payment_option: pay_online` |
 
 ## Routes
 
@@ -147,7 +147,7 @@ Dikontrol via `Setting` table:
 - Pilih kategori & produk
 - Keranjang real-time
 - Catatan opsional per item
-- Opsi saat ini: Bayar di Kasir (`pay_at_counter`)
+- Opsi: Bayar di Kasir (`pay_at_counter`) selalu ada; "Bayar Online" muncul bila `dine_in_pay_online_enabled` aktif
 
 ### Polling Status
 - Halaman status auto-refresh setiap 5 detik saat status = submitted
@@ -175,8 +175,22 @@ Permissions: `dine-bills-access` and `dine-bills-process`.
 
 ## Pembayaran
 
-Saat ini endpoint `/dine/{token}/order` hanya menerima `payment_option: pay_at_counter`.
-`pay_online` belum terhubung ke payment gateway dan akan ditolak oleh validasi backend.
+Endpoint `/dine/{token}/order` menerima `payment_option: pay_at_counter` (selalu) dan
+`pay_online` (bila `dine_in_pay_online_enabled` aktif).
+
+Alur `pay_online`:
+
+1. Pelanggan menekan "Bayar Online" di QR menu → pesanan dibuat dengan `payment_option=pay_online`.
+2. `DineOrderController::store` membuat charge QRIS/Midtrans/Xendit via `PaymentGatewayManager`
+   (gateway `default_gateway` outlet; Midtrans lebih diprioritaskan), lalu menyimpan
+   `payment_url` + `payment_status=pending` pada pesanan.
+3. Halaman status pesanan menampilkan tombol "Bayar Sekarang" yang mengarah ke `payment_url`.
+4. Saat kasir men-setle bill, bill yang **seluruh** pesannya `pay_online` di-settle sebagai
+   `payment_method=pay_online`, `payment_status=paid` **tanpa tender/gateway baru**
+   (menghindari bayar dua kali). Campuran `pay_online` + lain → settle normal.
+
+Catatan: `DineOrder.payment_url`/`payment_status` diisi saat submit (bukan saat settle).
+Bill settle tetap membuat satu `Transaction`; tagihan prepaid tidak membuat tender tambahan.
 
 ## Catatan Teknis
 

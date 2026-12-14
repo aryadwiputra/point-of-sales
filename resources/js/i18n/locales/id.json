@@ -2633,7 +2633,8 @@
       "completed": "Pesanan sudah selesai.",
       "rejected": "Pesanan ditolak oleh staff.",
       "cancelled": "Pesanan dibatalkan."
-    }
+    },
+    "payOnline": "Bayar Online"
   },
   "members": {
     "title": "Member",

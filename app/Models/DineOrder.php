@@ -26,6 +26,8 @@ class DineOrder extends Model
 
     public const PAY_AT_COUNTER = 'pay_at_counter';
 
+    public const PAY_ONLINE = 'pay_online';
+
     public const SOURCE_QR = 'qr';
 
     public const SOURCE_STAFF = 'staff';

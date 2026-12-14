@@ -11,7 +11,7 @@ import Textarea from "@/Components/UI/Textarea";
 import { formatCurrency, formatNumber } from "@/Utils/format";
 import { useTranslation } from "react-i18next";
 
-export default function DineMenu({ table, categories, products, selfOrderEnabled, storeName }) {
+export default function DineMenu({ table, categories, products, selfOrderEnabled, payOnlineEnabled, storeName }) {
     const { t } = useTranslation();
     const [cart, setCart] = useState([]);
     const [activeCategory, setActiveCategory] = useState("all");
@@ -325,6 +325,19 @@ export default function DineMenu({ table, categories, products, selfOrderEnabled
                         >
                             {submitting ? t("publicOrder.submitting") : t("publicOrder.submit")}
                         </Button>
+                        {payOnlineEnabled && (
+                            <Button
+                                fullWidth
+                                variant="secondary"
+                                onClick={() => {
+                                    setCartOpen(false);
+                                    handleSubmit("pay_online");
+                                }}
+                                disabled={submitting}
+                            >
+                                {submitting ? t("publicOrder.submitting") : t("publicOrder.payOnline")}
+                            </Button>
+                        )}
                     </div>
                 </Modal>
 

@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DineOrder\StoreDineOrderRequest;
 use App\Models\DineOrder;
 use App\Models\DineSession;
 use App\Models\DiningTable;
+use App\Models\PaymentSetting;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Transaction;
 use App\Services\ModifierService;
+use App\Services\Payments\PaymentGatewayManager;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -21,6 +25,7 @@ class DineOrderController extends Controller
     public function __construct(
         private PricingService $pricingService,
         private ModifierService $modifierService,
+        private PaymentGatewayManager $paymentGatewayManager,
     ) {}
 
     public function store(Request $request, string $token)
@@ -115,9 +120,63 @@ class DineOrderController extends Controller
             }
         }
 
+        if ($validated['payment_option'] === DineOrder::PAY_ONLINE) {
+            $charge = $this->chargeOnline($order, $outlet);
+
+            if ($charge instanceof \Illuminate\Http\RedirectResponse) {
+                return $charge;
+            }
+
+            $order->update([
+                'payment_status' => \App\Enums\PaymentStatus::Pending->value,
+                'payment_url' => $charge,
+            ]);
+        }
+
         return redirect()
             ->route('dine-order.status', $order->access_token)
             ->with('success', 'Pesanan berhasil dikirim.');
+    }
+
+    /**
+     * Create a QR/Midtrans/Xendit charge for a pay_online order so the customer
+     * can settle from the table. Returns the payment URL, or a redirect with an
+     * error when no gateway is configured.
+     *
+     * @return string|\Illuminate\Http\RedirectResponse
+     */
+    private function chargeOnline(DineOrder $order, ?\App\Models\Outlet $outlet)
+    {
+        $setting = PaymentSetting::forOutlet($outlet);
+
+        if (! $setting) {
+            return redirect()->route('dine.menu', $order->table?->token ?? '')
+                ->with('error', 'Gateway pembayaran belum dikonfigurasi.');
+        }
+
+        $hasOnlineGateway = $setting->isGatewayReady(PaymentSetting::GATEWAY_MIDTRANS)
+            || $setting->isGatewayReady(PaymentSetting::GATEWAY_XENDIT);
+
+        if (! $hasOnlineGateway) {
+            return redirect()->route('dine.menu', $order->table?->token ?? '')
+                ->with('error', 'Gateway pembayaran belum dikonfigurasi.');
+        }
+
+        $transaction = Transaction::make([
+            'invoice' => 'DINE-'.$order->id,
+            'grand_total' => $order->subtotal,
+        ]);
+
+        try {
+            $response = $setting->isGatewayReady(PaymentSetting::GATEWAY_MIDTRANS)
+                ? $this->paymentGatewayManager->createQrisPayment($transaction, $setting, $order->subtotal, 'DINE-'.$order->id)
+                : $this->paymentGatewayManager->createPayment($transaction, PaymentSetting::GATEWAY_XENDIT, $setting, $order->subtotal, 'DINE-'.$order->id);
+
+            return $response['payment_url'] ?? null;
+        } catch (PaymentGatewayException $exception) {
+            return redirect()->route('dine.menu', $order->table?->token ?? '')
+                ->with('error', $exception->getMessage());
+        }
     }
 
     private function availableStock(Product $product, $outlet): int
@@ -173,7 +232,7 @@ class DineOrderController extends Controller
     public function statusCheck(string $accessToken)
     {
         $order = DineOrder::where('access_token', $accessToken)
-            ->first(['id', 'status', 'payment_option', 'payment_status', 'subtotal', 'item_count', 'updated_at']);
+            ->first(['id', 'status', 'payment_option', 'payment_status', 'payment_url', 'subtotal', 'item_count', 'updated_at']);
 
         if (! $order) {
             return response()->json(['message' => 'Pesanan tidak ditemukan.'], 404);

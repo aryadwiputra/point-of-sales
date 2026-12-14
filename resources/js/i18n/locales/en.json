@@ -2633,7 +2633,8 @@
       "completed": "The order is complete.",
       "rejected": "The order was rejected by staff.",
       "cancelled": "The order was cancelled."
-    }
+    },
+    "payOnline": "Pay Online"
   },
   "members": {
     "title": "Members",

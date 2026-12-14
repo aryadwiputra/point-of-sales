@@ -12,6 +12,7 @@ class Category extends Model
 
     protected $casts = [
         'id' => 'integer',
+        'is_active' => 'boolean',
     ];
 
     /**
@@ -20,7 +21,7 @@ class Category extends Model
      * @var array
      */
     protected $fillable = [
-        'image', 'name', 'description',
+        'image', 'name', 'is_active', 'description',
     ];
 
     /**

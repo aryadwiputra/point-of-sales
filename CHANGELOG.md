@@ -21,6 +21,14 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Dine-in online payment from the table QR menu.** `dine_in_pay_online_enabled` now drives a
+  "Bayar Online" button on the QR menu; when active, `/dine/{token}/order` accepts
+  `payment_option: pay_online`, charges the outlet's QRIS/Midtrans/Xendit gateway, and stores the
+  payment link on the order. The order status page shows a "Bayar Sekarang" button to it. A bill
+  whose every order was prepaid settles as paid without a second tender. This closes the
+  `laneNext` roadmap item "Pembayaran online dine-in".
+- `categories` and `products` gained `is_active` (and `categories.sort_order`), fixing a latent
+  500 in the QR menu that filtered both tables on a column that never existed.
 
 ### Changed
 

@@ -7,6 +7,7 @@ use App\Models\DineArea;
 use App\Models\DineOrder;
 use App\Models\DiningTable;
 use App\Models\Outlet;
+use App\Models\PaymentSetting;
 use App\Models\Product;
 use App\Models\ProductWarehouse;
 use App\Models\Transaction;
@@ -18,6 +19,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class DineOrderTest extends TestCase
@@ -90,8 +92,22 @@ class DineOrderTest extends TestCase
         ], $overrides);
     }
 
-    public function test_store_rejects_pay_online(): void
+    public function test_store_accepts_pay_online_and_charges_gateway(): void
     {
+        PaymentSetting::create([
+            'default_gateway' => 'midtrans',
+            'midtrans_enabled' => true,
+            'midtrans_server_key' => 'server-key',
+            'midtrans_client_key' => 'client-key',
+        ]);
+
+        Http::fake([
+            'https://app.sandbox.midtrans.com/*' => Http::response([
+                'order_id' => 'DINE-1',
+                'redirect_url' => 'https://pay.example.com/dine-1',
+            ], 200),
+        ]);
+
         $product = $this->createProduct(10);
 
         $this->from(route('dine.menu', $this->table->token))
@@ -99,9 +115,12 @@ class DineOrderTest extends TestCase
                 [['product_id' => $product->id, 'qty' => 1]],
                 ['payment_option' => 'pay_online']
             ))
-            ->assertSessionHasErrors('payment_option');
+            ->assertRedirect(route('dine-order.status', DineOrder::latest('id')->first()->access_token));
 
-        $this->assertEquals(0, DineOrder::count());
+        $order = DineOrder::latest('id')->first();
+
+        $this->assertSame(DineOrder::PAY_ONLINE, $order->payment_option);
+        $this->assertSame('https://pay.example.com/dine-1', $order->payment_url);
     }
 
     public function test_store_pay_at_counter_succeeds(): void
