@@ -28,9 +28,11 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 
 - **Email verification dinonaktifkan.** `User` tidak lagi mengimplementasikan `MustVerifyEmail`,
   route dashboard tidak memakai middleware `verified`, dan route/controller/halaman verifikasi
-  sudah dihapus. Setup wizard dan registrasi publik langsung mengarahkan user ke dashboard.
+  sudah dihapus. Setelah setup wizard selesai, user diarahkan ke `/login` (bukan langsung dashboard).
 - `AUTH_PUBLIC_REGISTRATION` mengatur apakah registrasi publik diizinkan (default `false`).
   Saat nonaktif, akun dibuat lewat setup wizard atau menu Users oleh admin.
+  Catatan: sebelum `app_setup_completed = true`, route register/forgot-password ikut di-gate
+  oleh `setup.gate` — semuanya redirect ke `/setup`.
 - `markEmailAsVerified()` tetap tersedia (dipakai seeder dan test).
 
 ## APP_URL

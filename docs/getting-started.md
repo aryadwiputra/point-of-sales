@@ -54,8 +54,12 @@ php artisan inertia:start-ssr
 3. jalankan `php artisan storage:link`
 4. jalankan `composer run dev`
 5. buka `http://localhost:8000`; pada instalasi pertama aplikasi otomatis membuka wizard `/setup`
-6. selesaikan wizard untuk membuat akun admin, profil toko, kategori, dan gudang utama
+6. selesaikan wizard 5 langkah: profil toko → jenis usaha → kategori → **mode cabang (single/multi)** → akun admin
 7. login menggunakan akun yang dibuat pada wizard setup
+
+Selama wizard belum selesai, **hanya `/setup` yang bisa dibuka** — landing page dan halaman login/register di-redirect ke wizard oleh middleware `setup.gate`. Detail lengkap per langkah: [setup-wizard.md](features/setup-wizard.md).
+
+Gudang utama (`PUSAT`) tidak diminta di wizard — kode dan namanya diturunkan dari outlet PUSAT + nama toko.
 
 Semua langkah 2–4 sekaligus (fresh install, tanpa data demo):
 
@@ -75,9 +79,10 @@ composer run dev
 - role
 - payment setting awal
 - pengaturan dine-in
+- data wilayah Indonesia (`RegionSeeder` — dipakai form pelanggan & member)
 - warehouse utama `PUSAT`
 
-Tidak ada user default atau sample data pada seeder utama. Outlet `PUSAT` dibuat sebagai gudang pusat non-penjualan. Pada instalasi pertama, buka root aplikasi dan wizard `/setup` akan terbuka otomatis untuk membuat akun admin.
+Tidak ada user default atau sample data pada seeder utama. Outlet `PUSAT` dibuat sebagai gudang pusat non-penjualan; gudang `PUSAT` (type `main`) juga dibuat oleh seeder. Pada instalasi pertama, buka root aplikasi dan wizard `/setup` akan terbuka otomatis untuk membuat akun admin — wizard ini memakai ulang outlet/gudang `PUSAT` yang sudah ada, bukan membuatnya dua kali.
 
 Untuk dataset demo lengkap secara eksplisit:
 
@@ -123,17 +128,25 @@ Cek minimal:
 
 ## Skenario Multi-Cabang
 
-Jika toko memiliki lebih dari satu cabang, gunakan skenario ini:
+Jika toko memiliki lebih dari satu cabang, pilih **Multi cabang** pada langkah "Cabang" (`/setup`) lalu isi minimal satu baris per cabang. Contoh untuk Cafeatrya di Bogor:
 
-1. Saat instalasi pertama (`/setup`), isi minimal satu cabang pada langkah "Cabang". Contoh untuk Cafeatrya di Bogor:
-   - `PUSAT` (dapur pusat) sudah dibuat otomatis sebagai gudang pusat non-penjualan.
-   - `TJH` / Cafeatrya Tajurhalang (cabang penjualan)
-   - `CBN` / Cafeatrya Cibinong (cabang penjualan)
-   - `BGT` / Cafeatrya Bogor Tengah (cabang penjualan)
-2. Akun Super Admin otomatis terasosiasi ke setiap outlet; kasir baru dibuat lewat `Pengguna` dengan outlet assignment dan satu default outlet.
-3. Stok awal cabang: transfer dari `PUSAT → WH-TJH/WH-CBN/WH-BGT` lewat menu **Stock Transfer** atau isi lewat **Stock Opname**.
-4. Pengaturan per-cabang (logo, struk, payment gateway, bank account, printer, WhatsApp, target) ada di halaman Settings dengan outlet switcher di navbar.
-5. Tutup shift sebelum pindah outlet — selector outlet terkunci selama shift kasir aktif.
+| Outlet | Nama | `is_sales_enabled` | Gudang |
+|--------|------|--------------------|--------|
+| `PUSAT` | (nama toko) | `false` — dibuat otomatis, non-sales | `PUSAT` (main) |
+| `TJH` | Cafeatrya Tajurhalang | `true` | `WH-TJH` (branch) |
+| `CBN` | Cafeatrya Cibinong | `true` | `WH-CBN` (branch) |
+| `BGT` | Cafeatrya Bogor Tengah | `true` | `WH-BGT` (branch) |
+
+Untuk bisnis satu toko saja (UMKM rumahan), biarkan mode **Single cabang** (default) — outlet dibuat otomatis dari nama toko dengan kode `UTM`, tanpa input cabang.
+
+Checkbox **"Cabang pusat juga untuk penjualan"** per baris cabang mengontrol `outlets.is_sales_enabled`. Uncheck bila cabang itu hanya berfungsi sebagai gudang/dapur pusat (stok tanpa kasir) — gudangnya ikut tidak bisa dipakai buka shift.
+
+Setelah setup:
+
+1. Akun Super Admin otomatis terasosiasi ke setiap outlet; kasir baru dibuat lewat `Pengguna` dengan outlet assignment dan satu default outlet.
+2. Stok awal cabang: transfer dari `PUSAT → WH-TJH/WH-CBN/WH-BGT` lewat menu **Stock Transfer** atau isi lewat **Stock Opname**.
+3. Pengaturan per-cabang (logo, struk, payment gateway, bank account, printer, WhatsApp, target) ada di halaman Settings dengan outlet switcher di navbar.
+4. Tutup shift sebelum pindah outlet — selector outlet terkunci selama shift kasir aktif.
 
 ## Tips Validasi Cepat
 

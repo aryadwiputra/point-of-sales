@@ -10,9 +10,15 @@ Memisahkan stok produk per lokasi fisik (gudang pusat, cabang toko, gudang penya
 
 | Istilah | Arti |
 |---------|------|
-| Main Warehouse | Gudang utama, dibuat otomatis saat seeding |
-| Branch Warehouse | Cabang toko yang juga menjual langsung |
+| Main Warehouse | Gudang utama (`type = main`), milik outlet `PUSAT`. Dibuat otomatis saat seeding **dan** saat wizard setup |
+| Branch Warehouse | Gudang milik cabang (`type = branch`). Bisa menjual langsung jika outletnya `is_sales_enabled = true` |
 | Stock Warehouse | Gudang penyangga (tidak menjual langsung) |
+
+## Outlet vs Warehouse
+
+Sering tertukar. **Outlet = entitas bisnis** (cabang fisik: punya shift, area dine-in, akses user). **Warehouse = lokasi penyimpanan stok.** Satu outlet punya banyak gudang (`Outlet::warehouses()`); gudang selalu berada di satu outlet (`warehouses.outlet_id` nullable untuk backward compat).
+
+Wizard setup membuat keduanya berpasangan: outlet `PUSAT` (non-sales) + gudang `PUSAT` (main), lalu satu outlet + satu gudang per baris cabang. Detail: [setup-wizard.md](setup-wizard.md).
 
 ## Fitur Saat Ini
 

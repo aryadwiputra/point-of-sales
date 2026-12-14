@@ -1,5 +1,13 @@
 # Feature Index
 
+## Onboarding
+
+| Topik | Dokumen |
+|-------|---------|
+| Setup wizard 5 langkah (gate, mode single/multi cabang) | [setup-wizard.md](features/setup-wizard.md) |
+| Setup dari clone sampai login | [getting-started.md](getting-started.md) |
+| Seeder demo + akun demo | [demo-data.md](demo-data.md) |
+
 ## Arsitektur & Kontribusi
 
 | Topik | Dokumen |
