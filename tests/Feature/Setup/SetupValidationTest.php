@@ -11,6 +11,8 @@ class SetupValidationTest extends TestCase
 
     public function test_setup_requires_store_admin_branch_and_warehouse_fields(): void
     {
+        // branch_mode wajib; saat kosong, cabang tidak divalidasi (single mode
+        // membuat outlet dari nama toko di step 0).
         $this->post(route('setup.store'), [])
             ->assertSessionHasErrors([
                 'store_name',
@@ -21,7 +23,7 @@ class SetupValidationTest extends TestCase
                 'password',
                 'warehouse_code',
                 'warehouse_name',
-                'branches',
+                'branch_mode',
             ]);
     }
 

@@ -32,6 +32,7 @@ class SetupWizardTest extends TestCase
             'store_name' => 'Toko Berkah',
             'business_type' => 'food',
             'categories' => ['Makanan', 'Minuman'],
+            'branch_mode' => 'multi',
             'branches' => [$branch],
             'user_name' => 'Owner',
             'user_email' => 'owner@example.com',
@@ -119,6 +120,28 @@ class SetupWizardTest extends TestCase
             $admin->outlets()->whereKey($branchOutlet->id)->exists(),
             'admin should be assigned to the new branch outlet',
         );
+    }
+
+    public function test_setup_single_mode_creates_outlet_from_store_name(): void
+    {
+        $payload = $this->validPayload();
+        $payload['branch_mode'] = 'single';
+        $payload['branches'] = [];
+
+        $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
+
+        $outlet = Outlet::where('code', 'UTM')->firstOrFail();
+        $this->assertSame('Toko Berkah', $outlet->name);
+        $this->assertTrue($outlet->is_sales_enabled);
+        $this->assertTrue($outlet->is_active);
+
+        $warehouse = Warehouse::where('code', 'WH-UTM')->firstOrFail();
+        $this->assertSame('branch', $warehouse->type);
+        $this->assertSame($outlet->id, $warehouse->outlet_id);
+
+        // PUSAT gudang utama tetap dibuat dan non-sales.
+        $pusat = Outlet::where('code', 'PUSAT')->firstOrFail();
+        $this->assertFalse($pusat->is_sales_enabled);
     }
 
     public function test_setup_creates_multiple_branches(): void

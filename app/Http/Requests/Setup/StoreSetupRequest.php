@@ -16,7 +16,7 @@ class StoreSetupRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'store_name' => 'required|string|max:255',
             'store_address' => 'nullable|string|max:500',
             'store_phone' => 'nullable|string|max:50',
@@ -54,26 +54,32 @@ class StoreSetupRequest extends FormRequest
                 },
             ],
             'warehouse_name' => 'required|string|max:255',
-            'branches' => 'required|array|min:1|max:10',
-            'branches.*.outlet_code' => [
+            'branch_mode' => 'required|string|in:single,multi',
+        ];
+
+        if ($this->input('branch_mode') === 'multi') {
+            $rules['branches'] = 'required|array|min:1|max:10';
+            $rules['branches.*.outlet_code'] = [
                 'required',
                 'string',
                 'max:20',
                 'distinct',
                 'unique:outlets,code',
-            ],
-            'branches.*.outlet_name' => 'required|string|max:100',
-            'branches.*.warehouse_code' => [
+            ];
+            $rules['branches.*.outlet_name'] = 'required|string|max:100';
+            $rules['branches.*.warehouse_code'] = [
                 'required',
                 'string',
                 'max:20',
                 'distinct',
                 'unique:warehouses,code',
-            ],
-            'branches.*.warehouse_name' => 'required|string|max:100',
-            'branches.*.address' => 'nullable|string|max:500',
-            'branches.*.phone' => 'nullable|string|max:50',
-            'branches.*.sales_enabled' => 'nullable|boolean',
-        ];
+            ];
+            $rules['branches.*.warehouse_name'] = 'required|string|max:100';
+            $rules['branches.*.address'] = 'nullable|string|max:500';
+            $rules['branches.*.phone'] = 'nullable|string|max:50';
+            $rules['branches.*.sales_enabled'] = 'nullable|boolean';
+        }
+
+        return $rules;
     }
 }

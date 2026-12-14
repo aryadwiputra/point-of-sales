@@ -332,7 +332,12 @@
       "address": "Address (optional)",
       "phone": "Phone (optional)",
       "salesEnabled": "Central branch also serves sales",
-      "salesEnabledHint": "Turn off if this branch is only a warehouse/central kitchen (stock without cashier)"
+      "salesEnabledHint": "Turn off if this branch is only a warehouse/central kitchen (stock without cashier)",
+      "modeSingle": "Single branch (home-based)",
+      "modeSingleHint": "For home-based micro businesses — no need to add branches or warehouses",
+      "modeMulti": "Multiple branches",
+      "modeMultiHint": "Several branches with their own warehouses — optional, add or remove anytime",
+      "singleHint": "You're using a single branch. The store name becomes the outlet; the main warehouse is set in the next step. You can switch to multi-branch in Settings after setup."
     },
     "account": {
       "name": "Full Name",

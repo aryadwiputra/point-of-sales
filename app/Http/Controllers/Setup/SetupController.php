@@ -97,7 +97,17 @@ class SetupController extends Controller
                 $pusat->id => ['is_default' => true],
             ]);
 
-            foreach ($validated['branches'] as $i => $branch) {
+            // Single mode (UMKM rumahan): outlet cabang dibuat dari nama toko di
+            // step 0, tanpa input cabang terpisah. Multi mode: daftar cabang.
+            $branches = $validated['branch_mode'] === 'single'
+                ? [[
+                    'outlet_code' => 'UTM',
+                    'outlet_name' => $validated['store_name'],
+                    'sales_enabled' => true,
+                ]]
+                : $validated['branches'];
+
+            foreach ($branches as $i => $branch) {
                 $branchOutlet = Outlet::create([
                     'code' => strtoupper($branch['outlet_code']),
                     'name' => $branch['outlet_name'],
@@ -111,8 +121,8 @@ class SetupController extends Controller
 
                 Warehouse::create([
                     'outlet_id' => $branchOutlet->id,
-                    'code' => strtoupper($branch['warehouse_code']),
-                    'name' => $branch['warehouse_name'],
+                    'code' => strtoupper($branch['warehouse_code'] ?? 'WH-' . $branchOutlet->code),
+                    'name' => $branch['warehouse_name'] ?? 'Gudang ' . $branchOutlet->name,
                     'type' => 'branch',
                     'is_active' => true,
                     'sort_order' => $i + 1,

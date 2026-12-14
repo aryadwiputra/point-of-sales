@@ -81,6 +81,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
             store_email: "",
             business_type: "",
             categories: [],
+            branch_mode: "single",
             branches: [
                 {
                     outlet_code: "",
@@ -170,7 +171,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
         if (step === 2 && data.categories.length === 0) {
             nextErrors.categories = t("setup.required");
         }
-        if (step === 3) {
+        if (step === 3 && data.branch_mode === "multi") {
             const branchErrors: Record<string, string> = {};
             const outletCodes = new Set();
             const warehouseCodes = new Set();
@@ -337,6 +338,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                                 addBranch={addBranch}
                                 removeBranch={removeBranch}
                                 updateBranch={updateBranch}
+                                setData={setData}
                                 t={t}
                             />
                         )}
