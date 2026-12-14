@@ -102,7 +102,9 @@ class SetupController extends Controller
                     'code' => strtoupper($branch['outlet_code']),
                     'name' => $branch['outlet_name'],
                     'is_active' => true,
-                    'is_sales_enabled' => true,
+                    // Default true: cabang baru memang untuk jualan; uncheck bila
+                    // ingin cabang yang hanya berfungsi sebagai gudang/dapur.
+                    'is_sales_enabled' => $branch['sales_enabled'] ?? true,
                     'address' => $branch['address'] ?? null,
                     'phone' => $branch['phone'] ?? null,
                 ]);

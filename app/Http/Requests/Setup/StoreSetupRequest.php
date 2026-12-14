@@ -73,6 +73,7 @@ class StoreSetupRequest extends FormRequest
             'branches.*.warehouse_name' => 'required|string|max:100',
             'branches.*.address' => 'nullable|string|max:500',
             'branches.*.phone' => 'nullable|string|max:50',
+            'branches.*.sales_enabled' => 'nullable|boolean',
         ];
     }
 }

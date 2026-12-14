@@ -89,6 +89,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                     warehouse_name: "",
                     address: "",
                     phone: "",
+                    sales_enabled: true,
                 },
             ],
             user_name: "",
@@ -119,6 +120,7 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
                 warehouse_name: "",
                 address: "",
                 phone: "",
+                sales_enabled: true,
             },
         ]);
     };

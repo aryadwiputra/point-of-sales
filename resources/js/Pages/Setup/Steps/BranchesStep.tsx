@@ -1,4 +1,5 @@
 import Button, { IconButton } from "@/Components/UI/Button";
+import Checkbox from "@/Components/UI/Checkbox";
 import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
@@ -165,6 +166,24 @@ export default function BranchesStep({
                                 />
                             </Field>
                         </div>
+                        <label className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+                            <Checkbox
+                                checked={Boolean(branch.sales_enabled)}
+                                onChange={(e) =>
+                                    updateBranch(
+                                        index,
+                                        "sales_enabled",
+                                        e.target.checked,
+                                    )
+                                }
+                            />
+                            <span>
+                                {t("setup.branches.salesEnabled")}
+                                <span className="block text-xs text-slate-500 dark:text-slate-400">
+                                    {t("setup.branches.salesEnabledHint")}
+                                </span>
+                            </span>
+                        </label>
                     </div>
                 ))}
             </div>

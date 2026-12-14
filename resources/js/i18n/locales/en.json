@@ -330,7 +330,9 @@
       "warehouseName": "Branch Warehouse Name",
       "warehouseNamePlaceholder": "e.g. Cibinong Warehouse",
       "address": "Address (optional)",
-      "phone": "Phone (optional)"
+      "phone": "Phone (optional)",
+      "salesEnabled": "Central branch also serves sales",
+      "salesEnabledHint": "Turn off if this branch is only a warehouse/central kitchen (stock without cashier)"
     },
     "account": {
       "name": "Full Name",

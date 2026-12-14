@@ -330,7 +330,9 @@
       "warehouseName": "Nama Gudang Cabang",
       "warehouseNamePlaceholder": "Contoh: Gudang Cibinong",
       "address": "Alamat (opsional)",
-      "phone": "Telepon (opsional)"
+      "phone": "Telepon (opsional)",
+      "salesEnabled": "Cabang pusat juga untuk penjualan",
+      "salesEnabledHint": "Matikan bila cabang ini hanya berfungsi sebagai gudang/dapur pusat (stok tanpa kasir)"
     },
     "account": {
       "name": "Nama Lengkap",
