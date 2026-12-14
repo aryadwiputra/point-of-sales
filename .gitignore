@@ -35,3 +35,8 @@ planning/
 bun.lock
 whatsapp-service/bun.lock
 /storage/pail
+
+# Working artifacts — kept out of git so the language stats stay code-only
+dikasir.web.id-audit/
+design/
+.scratch/**/*.html
