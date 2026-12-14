@@ -3,6 +3,7 @@
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
+*.html linguist-generated=true
 *.md diff=markdown
 *.php diff=php
 
