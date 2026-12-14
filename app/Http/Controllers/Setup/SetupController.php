@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -44,7 +45,7 @@ class SetupController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated, $request) {
             $user = User::create([
                 'name' => $validated['user_name'],
                 'email' => $validated['user_email'],
@@ -52,6 +53,14 @@ class SetupController extends Controller
             ]);
             $user->assignRole('super-admin');
             $user->markEmailAsVerified();
+
+            // Toggle bahasa di wizard terjadi SEBELUM user dibuat, jadi pilihan
+            // disimpan di session — teruskan ke user agar SetLocale konsisten
+            // setelah login (bukan default `id`).
+            $locale = $request->session()->get('locale');
+            if (in_array($locale, ['id', 'en'], true)) {
+                $user->update(['locale' => $locale]);
+            }
 
             $pusat = Outlet::firstOrCreate(
                 ['code' => 'PUSAT'],
@@ -136,5 +145,27 @@ class SetupController extends Controller
         // Halaman login membaca flash `status` (lihat AuthenticatedSessionController),
         // bukan `success` — pakai `status` agar konfirmasi setup terlihat.
         return redirect()->route('login')->with('status', __('setup.completed'));
+    }
+
+    /**
+     * Simpan pilihan bahasa wizard ke user + session + cookie, agar SetLocale
+     * tidak jatuh ke default `id` saat user masuk ke dashboard.
+     */
+    public function setLocale(Request $request)
+    {
+        $locale = $request->validate(['locale' => 'required|string|in:id,en'])['locale'];
+
+        $request->session()->put('locale', $locale);
+
+        $admin = User::query()->first();
+        if ($admin) {
+            $admin->update(['locale' => $locale]);
+        }
+
+        // Samakan dengan LanguageController: cookie server-side agar pilihan
+        // bahasa bertahan lintas request, bukan hanya document.cookie client-side.
+        cookie()->queue('locale', $locale, 60 * 60 * 24 * 365);
+
+        return response()->json(['locale' => $locale]);
     }
 }

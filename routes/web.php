@@ -89,6 +89,10 @@ Route::middleware('setup.notinstalled')->group(function () {
     Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:10,1')->name('setup.store');
 });
 
+// Pilihan bahasa wizard harus tetap bisa disimpan SETELAH setup selesai
+// (di luar gate) agar SetLocale memakai user.locale, bukan default `id`.
+Route::post('/setup/language', [SetupController::class, 'setLocale'])->name('setup.language');
+
 // Public marketing pages (open source). Pre-setup semuanya redirect ke
 // wizard; setelah selesai baru bisa diakses bebas.
 Route::middleware('setup.gate')->group(function () {

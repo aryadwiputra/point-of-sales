@@ -42,13 +42,27 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
     const [step, setStep] = useState(draft?.step ?? 0);
 
     // Bahasa awal diset oleh applyLocale() di app.tsx dari props.locale.
-    // Toggle di bawah hanya mengubah client-side + cookie; tidak ada effect
-    // yang me-revert, sehingga hasil klik langsung terlihat tanpa refresh.
+    // Toggle mengubah client-side + cookie + POST ke server agar pilihan
+    // bahasa ikut tersimpan (session + user.locale) dan tidak revert saat
+    // masuk dashboard setelah setup selesai.
     const changeLanguage = (locale) => {
         i18n.changeLanguage(locale);
         document.documentElement.lang = locale;
         document.cookie = `locale=${locale}; path=/; max-age=${60 * 60 * 24 * 365}`;
         window.localStorage.setItem("i18nextLng", locale);
+
+        fetch(route("setup.language"), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRF-TOKEN":
+                    document
+                        .querySelector('meta[name="csrf-token"]')
+                        ?.getAttribute("content") || "",
+            },
+            body: JSON.stringify({ locale }),
+        });
     };
 
     const {
