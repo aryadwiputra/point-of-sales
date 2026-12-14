@@ -39,7 +39,7 @@ Dukungan PPN (Pajak Pertambahan Nilai) pada transaksi, dengan mode exclusive/inc
 ### Settings
 - `store_npwp` — NPWP toko
 - `store_nib` — NIB toko
-- `tax_default_rate` — tarif default untuk produk baru
+- `tax_default_rate` — fallback tarif saat checkout, **per outlet** (`Setting::getForOutlet`); bukan default produk baru — `ProductController` hardcoded `11.00`
 
 ## Halaman dan Route
 

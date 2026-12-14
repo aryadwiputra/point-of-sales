@@ -63,5 +63,5 @@ Modul ini reuse permission customer yang sudah ada:
 - `app/Http/Controllers/Apps/MemberController.php`
 - `app/Http/Controllers/Apps/CustomerController.php`
 - `resources/js/Pages/Dashboard/Members`
-- `resources/js/Components/POS/CustomerSelect.jsx`
-- `resources/js/Components/POS/AddCustomerModal.jsx`
+- `resources/js/Components/POS/CustomerSelect.tsx`
+- `resources/js/Components/POS/AddCustomerModal.tsx`

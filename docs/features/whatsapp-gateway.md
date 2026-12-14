@@ -12,7 +12,7 @@ Laravel App  ──HTTP──>  whatsapp-service (Node.js)  ──>  WhatsApp We
 
 - `whatsapp-service/` adalah Express server port 3001 yang menjalankan `whatsapp-web.js`
 - Session disimpan di folder `session/` (persistent — restart server tidak perlu scan ulang)
-- Laravel memanggil Node service via HTTP (cURL) dari `WhatsAppService.php`
+- Laravel memanggil Node service via facade `Http` (bukan cURL) dari `WhatsAppService.php`
 
 ## Setup
 
@@ -62,5 +62,7 @@ Di `CrmAutomationService@processCampaign()`:
 - Membutuhkan Chrome/Chromium di server (Puppeteer internal)
 - Session persistent via `LocalAuth` — tidak perlu scan ulang tiap restart
 - Rate limit: WhatsApp Web punya batas pengiriman, hindari >100 pesan berturut-turut
+- **Auth service:** setiap endpoint Node meminta header `X-Service-Token`; kirim dari env `WA_SERVICE_TOKEN` (`WhatsAppService.php`). Tanpa token yang sama, request Laravel ditolak.
+- **Bind address:** `whatsapp-service/server.js` default listen `127.0.0.1`. Same-box setup jalan; untuk lintas mesin set env `HOST`.
 - ToS: whatsapp-web.js menggunakan WhatsApp Web secara tidak resmi
 - Deploy production: jalankan dengan PM2: `pm2 start whatsapp-service/server.js --name wa-service`

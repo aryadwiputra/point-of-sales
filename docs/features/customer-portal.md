@@ -10,7 +10,7 @@ Pelanggan bisa melihat invoice, status pembayaran, dan membayar piutang secara o
 
 - **Invoice detail** — lihat item, harga, diskon, PPN, total
 - **Status pembayaran** — Lunas, Menunggu, Belum Lunas
-- **Riwayat transaksi** — untuk customer yang sama (via token akses)
+- **Satu invoice saja** — portal hanya menampilkan invoice yang dibuka lewat token; belum ada daftar riwayat transaksi
 - **Bayar piutang online** — jika status `pay_later` dan belum Lunas, ada tombol "Bayar Sekarang" yang mengarah ke payment gateway
 - **Token-based access** — URL unik per transaksi, tidak bisa ditebak (UUID v4)
 - **Guest layout** — halaman publik, tidak perlu login

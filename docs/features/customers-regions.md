@@ -47,7 +47,7 @@ Menyediakan master data customer yang lebih kaya daripada POS basic, termasuk al
 ## Batasan Saat Ini
 
 - customer tanpa data lengkap tetap bisa dipakai transaksi
-- history customer berfokus pada histori transaksi, bukan loyalty
+- history customer berisi histori transaksi **plus** blok loyalty, riwayat poin, dan voucher yang layak (`CustomerController::getHistory`)
 
 ## File Sentral
 

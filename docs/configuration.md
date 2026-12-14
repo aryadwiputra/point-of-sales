@@ -10,10 +10,13 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 | `APP_VERSION` | Versi aplikasi (tampil di sidebar + POS navbar) |
 | `DB_DATABASE` | Nama database (default: `point_of_sales`) |
 | `MIDTRANS_SERVER_KEY` | Server key Midtrans |
-| `MIDTRANS_CLIENT_KEY` | Client key Midtrans (frontend) |
+| `MIDTRANS_IS_PRODUCTION` | Sandbox vs production Midtrans |
 | `XENDIT_SECRET_KEY` | Secret key Xendit |
-| `XENDIT_PUBLIC_KEY` | Public key Xendit |
+| `XENDIT_IS_PRODUCTION` | Sandbox vs production Xendit |
 | `XENDIT_CALLBACK_TOKEN` | Callback token verifikasi webhook Xendit |
+
+> Client key Midtrans dan public key Xendit **bukan** env var — keduanya kolom di tabel
+> `payment_settings` (diisi lewat Settings → Payment), bukan `config/*.php`.
 | `AUTH_PUBLIC_REGISTRATION` | Aktifkan registrasi publik (`true`/`false`, default: `false`) |
 | `SANCTUM_STATEFUL_DOMAINS` | Domain yang diizinkan untuk autentikasi cookie Sanctum. **Wajib diisi domain produksi** (jangan biarkan `localhost` di produksi) |
 | `SANCTUM_TOKEN_EXPIRATION` | Masa berlaku token API dalam menit (default `1440` = 24 jam) |
@@ -22,7 +25,7 @@ Kembali ke indeks dokumentasi: `docs/README.md`
  | `WA_SERVICE_TOKEN` | Token bersama untuk autentikasi request ke WhatsApp service (produksi wajib) |
 
  Versi runtime yang ditampilkan aplikasi berasal dari `APP_VERSION`. Nilainya harus disamakan
- dengan Git tag rilis, misalnya `v2.10.4`.
+ dengan Git tag rilis, misalnya `v3.1.2`.
 
 ## Autentikasi
 

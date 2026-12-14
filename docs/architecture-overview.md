@@ -28,14 +28,15 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 - `app/Support/Appearance/Appearance.php` — validasi preferensi tampilan dan resolver halaman modern
 - `app/Actions/Appearance/UpdateAppearanceAction.php` — simpan preferensi milik user login
 - `app/Http/Controllers/Reports/` — controller laporan (sales, profit, insights)
-- `app/Http/Controllers/DocumentController.php` — PDF documents
-- `app/Http/Controllers/PublicPortalController.php` — customer self-service
+- `app/Http/Controllers/Apps/Documents/DocumentController.php` — PDF documents
+- `app/Http/Controllers/Public/PublicPortalController.php` — customer self-service (portal invoice & bayar piutang)
+- `app/Http/Controllers/Public/Dine{Menu,Order}Controller.php` — QR order dine-in tanpa login
 - `app/Http/Middleware/` — custom middleware
 - `app/Http/Middleware/HandleInertiaRequests.php` — entry tipis; shared props dirakit `SharedProps`
 - `app/Models/` — model Eloquent
 - `app/Services/` — business logic yang dipakai lebih dari satu Action
 - `app/Services/Payments/` — MidtransGateway, XenditGateway
-- `resources/js/Pages/Dashboard/` — Inertia page components (~115 file di 39 direktori)
+- `resources/js/Pages/Dashboard/` — Inertia page components (~91 file .tsx di 31 subdirektori)
 - `resources/js/Pages/Public/` — public Inertia pages (customer portal)
 - `resources/js/Components/UI/` — presentational primitives (form controls, overlay, table, card, feedback)
 - `resources/js/Components/App/` — dashboard chrome (sidebar, navbar, outlet/language switcher, notification)
@@ -44,13 +45,13 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 - `resources/js/Themes/appearance.ts` — kontrak/preset tampilan yang dipakai kedua tema
 - `resources/js/Themes/Modern/` — layout, halaman pilot, komponen, token, dan style tema modern opt-in
 - `resources/js/Utils/` — escpos (WebUSB), offlineDb (IndexedDB), tours (driver.js), authorization, format (currency/date/number)
-- `database/migrations/` — 97 migration
-- `database/seeders/` — seeder inti (PermissionSeeder, RoleSeeder, PaymentSettingSeeder, DineInSettingsSeeder) dan seeder demo/coverage (DemoOutletSeeder, UserSeeder, SampleDataSeeder, OperationalCoreSeeder, FeatureCoverageSeeder, FeatureDemoSeeder) yang dijalankan secara eksplisit
+- `database/migrations/` — 126 migration
+- `database/seeders/` — seeder inti (PermissionSeeder, RoleSeeder, PaymentSettingSeeder, DineInSettingsSeeder, RegionSeeder) dan seeder demo/coverage (DemoOutletSeeder, UserSeeder, SampleDataSeeder, OperationalCoreSeeder, FeatureCoverageSeeder, FeatureDemoSeeder) yang dijalankan secara eksplisit
 
 ### Seeder
 
 `DatabaseSeeder` menjalankan `PermissionSeeder`, `RoleSeeder`, `PaymentSettingSeeder`,
-dan `DineInSettingsSeeder`, lalu memastikan warehouse utama `PUSAT` tersedia. Seeder
+`DineInSettingsSeeder`, dan `RegionSeeder`, lalu memastikan warehouse utama `PUSAT` tersedia. Seeder
 `DemoOutletSeeder`, `UserSeeder`, `SampleDataSeeder`, `OperationalCoreSeeder`,
 `FeatureCoverageSeeder`, dan `FeatureDemoSeeder` bersifat opt-in untuk demo atau pengujian,
 dan diorkestrasi oleh `DemoSeeder` (dijalankan lewat `php artisan seed:demo` atau
@@ -73,10 +74,11 @@ dan diorkestrasi oleh `DemoSeeder` (dijalankan lewat `php artisan seed:demo` ata
 | `role_or_permission` | Spatie RoleOrPermissionMiddleware | Proteksi route role ATAU permission |
 | `active_shift` | EnsureActiveCashierShift | Wajibkan shift aktif untuk operasi POS (cart, hold, checkout) |
 | `step_up` | EnsureRecentPasswordConfirmation | Minta konfirmasi password untuk aksi sensitif (role/user CRUD, payment settings, bank accounts, payment confirmation) |
+| `api_step_up` | EnsureApiStepUp | Konfirmasi password untuk endpoint API; jika kedaluwarsa balas JSON `423 Locked` (`step_up_required: true`), bukan redirect. Cache key `api_step_up:<route>`, timeout `auth.password_timeout` |
 | `bot.guard` | EnsureBotGuard | Honeypot + timer anti-bot di form login/register/forgot-password |
 | `registration.enabled` | EnsurePublicRegistrationEnabled | Matikan registrasi publik (default: off) |
 | `setup.gate` | EnsureSetupGate | Blokir semua halaman kecuali `/setup` selama app_setup_completed=false (landing, login, register, halaman publik) |
-| `setup.notinstalled` | EnsureNotInstalled | Redirect ke `/setup` saat app_setup_completed=false |
+| `setup.notinstalled` | EnsureNotInstalled | Blokir `/setup` dan redirect ke `/login` setelah app_setup_completed=true |
 | `abilities` | CheckAbilities (Sanctum) | Cek token abilities untuk endpoint API master-data |
 | `SetLocale` | (web group) | Prioritas locale: user column → session → cookie → Accept-Language (default `id`) |
 | `SecureHeaders` | (web group) | Set X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy |
@@ -158,7 +160,13 @@ karena enum di-serialize ke backing value, dan array output memakai `->value`.
 | `ReceivableService` | Aging, statement, collection stats |
 | `PayableAgingService` | Aging hutang supplier |
 | `PaymentGatewayManager` | Dispatch ke Midtrans/Xendit |
-| `WhatsAppService` | HTTP wrapper ke Node.js whatsapp-web.js service |
+| `TransactionTenderService` | Split payment: validasi tender, simpan `transaction_tenders` |
+| `OutletAccessService` | Akses outlet/warehouse user; `canSellAtWarehouse`, `legacySingleOutletBypass` |
+| `DineOrderService` / `DineStaffOrderService` | Order dine-in dari QR pelanggan vs input staff |
+| `DineBillService` | Penggabungan/pemisahan bill dine-in |
+| `ModifierService` | Modifikasi produk per cart line + snapshot biaya |
+| `GitHubRepositoryService` | Data repo GitHub untuk halaman roadmap publik |
+| `WhatsAppService` | HTTP wrapper (facade `Http`, bukan cURL) ke Node.js whatsapp-web.js service |
 
 ## Pola Integrasi Modul
 

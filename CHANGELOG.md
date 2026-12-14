@@ -5,6 +5,60 @@ All notable application releases are listed here. Git tags using the same
 
 ## [Unreleased]
 
+### Added
+
+- **Setup wizard: single vs multi-branch mode.** Step 3 now asks whether the business is one
+  branch (default — the outlet is created automatically from the store name as `UTM`, with no
+  branch inputs at all) or several, each with its own warehouse. Aimed at home-run UMKM that
+  never had branches to begin with.
+- **Per-branch "also serves sales" checkbox** controlling `outlets.is_sales_enabled`, so a
+  branch can exist as warehouse/central kitchen only (no cashier shift there).
+- **Indonesian region master data** in `DatabaseSeeder` via a new `RegionSeeder`
+  (`laravolt/indonesia`): 38 provinces, 514 regencies, 83,762 villages. Customer and member
+  forms had empty region dropdowns before this.
+- **`setup.gate` middleware** (`EnsureSetupGate`): until the wizard finishes, `/setup` is the
+  only page that opens — landing, login, register, and the public marketing pages redirect to
+  it. `setup.notinstalled` keeps blocking `/setup` afterwards.
+- Wizard draft persistence: form data and current step survive a refresh via
+  `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+
+### Changed
+
+- **Setup wizard no longer asks for the main warehouse code and name.** Both are derived: the
+  `PUSAT` outlet takes the store name and the `main` warehouse mirrors it. The five fields on
+  the account step became three, and the step is labelled "Admin Account" (was "Admin Account
+  & Warehouse").
+- `POST /setup/language` moved outside the setup gates so the language choice still persists
+  after setup completes; it now writes the session, the user's `locale`, and a server-side
+  cookie, matching `LanguageController`.
+- Setup success now flashes `status` (what the login page reads) instead of `success`, so the
+  "Setup complete!" banner actually appears.
+
+### Fixed
+
+- Wizard language toggle no longer reverts on refresh: an effect that re-applied
+  `props.locale.current` was reverting every in-page switch. Language changes now also update
+  `<html lang>` immediately.
+- Wizard draft always stored `step: 0` — `readDraft()` puts `step` inside `data`, and
+  `{ step, ...data }` let the stale value overwrite the real one.
+- Central warehouse lookup matches on `code` instead of `outlet_id`, which is null on a fresh
+  database and made `updateOrCreate` insert a duplicate `PUSAT` row against the unique index.
+
+### Docs
+
+- New `docs/features/setup-wizard.md`: the two-way gate, all five steps, branch modes, what
+  `store()` creates, idempotency, and the language mechanism.
+- `docs/architecture-overview.md`: corrected controller paths, page/migration counts, the
+  reversed `setup.notinstalled` description, added `setup.gate` and `api_step_up`, and seven
+  missing services.
+- `docs/screenshots.md`: all 33 image paths were broken (`screenshots/` → `../public/screenshots/`).
+- Extension drift fixed across the docs (`.jsx`/`.js` → `.tsx`/`.ts`); `AGENTS.md` now documents
+  `npm run typecheck`, the real `.github/workflows/deploy.yml`, and the absence of `scripts/`.
+- `docs/feature-index.md` and `docs/README.md` index every feature doc (previously
+  `api-integration.md`, `cashier-shifts.md`, `multi-outlet.md`, and others were unlisted), the
+  malformed Modifiers row is fixed, ADR 0003/0004 are linked, and v3.1.0's duplicated
+  changelog bullets are removed.
+
 ## [v3.1.2] - 2026-11-29
 
 ### Added
@@ -42,7 +96,7 @@ All notable application releases are listed here. Git tags using the same
 - **SEO and attribution**: per-page titles, descriptions, canonical URLs and `hreflang` alternates; JSON-LD `SoftwareApplication`/`Person` structured data crediting the author; author links in the site footer and the dashboard sidebar.
 - **Public roadmap timeline**: upcoming stages and shipped releases on a timeline grouped by year, expandable release cards, and the latest commit from the public repository.
 - **Shared UI primitives**: field, select, date picker, table, badge, and modal components with architecture guard tests, adopted across the dashboard.
-- `manager` role and `manager@gmail.com` demo account (scoped to outlets MAL + TKB) to demonstrate multi-outlet RBAC without super-admin privileges.
+- `manager` role and `manager@gmail.com` demo account (scoped to outlets TJH + CBN) to demonstrate multi-outlet RBAC without super-admin privileges.
 - `docs/demo-data.md` — single reference for the demo dataset, credentials, reset steps, and production-safety guidance. Linked from `README.md`, `docs/README.md`, and `docs/getting-started.md`.
 - Demo seeder now seeds the full settings surface: store NPWP/NIB, default tax rate, printer, WhatsApp, discount-approval thresholds, and loyalty earn/redeem + tier thresholds.
 
@@ -74,15 +128,9 @@ All notable application releases are listed here. Git tags using the same
 
 ### Added
 
-- `manager` role and `manager@gmail.com` demo account (scoped to outlets MAL + TKB) to demonstrate multi-outlet RBAC without super-admin privileges.
-- `docs/demo-data.md` — single reference for the demo dataset, credentials, reset steps, and production-safety guidance. Linked from `README.md`, `docs/README.md`, and `docs/getting-started.md`.
-- Demo seeder now seeds the full settings surface: store NPWP/NIB, default tax rate, printer, WhatsApp, discount-approval thresholds, and loyalty earn/redeem + tier thresholds.
 
 ### Changed
 
-- **Email verification disabled**: `User` no longer implements `MustVerifyEmail`; the `verified` middleware, verification routes/controllers, and `Auth/VerifyEmail` page are removed. The setup wizard and public registration now land users directly on the dashboard. `markEmailAsVerified()` remains available via the retained trait for seeders/tests.
-- `DineInSettingsSeeder` now sets `dine_in_pay_online_enabled = 0` to match the enforced behavior (only `pay_at_counter` is accepted).
-- `seed:demo` and `DemoSeeder` output now lists all three demo accounts with role and outlet scope.
 
 ## [v3.0.3] - 2026-09-27
 

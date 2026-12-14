@@ -85,7 +85,7 @@ Dikontrol via `Setting` table:
 |-----|---------|-----------|
 | `dine_in_enabled` | true | Fitur dine-in aktif |
 | `dine_in_self_order_enabled` | true | Pelanggan bisa pesan sendiri |
-| `dine_in_pay_online_enabled` | true | Pengaturan legacy; pembayaran online belum tersedia dan endpoint hanya menerima `pay_at_counter` |
+| `dine_in_pay_online_enabled` | false (seeder set `'0'`) | Pengaturan legacy; pembayaran online belum tersedia dan endpoint hanya menerima `pay_at_counter` |
 
 ## Routes
 
@@ -94,7 +94,7 @@ Dikontrol via `Setting` table:
 | Method | Route | Middleware |
 |--------|-------|-----------|
 | GET | `/dashboard/dine-areas` | permission:dine-tables-access |
-| POST | `/dashboard/dine-areas` | permission:dine-tables-create |
+| POST | `/dashboard/dine-areas` | permission:dine-tables-access |
 | PATCH | `/dashboard/dine-areas/{area}` | permission:dine-tables-access |
 | DELETE | `/dashboard/dine-areas/{area}` | permission:dine-tables-access |
 | GET | `/dashboard/dine-tables` | permission:dine-tables-access |
@@ -141,7 +141,7 @@ Dikontrol via `Setting` table:
 ### QR Code Generation
 - QR berisi URL: `{APP_URL}/dine/{token}`
 - Di-generate via `simplesoftwareio/simple-qrcode`
-- Download PNG dari dashboard
+- Download PNG dari dashboard (response `Content-Disposition: inline`, bukan attachment)
 
 ### Self-Order Pelanggan
 - Pilih kategori & produk

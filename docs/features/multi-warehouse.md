@@ -29,6 +29,7 @@ Wizard setup membuat keduanya berpasangan: outlet `PUSAT` (non-sales) + gudang `
 - Urutan tampilan
 - Guard: tidak bisa hapus warehouse yang masih punya stok
 - Guard: tidak bisa hapus warehouse utama
+- Guard: tidak bisa hapus warehouse yang punya histori operasional (`hasWarehouseHistory`)
 
 ### Product-Warehouse Pivot
 - Stok disimpan per produk per warehouse di `product_warehouse`

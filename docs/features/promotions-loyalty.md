@@ -29,7 +29,7 @@ Engine promo dan loyalty untuk meningkatkan penjualan dan retensi pelanggan.
 - **Settings**: enable/disable earn & redeem, rate amount, point value
 
 ### Multi-Price List
-- Harga khusus per kelompok pelanggan (all, walk-in, registered, member)
+- Harga khusus per kelompok pelanggan. Backend mendukung scope `all`, `walk_in`, `registered`, `member`, **dan `segment`** (dengan `customer_segment_id`); form PriceLists saat ini hanya mengekspos 4 scope pertama.
 - Prioritas: price list dengan prioritas tertinggi yang cocok akan dipakai
 - Harga per produk dalam price list
 

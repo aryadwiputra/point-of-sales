@@ -15,6 +15,8 @@
 | Overview arsitektur & lapisan aplikasi | [architecture-overview.md](architecture-overview.md) |
 | Service + Action + Query layering | [ADR 0001](adr/0001-service-action-layering.md) |
 | API V1 tidak mewarisi controller dashboard | [ADR 0002](adr/0002-api-v1-decoupling.md) |
+| Struktur controller & FormRequest per domain | [ADR 0003](adr/0003-controller-request-structure.md) |
+| Struktur frontend: UI primitives, tema, page layout | [ADR 0004](adr/0004-frontend-ui-structure.md) |
 | Konfigurasi environment | [configuration.md](configuration.md) |
 | Manual QA checklist | [testing-manual.md](testing-manual.md) |
 
@@ -23,6 +25,9 @@
 | Modul | File | Status |
 |-------|------|--------|
 | POS / Checkout | `docs/features/pos-transactions.md` | ✅ |
+| Cashier Shifts (buka/tutup, cash movement, laporan X/Z) | `docs/features/cashier-shifts.md` | ✅ |
+| Multi-Outlet (model outlet/warehouse + rollout) | `docs/multi-outlet.md` | ✅ |
+| API Integrasi (V1 + webhook + ability) | `docs/features/api-integration.md` | ✅ |
 | Dine-in Sessions & Bills | [dine-in.md](features/dine-in.md) | ✅ |
 | Kitchen Operations (KDS) | [kitchen.md](features/kitchen.md) | ✅ |
 | Sales Return | `docs/features/sales-returns.md` | ✅ |
@@ -40,7 +45,7 @@
 | Multi-Warehouse & Stock Transfer | `docs/features/multi-warehouse.md` | ✅ |
 | Batch / Expiry Tracking | `docs/features/inventory-stock.md` | ✅ |
 | Composite Products (Kits) | `docs/features/inventory-stock.md` | ✅ |
-| Menu Modifiers | Attach reusable option groups (size, sugar, topping) to menu items with per-product price overrides and snapshot pricing. | [modifiers.md](features/modifiers.md) |
+| Menu Modifiers | `docs/features/modifiers.md` | ✅ |
 | Reorder Point | `docs/features/inventory-stock.md` | ✅ |
 | Unit Conversion (Multi-Satuan) | `docs/features/unit-conversion.md` | ✅ |
 

@@ -16,12 +16,17 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 
 ### POS & Transaksi
 - `docs/features/pos-transactions.md` — cart, hold/resume, checkout multi-payment
+- `docs/features/discount-approval.md` — approval diskon lewat threshold
+- `docs/features/modifiers.md` — modifier per menu item + snapshot biaya
+- `docs/features/kitchen.md` — KDS: routing tiket ke station, status tiket
 - `docs/features/sales-returns.md` — retur penjualan, refund, store credit
 - `docs/features/cashier-shifts.md` — buka/tutup shift kasir
 - `docs/features/customer-portal.md` — invoice publik, bayar piutang online 🆕
 - `docs/features/dine-in.md` — QR menu, self-order, floor plan 🆕
 
 ### Inventory & Warehouse
+- `docs/multi-outlet.md` — model outlet vs warehouse + rollout single→multi outlet
+- `docs/features/api-integration.md` — REST API V1, webhook, Sanctum abilities
 - `docs/features/inventory-stock.md` — produk, stock opname, mutation
 - `docs/features/multi-warehouse.md` — multi-gudang, stock transfer 🆕
 - `docs/features/unit-conversion.md` — multi-satuan (pcs, box, kg) 🆕
@@ -37,6 +42,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 
 ### CRM
 - `docs/features/member-management.md` — member CRUD
+- `docs/features/customers-regions.md` — pelanggan + master wilayah (provinsi/kota/kec/desa)
 - `docs/features/crm-segments.md` — segments, campaigns, reminders 🆕
 
 ### Settings & Admin
@@ -44,13 +50,16 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `docs/features/rbac-users-roles.md` — users, roles, permissions
 - `docs/features/audit-logs.md` — audit trail
 - `docs/features/appearance-theme.md` — preferensi tampilan & tema modern pilot 🆕
+- `docs/features/app-versioning.md` — `APP_VERSION`, sidebar, dan POS header
 
 ### Reports & Documents
 - `docs/features/reports-documents.md` — sales, profit, insights, PDF
 
 ### Tools & Integrations
 - `docs/features/import-export.md` — CSV/Excel import & export 🆕
-- `docs/features/mobile-pos.md` — PWA, barcode scanner kamera 🆕
+- `docs/features/mobile-pos.md` — PWA, barcode scanner (keyboard wedge) 🆕
+- `docs/features/offline-mode.md` — antrean checkout offline + auto-sync 🆕
+- `docs/features/whatsapp-gateway.md` — gateway Node.js untuk campaign & reminder 🆕
 - `docs/features/thermal-printer.md` — ESC/POS, WebUSB 🆕
 
 ### Release & Roadmap

@@ -39,7 +39,7 @@ Composite products always consume their component stock, regardless of the flag.
 
 ## Permissions
 
-`modifiers-access`, `modifiers-create`, `modifiers-edit`, `modifiers-delete`. Super-admin and manager receive them; cashier does not. The library lives at **Dashboard → Modifier Menu** (`/dashboard/modifiers`).
+`modifiers-access`, `modifiers-create`, `modifiers-edit`, `modifiers-delete`. Super-admin and manager receive them; cashier does not. The page exists at `/dashboard/modifiers` with page title "Modifier Menu", but **no sidebar entry links to it** — `resources/js/Utils/Menu.tsx` has no `modifiers` item (the modern sidebar reuses the same `Menu()`). Reachable by URL only, or from other pages that link to it.
 
 ## Known limits (Phase A)
 

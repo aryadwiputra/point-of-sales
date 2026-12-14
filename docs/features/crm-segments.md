@@ -17,7 +17,7 @@ Segmentasi pelanggan, campaign automation, dan reminder untuk meningkatkan engag
 ### Campaigns
 - Buat campaign dengan filter audiens (segmen)
 - Process campaign: generate log per customer
-- Campaign types: reminder, promo, follow-up
+- Campaign types: `promo_broadcast`, `due_date_reminder`, `repeat_order_reminder`, `invoice_share`
 - Share invoice via WhatsApp link
 - Direct WhatsApp delivery jika WhatsApp Gateway aktif dan device terhubung
 - Cancel campaign jika diperlukan
@@ -33,7 +33,7 @@ Segmentasi pelanggan, campaign automation, dan reminder untuk meningkatkan engag
 - `customer_segment_memberships` — pivot customer ↔ segment
 - `customer_campaigns` — campaign definition
 - `customer_campaign_logs` — per-customer campaign tracking
-- `crm_reminders` — reminder definitions
+- Reminder **bukan** tabel sendiri — baris `customer_campaigns` dengan tipe reminder (`due_date_reminder`, `repeat_order_reminder`)
 
 ## Halaman dan Route
 

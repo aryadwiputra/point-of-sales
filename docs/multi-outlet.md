@@ -90,4 +90,8 @@ Do not enable the second sales outlet until all of the following are true:
 - Staging pilot passes and the rollback plan is documented.
 - Backups and queue/scheduler/WhatsApp monitoring are confirmed.
 
-The final major release should be `v3.0.0` only after this gate and the first production pilot are accepted.
+Status: the gate above has long been cleared — `v3.0.0` shipped (outlet model, `outlet:audit`,
+`outlet:legacy-audit`, `inventory:reconcile`) and the current release is `v3.1.2`. Treat the
+rollout steps as the reference procedure for **another** single-outlet install, not as pending
+work on this codebase. For a fresh install, the setup wizard creates the outlet/warehouse pairs
+directly — see [setup-wizard.md](features/setup-wizard.md).

@@ -22,6 +22,11 @@ Mencatat piutang pelanggan yang berasal dari transaksi `pay_later` dan menyediak
 - `dashboard/receivables`
 - `receivables.show`
 - `receivables.pay`
+- `receivables.aging`
+- `receivables.customer-statement`
+- `receivables.collection-notes`
+- `receivables.share-campaign`
+- `aging.index` (halaman aging bersama receivable + payable)
 - `pdf.receivables.show`
 
 ## Permission

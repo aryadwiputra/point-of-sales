@@ -23,6 +23,9 @@ Menangani master supplier dan pencatatan hutang supplier beserta pelunasannya.
 - `dashboard/payables`
 - `payables.show`
 - `payables.pay`
+- `suppliers.store` / `suppliers.update` / `suppliers.destroy`
+- `payables.store`
+- `payables.supplier-statement`
 - `pdf.payables.show`
 
 ## Permission

@@ -32,7 +32,7 @@ Menyediakan visibilitas operasional melalui laporan dan dokumen siap cetak / sha
 
 - `reports-access`
 - `profits-access`
-- `reports-insights-access`
+- `reports-access` (insights memakai permission ini — tidak ada `reports-insights-access`)
 - akses dokumen mengikuti modul asal seperti `transactions-access`, `receivables-access`, dan `payables-access`
 
 ## Alur User
@@ -71,4 +71,4 @@ keputusan berbasis data.
 
 - `app/Http/Controllers/Reports/SalesReportController.php`
 - `app/Http/Controllers/Reports/ProfitReportController.php`
-- `app/Http/Controllers/DocumentController.php`
+- `app/Http/Controllers/Apps/Documents/DocumentController.php`

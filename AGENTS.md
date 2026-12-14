@@ -30,17 +30,18 @@ php artisan test
 php artisan test --filter=TestName
 vendor/bin/pint
 npm run lint
+npm run typecheck
 npm test
 PUPPETEER_SKIP_DOWNLOAD=true npm run build
 ```
 
-There is no TypeScript typecheck script in the root `package.json`. Run focused tests with PHPUnit's `--filter`; tests use SQLite in-memory and array/sync drivers. Set `tax_rate=0` on test products when tax is not under test.
+Run focused tests with PHPUnit's `--filter`; tests use SQLite in-memory and array/sync drivers. Set `tax_rate=0` on test products when tax is not under test.
 
 ## Structure and references
 
 - `app/Http/Controllers/Apps/`: dashboard modules; `Api/` and `Reports/` contain API and report controllers.
 - `app/Services/`: domain operations, including checkout, stock, purchasing, and payment workflows.
-- `resources/js/`: Inertia React app; Vite entry is `resources/js/app.jsx`.
+- `resources/js/`: Inertia React app; Vite entry is `resources/js/app.tsx`.
 - `routes/web.php`, `routes/api.php`, `routes/console.php`: web, REST, and scheduled command routes.
 - `whatsapp-service/`: separate Node.js WhatsApp gateway.
 - Module and operational detail: `docs/architecture-overview.md`, `docs/feature-index.md`, `docs/features/`, `docs/configuration.md`, `docs/testing-manual.md`.
@@ -103,8 +104,8 @@ After seeding, a default `PUSAT` warehouse is created and existing product stock
 - **Alerts/confirm**: `react-hot-toast` + `sweetalert2`
 - **Charts**: `chart.js`
 - **Routing**: Ziggy `route()` helper available
-- **Offline mode**: `resources/js/Utils/offlineDb.js` (IndexedDB via `idb`) queues transactions when offline, flushes on reconnect; idempotent via `client_uuid` — server price wins
-- **ESC/POS printing**: `resources/js/Utils/escpos.js` (WebUSB, Chromium-only; fallback `window.print()`)
+- **Offline mode**: `resources/js/Utils/offlineDb.ts` (IndexedDB via `idb`) queues transactions when offline, flushes on reconnect; idempotent via `client_uuid` — server price wins
+- **ESC/POS printing**: `resources/js/Utils/escpos.ts` (WebUSB, Chromium-only; fallback `window.print()`)
 - **Tailwind tokens**: `primary` (indigo), `accent` (cyan), `success` (emerald), `warning` (amber), `danger` (rose)
 - **i18n**: Indonesian (`id.json`) and English (`en.json`) in `resources/js/i18n/locales`
 
@@ -155,7 +156,7 @@ API tests must use `Sanctum::actingAs($user, ['*'])` or real tokens via `$user->
 | Before creating features, components, adding functionality | `skill:brainstorming` | Classify request → present design → get approval |
 | Multi-step task after approved design | `skill:writing-plans` | Create implementation plan → execute via `skill:executing-plans` |
 | Code review for over-engineering | `skill:ponytail-review` | Check diff for unnecessary complexity, unused abstractions |
-| E2E browser testing | `skill:webapp-testing` | Use Playwright with `scripts/with_server.py` |
+| E2E browser testing | `skill:webapp-testing` | Use Playwright; start the app yourself (`composer run dev` or `php artisan serve`) — there is no `scripts/` directory in this repo |
 
 **Default Mode: Ponytail** (`skill:ponytail` active) — stdlib first, YAGNI ruthless, native features before libraries.
 
@@ -166,7 +167,8 @@ API tests must use `Sanctum::actingAs($user, ['*'])` or real tokens via `$user->
 - Price list sidebar link: `price-lists.index` (NOT `settings.price-lists.index`)
 - Profile URL: `/dashboard/profile` (NOT `/apps/profile`)
 - Public invoice: `/share/transactions/{invoice}?token={access_token}`
-- README contribution flow: branch features from `development` and target PRs to `development`; releases go to `main` through a release branch. Run `php artisan test` before submitting. Do not infer CI/deploy behavior from this checkout; no workflow files are present here.
+- README contribution flow: branch features from `development` and target PRs to `development`; releases go to `main` through a release branch. Run `php artisan test` before submitting.
+- CI/deploy: `.github/workflows/deploy.yml` runs on push/PR to `main` — composer validate, `pint --test`, `npm run lint`, `npm test`, `npm run build`, then `php artisan test --compact` on SQLite in-memory (PHP 8.4 / Node 22), followed by the deploy job. Note CI does **not** run `npm run typecheck` even though the script exists.
 
 <!-- engineering-workflow:begin -->
 ## Agent skills

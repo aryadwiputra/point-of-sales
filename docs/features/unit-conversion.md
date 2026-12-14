@@ -43,7 +43,7 @@ Satu produk dalam multiple satuan — pcs, box, karton, kg — dengan konversi s
 
 ## Alur
 
-1. Admin: setup base unit + additional units per produk (via DB seeder atau langsung insert)
+1. Admin: setup base unit + additional units per produk lewat **UI form produk** (`ProductUnitsSection.tsx` di dalam `ProductForm.tsx`, disinkronkan `ProductController::syncUnits`). Master unit dikelola di `settings.units`.
 2. POS: produk dengan multiple units — dropdown pilih satuan, harga otomatis berubah
 3. Checkout: qty dikonversi ke base unit untuk cek stok dan decrement
 4. Stok mutation selalu dalam base unit

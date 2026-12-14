@@ -31,7 +31,7 @@ Nilai tersimpan yang tidak dikenal jatuh ke default. Hanya user yang sedang logi
 
 - Registry modern ada di `config/appearance.php` → `modern_pages`.
 - `App\Support\Appearance\Appearance::page()` hanya mengganti halaman yang terdaftar saat tema akun `modern`.
-- Halaman Modern terdaftar: `Dashboard/Index`, `Dashboard/Products/Index`, `Dashboard/Products/Create`, `Dashboard/Products/Edit`, dan `Settings/Appearance`. Form produk tetap memakai logika bersama selama migrasi UI domain berlangsung.
+- **65 halaman** terdaftar di `config/appearance.php` → `modern_pages`, mencakup dashboard, master data (kategori, pelanggan, supplier, pricing rules, modifier, akses), dine-in, kitchen, users/roles/permissions, reports, stock, purchasing, finance, dan CRM. Lihat registry itu sebagai sumber tunggal yang benar — daftar di dokumen ini sengaja tidak diulang agar tidak basi.
 - Halaman lain menggunakan komponen bersama. `Layouts/DashboardLayout` memilih shell klasik atau modern berdasarkan preferensi akun; POS mempertahankan shell kasirnya dan menggunakan token tema yang dipilih.
 - Komponen khusus modern berada di `resources/js/Themes/Modern/Pages/`. Token bersama serta lapisan kompatibilitas untuk komponen yang masih menggunakan kelas klasik ada di `Themes/Modern/styles/`.
 

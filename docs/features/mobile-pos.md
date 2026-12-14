@@ -8,20 +8,21 @@ Akses POS dari tablet/handphone dengan barcode scanner via kamera, install ke ho
 
 ## Fitur Saat Ini
 
-### Camera Barcode Scanner
-- Library: `html5-qrcode`
-- Scan barcode via kamera belakang (environment-facing)
-- Auto-search produk setelah scan
-- Modal fullscreen scanner — buka kamera, scan, tutup otomatis
-- Tombol kamera di search bar POS
+### Barcode Scanner (keyboard wedge)
+- Hook `resources/js/Hooks/useBarcodeScanner.ts` menangkap ketikan scanner-gun di POS
+  (Enter sebagai terminator), dipakai `usePosCart.ts` untuk auto-cari produk.
+- **Belum ada scanner kamera** di kode saat ini: `html5-qrcode` masih terdaftar sebagai
+  dependency (`package.json`) tapi tidak diimpor di mana pun, dan komponen
+  `Components/POS/BarcodeScanner.tsx` sudah dihapus (dipin oleh
+  `resources/js/architecture.test.ts` sebagai "removed dead files").
 
 ### Progressive Web App (PWA)
 - `manifest.json` — name, icons, display standalone, theme color
 - `sw.js` — service worker untuk cache asset + API master data
 - Theme-color meta tag
 - Install prompt ke home screen (Android Chrome)
-- Support offline (cache-first untuk master data)
-- Offline checkout: transaksi yang sudah disiapkan diantrekan di IndexedDB (`pending_transactions`) lalu tersinkron otomatis saat koneksi kembali (`Utils/offlineDb.js`, endpoint `POST /api/v1/pos/transactions/sync`)
+- Support offline; **master data network-first** di service worker (`public/sw.js`), cache-first hanya untuk asset build ber-hash
+- Offline checkout: transaksi yang sudah disiapkan diantrekan di IndexedDB (`pending_transactions`) lalu tersinkron otomatis saat koneksi kembali (`Utils/offlineDb.ts`, endpoint `POST /api/v1/pos/transactions/sync`)
 - Penambahan produk baru ke cart saat offline tetap terbatas karena cart utama berbasis server
 
 ### Fullscreen Mode
@@ -38,20 +39,20 @@ Akses POS dari tablet/handphone dengan barcode scanner via kamera, install ke ho
 
 | File | Fungsi |
 |------|--------|
-| `resources/js/Components/POS/BarcodeScanner.jsx` | Camera scanner component |
+| `resources/js/Components/POS/BarcodeScanner.tsx` | Camera scanner component |
 | `public/manifest.json` | PWA manifest |
 | `public/sw.js` | Service worker |
-| `resources/js/app.jsx` | SW registration |
-| `resources/js/Layouts/POSLayout.jsx` | Fullscreen toggle |
-| `resources/js/Context/OnlineStatusContext.jsx` | Online/offline detection |
+| `resources/js/app.tsx` | SW registration |
+| `resources/js/Layouts/POSLayout.tsx` | Fullscreen toggle |
+| `resources/js/Context/OnlineStatusContext.tsx` | Online/offline detection |
 
 ## Cara Pakai
 
 ### Barcode Scanner
-1. Klik ikon kamera di search bar POS
-2. Izinkan akses kamera
-3. Arahkan kamera ke barcode produk
-4. Scanner otomatis mencari produk dan menutup
+1. Fokus ke kolom pencarian/scan di POS
+2. Tembak barcode dengan scanner-gun (input masuk sebagai teks + Enter)
+3. Produk dengan barcode itu langsung dicari dan masuk cart
+4. Scanner kamera belum tersedia — pasang `html5-qrcode` bila dibutuhkan lagi
 
 ### PWA Install
 1. Buka aplikasi di Chrome Android

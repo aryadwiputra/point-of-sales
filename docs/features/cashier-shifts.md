@@ -8,11 +8,12 @@ Mengontrol sesi kerja kasir agar transaksi kasir memiliki konteks shift yang jel
 
 ## Fitur Saat Ini
 
-- open shift
-- list shift
+- open shift — **wajib memilih warehouse**; shift terikat warehouse outlet itu dan tidak bisa diubah setelah dibuka
+- list shift (scope per outlet yang bisa diakses user)
 - detail shift
-- close shift
-- force close untuk user berwenang
+- close shift, dan force close shift user lain (butuh `cashier-shifts-force-close` ATAU super-admin, plus konfirmasi password terbaru)
+- **cash movement** — catat cash-in/cash-out selama shift berjalan (`ShiftCashMovement`)
+- **cetak laporan X/Z** — laporan thermal per shift (`cashier-shifts.report`)
 - ringkasan expected cash, actual cash, selisih, transaksi, dan sales return
 
 ## Halaman dan Route
@@ -21,6 +22,8 @@ Mengontrol sesi kerja kasir agar transaksi kasir memiliki konteks shift yang jel
 - `cashier-shifts.store`
 - `cashier-shifts.show`
 - `cashier-shifts.close`
+- `cashier-shifts.cash-movements.store`
+- `cashier-shifts.report`
 
 ## Permission
 

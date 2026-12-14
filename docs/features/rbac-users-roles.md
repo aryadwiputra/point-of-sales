@@ -36,8 +36,9 @@ Setiap modul memakai permission sendiri, contohnya:
 
 - **`super-admin`** — bypass seluruh permission, akses semua outlet.
 - **`manager`** — akses operasional penuh lintas outlet yang ditugaskan (produk, stok, purchasing,
-  transaksi, laporan, CRM, diskon), **tanpa** administrasi `users`/`roles`/`permissions`/`outlets`
-  dan tanpa update kredensial payment gateway. Dibuat oleh `RoleSeeder::createManagerRole()`.
+  transaksi, laporan, CRM, diskon), **tanpa** administrasi `users`/`roles`/`permissions`/`outlets`,
+  tanpa `whatsapp-settings-%`, dan tanpa update kredensial payment gateway. Exclusion list lengkap
+  ada di `RoleSeeder::createManagerRole()`. Dibuat oleh seeder yang sama.
 - **`cashier`** — transaksi POS, buka/tutup shift, tambah pelanggan, bayar piutang/hutang, dan
   memproses pesanan dine-in.
 - Role per modul lain (mis. `products-access`, `transactions-access`) dibuat otomatis dari pola
@@ -70,8 +71,8 @@ Ini dipakai untuk menampilkan atau menyembunyikan menu dan action tertentu.
 
 Helper frontend utama:
 
-- `resources/js/Utils/authorization.js`
-- `resources/js/Utils/Permission.jsx`
+- `resources/js/Utils/authorization.ts`
+- `resources/js/Utils/Permission.tsx`
 
 ## Batasan Saat Ini
 
@@ -84,4 +85,4 @@ Helper frontend utama:
 - `database/seeders/RoleSeeder.php`
 - `database/seeders/UserSeeder.php`
 - `app/Http/Middleware/HandleInertiaRequests.php`
-- `resources/js/Utils/Menu.jsx`
+- `resources/js/Utils/Menu.tsx`

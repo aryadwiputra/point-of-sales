@@ -35,9 +35,9 @@ Menjaga akurasi stok melalui master produk, stock opname, dan histori mutasi sto
 
 1. produk dibuat dengan initial stock
 2. initial stock menghasilkan stock mutation awal
-3. stock opname dibuat sebagai draft
+3. stock opname dibuat sebagai draft **dan terikat satu warehouse** (`stock_opnames.warehouse_id`, dipilih saat create; setiap mutasi afterwards memeriksa akses warehouse itu)
 4. produk ditambahkan ke sesi opname
-5. stok fisik diisi per item
+5. stok fisik diisi per item — stok sistem dibaca dari pivot `product_warehouse` warehouse tersebut
 6. finalize mengubah stok produk dan membuat stock mutation adjustment
 
 ## Integrasi Data

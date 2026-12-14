@@ -44,6 +44,10 @@ Menyediakan alur kasir cepat untuk pencarian produk, pengelolaan cart, checkout,
 - `transactions.held`
 - `transactions.store`
 - `transactions.print`
+- `transactions.pricing-preview`
+- `transactions.status`
+- `transactions.qr`
+- `transactions.confirm-payment`
 - `transactions.public`
 
 ## Permission
