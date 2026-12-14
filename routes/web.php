@@ -344,6 +344,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::patch('/receivables/{receivable}/collection-notes', [ReceivableController::class, 'updateCollectionNotes'])->middleware('permission:receivables-access')->name('receivables.collection-notes');
     Route::post('/receivables/{receivable}/pay', [ReceivableController::class, 'pay'])->middleware('permission:receivables-pay')->name('receivables.pay');
     Route::post('/receivables/{receivable}/share-campaign', [CrmCampaignController::class, 'shareReceivable'])->middleware('permission:crm-campaigns-create')->name('receivables.share-campaign');
+    Route::get('/receivable-approvals', [ReceivableController::class, 'pendingApprovals'])->middleware('permission:receivables-approve-payments')->name('receivable-approvals.pending');
+    Route::post('/receivable-approvals/{payment}/approve', [ReceivableController::class, 'approvePayment'])->middleware('permission:receivables-approve-payments')->name('receivable-approvals.approve');
+    Route::post('/receivable-approvals/{payment}/deny', [ReceivableController::class, 'denyPayment'])->middleware('permission:receivables-approve-payments')->name('receivable-approvals.deny');
     // suppliers & payables
     Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers-access')->name('suppliers.index');
     Route::post('/suppliers', [SupplierController::class, 'store'])->middleware('permission:suppliers-access')->name('suppliers.store');

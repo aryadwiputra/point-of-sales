@@ -21,6 +21,13 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Receivable payment approval.** Payments above `receivable_payment_approval_threshold` are
+  stored as `pending` and leave the receivable balance untouched until a manager approves or
+  denies them (`receivable-approvals.pending|approve|deny`, ability
+  `receivables-approve-payments`). The balance is now recomputed from `approved` payments only,
+  so pending and denied rows never inflate a paid receivable. The API returns `202` with
+  `pending_approval: true` when a payment awaits review. This closes the `laneNext` roadmap
+  item "Approval pembayaran piutang".
 - **Dine-in online payment from the table QR menu.** `dine_in_pay_online_enabled` now drives a
   "Bayar Online" button on the QR menu; when active, `/dine/{token}/order` accepts
   `payment_option: pay_online`, charges the outlet's QRIS/Midtrans/Xendit gateway, and stores the

@@ -286,6 +286,12 @@ Route::prefix('v1')->group(function () {
             Route::patch('/receivables/{receivable}/collection-notes', [V1ReceivableController::class, 'updateCollectionNotes'])->name('api.receivables.collection-notes');
             Route::post('/receivables/{receivable}/pay', [V1ReceivableController::class, 'payReceivable'])
                 ->middleware('abilities:receivables-pay')->name('api.receivables.pay');
+            Route::get('/receivable-approvals', [V1ReceivableController::class, 'pendingPayments'])
+                ->middleware('abilities:receivables-approve-payments')->name('api.receivable-approvals.pending');
+            Route::post('/receivable-approvals/{payment}/approve', [V1ReceivableController::class, 'approvePayment'])
+                ->middleware('abilities:receivables-approve-payments')->name('api.receivable-approvals.approve');
+            Route::post('/receivable-approvals/{payment}/deny', [V1ReceivableController::class, 'denyPayment'])
+                ->middleware('abilities:receivables-approve-payments')->name('api.receivable-approvals.deny');
         });
 
         // Finance: payables (hutang)

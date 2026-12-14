@@ -41,7 +41,7 @@ class ReceivableService
         $customer = Customer::findOrFail($customerId);
 
         $receivables = $this->scope(Receivable::where('customer_id', $customerId), $warehouseIds)
-            ->withSum('payments as total_paid', 'amount')
+            ->withSum(['payments as total_paid' => fn ($q) => $q->applied()], 'amount')
             ->orderBy('due_date')
             ->get();
 

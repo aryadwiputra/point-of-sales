@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Enums\PaymentApprovalStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Customer;
 use App\Models\Payable;
 use App\Models\PayablePayment;
 use App\Models\Receivable;
 use App\Models\ReceivablePayment;
+use App\Models\Setting;
 use App\Models\Supplier;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
@@ -91,6 +93,95 @@ class PaymentIntegrityTest extends TestCase
             'method' => 'cash',
             'note' => 'Bayar hutang',
         ];
+    }
+
+    public function test_receivable_payment_below_threshold_applies_immediately(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '500000');
+
+        $receivable = $this->makeReceivable(100000);
+
+        $this->post(route('receivables.pay', $receivable), $this->payReceivablePayload(40000))
+            ->assertSessionHas('success');
+
+        $payment = ReceivablePayment::latest('id')->first();
+        $this->assertSame(PaymentApprovalStatus::Approved->value, $payment->approval_status->value);
+        $this->assertEquals(40000, $receivable->fresh()->paid);
+    }
+
+    public function test_receivable_payment_above_threshold_stays_pending_and_does_not_touch_balance(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '50000');
+
+        $receivable = $this->makeReceivable(100000);
+
+        $this->post(route('receivables.pay', $receivable), $this->payReceivablePayload(80000))
+            ->assertSessionHas('success');
+
+        $payment = ReceivablePayment::latest('id')->first();
+        $this->assertSame(PaymentApprovalStatus::Pending->value, $payment->approval_status->value);
+
+        $receivable = $receivable->fresh();
+        $this->assertEquals(0, $receivable->paid);
+        $this->assertSame(PaymentStatus::Unpaid, $receivable->status);
+    }
+
+    public function test_approving_pending_payment_applies_it_to_the_balance(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '50000');
+
+        $receivable = $this->makeReceivable(100000);
+
+        $this->post(route('receivables.pay', $receivable), $this->payReceivablePayload(60000));
+
+        $payment = ReceivablePayment::latest('id')->first();
+        $this->post(route('receivable-approvals.approve', $payment), ['notes' => 'Cek bukti transfer'])
+            ->assertSessionHas('success');
+
+        $payment = $payment->fresh();
+        $this->assertSame(PaymentApprovalStatus::Approved->value, $payment->approval_status->value);
+        $this->assertNotNull($payment->approved_by);
+        $this->assertNotNull($payment->approved_at);
+
+        $receivable = $receivable->fresh();
+        $this->assertEquals(60000, $receivable->paid);
+        $this->assertSame(PaymentStatus::Partial, $receivable->status);
+    }
+
+    public function test_denying_pending_payment_leaves_balance_untouched(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '50000');
+
+        $receivable = $this->makeReceivable(100000);
+
+        $this->post(route('receivables.pay', $receivable), $this->payReceivablePayload(60000));
+
+        $payment = ReceivablePayment::latest('id')->first();
+        $this->post(route('receivable-approvals.deny', $payment), ['notes' => 'Bukti tidak jelas'])
+            ->assertSessionHas('success');
+
+        $payment = $payment->fresh();
+        $this->assertSame(PaymentApprovalStatus::Denied->value, $payment->approval_status->value);
+
+        $receivable = $receivable->fresh();
+        $this->assertEquals(0, $receivable->paid);
+        $this->assertSame(PaymentStatus::Unpaid, $receivable->status);
+    }
+
+    public function test_pending_list_only_shows_pending_payments_for_actor_outlets(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '50000');
+
+        $receivable = $this->makeReceivable(100000);
+        $this->post(route('receivables.pay', $receivable), $this->payReceivablePayload(60000));
+
+        $response = $this->get(route('receivable-approvals.pending'));
+        $response->assertOk();
+
+        $payments = $response->viewData('page')['props']['pendingPayments'];
+        $this->assertCount(1, $payments);
+        $this->assertSame($receivable->invoice, $payments[0]['invoice']);
+        $this->assertEquals(60000, $payments[0]['amount']);
     }
 
     public function test_receivable_overpay_rejected(): void

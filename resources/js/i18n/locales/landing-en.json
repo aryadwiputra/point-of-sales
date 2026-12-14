@@ -809,16 +809,16 @@
             },
             "laneNext": {
                 "label": "Next",
-                "desc": "Agreed on, waiting for a slot.",
+                "desc": "Agreed on. Two items shipped, one remaining.",
                 "items": [
                     {
                         "title": "Dine-in online payment",
-                        "desc": "Pay from the table QR without the counter; still rejected by the backend.",
+                        "desc": "Shipped: pay from the table QR without the counter; the backend now accepts pay_online.",
                         "tag": "Payment"
                     },
                     {
                         "title": "Receivable payment approval",
-                        "desc": "An approval step before a receivable payment is recorded.",
+                        "desc": "Shipped: payments above the threshold wait for manager approval.",
                         "tag": "Finance"
                     },
                     {

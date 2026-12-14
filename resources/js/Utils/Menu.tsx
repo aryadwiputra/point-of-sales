@@ -132,6 +132,12 @@ export default function Menu() {
                     icon: <IconAlertCircle size={20} strokeWidth={1.5} />,
                     permissions: checkPermission(["discounts-approve"]),
                 },
+                {
+                    title: t("sidebar.items.receivableApproval"),
+                    href: route("receivable-approvals.pending"),
+                    icon: <IconAlertCircle size={20} strokeWidth={1.5} />,
+                    permissions: checkPermission(["receivables-approve-payments"]),
+                },
             ],
         },
         {

@@ -809,16 +809,16 @@
             },
             "laneNext": {
                 "label": "Berikutnya",
-                "desc": "Sudah disepakati, menunggu jadwal.",
+                "desc": "Sudah disepakati. Dua item sudah rilis, satu tersisa.",
                 "items": [
                     {
                         "title": "Pembayaran online dine-in",
-                        "desc": "Bayar dari QR meja tanpa ke kasir; kini masih ditolak backend.",
+                        "desc": "Rilis: bayar dari QR meja tanpa ke kasir; backend sudah menerima pay_online.",
                         "tag": "Payment"
                     },
                     {
                         "title": "Approval pembayaran piutang",
-                        "desc": "Alur persetujuan sebelum pelunasan piutang dicatat.",
+                        "desc": "Rilis: pembayaran di atas threshold menunggu persetujuan manager.",
                         "tag": "Keuangan"
                     },
                     {

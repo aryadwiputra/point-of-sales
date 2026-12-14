@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\ProductionSecurityBaseline;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // pengecualian ini EncryptCookies menolaknya sebagai payload
         // encrypted dan SetLocale tidak pernah melihat pilihan bahasa user.
         // Static: middleware di-resolve ulang per request, instance tidak cukup.
-        \Illuminate\Cookie\Middleware\EncryptCookies::except(['locale']);
+        EncryptCookies::except(['locale']);
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(env('API_RATE_LIMIT_PER_MINUTE', 120))

@@ -7,9 +7,13 @@ use App\Data\Receivables\PayReceivableData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Receivable\CustomerStatementRequest;
 use App\Http\Requests\Receivable\PayReceivableRequest;
+use App\Http\Requests\Receivable\RespondReceivablePaymentRequest;
 use App\Http\Requests\Receivable\UpdateCollectionNotesRequest;
 use App\Models\BankAccount;
 use App\Models\Receivable;
+use App\Models\ReceivablePayment;
+use App\Models\Setting;
+use App\Queries\Receivables\ReceivableApprovalQuery;
 use App\Queries\Receivables\ReceivableQuery;
 use App\Services\OutletAccessService;
 use App\Services\ReceivableService;
@@ -23,6 +27,7 @@ class ReceivableController extends Controller
         protected readonly ReceivableService $receivableService,
         protected readonly OutletAccessService $outletAccessService,
         protected readonly ReceivableQuery $receivableQuery,
+        protected readonly ReceivableApprovalQuery $receivableApprovalQuery,
         protected readonly PayReceivableAction $payReceivableAction,
     ) {}
 
@@ -51,7 +56,11 @@ class ReceivableController extends Controller
             'customer:id,name,no_telp',
             'transaction',
             'payments' => function ($query) {
-                $query->orderByDesc('paid_at')->with(['bankAccount:id,bank_name,account_number,account_name,logo', 'user:id,name']);
+                $query->orderByDesc('paid_at')->with([
+                    'bankAccount:id,bank_name,account_number,account_name,logo',
+                    'user:id,name',
+                    'approver:id,name',
+                ]);
             },
         ]);
 
@@ -61,6 +70,7 @@ class ReceivableController extends Controller
         return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Receivables/Show'), [
             'receivable' => $receivable,
             'bankAccounts' => $bankAccounts,
+            'approvalThreshold' => (float) Setting::get('receivable_payment_approval_threshold', 0),
         ]);
     }
 
@@ -68,7 +78,7 @@ class ReceivableController extends Controller
     {
         $this->receivableQuery->ensureAccess($request->user(), $receivable);
 
-        $this->payReceivableAction->execute(
+        $payment = $this->payReceivableAction->record(
             $receivable,
             PayReceivableData::fromArray($request->validated()),
             $request->user(),
@@ -77,7 +87,34 @@ class ReceivableController extends Controller
 
         return redirect()
             ->route('receivables.show', $receivable)
-            ->with('success', 'Pembayaran piutang berhasil dicatat.');
+            ->with('success', $payment->isPending()
+                ? 'Pembayaran piutang diajukan — menunggu persetujuan.'
+                : 'Pembayaran piutang berhasil dicatat.');
+    }
+
+    public function pendingApprovals()
+    {
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/ReceivableApprovals'), [
+            'pendingPayments' => $this->receivableApprovalQuery->pendingFor(request()->user()),
+        ]);
+    }
+
+    public function approvePayment(RespondReceivablePaymentRequest $request, ReceivablePayment $payment)
+    {
+        $this->receivableApprovalQuery->ensureAccess($payment);
+
+        $this->receivableApprovalQuery->respond($payment, 'approved', $request->notes);
+
+        return back()->with('success', 'Pembayaran piutang disetujui.');
+    }
+
+    public function denyPayment(RespondReceivablePaymentRequest $request, ReceivablePayment $payment)
+    {
+        $this->receivableApprovalQuery->ensureAccess($payment);
+
+        $this->receivableApprovalQuery->respond($payment, 'denied', $request->notes);
+
+        return back()->with('success', 'Pembayaran piutang ditolak.');
     }
 
     public function aging()

@@ -23,7 +23,7 @@ import { formatCurrency, formatDate } from "@/Utils/format";
 import { receivableStatus, statusMeta } from "@/Utils/status";
 import { useTranslation } from "react-i18next";
 
-export default function ReceivableShow({ receivable, bankAccounts = [] }) {
+export default function ReceivableShow({ receivable, bankAccounts = [], approvalThreshold = 0 }) {
     const { t } = useTranslation();
     const { flash, storeProfile } = usePage().props;
     const { can } = useAuthorization();
@@ -192,6 +192,17 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                                 {pay.paid_at || "-"} • {pay.method || "metode"}
                                                 {pay.bank_account && ` • ${pay.bank_account.bank_name}`}
                                             </p>
+                                            {pay.approval_status === "pending" && (
+                                                <p className="text-xs font-medium text-warning-600 dark:text-warning-400 mt-1">
+                                                    {t("receivableApprovals.pendingBadge")}
+                                                </p>
+                                            )}
+                                            {pay.approval_status === "denied" && (
+                                                <p className="text-xs font-medium text-danger-600 dark:text-danger-400 mt-1">
+                                                    {t("receivableApprovals.deniedBadge")}
+                                                    {pay.approval_note && ` — ${pay.approval_note}`}
+                                                </p>
+                                            )}
                                             {pay.note && (
                                                 <p className="text-xs text-slate-500 mt-1">
                                                     {pay.note}
@@ -270,6 +281,13 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
 
                         {showForm && canPayReceivable && (
                             <form onSubmit={submitPayment} className="mt-4 space-y-3">
+                                {approvalThreshold > 0 && (
+                                    <p className="text-xs text-warning-600 dark:text-warning-400">
+                                        {t("receivableApprovals.thresholdHint", {
+                                            amount: formatCurrency(approvalThreshold),
+                                        })}
+                                    </p>
+                                )}
                                 <Field label={t("salesReturns.amount")} required error={errors.amount}>
                                     <Input
                                         type="number"

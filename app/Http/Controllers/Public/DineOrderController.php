@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DineOrder\StoreDineOrderRequest;
 use App\Models\DineOrder;
 use App\Models\DineSession;
 use App\Models\DiningTable;
+use App\Models\Outlet;
 use App\Models\PaymentSetting;
 use App\Models\Product;
 use App\Models\Setting;
@@ -15,6 +17,7 @@ use App\Models\Transaction;
 use App\Services\ModifierService;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\PricingService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -123,12 +126,12 @@ class DineOrderController extends Controller
         if ($validated['payment_option'] === DineOrder::PAY_ONLINE) {
             $charge = $this->chargeOnline($order, $outlet);
 
-            if ($charge instanceof \Illuminate\Http\RedirectResponse) {
+            if ($charge instanceof RedirectResponse) {
                 return $charge;
             }
 
             $order->update([
-                'payment_status' => \App\Enums\PaymentStatus::Pending->value,
+                'payment_status' => PaymentStatus::Pending->value,
                 'payment_url' => $charge,
             ]);
         }
@@ -143,9 +146,9 @@ class DineOrderController extends Controller
      * can settle from the table. Returns the payment URL, or a redirect with an
      * error when no gateway is configured.
      *
-     * @return string|\Illuminate\Http\RedirectResponse
+     * @return string|RedirectResponse
      */
-    private function chargeOnline(DineOrder $order, ?\App\Models\Outlet $outlet)
+    private function chargeOnline(DineOrder $order, ?Outlet $outlet)
     {
         $setting = PaymentSetting::forOutlet($outlet);
 

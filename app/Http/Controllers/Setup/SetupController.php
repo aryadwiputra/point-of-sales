@@ -112,8 +112,8 @@ class SetupController extends Controller
 
                 Warehouse::create([
                     'outlet_id' => $branchOutlet->id,
-                    'code' => strtoupper($branch['warehouse_code'] ?? 'WH-' . $branchOutlet->code),
-                    'name' => $branch['warehouse_name'] ?? 'Gudang ' . $branchOutlet->name,
+                    'code' => strtoupper($branch['warehouse_code'] ?? 'WH-'.$branchOutlet->code),
+                    'name' => $branch['warehouse_name'] ?? 'Gudang '.$branchOutlet->name,
                     'type' => 'branch',
                     'is_active' => true,
                     'sort_order' => $i + 1,

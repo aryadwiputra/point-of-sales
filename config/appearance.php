@@ -89,6 +89,7 @@ return [
         'Dashboard/Payables/Show' => 'Themes/Modern/Pages/Dashboard/Payables/Show',
         'Dashboard/Receivables/Index' => 'Themes/Modern/Pages/Dashboard/Receivables/Index',
         'Dashboard/Receivables/Show' => 'Themes/Modern/Pages/Dashboard/Receivables/Show',
+        'Dashboard/ReceivableApprovals' => 'Themes/Modern/Pages/Dashboard/ReceivableApprovals',
         'Dashboard/Aging/Index' => 'Themes/Modern/Pages/Dashboard/Aging/Index',
         'Dashboard/DiscountApprovals' => 'Themes/Modern/Pages/Dashboard/DiscountApprovals',
         'Dashboard/CrmCampaigns/Index' => 'Themes/Modern/Pages/Dashboard/CrmCampaigns/Index',

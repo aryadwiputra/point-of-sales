@@ -5,6 +5,8 @@ namespace Tests\Feature\Api;
 use App\Models\Customer;
 use App\Models\Payable;
 use App\Models\Receivable;
+use App\Models\ReceivablePayment;
+use App\Models\Setting;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -127,6 +129,57 @@ class V1FinanceApiTest extends TestCase
             'receivable_id' => $receivable->id,
             'amount' => 500000,
         ]);
+    }
+
+    public function test_receivable_payment_above_threshold_returns_pending(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '100000');
+
+        $receivable = $this->makeReceivable();
+
+        $response = $this->postJson("/api/v1/receivables/{$receivable->id}/pay", [
+            'amount' => 300000,
+            'paid_at' => now()->toDateTimeString(),
+            'method' => 'cash',
+        ]);
+
+        $response->assertStatus(202);
+        $this->assertTrue($response->json('data.pending_approval'));
+
+        $payment = ReceivablePayment::latest('id')->first();
+        $this->assertDatabaseHas('receivable_payments', [
+            'id' => $payment->id,
+            'approval_status' => 'pending',
+        ]);
+
+        $this->assertDatabaseHas('receivables', ['id' => $receivable->id, 'paid' => 0]);
+    }
+
+    public function test_receivable_pending_payments_can_be_approved(): void
+    {
+        Setting::set('receivable_payment_approval_threshold', '100000');
+
+        $receivable = $this->makeReceivable();
+        $this->postJson("/api/v1/receivables/{$receivable->id}/pay", [
+            'amount' => 300000,
+            'paid_at' => now()->toDateTimeString(),
+            'method' => 'cash',
+        ]);
+
+        $payment = ReceivablePayment::latest('id')->first();
+
+        $pending = $this->getJson('/api/v1/receivable-approvals');
+        $pending->assertOk();
+        $this->assertCount(1, $pending->json('data.payments'));
+
+        $this->postJson("/api/v1/receivable-approvals/{$payment->id}/approve", ['notes' => 'Oke'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('receivable_payments', [
+            'id' => $payment->id,
+            'approval_status' => 'approved',
+        ]);
+        $this->assertDatabaseHas('receivables', ['id' => $receivable->id, 'paid' => 300000]);
     }
 
     public function test_receivable_pay_rejects_amount_over_remaining(): void

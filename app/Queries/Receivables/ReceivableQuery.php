@@ -21,7 +21,7 @@ class ReceivableQuery
     {
         $warehouseIds = $this->outletAccessService->warehousesFor($user)->pluck('id');
         $query = $this->receivableService->scopeQuery(Receivable::with('customer:id,name'), $warehouseIds)
-            ->withSum('payments as total_paid', 'amount')
+            ->withSum(['payments as total_paid' => fn ($q) => $q->applied()], 'amount')
             ->orderByDesc('created_at');
 
         $query->when($filters['status'], function ($q, $status) {

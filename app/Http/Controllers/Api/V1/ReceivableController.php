@@ -7,10 +7,13 @@ use App\Data\Receivables\PayReceivableData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Receivable\CustomerStatementRequest;
 use App\Http\Requests\Receivable\PayReceivableRequest;
+use App\Http\Requests\Receivable\RespondReceivablePaymentRequest;
 use App\Http\Requests\Receivable\UpdateCollectionNotesRequest;
 use App\Http\Traits\ApiResponder;
 use App\Models\BankAccount;
 use App\Models\Receivable;
+use App\Models\ReceivablePayment;
+use App\Queries\Receivables\ReceivableApprovalQuery;
 use App\Queries\Receivables\ReceivableQuery;
 use App\Services\OutletAccessService;
 use App\Services\ReceivableService;
@@ -25,6 +28,7 @@ class ReceivableController extends Controller
         private readonly ReceivableService $receivableService,
         private readonly OutletAccessService $outletAccessService,
         private readonly ReceivableQuery $receivableQuery,
+        private readonly ReceivableApprovalQuery $receivableApprovalQuery,
         private readonly PayReceivableAction $payReceivableAction,
     ) {}
 
@@ -114,18 +118,57 @@ class ReceivableController extends Controller
 
     /**
      * POST /api/v1/receivables/{receivable}/pay
+     *
+     * Returns the recorded payment; when the approval threshold is exceeded the payment is
+     * stored as pending and `pending_approval` is true.
      */
     public function payReceivable(PayReceivableRequest $request, Receivable $receivable): JsonResponse
     {
         $this->receivableQuery->ensureAccess($request->user(), $receivable);
 
-        $updatedReceivable = $this->payReceivableAction->execute(
+        $payment = $this->payReceivableAction->record(
             $receivable,
             PayReceivableData::fromArray($request->validated()),
             $request->user(),
             $this->outletAccessService->activeOutlet($request),
         );
 
-        return $this->ok(['receivable' => $updatedReceivable->fresh()]);
+        return $this->ok([
+            'payment' => $payment->fresh(),
+            'pending_approval' => $payment->isPending(),
+            'receivable' => $payment->receivable?->fresh(),
+        ], $payment->isPending() ? 'Menunggu persetujuan' : 'OK', $payment->isPending() ? 202 : 200);
+    }
+
+    /**
+     * GET /api/v1/receivables/payments/pending
+     */
+    public function pendingPayments(): JsonResponse
+    {
+        return $this->ok(['payments' => $this->receivableApprovalQuery->pendingFor(request()->user())]);
+    }
+
+    /**
+     * POST /api/v1/receivables/payments/{payment}/approve
+     */
+    public function approvePayment(RespondReceivablePaymentRequest $request, ReceivablePayment $payment): JsonResponse
+    {
+        $this->receivableApprovalQuery->ensureAccess($payment);
+
+        return $this->ok([
+            'payment' => $this->receivableApprovalQuery->respond($payment, 'approved', $request->notes),
+        ]);
+    }
+
+    /**
+     * POST /api/v1/receivables/payments/{payment}/deny
+     */
+    public function denyPayment(RespondReceivablePaymentRequest $request, ReceivablePayment $payment): JsonResponse
+    {
+        $this->receivableApprovalQuery->ensureAccess($payment);
+
+        return $this->ok([
+            'payment' => $this->receivableApprovalQuery->respond($payment, 'denied', $request->notes),
+        ]);
     }
 }

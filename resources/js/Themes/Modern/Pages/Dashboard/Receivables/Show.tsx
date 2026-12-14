@@ -31,7 +31,7 @@ const toneMap: Record<string, ModernTone> = {
 
 const modernTone = (tone: string): ModernTone => toneMap[tone] ?? 'neutral';
 
-export default function ReceivableShow({ receivable, bankAccounts = [] }) {
+export default function ReceivableShow({ receivable, bankAccounts = [], approvalThreshold = 0 }) {
     const { t } = useTranslation();
     const { flash, storeProfile } = usePage().props;
     const { can } = useAuthorization();
@@ -179,6 +179,17 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                                 {pay.paid_at || '-'} • {pay.method || 'metode'}
                                                 {pay.bank_account && ` • ${pay.bank_account.bank_name}`}
                                             </p>
+                                            {pay.approval_status === 'pending' && (
+                                                <p className="mt-1 text-xs font-medium text-[var(--m-warning)]">
+                                                    {t('receivableApprovals.pendingBadge')}
+                                                </p>
+                                            )}
+                                            {pay.approval_status === 'denied' && (
+                                                <p className="mt-1 text-xs font-medium text-[var(--m-danger)]">
+                                                    {t('receivableApprovals.deniedBadge')}
+                                                    {pay.approval_note && ` — ${pay.approval_note}`}
+                                                </p>
+                                            )}
                                             {pay.note && <p className="mt-1 text-xs text-[var(--m-muted)]">{pay.note}</p>}
                                         </div>
                                         <span className="text-xs text-[var(--m-muted)]">{pay.user?.name || '-'}</span>
@@ -235,6 +246,13 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
 
                         {showForm && canPayReceivable && (
                             <form onSubmit={submitPayment} className="mt-4 space-y-3">
+                                {approvalThreshold > 0 && (
+                                    <p className="text-xs text-[var(--m-warning)]">
+                                        {t('receivableApprovals.thresholdHint', {
+                                            amount: formatCurrency(approvalThreshold),
+                                        })}
+                                    </p>
+                                )}
                                 <Field label={t('salesReturns.amount')} error={errors.amount}>
                                     <Input
                                         type="number"
@@ -403,6 +421,17 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
                                                     {formatDate(pay.paid_at)} • {pay.method || 'metode'}
                                                     {pay.bank_account && ` • ${pay.bank_account.bank_name}`}
                                                 </p>
+                                                {pay.approval_status === 'pending' && (
+                                                    <p className="mt-1 text-xs font-medium text-[var(--m-warning)]">
+                                                        {t('receivableApprovals.pendingBadge')}
+                                                    </p>
+                                                )}
+                                                {pay.approval_status === 'denied' && (
+                                                    <p className="mt-1 text-xs font-medium text-[var(--m-danger)]">
+                                                        {t('receivableApprovals.deniedBadge')}
+                                                        {pay.approval_note && ` — ${pay.approval_note}`}
+                                                    </p>
+                                                )}
                                             </div>
                                             <span className="text-xs text-[var(--m-muted)]">{pay.user?.name || '-'}</span>
                                         </div>

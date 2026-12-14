@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\DineBillStatus;
+use App\Enums\PaymentStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DineBill;
 use App\Models\DineOrder;
@@ -106,7 +107,7 @@ class DineBillSettlementService
                     ? (count($tenders) > 1 ? 'split' : $tenders[0]['method'])
                     : ($context->isPayLater ? 'pay_later' : ($context->paymentGateway ?: 'cash')));
             $paymentStatus = $allPrepaid
-                ? \App\Enums\PaymentStatus::Paid->value
+                ? PaymentStatus::Paid->value
                 : ($context->useTenders
                     ? $this->tenderService->aggregateStatus($tenders)
                     : ($context->isCashPayment ? 'paid' : ($context->isPayLater ? 'unpaid' : 'pending')));
