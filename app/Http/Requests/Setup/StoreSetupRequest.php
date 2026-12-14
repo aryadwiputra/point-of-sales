@@ -3,9 +3,7 @@
 namespace App\Http\Requests\Setup;
 
 use App\Http\Controllers\Setup\SetupController;
-use App\Models\Warehouse;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\DB;
 
 class StoreSetupRequest extends FormRequest
 {
@@ -28,32 +26,6 @@ class StoreSetupRequest extends FormRequest
             'user_name' => 'required|string|max:255',
             'user_email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8',
-            'warehouse_id' => [
-                'nullable',
-                'integer',
-                'exists:warehouses,id',
-                function ($attribute, $value, $fail) {
-                    if ($value && ! Warehouse::whereKey($value)->where('code', 'PUSAT')->exists()) {
-                        $fail('Wizard setup hanya dapat memakai gudang PUSAT.');
-                    }
-                },
-            ],
-            'warehouse_code' => [
-                'required',
-                'string',
-                'max:20',
-                function ($attribute, $value, $fail) {
-                    $warehouseId = $this->input('warehouse_id');
-                    $exists = DB::table('warehouses')
-                        ->where('code', $value)
-                        ->when($warehouseId, fn ($q) => $q->where('id', '!=', $warehouseId))
-                        ->exists();
-                    if ($exists) {
-                        $fail('Kode gudang sudah digunakan.');
-                    }
-                },
-            ],
-            'warehouse_name' => 'required|string|max:255',
             'branch_mode' => 'required|string|in:single,multi',
         ];
 

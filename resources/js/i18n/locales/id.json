@@ -256,7 +256,7 @@
       "businessType": "Jenis Usaha",
       "categories": "Kategori Produk",
       "branches": "Cabang",
-      "account": "Akun Admin & Gudang"
+      "account": "Akun Admin"
     },
     "store": {
       "name": "Nama Toko",
@@ -325,9 +325,6 @@
       "outletCodePlaceholder": "Contoh: MAL",
       "outletName": "Nama Outlet",
       "outletNamePlaceholder": "Contoh: Cafeatrya Cibinong",
-      "warehouseCode": "Kode Gudang Cabang",
-      "warehouseCodePlaceholder": "Contoh: WH-CBN",
-      "warehouseName": "Nama Gudang Cabang",
       "warehouseNamePlaceholder": "Contoh: Gudang Cibinong",
       "address": "Alamat (opsional)",
       "phone": "Telepon (opsional)",
@@ -341,10 +338,7 @@
     },
     "account": {
       "name": "Nama Lengkap",
-      "adminHint": "Akun ini menjadi Super Admin — digunakan untuk masuk pertama kali",
-      "warehouseCode": "Kode Gudang Utama",
-      "warehouseCodePlaceholder": "Contoh: WH-CBN",
-      "warehouseName": "Nama Gudang Utama"
+      "adminHint": "Akun ini menjadi Super Admin — digunakan untuk masuk pertama kali"
     },
     "password": "Kata Sandi",
     "passwordHint": "Minimal 8 karakter",

@@ -44,37 +44,6 @@ export default function AccountStep({ data, errors, setData, t }) {
                     onChange={(e) => setData("password", e.target.value)}
                 />
             </Field>
-            <div className="grid sm:grid-cols-2 gap-4">
-                <Field
-                    label={t("setup.account.warehouseCode")}
-                    error={errors.warehouse_code}
-                    required
-                >
-                    <Input
-                        type="text"
-                        value={data.warehouse_code}
-                        onChange={(e) =>
-                            setData("warehouse_code", e.target.value)
-                        }
-                        placeholder={t(
-                            "setup.account.warehouseCodePlaceholder",
-                        )}
-                    />
-                </Field>
-                <Field
-                    label={t("setup.account.warehouseName")}
-                    error={errors.warehouse_name}
-                    required
-                >
-                    <Input
-                        type="text"
-                        value={data.warehouse_name}
-                        onChange={(e) =>
-                            setData("warehouse_name", e.target.value)
-                        }
-                    />
-                </Field>
-            </div>
         </>
     );
 }

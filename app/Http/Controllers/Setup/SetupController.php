@@ -29,15 +29,12 @@ class SetupController extends Controller
 
     public function index(): Response
     {
-        $primaryWarehouse = Warehouse::find(Setting::get('setup_warehouse_id'));
-
         return Inertia::render('Setup/Wizard', [
             'businessTypes' => array_map(
                 fn (string $key, array $categories) => ['key' => $key, 'categories' => $categories],
                 array_keys(self::BUSINESS_TYPES),
                 self::BUSINESS_TYPES,
             ),
-            'primaryWarehouse' => $primaryWarehouse?->only(['id', 'code', 'name']),
         ]);
     }
 
@@ -62,36 +59,30 @@ class SetupController extends Controller
                 $user->update(['locale' => $locale]);
             }
 
+            // Gudang utama = gudang `main` milik outlet PUSAT. Kode/nama diambil
+            // dari outlet PUSAT itu sendiri sehingga tidak perlu diminta dua kali
+            // di wizard (dulu field `warehouse_code`/`warehouse_name`).
             $pusat = Outlet::firstOrCreate(
                 ['code' => 'PUSAT'],
                 [
-                    'name' => 'Gudang Pusat',
+                    'name' => $validated['store_name'],
                     'is_active' => true,
                     'is_sales_enabled' => false,
                 ],
             );
             $pusat->update(['is_active' => true, 'is_sales_enabled' => false]);
 
-            if (! empty($validated['warehouse_id'])) {
-                Warehouse::where('id', $validated['warehouse_id'])->update([
-                    'code' => $validated['warehouse_code'],
-                    'name' => $validated['warehouse_name'],
+            $warehouse = Warehouse::updateOrCreate(
+                ['code' => 'PUSAT'],
+                [
                     'outlet_id' => $pusat->id,
-                    'type' => 'main',
-                    'is_active' => true,
-                ]);
-                Setting::set('setup_warehouse_id', $validated['warehouse_id']);
-            } else {
-                $warehouse = Warehouse::create([
-                    'outlet_id' => $pusat->id,
-                    'code' => $validated['warehouse_code'],
-                    'name' => $validated['warehouse_name'],
+                    'name' => $pusat->name,
                     'type' => 'main',
                     'is_active' => true,
                     'sort_order' => 0,
-                ]);
-                Setting::set('setup_warehouse_id', $warehouse->id);
-            }
+                ],
+            );
+            Setting::set('setup_warehouse_id', $warehouse->id);
 
             $user->outlets()->syncWithoutDetaching([
                 $pusat->id => ['is_default' => true],

@@ -256,7 +256,7 @@
       "businessType": "Business Type",
       "categories": "Product Categories",
       "branches": "Branches",
-      "account": "Admin Account & Warehouse"
+      "account": "Admin Account"
     },
     "store": {
       "name": "Store Name",
@@ -325,9 +325,6 @@
       "outletCodePlaceholder": "e.g. MAL",
       "outletName": "Outlet Name",
       "outletNamePlaceholder": "e.g. Cafeatrya Cibinong",
-      "warehouseCode": "Branch Warehouse Code",
-      "warehouseCodePlaceholder": "e.g. WH-CBN",
-      "warehouseName": "Branch Warehouse Name",
       "warehouseNamePlaceholder": "e.g. Cibinong Warehouse",
       "address": "Address (optional)",
       "phone": "Phone (optional)",
@@ -341,10 +338,7 @@
     },
     "account": {
       "name": "Full Name",
-      "adminHint": "This account becomes the Super Admin — used for your first sign in",
-      "warehouseCode": "Main Warehouse Code",
-      "warehouseCodePlaceholder": "e.g. WH-CBN",
-      "warehouseName": "Main Warehouse Name"
+      "adminHint": "This account becomes the Super Admin — used for your first sign in"
     },
     "password": "Password",
     "passwordHint": "At least 8 characters",

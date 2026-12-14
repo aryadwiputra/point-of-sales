@@ -36,7 +36,7 @@ const STEPS = [
     "account",
 ];
 
-export default function Wizard({ businessTypes, primaryWarehouse }) {
+export default function Wizard({ businessTypes }) {
     const { t, i18n } = useTranslation();
     const draft = readDraft(null);
     const [step, setStep] = useState(draft?.step ?? 0);
@@ -96,16 +96,17 @@ export default function Wizard({ businessTypes, primaryWarehouse }) {
             user_name: "",
             user_email: "",
             password: "",
-            warehouse_id: primaryWarehouse?.id ?? "",
-            warehouse_code: primaryWarehouse?.code ?? "",
-            warehouse_name: primaryWarehouse?.name ?? "",
     }));
     const [customCategory, setCustomCategory] = useState("");
 
-    // Simpan draft agar isi wizard tidak hilang saat refresh.
+    // Simpan draft agar isi wizard tidak hilang saat refresh. `data` sudah
+    // memuat key `step` dari draft sebelumnya, jadi dikecualikan agar nilai
+    // `step` state yang sebenarnya yang tersimpan.
     useEffect(() => {
         const timer = window.setTimeout(() => {
-            window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, ...data }));
+            const draftData = data as Record<string, unknown>;
+            const { step: _ignored, ...rest } = draftData ?? {};
+            window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, ...rest }));
         }, 300);
 
         return () => window.clearTimeout(timer);

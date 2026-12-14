@@ -37,8 +37,6 @@ class SetupWizardTest extends TestCase
             'user_name' => 'Owner',
             'user_email' => 'owner@example.com',
             'password' => 'password123',
-            'warehouse_code' => 'PUSAT',
-            'warehouse_name' => 'Gudang Utama',
         ];
     }
 
@@ -208,85 +206,26 @@ class SetupWizardTest extends TestCase
             ->assertSessionHasErrors(['business_type']);
     }
 
-    public function test_index_returns_primary_warehouse_when_seeded(): void
+    public function test_central_warehouse_is_derived_from_store_name(): void
     {
-        $warehouse = Warehouse::create([
-            'code' => 'PUSAT',
-            'name' => 'Gudang Pusat',
-            'type' => 'main',
-            'is_active' => true,
-            'sort_order' => 0,
-        ]);
-        Setting::set('setup_warehouse_id', $warehouse->id);
-
-        $this->get(route('setup.index'))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('primaryWarehouse.id', $warehouse->id)
-                ->where('primaryWarehouse.code', 'PUSAT')
-                ->where('primaryWarehouse.name', 'Gudang Pusat'));
-    }
-
-    public function test_index_returns_null_primary_warehouse_when_not_seeded(): void
-    {
-        $this->get(route('setup.index'))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('primaryWarehouse', null));
-    }
-
-    public function test_store_updates_existing_warehouse_when_warehouse_id_provided(): void
-    {
-        $warehouse = Warehouse::create([
-            'code' => 'PUSAT',
-            'name' => 'Gudang Pusat',
-            'type' => 'main',
-            'is_active' => true,
-            'sort_order' => 0,
-        ]);
-
         $payload = $this->validPayload();
-        $payload['warehouse_id'] = $warehouse->id;
-        $payload['warehouse_code'] = 'PUSAT';
-        $payload['warehouse_name'] = 'Gudang Utama';
+        $payload['store_name'] = 'Kopi Rumahan';
 
-        $response = $this->post(route('setup.store'), $payload);
-        $response->assertRedirect(route('login'));
+        $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
 
-        $warehouse->refresh();
-        $this->assertSame('Gudang Utama', $warehouse->name);
+        $warehouse = Warehouse::where('type', 'main')->sole();
         $this->assertSame('PUSAT', $warehouse->code);
+        // Nama gudang utama mengikuti outlet PUSAT, bukan input terpisah.
+        $this->assertSame('Kopi Rumahan', $warehouse->name);
         $this->assertSame($warehouse->id, (int) Setting::get('setup_warehouse_id'));
     }
 
-    public function test_store_rejects_non_pusat_warehouse_when_updating(): void
+    public function test_setup_reuses_existing_central_warehouse_instead_of_duplicating(): void
     {
-        $warehouse1 = Warehouse::create([
-            'code' => 'PUSAT',
-            'name' => 'Gudang Satu',
-            'type' => 'main',
-            'is_active' => true,
-            'sort_order' => 0,
-        ]);
-        $warehouse2 = Warehouse::create([
-            'code' => 'CABANG',
-            'name' => 'Cabang',
-            'type' => 'branch',
-            'is_active' => true,
-            'sort_order' => 1,
-        ]);
-
-        $payload = $this->validPayload();
-        $payload['warehouse_id'] = $warehouse2->id;
-        $payload['warehouse_code'] = 'PUSAT';
-
-        $this->post(route('setup.store'), $payload)
-            ->assertSessionHasErrors(['warehouse_id']);
-    }
-
-    public function test_store_allows_renaming_same_warehouse_code(): void
-    {
-        $warehouse = Warehouse::create([
+        // Setup dipanggil ulang (retry) dengan gudang main sudah ada: harus
+        // memakai ulang baris itu, bukan inserting PUSAT kedua (code unique).
+        $existing = Warehouse::create([
+            'outlet_id' => Outlet::where('code', 'PUSAT')->value('id'),
             'code' => 'PUSAT',
             'name' => 'Gudang Lama',
             'type' => 'main',
@@ -294,15 +233,12 @@ class SetupWizardTest extends TestCase
             'sort_order' => 0,
         ]);
 
-        $payload = $this->validPayload();
-        $payload['warehouse_id'] = $warehouse->id;
-        $payload['warehouse_code'] = 'PUSAT';
-        $payload['warehouse_name'] = 'Gudang Baru';
+        $this->post(route('setup.store'), $this->validPayload())
+            ->assertRedirect(route('login'));
 
-        $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
-
-        $warehouse->refresh();
-        $this->assertSame('Gudang Baru', $warehouse->name);
+        $this->assertSame(1, Warehouse::where('code', 'PUSAT')->count());
+        $this->assertSame($existing->id, Warehouse::where('code', 'PUSAT')->value('id'));
+        $this->assertSame($existing->id, (int) Setting::get('setup_warehouse_id'));
     }
 
     public function test_setup_warehouse_id_is_set_after_successful_setup(): void
