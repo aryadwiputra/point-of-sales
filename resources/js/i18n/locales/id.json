@@ -2772,7 +2772,10 @@
     "deleteOptionDescription": "Hapus opsi \"{{name}}\"?",
     "usedByProducts_one": "dipakai {{count}} produk",
     "usedByProducts_other": "dipakai {{count}} produk",
-    "maxSelectLabel": "maks {{count}}"
+    "maxSelectLabel": "maks {{count}}",
+    "cost": "Biaya Opsi (Rp)",
+    "costHint": "Biaya bahan/opsi untuk HPP. Dipakai laporan profit.",
+    "costPlaceholder": "Contoh: 2000"
   },
   "suppliers": {
     "title": "Supplier",

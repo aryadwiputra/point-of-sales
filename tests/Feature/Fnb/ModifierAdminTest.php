@@ -49,22 +49,26 @@ class ModifierAdminTest extends TestCase
             'modifier_group_id' => $group->id,
             'name' => 'Large',
             'price_delta' => 5000,
+            'cost' => 1500,
             'sort_order' => 0,
             'is_active' => true,
         ])->assertRedirect();
 
         $option = Modifier::where('name', 'Large')->firstOrFail();
+        $this->assertSame(1500, (int) $option->fresh()->cost);
 
         $this->actingAs($this->admin)->patch(route('modifiers.options.update', $option->id), [
             'modifier_group_id' => $group->id,
             'name' => 'Extra Large',
             'price_delta' => 8000,
+            'cost' => 2500,
             'sort_order' => 1,
             'is_active' => true,
         ])->assertRedirect();
 
         $this->assertSame('Extra Large', $option->fresh()->name);
         $this->assertSame(8000, (int) $option->fresh()->price_delta);
+        $this->assertSame(2500, (int) $option->fresh()->cost);
 
         $this->actingAs($this->admin)->delete(route('modifiers.groups.destroy', $group->id))
             ->assertRedirect();

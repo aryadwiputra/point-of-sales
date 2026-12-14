@@ -325,6 +325,7 @@ class DineBillSettlementService
                     'group_name' => $modifier->group_name,
                     'name' => $modifier->name,
                     'price_delta' => $modifier->price_delta,
+                    'cost' => $modifier->cost,
                 ])->all()
             );
 

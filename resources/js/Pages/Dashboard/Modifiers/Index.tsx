@@ -53,6 +53,7 @@ export default function Index({ groups }) {
         modifier_group_id: null,
         name: "",
         price_delta: 0,
+        cost: 0,
         is_default: false,
         sort_order: 0,
         is_active: true,
@@ -111,6 +112,7 @@ export default function Index({ groups }) {
             modifier_group_id: group.id,
             name: option.name,
             price_delta: option.price_delta,
+            cost: option.cost ?? 0,
             is_default: option.is_default,
             sort_order: option.sort_order,
             is_active: option.is_active,
@@ -406,6 +408,19 @@ export default function Index({ groups }) {
                             value={optionForm.data.price_delta}
                             onChange={(event) => optionForm.setData("price_delta", parseInt(event.target.value) || 0)}
                             placeholder={t("modifiers.priceDeltaPlaceholder")}
+                        />
+                    </Field>
+                    <Field
+                        label={t("modifiers.cost")}
+                        hint={t("modifiers.costHint")}
+                        error={optionForm.errors.cost}
+                    >
+                        <Input
+                            type="number"
+                            min="0"
+                            value={optionForm.data.cost}
+                            onChange={(event) => optionForm.setData("cost", parseInt(event.target.value) || 0)}
+                            placeholder={t("modifiers.costPlaceholder")}
                         />
                     </Field>
                     <Field label={t("common.labels.sortOrder")} error={optionForm.errors.sort_order}>

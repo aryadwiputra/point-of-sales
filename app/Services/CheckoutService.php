@@ -212,6 +212,7 @@ class CheckoutService
                     'group_name' => $modifier->group_name,
                     'name' => $modifier->name,
                     'price_delta' => $modifier->price_delta,
+                    'cost' => $modifier->cost,
                 ])->all()
             );
 
@@ -225,6 +226,10 @@ class CheckoutService
             } else {
                 $totalBuyPrice = $product->buy_price * $cart->qty * (float) ($cart->conversion_factor ?? 1);
             }
+
+            // Modifier ingredient cost is per selected option; multiply by the line quantity.
+            $totalBuyPrice += (int) $cart->modifiers->sum('cost') * (int) $cart->qty;
+
             $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
             $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
             $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);

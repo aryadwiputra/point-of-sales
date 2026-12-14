@@ -10,12 +10,13 @@ class Modifier extends Model
     use HasFactory;
 
     protected $fillable = [
-        'modifier_group_id', 'name', 'price_delta', 'is_default', 'is_active', 'sort_order',
+        'modifier_group_id', 'name', 'price_delta', 'cost', 'is_default', 'is_active', 'sort_order',
     ];
 
     protected $casts = [
         'modifier_group_id' => 'integer',
         'price_delta' => 'integer',
+        'cost' => 'integer',
         'is_default' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',

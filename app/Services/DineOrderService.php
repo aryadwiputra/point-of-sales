@@ -61,6 +61,9 @@ class DineOrderService
                     ))
                     : (int) round($product->buy_price * (float) ($item->conversion_factor ?? 1));
 
+                // Modifier ingredient cost is part of the unit cost (per selected option).
+                $unitCost += (int) $item->modifiers->sum('cost');
+
                 $item->update([
                     'dine_bill_id' => $bill->id,
                     'unit_cost' => $unitCost,

@@ -97,6 +97,7 @@ class ModifierService
                     'group_name' => $row['group']->name,
                     'name' => $row['modifier']->name,
                     'price_delta' => (int) $row['modifier']->effective_price_delta,
+                    'cost' => (int) $row['modifier']->cost,
                 ];
             })
             ->sortBy(fn (array $item) => $item['modifier_group_id'].'-'.$item['modifier_id'])

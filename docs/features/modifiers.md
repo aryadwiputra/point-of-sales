@@ -5,7 +5,7 @@ Modifier groups let a single product carry F&B choices such as size, sugar level
 ## Data model
 
 - `modifier_groups` — name, `selection_type` (`single` or `multiple`), `min_select`, `max_select`, `is_active`, `sort_order`.
-- `modifiers` — options inside a group: `name`, `price_delta` (integer rupiah, may be negative), `is_default`, `is_active`, `sort_order`.
+- `modifiers` — options inside a group: `name`, `price_delta` (integer rupiah, may be negative), `cost` (integer rupiah, ingredient/COGS cost per selected option; default 0), `is_default`, `is_active`, `sort_order`.
 - `product_modifier_groups` — attaches a group to a product and controls the per-product order.
 - `product_modifier_overrides` — optional per-product price for one option. The effective delta is the override when present, otherwise the option's global `price_delta`.
 
@@ -17,7 +17,16 @@ Cart lines, transaction details, and dine-in order items each store their own co
 - `transaction_detail_modifiers`
 - `dine_order_item_modifiers`
 
-Each row keeps `modifier_id` and `modifier_group_id` (both nullable on delete), plus `group_name`, `name`, and `price_delta`. Historical receipts therefore remain correct even after the library changes.
+Each row keeps `modifier_id` and `modifier_group_id` (both nullable on delete), plus `group_name`, `name`, `price_delta`, and `cost`. Historical receipts therefore remain correct even after the library changes.
+
+## Cost of Goods (HPP)
+
+`cost` tracks the ingredient cost of one selected option. It feeds the profit computation:
+
+- **Checkout** (`CheckoutService`): line COGS = product `buy_price` (× conversion factor / composite components) **+** `sum(modifier cost) × qty`. The result is stored on the transaction's `profits.total`.
+- **Dine-in** (`DineOrderService::accept`): `dine_order_items.unit_cost` = product cost **+** `sum(item modifier cost)`; `DineBillSettlementService` then derives profit from `line_total − unit_cost × qty`.
+- Modifier cost is captured in the snapshot tables at order time, so editing a modifier's cost later does not change historical receipts.
+- Per-product overrides (`product_modifier_overrides`) affect the *selling* delta only; they carry no cost.
 
 ## Pricing
 

@@ -830,11 +830,11 @@
             },
             "laneLater": {
                 "label": "Direncanakan",
-                "desc": "Masih ditimbang, belum ada tanggal.",
+                "desc": "Satu item rilis, sisanya masih ditimbang.",
                 "items": [
                     {
                         "title": "HPP per modifier",
-                        "desc": "Lacak biaya bahan modifier agar laporan profit akurat.",
+                        "desc": "Rilis: biaya bahan modifier terlacak — laporan profit akurat.",
                         "tag": "Laporan"
                     },
                     {

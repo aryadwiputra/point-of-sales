@@ -21,6 +21,13 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Modifier ingredient cost (HPP per modifier)** — `laneLater` item "HPP per modifier".
+  Modifiers gain a `cost` column (ingredient cost per selected option), captured in all three
+  snapshot tables (`cart_modifiers`, `transaction_detail_modifiers`,
+  `dine_order_item_modifiers`) so historical receipts stay accurate. Checkout line COGS now
+  adds `sum(modifier cost) × qty`; dine-in `unit_cost` folds in the item's modifier cost. The
+  option form in Modifier Menu has a "Biaya Opsi" field. Profit reports are now accurate for
+  F&B lines with modifiers.
 - **Network thermal printing** (`laneNext` #3). Printer mode is now selectable in
   Settings > Printer: `usb` (WebUSB, Chromium) or `network` (TCP/IP). In network mode the
   receipt is printed server-side — `POST /dashboard/transactions/{invoice}/print/network`

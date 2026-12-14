@@ -2772,7 +2772,10 @@
     "deleteOptionDescription": "Delete option \"{{name}}\"?",
     "usedByProducts_one": "used by {{count}} product",
     "usedByProducts_other": "used by {{count}} products",
-    "maxSelectLabel": "max {{count}}"
+    "maxSelectLabel": "max {{count}}",
+    "cost": "Option Cost (Rp)",
+    "costHint": "Ingredient cost for COGS. Used by profit reports.",
+    "costPlaceholder": "Example: 2000"
   },
   "suppliers": {
     "title": "Suppliers",

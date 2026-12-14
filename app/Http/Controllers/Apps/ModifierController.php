@@ -91,6 +91,7 @@ class ModifierController extends Controller
             'modifier_group_id' => (int) $validated['modifier_group_id'],
             'name' => $validated['name'],
             'price_delta' => (int) $validated['price_delta'],
+            'cost' => (int) ($validated['cost'] ?? 0),
             'is_default' => $request->boolean('is_default'),
             'is_active' => $request->boolean('is_active', true),
             'sort_order' => (int) ($validated['sort_order'] ?? 0),

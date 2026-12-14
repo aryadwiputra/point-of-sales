@@ -89,6 +89,7 @@ class DineInModifierTest extends TestCase
             'modifier_group_id' => $group->id,
             'name' => 'Large',
             'price_delta' => 5000,
+            'cost' => 1500,
         ]);
 
         $this->product->modifierGroups()->attach($group->id, [
@@ -139,6 +140,9 @@ class DineInModifierTest extends TestCase
         $this->assertNotNull($item->dine_bill_id);
         $this->assertCount(1, $item->modifiers);
         $this->assertSame(5000, (int) $item->modifiers->first()->price_delta);
+        $this->assertSame(1500, (int) $item->modifiers->first()->cost);
+        // unit_cost folds in the modifier ingredient cost: 5000 (buy) + 1500 (modifier)
+        $this->assertSame(6500, (int) $item->fresh()->unit_cost);
         $this->assertDatabaseHas('dine_bills', [
             'dine_session_id' => $order->dine_session_id,
             'status' => 'open',

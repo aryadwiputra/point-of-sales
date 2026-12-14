@@ -830,11 +830,11 @@
             },
             "laneLater": {
                 "label": "Planned",
-                "desc": "Still being weighed, no date yet.",
+                "desc": "One item shipped, the rest still being weighed.",
                 "items": [
                     {
                         "title": "Cost per modifier",
-                        "desc": "Track modifier ingredient cost so profit reports stay accurate.",
+                        "desc": "Shipped: modifier ingredient cost tracked — profit reports accurate.",
                         "tag": "Reports"
                     },
                     {
