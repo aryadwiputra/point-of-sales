@@ -15,6 +15,7 @@ class StoreWarehouseRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
             'code' => ['required', 'string', 'max:20', 'unique:warehouses,code'],
             'name' => ['required', 'string', 'max:100'],
             'type' => ['required', Rule::in(['main', 'branch', 'warehouse'])],

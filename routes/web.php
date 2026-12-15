@@ -412,13 +412,13 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::resource('/settings/warehouses', WarehouseController::class)
         ->except('show')
         ->names('settings.warehouses')
-        ->middlewareFor('index', 'permission:warehouses-access')
+        ->middlewareFor('index', 'permission:warehouses-access|outlets-access')
         ->middlewareFor('store', 'permission:warehouses-create')
         ->middlewareFor('update', 'permission:warehouses-update')
         ->middlewareFor('destroy', 'permission:warehouses-delete');
 
     Route::get('/settings/outlets', [OutletController::class, 'index'])
-        ->middleware('permission:outlets-access')
+        ->middleware('permission:outlets-access|warehouses-access')
         ->name('settings.outlets.index');
     Route::post('/settings/outlets', [OutletController::class, 'store'])
         ->middleware(['permission:outlets-create', 'step_up'])

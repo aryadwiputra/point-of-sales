@@ -3,6 +3,7 @@
 namespace Tests\Feature\Inventory;
 
 use App\Models\Category;
+use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -19,6 +20,8 @@ class WarehouseTest extends TestCase
 
     protected User $admin;
 
+    protected Outlet $pusatOutlet;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,8 +32,16 @@ class WarehouseTest extends TestCase
         $this->actingAs($this->admin);
         $this->withSession($this->recentlyConfirmedSession());
 
-        // Seed default warehouse
+        // Seed default outlet + warehouse
+        $this->pusatOutlet = Outlet::create([
+            'code' => 'PUSAT',
+            'name' => 'Gudang Pusat',
+            'is_active' => true,
+            'is_sales_enabled' => false,
+        ]);
+
         $pusat = Warehouse::create([
+            'outlet_id' => $this->pusatOutlet->id,
             'code' => 'PUSAT',
             'name' => 'Gudang Pusat',
             'type' => 'main',
@@ -60,7 +71,32 @@ class WarehouseTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('settings.warehouses.index'))
+            ->assertRedirect(route('settings.outlets.index'));
+
+        $this->actingAs($user)
+            ->get(route('settings.outlets.index'))
             ->assertOk();
+    }
+
+    public function test_unified_settings_page_exposes_warehouse_type_and_details(): void
+    {
+        $warehouse = Warehouse::where('code', 'PUSAT')->firstOrFail();
+        $warehouse->update([
+            'address' => 'Jl. Gudang No. 1',
+            'phone' => '021-123456',
+            'sort_order' => 3,
+        ]);
+
+        $this->get(route('settings.outlets.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Dashboard/Settings/Outlets/Index')
+                ->where('outlets.0.code', 'PUSAT')
+                ->where('outlets.0.warehouses.0.type', 'main')
+                ->where('outlets.0.warehouses.0.address', 'Jl. Gudang No. 1')
+                ->where('outlets.0.warehouses.0.phone', '021-123456')
+                ->where('outlets.0.warehouses.0.sort_order', 3)
+            );
     }
 
     public function test_index_warehouses_denies_without_permission()
@@ -76,6 +112,7 @@ class WarehouseTest extends TestCase
     {
         $response = $this->from(route('settings.warehouses.index'))
             ->post(route('settings.warehouses.store'), [
+                'outlet_id' => $this->pusatOutlet->id,
                 'code' => 'CABANG-A',
                 'name' => 'Cabang A',
                 'type' => 'branch',
@@ -86,7 +123,10 @@ class WarehouseTest extends TestCase
             ]);
 
         $response->assertSessionHas('success');
-        $this->assertDatabaseHas('warehouses', ['code' => 'CABANG-A']);
+        $this->assertDatabaseHas('warehouses', [
+            'code' => 'CABANG-A',
+            'outlet_id' => $this->pusatOutlet->id,
+        ]);
     }
 
     public function test_create_warehouse_syncs_all_products()
@@ -120,6 +160,22 @@ class WarehouseTest extends TestCase
             ])->assertSessionHas('success');
 
         $this->assertDatabaseHas('warehouses', ['name' => 'Gudang 1 Updated']);
+    }
+
+    public function test_main_warehouse_type_cannot_be_changed(): void
+    {
+        $main = Warehouse::where('type', 'main')->first();
+
+        $this->from(route('settings.outlets.index'))
+            ->put(route('settings.warehouses.update', $main->id), [
+                'code' => $main->code,
+                'name' => $main->name,
+                'type' => 'branch',
+                'is_active' => true,
+                'sort_order' => 0,
+            ])->assertSessionHas('error');
+
+        $this->assertSame('main', $main->fresh()->type);
     }
 
     public function test_cannot_delete_main_warehouse()

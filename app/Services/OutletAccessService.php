@@ -64,7 +64,17 @@ class OutletAccessService
             }
         }
 
-        return $query->with('outlet:id,is_sales_enabled')->get(['id', 'code', 'name', 'outlet_id', 'is_active']);
+        return $query->with('outlet:id,is_sales_enabled')->get([
+            'id',
+            'code',
+            'name',
+            'type',
+            'outlet_id',
+            'address',
+            'phone',
+            'is_active',
+            'sort_order',
+        ]);
     }
 
     public function defaultOutlet(User $user): ?Outlet
