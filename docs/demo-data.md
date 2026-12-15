@@ -118,5 +118,5 @@ dan lisensi tiap file ada di `database/seeders/assets/menu/CREDITS.md`.
 
 | Seeder | Aman untuk produksi? | Isi |
 |--------|----------------------|-----|
-| `DatabaseSeeder` (default `migrate --seed`) | Ya | Permission, role, payment setting, dine-in setting, data wilayah Indonesia, gudang `PUSAT` |
+| `DatabaseSeeder` (default `migrate --seed`) | Ya | Permission, role, payment setting, dine-in setting, data wilayah Indonesia |
 | `DemoSeeder` / `seed:demo` | Tidak | Dataset demo lengkap + akun demo |

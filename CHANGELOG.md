@@ -55,10 +55,11 @@ All notable application releases are listed here. Git tags using the same
 
 ### Changed
 
-- **Setup wizard no longer asks for the main warehouse code and name.** Both are derived: the
-  `PUSAT` outlet takes the store name and the `main` warehouse mirrors it. The five fields on
-  the account step became three, and the step is labelled "Admin Account" (was "Admin Account
-  & Warehouse").
+- **Setup wizard no longer asks for the main warehouse code and name.** Both are derived per
+  branch mode: single-branch creates outlet `UTM` + `main` warehouse `WH-UTM` from the store
+  name (no `PUSAT`), while multi-branch creates the `PUSAT` outlet/warehouse + branch pairs.
+  The five fields on the account step became three, and the step is labelled "Admin Account"
+  (was "Admin Account & Warehouse").
 - `POST /setup/language` moved outside the setup gates so the language choice still persists
   after setup completes; it now writes the session, the user's `locale`, and a server-side
   cookie, matching `LanguageController`.
@@ -67,6 +68,12 @@ All notable application releases are listed here. Git tags using the same
 
 ### Fixed
 
+- **Setup single-branch mode no longer leaves a duplicate `PUSAT` location.** `DatabaseSeeder`
+  no longer pre-creates a `PUSAT` outlet/warehouse; single mode now creates exactly one sales
+  outlet (`UTM`) + one `main` warehouse (`WH-UTM`, "Gudang <store name>"), with no separate
+  `PUSAT`. Multi mode updates a stale `PUSAT` name to the store name, and branch codes `PUSAT`
+  are rejected by validation. Tests seed `DatabaseSeeder` before setup to cover the real
+  fresh-install state.
 - Wizard language toggle no longer reverts on refresh: an effect that re-applied
   `props.locale.current` was reverting every in-page switch. Language changes now also update
   `<html lang>` immediately.

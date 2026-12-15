@@ -51,7 +51,7 @@ Kembali ke indeks dokumentasi: `docs/README.md`
 ### Seeder
 
 `DatabaseSeeder` menjalankan `PermissionSeeder`, `RoleSeeder`, `PaymentSettingSeeder`,
-`DineInSettingsSeeder`, dan `RegionSeeder`, lalu memastikan warehouse utama `PUSAT` tersedia. Seeder
+`DineInSettingsSeeder`, dan `RegionSeeder` (tanpa outlet/gudang — lokasi bisnis dibuat wizard `/setup`). Seeder
 `DemoOutletSeeder`, `UserSeeder`, `SampleDataSeeder`, `OperationalCoreSeeder`,
 `FeatureCoverageSeeder`, dan `FeatureDemoSeeder` bersifat opt-in untuk demo atau pengujian,
 dan diorkestrasi oleh `DemoSeeder` (dijalankan lewat `php artisan seed:demo` atau

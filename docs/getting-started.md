@@ -59,7 +59,10 @@ php artisan inertia:start-ssr
 
 Selama wizard belum selesai, **hanya `/setup` yang bisa dibuka** — landing page dan halaman login/register di-redirect ke wizard oleh middleware `setup.gate`. Detail lengkap per langkah: [setup-wizard.md](features/setup-wizard.md).
 
-Gudang utama (`PUSAT`) tidak diminta di wizard — kode dan namanya diturunkan dari outlet PUSAT + nama toko.
+Gudang utama tidak diminta di wizard — kode dan namanya diturunkan sesuai mode cabang:
+
+- **Single cabang** → outlet `UTM` (nama toko) + gudang utama `WH-UTM` (`Gudang <nama toko>`, type `main`), tanpa `PUSAT` terpisah.
+- **Multi cabang** → outlet `PUSAT` (non-sales, nama toko) + gudang utama `PUSAT` (`main`, nama toko), lalu 1 outlet + 1 gudang per cabang.
 
 Semua langkah 2–4 sekaligus (fresh install, tanpa data demo):
 
@@ -69,7 +72,7 @@ php artisan storage:link
 composer run dev
 ```
 
-`migrate --seed` menjalankan `DatabaseSeeder` (permission, role, payment setting, dine-in setting, warehouse `PUSAT`, **dan data wilayah Indonesia** — 38 provinsi / 514 kabupaten/kota / 83.762 desa dari package `laravolt/indonesia`, dipakai form pelanggan & member). Tanpa ini, dropdown wilayah di form pelanggan kosong.
+`migrate --seed` menjalankan `DatabaseSeeder` (permission, role, payment setting, dine-in setting, **dan data wilayah Indonesia** — 38 provinsi / 514 kabupaten/kota / 83.762 desa dari package `laravolt/indonesia`, dipakai form pelanggan & member). Tanpa ini, dropdown wilayah di form pelanggan kosong.
 
 ## Seed Data
 
@@ -80,9 +83,8 @@ composer run dev
 - payment setting awal
 - pengaturan dine-in
 - data wilayah Indonesia (`RegionSeeder` — dipakai form pelanggan & member)
-- warehouse utama `PUSAT`
 
-Tidak ada user default atau sample data pada seeder utama. Outlet `PUSAT` dibuat sebagai gudang pusat non-penjualan; gudang `PUSAT` (type `main`) juga dibuat oleh seeder. Pada instalasi pertama, buka root aplikasi dan wizard `/setup` akan terbuka otomatis untuk membuat akun admin — wizard ini memakai ulang outlet/gudang `PUSAT` yang sudah ada, bukan membuatnya dua kali.
+Tidak ada user, outlet, atau gudang default pada seeder utama. Pada instalasi pertama, buka root aplikasi dan wizard `/setup` akan terbuka otomatis untuk membuat akun admin sekaligus lokasi bisnis: mode **Single cabang** membuat satu outlet `UTM` + gudang utama `WH-UTM`, sedangkan mode **Multi cabang** membuat outlet/gudang `PUSAT` + pasangan outlet/gudang tiap cabang.
 
 Untuk dataset demo lengkap secara eksplisit:
 
@@ -137,7 +139,7 @@ Jika toko memiliki lebih dari satu cabang, pilih **Multi cabang** pada langkah "
 | `CBN` | Cafeatrya Cibinong | `true` | `WH-CBN` (branch) |
 | `BGT` | Cafeatrya Bogor Tengah | `true` | `WH-BGT` (branch) |
 
-Untuk bisnis satu toko saja (UMKM rumahan), biarkan mode **Single cabang** (default) — outlet dibuat otomatis dari nama toko dengan kode `UTM`, tanpa input cabang.
+Untuk bisnis satu toko saja (UMKM rumahan), biarkan mode **Single cabang** (default) — satu outlet `UTM` dan satu gudang utama `WH-UTM` dibuat otomatis dari nama toko, tanpa input cabang dan tanpa `PUSAT` terpisah.
 
 Checkbox **"Cabang pusat juga untuk penjualan"** per baris cabang mengontrol `outlets.is_sales_enabled`. Uncheck bila cabang itu hanya berfungsi sebagai gudang/dapur pusat (stok tanpa kasir) — gudangnya ikut tidak bisa dipakai buka shift.
 

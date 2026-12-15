@@ -61,8 +61,8 @@ Dua jebakan yang sudah diperbaiki dan perlu dijaga:
 
 | Mode | `branch_mode` | Perilaku |
 |------|---------------|----------|
-| **Single cabang** (default) | `single` | Daftar cabang disembunyikan; outlet dibuat otomatis dari `store_name` dengan kode `UTM`. Untuk UMKM rumahan: tidak ada input cabang sama sekali. |
-| **Multi cabang** | `multi` | Daftar cabang tampil; tiap baris = 1 outlet + 1 gudang cabang. Tombol "Tambah Cabang" menambah baris (maks 10). |
+| **Single cabang** (default) | `single` | Daftar cabang disembunyikan; dibuat otomatis satu outlet `UTM` (nama = `store_name`, sales enabled) + satu gudang utama `WH-UTM` (`type = main`, nama `Gudang <store_name>`) milik outlet itu — **tanpa** outlet/gudang `PUSAT` terpisah. Untuk UMKM rumahan: tidak ada input cabang sama sekali. |
+| **Multi cabang** | `multi` | Daftar cabang tampil; tiap baris = 1 outlet + 1 gudang cabang. Tombol "Tambah Cabang" menambah baris (maks 10). Kode `PUSAT` dicadangkan dan ditolak oleh validasi. |
 
 `branches` hanya divalidasi saat `multi` (`StoreSetupRequest` menambah rule `branches.*` di dalam `if`). Saat `single`, `branches` boleh kosong.
 
@@ -81,39 +81,37 @@ Semua dalam satu `DB::transaction`:
 
 1. **User admin** — `User::create` + role `super-admin` + `markEmailAsVerified()`.
 2. **Locale admin** — dari `session('locale')` (toggle bahasa terjadi sebelum user dibuat), disimpan ke `users.locale` agar `SetLocale` konsisten setelah login.
-3. **Outlet PUSAT** — `firstOrCreate(['code' => 'PUSAT'])` dengan `name = store_name`, `is_sales_enabled = false`, `is_active = true`.
-4. **Gudang utama** — `Warehouse::updateOrCreate(['code' => 'PUSAT'])`, `type = main`, `name` mengikuti outlet PUSAT, `outlet_id` = outlet PUSAT. ID-nya disimpan ke `Setting::setup_warehouse_id`.
-5. **Outlet cabang** — mode `single`: satu outlet `UTM` (nama = `store_name`, sales). Mode `multi`: tiap baris `branches[]`.
-6. **Gudang per cabang** — `code` = `WH-<outlet_code>` (atau input user), `type = branch`, `sort_order = index + 1`.
-7. **Akses outlet user** — `syncWithoutDetaching`: PUSAT `is_default = true`, tiap cabang `is_default = false`.
-8. **Kategori** — dari `categories[]` (di-`array_unique`).
-9. **Setting toko** — `store_name`, `store_address`, `store_phone`, `store_email`, `store_business_type`.
-10. **Flag selesai** — `app_setup_completed = true`.
+3. **Mode `single`** — satu outlet `UTM` (`name = store_name`, `is_sales_enabled = true`, `address`/`phone` dari profil toko) + satu gudang `WH-UTM` (`type = main`, `name = "Gudang " + store_name`, `outlet_id` = outlet `UTM`). Tidak ada outlet/gudang `PUSAT`. ID gudang disimpan ke `Setting::setup_warehouse_id`.
+4. **Mode `multi`** — outlet `PUSAT` (`name = store_name`, `is_sales_enabled = false`) + gudang `PUSAT` (`type = main`, `name = store_name`, `outlet_id` = outlet `PUSAT`). ID gudang disimpan ke `Setting::setup_warehouse_id`.
+5. **Cabang (mode `multi`)** — tiap baris `branches[]` membuat outlet cabang dari `outlet_code`/`outlet_name` (+ `is_sales_enabled`) dan gudang `branch` (`warehouse_code`/`warehouse_name`, fallback `WH-<outlet_code>`/`Gudang <outlet_name>`, `sort_order = index + 1`). Kode `PUSAT` ditolak untuk cabang.
+6. **Akses outlet user** — `syncWithoutDetaching`: outlet default user (`UTM` di single, `PUSAT` di multi) `is_default = true`, tiap cabang `is_default = false`.
+7. **Kategori** — dari `categories[]` (di-`array_unique`).
+8. **Setting toko** — `store_name`, `store_address`, `store_phone`, `store_email`, `store_business_type`.
+9. **Flag selesai** — `app_setup_completed = true`.
 
 Setelah sukses: redirect ke `/login` dengan flash `status` = `setup.completed` (banner "Setup complete!"). Halaman login membaca `session('status')`, **bukan** `success`.
 
 ## Tidak Ada Input Gudang Utama
 
-Gudang utama **sengaja tidak diminta** di wizard. Kode dan namanya diturunkan:
+Gudang utama **sengaja tidak diminta** di wizard. Kode dan namanya diturunkan sesuai mode:
 
-```
-outlet PUSAT.name = store_name   →   warehouse PUSAT.name = outlet.name
-warehouse.code = 'PUSAT'  (fix)
-```
+- **Single**: outlet `UTM` (`name = store_name`) → gudang `WH-UTM` (`type = main`, `name = "Gudang " + store_name`).
+- **Multi**: outlet `PUSAT` (`name = store_name`) → gudang `PUSAT` (`type = main`, `name = store_name`, `code = PUSAT`). Jika baris `PUSAT` lama sudah ada (mis. data pra-upgrade), namanya ikut diperbarui ke `store_name`.
 
-Dulu wizard punya field "Kode Gudang Utama" + "Nama Gudang Utama" di langkah akun — redundan karena hasilnya selalu sama dengan outlet PUSAT. Field itu sudah dihapus beserta rules-nya (`warehouse_id`, `warehouse_code`, `warehouse_name`) dan prop `primaryWarehouse`.
+Dulu wizard punya field "Kode Gudang Utama" + "Nama Gudang Utama" di langkah akun — redundan karena hasilnya selalu sama dengan outlet utama. Field itu sudah dihapus beserta rules-nya (`warehouse_id`, `warehouse_code`, `warehouse_name`) dan prop `primaryWarehouse`.
 
-Konsekuensi: untuk mengubah nama gudang utama setelah setup, edit outlet PUSAT di Settings → Outlets, atau edit gudangnya langsung di Settings → Gudang.
+Konsekuensi: untuk mengubah nama gudang utama setelah setup, edit outlet utama di Settings → Outlets, atau edit gudangnya langsung di Settings → Gudang.
 
 ## Idempotensi & Retry
 
 Setup boleh dipanggil ulang (mis. retry setelah error):
 
-- `Outlet::firstOrCreate` dan `Warehouse::updateOrCreate` mencegah duplikat — `warehouses.code` UNIQUE, jadi match **harus** memakai `code`, bukan `outlet_id` (yang bisa null saat fresh DB).
+- Mode `multi` memakai `Outlet::updateOrCreate` dan `Warehouse::updateOrCreate` untuk `PUSAT`, jadi retry tidak membuat duplikat — `warehouses.code` UNIQUE, match **harus** memakai `code`, bukan `outlet_id` (bisa null saat fresh DB).
+- Mode `single` membuat outlet `UTM` + gudang `WH-UTM`; setup hanya bisa dipanggil sekali sebelum `app_setup_completed` menjadi true.
 - `Setting::set('setup_warehouse_id', ...)` menimpa nilai sebelumnya.
 - Throttle: `POST /setup` memakai `throttle:10,1`.
 
-Catatan: `RefreshDatabase` hanya menjalankan `migrate:fresh`, **bukan** seeder. Migration `2026_09_14_000002_add_outlet_id_to_warehouses_table` hanya membuat outlet PUSAT kalau gudang PUSAT sudah ada, jadi di test fresh tidak ada gudang PUSAT sampai `SetupController` membuatnya.
+Catatan: `RefreshDatabase` hanya menjalankan `migrate:fresh`, **bukan** seeder. `DatabaseSeeder` sendiri tidak membuat outlet/gudang — lokasi bisnis sepenuhnya dibuat wizard (`single`: `UTM` + `WH-UTM`; `multi`: `PUSAT` + cabang). Test setup perlu menjalankan `DatabaseSeeder` untuk mereproduksi kondisi instalasi nyata (lihat `SetupWizardTest::test_setup_single_mode_after_system_seed_has_only_one_outlet_and_one_warehouse`).
 
 ## Bahasa
 

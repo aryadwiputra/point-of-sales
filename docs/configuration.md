@@ -115,7 +115,7 @@ Detail setup: `docs/features/whatsapp-gateway.md`
 
 Konfigurasi di `dashboard/settings/warehouses`:
 
-- **Main Warehouse** — gudang pusat, dibuat otomatis saat seeding
+- **Main Warehouse** — gudang utama (`type = main`), dibuat otomatis oleh wizard setup (single: `WH-UTM`; multi: `PUSAT`)
 - **Branch Warehouse** — cabang toko yang juga menjual langsung
 - **Stock Warehouse** — gudang penyangga (tidak menjual langsung)
 - Stok produk dipisah per warehouse di tabel `product_warehouse`
