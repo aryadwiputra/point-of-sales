@@ -334,7 +334,7 @@
       "modeSingleHint": "For home-based micro businesses — no need to add branches or warehouses",
       "modeMulti": "Multiple branches",
       "modeMultiHint": "Several branches with their own warehouses — optional, add or remove anytime",
-      "singleHint": "You're using a single branch. The store name becomes the outlet; the main warehouse is set in the next step. You can switch to multi-branch in Settings after setup."
+      "singleHint": "You're using a single branch. The store name becomes your outlet, and one main warehouse is created for it automatically — no separate central outlet or warehouse. You can switch to multi-branch in Settings after setup."
     },
     "account": {
       "name": "Full Name",

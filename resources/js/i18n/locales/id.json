@@ -334,7 +334,7 @@
       "modeSingleHint": "Cocok untuk UMKM yang berjualan dari rumah — tanpa perlu menambah cabang/gudang lagi",
       "modeMulti": "Multi cabang",
       "modeMultiHint": "Beberapa cabang dengan gudang masing-masing — opsional, tambah/hapus kapan saja",
-      "singleHint": "Anda memakai satu cabang. Nama toko dipakai sebagai outlet; gudang utama diatur di langkah berikutnya. Bisa diubah ke multi cabang lewat Settings setelah setup."
+      "singleHint": "Anda memakai satu cabang. Nama toko menjadi nama outlet, dan satu gudang utama dibuat otomatis untuknya — tanpa outlet atau gudang pusat terpisah. Bisa diubah ke multi cabang lewat Settings setelah setup."
     },
     "account": {
       "name": "Nama Lengkap",
