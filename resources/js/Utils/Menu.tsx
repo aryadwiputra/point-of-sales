@@ -389,16 +389,10 @@ export default function Menu() {
                     permissions: checkPermission(["price-lists-access"]),
                 },
                 {
-                    title: t("sidebar.items.warehouses"),
-                    href: route("settings.warehouses.index"),
-                    icon: <IconBuildingWarehouse size={20} strokeWidth={1.5} />,
-                    permissions: checkPermission(["warehouses-access"]),
-                },
-                {
-                    title: t("sidebar.items.outlets"),
+                    title: t("sidebar.items.outletsWarehouses"),
                     href: route("settings.outlets.index"),
                     icon: <IconBuildingStore size={20} strokeWidth={1.5} />,
-                    permissions: checkPermission(["outlets-access"]),
+                    permissions: checkPermission(["outlets-access", "warehouses-access"]),
                 },
                 {
                     title: t("sidebar.items.units"),

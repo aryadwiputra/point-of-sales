@@ -527,7 +527,8 @@
       "warehouses": "Warehouses / Branches",
       "units": "Units",
       "whatsApp": "WhatsApp",
-      "outlets": "Outlets"
+      "outlets": "Outlets",
+      "outletsWarehouses": "Branches & Warehouses"
     },
     "menu": {
       "overview": "Overview",
@@ -2110,9 +2111,8 @@
       "warehouseType": "Type",
       "types": {
         "main": "Main Warehouse",
-        "branch": "Branch",
-        "stock": "Stock Warehouse",
-        "general": "Warehouse"
+        "branch": "Branch Warehouse",
+        "warehouse": "Stock Warehouse"
       },
       "pageTitle": "Warehouse Settings",
       "description": "Manage warehouses and branches to separate stock per location",
@@ -2166,19 +2166,24 @@
       "connectWhatsApp": "Connect WhatsApp"
     },
     "outlets": {
-      "title": "Outlets",
-      "description": "Create sales outlets and their operational warehouses.",
-      "addOutlet": "Add Outlet",
-      "empty": "No outlets yet.",
-      "outletName": "Outlet Name",
-      "outletCode": "Outlet Code",
+      "title": "Branches & Warehouses",
+      "description": "Manage branches (outlets) and their warehouses.",
+      "outletHint": "A branch is a sales location (outlet). Each branch has at least one warehouse.",
+      "addOutlet": "Add Branch",
+      "empty": "No branches yet.",
+      "outletName": "Branch Name",
+      "outletCode": "Branch Code",
       "codePlaceholder": "MAL",
-      "outletActive": "Outlet active",
-      "servesSales": "Outlet serves sales",
+      "outletActive": "Branch active",
+      "servesSales": "Branch serves sales",
       "warehouseCodePlaceholder": "WH-CBN",
-      "deleteTitle": "Delete Outlet",
-      "deleteConfirm": "Delete this outlet?",
-      "createTitle": "Create New Outlet",
+      "primaryWarehouse": "Branch Main Warehouse",
+      "warehouseContext": "Warehouse for branch {{name}}",
+      "noWarehouses": "No warehouses for this branch yet.",
+      "deleteTitle": "Delete Branch",
+      "deleteConfirm": "Delete this branch?",
+      "createTitle": "Create New Branch",
+      "editTitle": "Edit Branch",
       "salesActive": "Sales active",
       "centralWarehouse": "Central warehouse"
     },

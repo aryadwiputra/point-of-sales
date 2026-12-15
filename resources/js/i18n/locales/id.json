@@ -526,6 +526,7 @@
       "priceLists": "Price List",
       "warehouses": "Gudang / Cabang",
       "outlets": "Outlet",
+      "outletsWarehouses": "Cabang & Gudang",
       "units": "Satuan",
       "whatsApp": "WhatsApp"
     },
@@ -2103,16 +2104,15 @@
       "targetColon": "Target:"
     },
     "warehouse": {
-      "title": "Gudang / Cabang",
+      "title": "Gudang",
       "warehouseCode": "Kode Gudang",
       "warehouseName": "Nama Gudang",
       "isMain": "Gudang Utama",
       "warehouseType": "Tipe",
       "types": {
         "main": "Gudang Utama",
-        "branch": "Cabang",
-        "stock": "Gudang Stok",
-        "general": "Gudang"
+        "branch": "Gudang Cabang",
+        "warehouse": "Gudang Stok"
       },
       "pageTitle": "Pengaturan Gudang",
       "description": "Kelola gudang dan cabang untuk pemisahan stok per lokasi",
@@ -2166,19 +2166,24 @@
       "connectWhatsApp": "Hubungkan WhatsApp"
     },
     "outlets": {
-      "title": "Outlet",
-      "description": "Buat outlet penjualan dan gudang operasionalnya.",
-      "addOutlet": "Tambah Outlet",
-      "empty": "Belum ada outlet.",
-      "outletName": "Nama Outlet",
-      "outletCode": "Kode Outlet",
+      "title": "Cabang & Gudang",
+      "description": "Kelola cabang (outlet) beserta gudang-gudangnya.",
+      "outletHint": "Cabang adalah lokasi penjualan (outlet). Setiap cabang memiliki minimal satu gudang.",
+      "addOutlet": "Tambah Cabang",
+      "empty": "Belum ada cabang.",
+      "outletName": "Nama Cabang",
+      "outletCode": "Kode Cabang",
       "codePlaceholder": "MAL",
-      "outletActive": "Outlet aktif",
-      "servesSales": "Outlet melayani penjualan",
+      "outletActive": "Cabang aktif",
+      "servesSales": "Cabang melayani penjualan",
       "warehouseCodePlaceholder": "WH-CBN",
-      "deleteTitle": "Hapus Outlet",
-      "deleteConfirm": "Hapus outlet ini?",
-      "createTitle": "Buat Outlet Baru",
+      "primaryWarehouse": "Gudang Utama Cabang",
+      "warehouseContext": "Gudang untuk cabang {{name}}",
+      "noWarehouses": "Belum ada gudang untuk cabang ini.",
+      "deleteTitle": "Hapus Cabang",
+      "deleteConfirm": "Hapus cabang ini?",
+      "createTitle": "Buat Cabang Baru",
+      "editTitle": "Edit Cabang",
       "salesActive": "Penjualan aktif",
       "centralWarehouse": "Gudang pusat"
     },
