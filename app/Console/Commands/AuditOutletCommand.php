@@ -126,9 +126,16 @@ class AuditOutletCommand extends Command
     {
         $pusat = DB::table('outlets')->where('code', 'PUSAT')->first();
         if (! $pusat) {
-            $this->warn('PUSAT outlet not found.');
+            // Single-outlet installs (setup single mode) have no PUSAT.
+            if (DB::table('outlets')->count() > 1) {
+                $this->warn('PUSAT outlet not found.');
 
-            return ['PUSAT outlet not found'];
+                return ['PUSAT outlet not found'];
+            }
+
+            $this->line('PUSAT outlet not found (single-outlet install).');
+
+            return [];
         }
 
         $this->line('PUSAT sales enabled: '.((int) $pusat->is_sales_enabled ? 'yes' : 'no'));

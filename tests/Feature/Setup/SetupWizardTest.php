@@ -7,6 +7,7 @@ use App\Models\Outlet;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\Warehouse;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,6 +90,8 @@ class SetupWizardTest extends TestCase
         $warehouse = Warehouse::where('code', 'PUSAT')->where('type', 'main')->firstOrFail();
         $outlet = Outlet::where('code', 'PUSAT')->firstOrFail();
         $this->assertSame($outlet->id, $warehouse->outlet_id);
+        $this->assertSame('Toko Berkah', $outlet->name);
+        $this->assertSame('Toko Berkah', $warehouse->name);
         $this->assertFalse($outlet->is_sales_enabled);
         $this->assertTrue($user->outlets()->whereKey($outlet->id)->wherePivot('is_default', true)->exists());
         $this->assertSame(
@@ -128,18 +131,44 @@ class SetupWizardTest extends TestCase
 
         $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
 
+        $this->assertSame(1, Outlet::count());
+        $this->assertSame(1, Warehouse::count());
+
         $outlet = Outlet::where('code', 'UTM')->firstOrFail();
         $this->assertSame('Toko Berkah', $outlet->name);
         $this->assertTrue($outlet->is_sales_enabled);
         $this->assertTrue($outlet->is_active);
 
         $warehouse = Warehouse::where('code', 'WH-UTM')->firstOrFail();
-        $this->assertSame('branch', $warehouse->type);
+        $this->assertSame('main', $warehouse->type);
         $this->assertSame($outlet->id, $warehouse->outlet_id);
+        $this->assertSame('Gudang Toko Berkah', $warehouse->name);
+        $this->assertSame($warehouse->id, (int) Setting::get('setup_warehouse_id'));
 
-        // PUSAT gudang utama tetap dibuat dan non-sales.
-        $pusat = Outlet::where('code', 'PUSAT')->firstOrFail();
-        $this->assertFalse($pusat->is_sales_enabled);
+        $admin = User::where('email', 'owner@example.com')->firstOrFail();
+        $this->assertTrue($admin->outlets()->whereKey($outlet->id)->wherePivot('is_default', true)->exists());
+
+        $this->artisan('outlet:audit', ['--strict' => true])->assertSuccessful();
+    }
+
+    public function test_setup_single_mode_after_system_seed_has_only_one_outlet_and_one_warehouse(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(0, Outlet::count());
+        $this->assertSame(0, Warehouse::count());
+
+        $payload = $this->validPayload();
+        $payload['branch_mode'] = 'single';
+        $payload['branches'] = [];
+
+        $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
+
+        $this->assertSame(1, Outlet::count());
+        $this->assertSame(1, Warehouse::count());
+        $this->assertSame('UTM', Outlet::sole()->code);
+        $this->assertSame('WH-UTM', Warehouse::sole()->code);
+        $this->assertSame('main', Warehouse::sole()->type);
     }
 
     public function test_setup_creates_multiple_branches(): void
@@ -185,6 +214,20 @@ class SetupWizardTest extends TestCase
             ->assertSessionHasErrors(['branches.1.outlet_code']);
     }
 
+    public function test_setup_rejects_reserved_pusat_branch_code(): void
+    {
+        $payload = $this->validPayload();
+        $payload['branches'] = [[
+            'outlet_code' => 'pusat',
+            'outlet_name' => 'Cabang Pusat',
+            'warehouse_code' => 'pusat',
+            'warehouse_name' => 'Gudang Pusat Cabang',
+        ]];
+
+        $this->post(route('setup.store'), $payload)
+            ->assertSessionHasErrors(['branches.0.outlet_code', 'branches.0.warehouse_code']);
+    }
+
     public function test_setup_requires_unique_email_and_warehouse_code(): void
     {
         User::create([
@@ -208,15 +251,27 @@ class SetupWizardTest extends TestCase
 
     public function test_central_warehouse_is_derived_from_store_name(): void
     {
+        // Simulate a stale pre-seeded PUSAT pair from an older DatabaseSeeder.
+        $pusat = Outlet::create(['code' => 'PUSAT', 'name' => 'Gudang Pusat', 'is_active' => true, 'is_sales_enabled' => false]);
+        Warehouse::create([
+            'outlet_id' => $pusat->id,
+            'code' => 'PUSAT',
+            'name' => 'Gudang Pusat',
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+
         $payload = $this->validPayload();
         $payload['store_name'] = 'Kopi Rumahan';
 
         $this->post(route('setup.store'), $payload)->assertRedirect(route('login'));
 
-        $warehouse = Warehouse::where('type', 'main')->sole();
+        $warehouse = Warehouse::where('code', 'PUSAT')->where('type', 'main')->sole();
         $this->assertSame('PUSAT', $warehouse->code);
-        // Nama gudang utama mengikuti outlet PUSAT, bukan input terpisah.
+        // Nama gudang utama mengikuti nama toko, bukan input terpisah.
         $this->assertSame('Kopi Rumahan', $warehouse->name);
+        $this->assertSame('Kopi Rumahan', $warehouse->outlet->name);
         $this->assertSame($warehouse->id, (int) Setting::get('setup_warehouse_id'));
     }
 

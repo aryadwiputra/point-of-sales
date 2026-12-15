@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Setup;
 
 use App\Http\Controllers\Setup\SetupController;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSetupRequest extends FormRequest
@@ -30,6 +31,12 @@ class StoreSetupRequest extends FormRequest
         ];
 
         if ($this->input('branch_mode') === 'multi') {
+            $notPusat = static function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && strtoupper($value) === 'PUSAT') {
+                    $fail('The PUSAT code is reserved for the central outlet/warehouse.');
+                }
+            };
+
             $rules['branches'] = 'required|array|min:1|max:10';
             $rules['branches.*.outlet_code'] = [
                 'required',
@@ -37,6 +44,7 @@ class StoreSetupRequest extends FormRequest
                 'max:20',
                 'distinct',
                 'unique:outlets,code',
+                $notPusat,
             ];
             $rules['branches.*.outlet_name'] = 'required|string|max:100';
             $rules['branches.*.warehouse_code'] = [
@@ -45,6 +53,7 @@ class StoreSetupRequest extends FormRequest
                 'max:20',
                 'distinct',
                 'unique:warehouses,code',
+                $notPusat,
             ];
             $rules['branches.*.warehouse_name'] = 'required|string|max:100';
             $rules['branches.*.address'] = 'nullable|string|max:500';

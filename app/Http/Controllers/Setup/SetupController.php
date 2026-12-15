@@ -59,69 +59,87 @@ class SetupController extends Controller
                 $user->update(['locale' => $locale]);
             }
 
-            // Gudang utama = gudang `main` milik outlet PUSAT. Kode/nama diambil
-            // dari outlet PUSAT itu sendiri sehingga tidak perlu diminta dua kali
-            // di wizard (dulu field `warehouse_code`/`warehouse_name`).
-            $pusat = Outlet::firstOrCreate(
-                ['code' => 'PUSAT'],
-                [
+            if ($validated['branch_mode'] === 'single') {
+                // Single mode (UMKM rumahan): one sales outlet + its main
+                // warehouse, both derived from the store name. No separate
+                // PUSAT outlet/warehouse is created.
+                $outlet = Outlet::create([
+                    'code' => 'UTM',
                     'name' => $validated['store_name'],
                     'is_active' => true,
-                    'is_sales_enabled' => false,
-                ],
-            );
-            $pusat->update(['is_active' => true, 'is_sales_enabled' => false]);
+                    'is_sales_enabled' => true,
+                    'address' => $validated['store_address'] ?? null,
+                    'phone' => $validated['store_phone'] ?? null,
+                ]);
 
-            $warehouse = Warehouse::updateOrCreate(
-                ['code' => 'PUSAT'],
-                [
-                    'outlet_id' => $pusat->id,
-                    'name' => $pusat->name,
+                $warehouse = Warehouse::create([
+                    'outlet_id' => $outlet->id,
+                    'code' => 'WH-UTM',
+                    'name' => 'Gudang '.$outlet->name,
                     'type' => 'main',
                     'is_active' => true,
                     'sort_order' => 0,
-                ],
-            );
-            Setting::set('setup_warehouse_id', $warehouse->id);
-
-            $user->outlets()->syncWithoutDetaching([
-                $pusat->id => ['is_default' => true],
-            ]);
-
-            // Single mode (UMKM rumahan): outlet cabang dibuat dari nama toko di
-            // step 0, tanpa input cabang terpisah. Multi mode: daftar cabang.
-            $branches = $validated['branch_mode'] === 'single'
-                ? [[
-                    'outlet_code' => 'UTM',
-                    'outlet_name' => $validated['store_name'],
-                    'sales_enabled' => true,
-                ]]
-                : $validated['branches'];
-
-            foreach ($branches as $i => $branch) {
-                $branchOutlet = Outlet::create([
-                    'code' => strtoupper($branch['outlet_code']),
-                    'name' => $branch['outlet_name'],
-                    'is_active' => true,
-                    // Default true: cabang baru memang untuk jualan; uncheck bila
-                    // ingin cabang yang hanya berfungsi sebagai gudang/dapur.
-                    'is_sales_enabled' => $branch['sales_enabled'] ?? true,
-                    'address' => $branch['address'] ?? null,
-                    'phone' => $branch['phone'] ?? null,
                 ]);
 
-                Warehouse::create([
-                    'outlet_id' => $branchOutlet->id,
-                    'code' => strtoupper($branch['warehouse_code'] ?? 'WH-'.$branchOutlet->code),
-                    'name' => $branch['warehouse_name'] ?? 'Gudang '.$branchOutlet->name,
-                    'type' => 'branch',
-                    'is_active' => true,
-                    'sort_order' => $i + 1,
-                ]);
+                Setting::set('setup_warehouse_id', $warehouse->id);
 
                 $user->outlets()->syncWithoutDetaching([
-                    $branchOutlet->id => ['is_default' => false],
+                    $outlet->id => ['is_default' => true],
                 ]);
+            } else {
+                // Multi mode: central PUSAT outlet (non-sales) + main warehouse
+                // derived from the store name, plus one outlet + branch
+                // warehouse per branch row.
+                $pusat = Outlet::updateOrCreate(
+                    ['code' => 'PUSAT'],
+                    [
+                        'name' => $validated['store_name'],
+                        'is_active' => true,
+                        'is_sales_enabled' => false,
+                    ],
+                );
+
+                $warehouse = Warehouse::updateOrCreate(
+                    ['code' => 'PUSAT'],
+                    [
+                        'outlet_id' => $pusat->id,
+                        'name' => $pusat->name,
+                        'type' => 'main',
+                        'is_active' => true,
+                        'sort_order' => 0,
+                    ],
+                );
+                Setting::set('setup_warehouse_id', $warehouse->id);
+
+                $user->outlets()->syncWithoutDetaching([
+                    $pusat->id => ['is_default' => true],
+                ]);
+
+                foreach ($validated['branches'] as $i => $branch) {
+                    $branchOutlet = Outlet::create([
+                        'code' => strtoupper($branch['outlet_code']),
+                        'name' => $branch['outlet_name'],
+                        'is_active' => true,
+                        // Default true: cabang baru memang untuk jualan; uncheck bila
+                        // ingin cabang yang hanya berfungsi sebagai gudang/dapur.
+                        'is_sales_enabled' => $branch['sales_enabled'] ?? true,
+                        'address' => $branch['address'] ?? null,
+                        'phone' => $branch['phone'] ?? null,
+                    ]);
+
+                    Warehouse::create([
+                        'outlet_id' => $branchOutlet->id,
+                        'code' => strtoupper($branch['warehouse_code'] ?? 'WH-'.$branchOutlet->code),
+                        'name' => $branch['warehouse_name'] ?? 'Gudang '.$branchOutlet->name,
+                        'type' => 'branch',
+                        'is_active' => true,
+                        'sort_order' => $i + 1,
+                    ]);
+
+                    $user->outlets()->syncWithoutDetaching([
+                        $branchOutlet->id => ['is_default' => false],
+                    ]);
+                }
             }
 
             foreach (array_unique($validated['categories']) as $name) {

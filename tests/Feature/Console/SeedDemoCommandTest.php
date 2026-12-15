@@ -29,10 +29,9 @@ class SeedDemoCommandTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(1, Outlet::count());
-        $this->assertSame(1, Warehouse::count());
-        $this->assertSame('PUSAT', Warehouse::first()->code);
-        $this->assertFalse((bool) Outlet::first()->is_sales_enabled);
+        $this->assertSame(0, Outlet::count());
+        $this->assertSame(0, Warehouse::count());
+        $this->assertNull(Setting::get('setup_warehouse_id'));
         $this->assertNull(User::where('email', 'arya@gmail.com')->first());
         $this->assertSame(0, Product::count());
         $this->assertFalse(Setting::getBool('app_setup_completed'));

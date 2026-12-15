@@ -21,7 +21,7 @@ class AuditOutletCommandTest extends TestCase
 
         $this->artisan('outlet:audit')
             ->expectsOutputToContain('Outlet data audit (read-only)')
-            ->expectsOutputToContain('Outlets: 1')
+            ->expectsOutputToContain('Outlets: 0')
             ->assertSuccessful();
     }
 
