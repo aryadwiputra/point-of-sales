@@ -100,7 +100,7 @@ Gudang utama **sengaja tidak diminta** di wizard. Kode dan namanya diturunkan se
 
 Dulu wizard punya field "Kode Gudang Utama" + "Nama Gudang Utama" di langkah akun — redundan karena hasilnya selalu sama dengan outlet utama. Field itu sudah dihapus beserta rules-nya (`warehouse_id`, `warehouse_code`, `warehouse_name`) dan prop `primaryWarehouse`.
 
-Konsekuensi: untuk mengubah nama gudang utama setelah setup, edit outlet utama di Settings → Outlets, atau edit gudangnya langsung di Settings → Gudang.
+Konsekuensi: untuk mengubah nama gudang utama setelah setup, edit outlet/cabang utama di Settings → **Cabang & Gudang** (halaman gabungan outlet + gudang; gudang utama tidak bisa diubah tipenya).
 
 ## Idempotensi & Retry
 

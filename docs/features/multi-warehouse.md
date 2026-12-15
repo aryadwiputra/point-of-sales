@@ -66,7 +66,7 @@ Wizard setup membuat keduanya sesuai mode: single-cabang → satu outlet `UTM` (
 
 | Route | Fungsi |
 |-------|--------|
-| `settings.warehouses.index` | Daftar warehouse (CRUD inline) |
+| `settings.outlets.index` | Halaman gabungan **Cabang & Gudang** — daftar outlet/cabang beserta gudangnya (CRUD outlet + warehouse inline). `/dashboard/settings/warehouses` redirect ke sini. |
 | `stock-transfers.index` | Daftar transfer stok |
 | `stock-transfers.create` | Buat transfer baru |
 | `stock-transfers.show` | Detail transfer + action (send/receive/cancel) |
@@ -87,7 +87,7 @@ Wizard setup membuat keduanya sesuai mode: single-cabang → satu outlet `UTM` (
 
 ## Alur User
 
-1. Admin: setup warehouse di Settings → Gudang
+1. Admin: kelola cabang & gudang di Settings → **Cabang & Gudang**
 2. Cashier: buka shift → pilih warehouse
 3. POS: hanya produk dengan stok di warehouse shift yang tampil
 4. Checkout: stok decrement dari warehouse shift

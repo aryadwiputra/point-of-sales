@@ -55,6 +55,13 @@ All notable application releases are listed here. Git tags using the same
 
 ### Changed
 
+- **Outlet and warehouse settings merged into one "Cabang & Gudang" page** at
+  `/dashboard/settings/outlets`; `/dashboard/settings/warehouses` now redirects there and the
+  sidebar shows a single **Cabang & Gudang** menu item (any user with `outlets-access` or
+  `warehouses-access` can open it). Each outlet card lists its warehouses with full
+  type/address details, warehouse type labels are now **Gudang Utama / Gudang Cabang / Gudang
+  Stok**, the main warehouse type is read-only (and rejected server-side if changed), and new
+  warehouses created from the page are always attached to the selected outlet.
 - **Setup wizard no longer asks for the main warehouse code and name.** Both are derived per
   branch mode: single-branch creates outlet `UTM` + `main` warehouse `WH-UTM` from the store
   name (no `PUSAT`), while multi-branch creates the `PUSAT` outlet/warehouse + branch pairs.
@@ -68,6 +75,9 @@ All notable application releases are listed here. Git tags using the same
 
 ### Fixed
 
+- Warehouse edit forms showed the type dropdown as "Cabang" instead of the real type: the
+  warehouse list query omitted `type`/`address`/`phone`/`sort_order` columns, so the select
+  fell back to its first option. Full warehouse columns are now returned.
 - **Setup single-branch mode no longer leaves a duplicate `PUSAT` location.** `DatabaseSeeder`
   no longer pre-creates a `PUSAT` outlet/warehouse; single mode now creates exactly one sales
   outlet (`UTM`) + one `main` warehouse (`WH-UTM`, "Gudang <store name>"), with no separate

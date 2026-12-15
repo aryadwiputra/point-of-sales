@@ -113,7 +113,7 @@ Detail setup: `docs/features/whatsapp-gateway.md`
 
 ## Multi-Warehouse
 
-Konfigurasi di `dashboard/settings/warehouses`:
+Konfigurasi di `dashboard/settings/outlets` (halaman **Cabang & Gudang**; `dashboard/settings/warehouses` diarahkan ke sana):
 
 - **Main Warehouse** — gudang utama (`type = main`), dibuat otomatis oleh wizard setup (single: `WH-UTM`; multi: `PUSAT`)
 - **Branch Warehouse** — cabang toko yang juga menjual langsung
