@@ -9,7 +9,8 @@ use App\Models\Customer;
 use App\Models\CustomerVoucher;
 use App\Models\PaymentSetting;
 use App\Models\Product;
-use App\Models\ProductWarehouse;
+use App\Models\ProductVariant;
+use App\Models\ProductVariantWarehouse;
 use App\Models\Receivable;
 use App\Models\Transaction;
 use App\Models\Warehouse;
@@ -19,7 +20,6 @@ use App\Services\LoyaltyService;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\PricingService;
 use App\Services\UnitConversionService;
-use App\Services\ThermalPrintService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,14 +81,24 @@ class TransactionController extends Controller
         // get all customers
         $customers = Customer::latest()->get();
 
-        // get products with stock > 0 in active warehouse
-        $products = Product::with('category:id,name')
+        // get products with stock > 0 in active warehouse (or active variant stock > 0)
+        $products = Product::with([
+            'category:id,name',
+            'activeVariants' => fn ($q) => $q->with('warehouses'),
+        ])
             ->select('id', 'barcode', 'title', 'description', 'image', 'buy_price', 'sell_price', 'stock', 'category_id')
             ->when($warehouseId, function ($q) use ($warehouseId) {
-                $q->whereHas('warehouses', fn ($w) => $w->where('product_warehouse.warehouse_id', $warehouseId)
-                    ->where('product_warehouse.stock', '>', 0));
+                $q->where(function ($sub) use ($warehouseId) {
+                    $sub->whereHas('warehouses', fn ($w) => $w->where('product_warehouse.warehouse_id', $warehouseId)
+                        ->where('product_warehouse.stock', '>', 0))
+                        ->orWhereHas('activeVariants.warehouses', fn ($w) => $w->where('product_variant_warehouse.warehouse_id', $warehouseId)
+                            ->where('product_variant_warehouse.stock', '>', 0));
+                });
             }, function ($q) {
-                $q->where('stock', '>', 0);
+                $q->where(function ($sub) {
+                    $sub->where('stock', '>', 0)
+                        ->orWhereHas('activeVariants', fn ($v) => $v->where('stock', '>', 0));
+                });
             })
             ->orderBy('title')
             ->get();
@@ -234,8 +244,31 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', 'Product not found.');
         }
 
-        // Composite: check component stock
-        if ($product->is_composite) {
+        $variantId = $request->input('product_variant_id') ? (int) $request->input('product_variant_id') : null;
+        $variant = null;
+
+        if ($variantId !== null) {
+            $variant = ProductVariant::where('id', $variantId)
+                ->where('product_id', $product->id)
+                ->where('is_active', true)
+                ->first();
+
+            if (! $variant) {
+                return redirect()->back()->with('error', 'Variant not found or archived.');
+            }
+
+            $unitId = (int) ($request->unit_id ?: $product->baseUnit()?->id ?: 1);
+            $conversionFactor = 1;
+            $availableStock = $variant->warehouseStock($warehouseId);
+
+            if ($availableStock < (int) $request->qty) {
+                return redirect()->back()->with('error', 'Out of Stock Product!.');
+            }
+
+            $sellPrice = $variant->sell_price;
+        } elseif ($product->activeVariants()->exists()) {
+            return redirect()->back()->with('error', 'Please select a product variant.');
+        } elseif ($product->is_composite) {
             $product->load('components');
             foreach ($product->components as $component) {
                 $needed = (float) $component->pivot->qty * $request->qty;
@@ -269,7 +302,9 @@ class TransactionController extends Controller
 
         $cart = Cart::with('product')
             ->where('product_id', $request->product_id)
+            ->when($variantId !== null, fn ($q) => $q->where('product_variant_id', $variantId), fn ($q) => $q->whereNull('product_variant_id'))
             ->where('cashier_id', auth()->user()->id)
+            ->active()
             ->first();
 
         if ($cart) {
@@ -281,6 +316,7 @@ class TransactionController extends Controller
                 'cashier_id' => auth()->user()->id,
                 'warehouse_id' => $warehouseId,
                 'product_id' => $request->product_id,
+                'product_variant_id' => $variantId,
                 'unit_id' => $unitId,
                 'conversion_factor' => $conversionFactor,
                 'qty' => $request->qty,
@@ -643,6 +679,8 @@ class TransactionController extends Controller
                 $detail = $transaction->details()->create([
                     'transaction_id' => $transaction->id,
                     'product_id' => $cart->product_id,
+                    'product_variant_id' => $cart->product_variant_id,
+                    'variant_label' => $cart->variant?->option_label,
                     'unit_id' => $cart->unit_id,
                     'conversion_factor' => $cart->conversion_factor,
                     'qty' => $cart->qty,
@@ -657,7 +695,8 @@ class TransactionController extends Controller
                     'pricing_group_label' => data_get($pricingItem, 'pricing_group_label'),
                 ]);
 
-                $total_buy_price = $cart->product->buy_price * $cart->qty;
+                $unitBuyPrice = $cart->variant?->buy_price ?? $cart->product->buy_price;
+                $total_buy_price = $unitBuyPrice * $cart->qty;
                 $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
                 $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
                 $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);
@@ -670,7 +709,22 @@ class TransactionController extends Controller
 
                 $product = Product::find($cart->product_id);
 
-                if ($product->is_composite) {
+                if ($cart->product_variant_id) {
+                    $lockedVariant = ProductVariant::lockForUpdate()->findOrFail($cart->product_variant_id);
+                    if (! $lockedVariant->is_active) {
+                        throw new \RuntimeException('Archived variant cannot be sold.');
+                    }
+                    $variantPivot = ProductVariantWarehouse::where('product_variant_id', $lockedVariant->id)
+                        ->where('warehouse_id', $activeShift->warehouse_id)
+                        ->lockForUpdate()
+                        ->first();
+                    if (! $variantPivot || $variantPivot->stock < $cart->qty) {
+                        throw new \RuntimeException('Insufficient variant stock.');
+                    }
+                    $variantPivot->decrement('stock', $cart->qty);
+                    $lockedVariant->decrement('stock', $cart->qty);
+                    $product->decrement('stock', $cart->qty);
+                } elseif ($product->is_composite) {
                     $product->load('components');
                     foreach ($product->components as $component) {
                         $componentQty = (int) round((float) $component->pivot->qty * $cart->qty);

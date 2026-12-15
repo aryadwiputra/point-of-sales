@@ -305,9 +305,16 @@ export default function Index({
         });
     };
 
+    const [variantModalProduct, setVariantModalProduct] = useState(null);
+
     // Handle add product to cart
-    const handleAddToCart = async (product) => {
+    const handleAddToCart = async (product, variant = null) => {
         if (!product?.id) return;
+
+        if (!variant && Array.isArray(product.active_variants) && product.active_variants.length > 0) {
+            setVariantModalProduct(product);
+            return;
+        }
 
         setAddingProductId(product.id);
 
@@ -315,14 +322,16 @@ export default function Index({
             route("transactions.addToCart"),
             {
                 product_id: product.id,
-                sell_price: product.sell_price,
+                product_variant_id: variant?.id ?? null,
+                sell_price: variant?.sell_price ?? product.sell_price,
                 qty: 1,
             },
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success(`${product.title} ditambahkan`);
+                    toast.success(`${product.title}${variant ? ` (${variant.option_label})` : ""} ditambahkan`);
                     setAddingProductId(null);
+                    setVariantModalProduct(null);
                 },
                 onError: () => {
                     toast.error("Gagal menambahkan produk");
@@ -1525,6 +1534,47 @@ export default function Index({
                         >
                             Tutup
                         </button>
+                    </div>
+                </div>
+            )}
+            {/* Variant Selection Modal */}
+            {variantModalProduct && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+                    <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+                        <div className="flex items-center justify-between mb-3">
+                            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                                Pilih Varian — {variantModalProduct.title}
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setVariantModalProduct(null)}
+                                className="text-sm text-slate-500 hover:text-slate-700"
+                            >
+                                Tutup
+                            </button>
+                        </div>
+                        <div className="space-y-2 max-h-72 overflow-y-auto">
+                            {(variantModalProduct.active_variants || []).map((variant) => (
+                                <button
+                                    key={variant.id}
+                                    type="button"
+                                    onClick={() => handleAddToCart(variantModalProduct, variant)}
+                                    className="w-full flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-left hover:border-primary-500"
+                                >
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-900 dark:text-white">
+                                            {variant.option_label}
+                                        </p>
+                                        <p className="text-xs text-slate-500">
+                                            SKU: {variant.sku} · Stok: {variant.stock}
+                                        </p>
+                                    </div>
+                                    <span className="text-sm font-semibold text-primary-600">
+                                        Rp {Number(variant.sell_price || 0).toLocaleString("id-ID")}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </div>
             )}

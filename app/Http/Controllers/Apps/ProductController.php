@@ -2,9 +2,20 @@
 
 namespace App\Http\Controllers\Apps;
 
+use App\Actions\Products\ArchiveProductVariantAction;
+use App\Actions\Products\SyncProductGalleryAction;
+use App\Actions\Products\UpsertProductVariantAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Products\ArchiveProductVariantRequest;
+use App\Http\Requests\Products\DestroyProductGalleryImageRequest;
+use App\Http\Requests\Products\StoreProductGalleryRequest;
+use App\Http\Requests\Products\StoreProductVariantRequest;
+use App\Http\Requests\Products\UpdateProductGalleryOrderRequest;
+use App\Http\Requests\Products\UpdateProductVariantRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
 use App\Models\Warehouse;
 use App\Services\AuditLogService;
 use App\Services\StockMutationService;
@@ -16,7 +27,10 @@ class ProductController extends Controller
 {
     public function __construct(
         private readonly StockMutationService $stockMutationService,
-        private readonly AuditLogService $auditLogService
+        private readonly AuditLogService $auditLogService,
+        private readonly SyncProductGalleryAction $syncProductGalleryAction,
+        private readonly UpsertProductVariantAction $upsertProductVariantAction,
+        private readonly ArchiveProductVariantAction $archiveProductVariantAction,
     ) {}
 
     /**
@@ -75,14 +89,22 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'min_stock' => 'nullable|integer|min:0',
             'max_stock' => 'nullable|integer|min:0',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'gallery_images' => 'nullable|array|max:10',
+            'gallery_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'primary_image_index' => 'nullable|integer|min:0',
         ]);
-        // upload image
-        $image = $request->file('image');
-        $image->storeAs('public/products', $image->hashName());
+
+        $imageFilename = null;
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $image->storeAs('public/products', $image->hashName());
+            $imageFilename = $image->hashName();
+        }
 
         // create product
         $product = Product::create([
-            'image' => $image->hashName(),
+            'image' => $imageFilename,
             'barcode' => $request->barcode,
             'sku' => $request->sku,
             'title' => $request->title,
@@ -94,6 +116,17 @@ class ProductController extends Controller
             'min_stock' => $request->min_stock ?? 0,
             'max_stock' => $request->max_stock ?? 0,
         ]);
+
+        if ($request->hasFile('gallery_images')) {
+            $primaryIdx = $request->filled('primary_image_index') ? (int) $request->input('primary_image_index') : 0;
+            $this->syncProductGalleryAction->addImages($product, $request->file('gallery_images'), $primaryIdx);
+        } elseif ($imageFilename !== null) {
+            $product->images()->create([
+                'image' => $imageFilename,
+                'sort_order' => 0,
+                'is_primary' => true,
+            ]);
+        }
 
         $this->stockMutationService->recordInitialStock($product, $request->user()?->id);
         $this->auditLogService->log(
@@ -116,12 +149,14 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        // get categories
         $categories = Category::all();
+        $product->load(['images', 'variants.warehouses']);
+        $warehouses = Warehouse::active()->orderBy('code')->get(['id', 'code', 'name']);
 
         return Inertia::render('Dashboard/Products/Edit', [
             'product' => $product,
             'categories' => $categories,
+            'warehouses' => $warehouses,
         ]);
     }
 
@@ -222,6 +257,66 @@ class ProductController extends Controller
 
         // redirect
         return back();
+    }
+
+    public function storeGallery(StoreProductGalleryRequest $request, Product $product)
+    {
+        $primaryIdx = $request->filled('primary_index') ? (int) $request->validated('primary_index') : null;
+        $this->syncProductGalleryAction->addImages($product, $request->file('images', []), $primaryIdx);
+
+        return back()->with('success', 'Galeri produk diperbarui.');
+    }
+
+    public function reorderGallery(UpdateProductGalleryOrderRequest $request, Product $product)
+    {
+        $primaryId = $request->validated('primary_image_id');
+        $this->syncProductGalleryAction->reorderAndSetPrimary(
+            $product,
+            $request->validated('ordered_ids'),
+            $primaryId !== null ? (int) $primaryId : null
+        );
+
+        return back()->with('success', 'Urutan galeri diperbarui.');
+    }
+
+    public function destroyGalleryImage(DestroyProductGalleryImageRequest $request, Product $product, ProductImage $image)
+    {
+        if ($image->product_id !== $product->id) {
+            abort(404);
+        }
+
+        $this->syncProductGalleryAction->removeImage($product, $image);
+
+        return back()->with('success', 'Gambar produk dihapus.');
+    }
+
+    public function storeVariant(StoreProductVariantRequest $request, Product $product)
+    {
+        $this->upsertProductVariantAction->create($request->toDto());
+
+        return back()->with('success', 'Varian produk ditambahkan.');
+    }
+
+    public function updateVariant(UpdateProductVariantRequest $request, Product $product, ProductVariant $variant)
+    {
+        if ($variant->product_id !== $product->id) {
+            abort(404);
+        }
+
+        $this->upsertProductVariantAction->update($variant, $request->toDto());
+
+        return back()->with('success', 'Varian produk diperbarui.');
+    }
+
+    public function archiveVariant(ArchiveProductVariantRequest $request, Product $product, ProductVariant $variant)
+    {
+        if ($variant->product_id !== $product->id) {
+            abort(404);
+        }
+
+        $this->archiveProductVariantAction->execute($variant);
+
+        return back()->with('success', 'Varian produk diarsipkan.');
     }
 
     private function logProductUpdate(Product $product, array $before): void

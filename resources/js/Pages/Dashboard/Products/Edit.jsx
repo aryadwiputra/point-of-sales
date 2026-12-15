@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
-import { Head, useForm, usePage, Link } from "@inertiajs/react";
+import { Head, useForm, usePage, Link, router } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Textarea from "@/Components/Dashboard/TextArea";
 import InputSelect from "@/Components/Dashboard/InputSelect";
@@ -15,7 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { getProductImageUrl } from "@/Utils/imageUrl";
 
-export default function Edit({ categories, product }) {
+export default function Edit({ categories, product, warehouses = [] }) {
     const { errors } = usePage().props;
 
     const { data, setData, post, processing } = useForm({
@@ -61,6 +61,82 @@ export default function Edit({ categories, product }) {
         post(route("products.update", product.id), {
             onSuccess: () => toast.success("Produk berhasil diperbarui"),
             onError: () => toast.error("Gagal memperbarui produk"),
+        });
+    };
+
+    const [galleryFiles, setGalleryFiles] = useState([]);
+    const [variantForm, setVariantForm] = useState({
+        sku: "",
+        option_name: "Size",
+        option_value: "",
+        buy_price: product.buy_price ?? 0,
+        sell_price: product.sell_price ?? 0,
+        stock: 0,
+        warehouse_id: warehouses[0]?.id ?? "",
+    });
+
+    const handleGalleryUpload = (e) => {
+        e.preventDefault();
+        if (!galleryFiles.length) return;
+        router.post(
+            route("products.gallery.store", product.id),
+            { images: galleryFiles },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success("Galeri produk diperbarui");
+                    setGalleryFiles([]);
+                },
+                onError: () => toast.error("Gagal mengunggah galeri"),
+            }
+        );
+    };
+
+    const handleSetPrimaryImage = (imageId) => {
+        const orderedIds = (product.images || []).map((img) => img.id);
+        if (!orderedIds.length) return;
+        router.patch(
+            route("products.gallery.reorder", product.id),
+            { ordered_ids: orderedIds, primary_image_id: imageId },
+            { preserveScroll: true, onSuccess: () => toast.success("Gambar utama diperbarui") }
+        );
+    };
+
+    const handleDeleteGalleryImage = (imageId) => {
+        router.delete(route("products.gallery.destroy", [product.id, imageId]), {
+            preserveScroll: true,
+            onSuccess: () => toast.success("Gambar dihapus"),
+        });
+    };
+
+    const handleCreateVariant = (e) => {
+        e.preventDefault();
+        router.post(
+            route("products.variants.store", product.id),
+            {
+                sku: variantForm.sku,
+                options: { [variantForm.option_name]: variantForm.option_value },
+                buy_price: Number(variantForm.buy_price || 0),
+                sell_price: Number(variantForm.sell_price || 0),
+                stock: Number(variantForm.stock || 0),
+                warehouse_id: variantForm.warehouse_id || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success("Varian ditambahkan");
+                    setVariantForm((prev) => ({ ...prev, sku: "", option_value: "", stock: 0 }));
+                },
+                onError: () => toast.error("Gagal menambahkan varian"),
+            }
+        );
+    };
+
+    const handleArchiveVariant = (variantId) => {
+        router.patch(route("products.variants.archive", [product.id, variantId]), {}, {
+            preserveScroll: true,
+            onSuccess: () => toast.success("Varian diarsipkan"),
         });
     };
 
@@ -283,6 +359,150 @@ export default function Edit({ categories, product }) {
                     </div>
                 </div>
             </form>
+
+            {/* Gallery & Variants Management */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+                        Galeri Gambar Produk
+                    </h2>
+                    <form onSubmit={handleGalleryUpload} className="flex flex-wrap items-center gap-3 mb-4">
+                        <input
+                            type="file"
+                            multiple
+                            accept="image/*"
+                            onChange={(e) => setGalleryFiles(Array.from(e.target.files || []))}
+                            className="text-sm text-slate-600 dark:text-slate-300"
+                        />
+                        <button
+                            type="submit"
+                            disabled={!galleryFiles.length}
+                            className="px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium disabled:opacity-50"
+                        >
+                            Unggah Galeri
+                        </button>
+                    </form>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {(product.images || []).map((img) => (
+                            <div
+                                key={img.id}
+                                className="rounded-xl border border-slate-200 dark:border-slate-700 p-2 flex flex-col gap-2"
+                            >
+                                <img
+                                    src={img.image_url}
+                                    alt={product.title}
+                                    className="w-full h-24 object-cover rounded-lg"
+                                />
+                                <div className="flex items-center justify-between gap-1 text-xs">
+                                    {img.is_primary ? (
+                                        <span className="px-2 py-0.5 rounded bg-primary-100 text-primary-700 font-medium">
+                                            Utama
+                                        </span>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSetPrimaryImage(img.id)}
+                                            className="text-primary-600 hover:underline"
+                                        >
+                                            Jadikan Utama
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDeleteGalleryImage(img.id)}
+                                        className="text-danger-600 hover:underline"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+                    <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+                        Varian Produk (SKU & Stok)
+                    </h2>
+                    <form onSubmit={handleCreateVariant} className="grid grid-cols-2 gap-3 mb-4">
+                        <Input
+                            type="text"
+                            label="SKU Varian"
+                            value={variantForm.sku}
+                            onChange={(e) => setVariantForm({ ...variantForm, sku: e.target.value })}
+                            placeholder="SKU-M"
+                        />
+                        <Input
+                            type="text"
+                            label="Opsi (Nama)"
+                            value={variantForm.option_name}
+                            onChange={(e) => setVariantForm({ ...variantForm, option_name: e.target.value })}
+                            placeholder="Size"
+                        />
+                        <Input
+                            type="text"
+                            label="Nilai Opsi"
+                            value={variantForm.option_value}
+                            onChange={(e) => setVariantForm({ ...variantForm, option_value: e.target.value })}
+                            placeholder="M"
+                        />
+                        <Input
+                            type="number"
+                            label="Stok"
+                            value={variantForm.stock}
+                            onChange={(e) => setVariantForm({ ...variantForm, stock: e.target.value })}
+                        />
+                        <Input
+                            type="number"
+                            label="Harga Beli"
+                            value={variantForm.buy_price}
+                            onChange={(e) => setVariantForm({ ...variantForm, buy_price: e.target.value })}
+                        />
+                        <Input
+                            type="number"
+                            label="Harga Jual"
+                            value={variantForm.sell_price}
+                            onChange={(e) => setVariantForm({ ...variantForm, sell_price: e.target.value })}
+                        />
+                        <div className="col-span-2 flex justify-end">
+                            <button
+                                type="submit"
+                                className="px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-medium"
+                            >
+                                Tambah Varian
+                            </button>
+                        </div>
+                    </form>
+                    <div className="space-y-2">
+                        {(product.variants || []).map((v) => (
+                            <div
+                                key={v.id}
+                                className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm"
+                            >
+                                <div>
+                                    <p className="font-medium text-slate-900 dark:text-white">
+                                        {v.option_label} <span className="text-xs text-slate-500">({v.sku})</span>
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                        Stok: {v.stock} | Harga: Rp {Number(v.sell_price || 0).toLocaleString("id-ID")}
+                                    </p>
+                                </div>
+                                {v.is_active ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleArchiveVariant(v.id)}
+                                        className="text-xs text-danger-600 hover:underline"
+                                    >
+                                        Arsipkan
+                                    </button>
+                                ) : (
+                                    <span className="text-xs text-slate-400">Diarsipkan</span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
         </>
     );
 }

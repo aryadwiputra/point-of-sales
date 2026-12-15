@@ -93,6 +93,24 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified']], fu
         ->middlewareFor(['create', 'store'], 'permission:products-create')
         ->middlewareFor(['edit', 'update'], 'permission:products-edit')
         ->middlewareFor('destroy', 'permission:products-delete');
+    Route::post('/products/{product}/gallery', [ProductController::class, 'storeGallery'])
+        ->middleware('permission:products-edit')
+        ->name('products.gallery.store');
+    Route::patch('/products/{product}/gallery/order', [ProductController::class, 'reorderGallery'])
+        ->middleware('permission:products-edit')
+        ->name('products.gallery.reorder');
+    Route::delete('/products/{product}/gallery/{image}', [ProductController::class, 'destroyGalleryImage'])
+        ->middleware('permission:products-edit')
+        ->name('products.gallery.destroy');
+    Route::post('/products/{product}/variants', [ProductController::class, 'storeVariant'])
+        ->middleware('permission:products-edit')
+        ->name('products.variants.store');
+    Route::put('/products/{product}/variants/{variant}', [ProductController::class, 'updateVariant'])
+        ->middleware('permission:products-edit')
+        ->name('products.variants.update');
+    Route::patch('/products/{product}/variants/{variant}/archive', [ProductController::class, 'archiveVariant'])
+        ->middleware('permission:products-edit')
+        ->name('products.variants.archive');
 
     // import/export
     Route::get('/export/products', [ImportExportController::class, 'exportProducts'])->middleware('permission:products-export')->name('export.products');
