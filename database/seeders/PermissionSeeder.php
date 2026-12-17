@@ -196,6 +196,12 @@ class PermissionSeeder extends Seeder
         $create('modifiers-edit');
         $create('modifiers-delete');
 
+        // outbound webhooks
+        $create('webhooks-access');
+        $create('webhooks-create');
+        $create('webhooks-update');
+        $create('webhooks-delete');
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

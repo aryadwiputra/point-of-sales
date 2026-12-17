@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\StockMutated;
 use App\Models\GoodsReceiving;
 use App\Models\Product;
 use App\Models\SalesReturn;
@@ -27,7 +28,7 @@ class StockMutationService
         ?string $notes = null,
         ?int $userId = null
     ): StockMutation {
-        return StockMutation::create([
+        $mutation = StockMutation::create([
             'product_id' => $product->id,
             'warehouse_id' => $warehouseId,
             'reference_type' => $referenceType,
@@ -39,6 +40,10 @@ class StockMutationService
             'notes' => $notes,
             'created_by' => $userId,
         ]);
+
+        StockMutated::dispatch($mutation);
+
+        return $mutation;
     }
 
     public function recordInitialStock(Product $product, ?int $userId = null, ?int $warehouseId = null): ?StockMutation

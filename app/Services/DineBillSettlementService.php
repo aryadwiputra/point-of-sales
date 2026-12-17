@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DineBillStatus;
 use App\Enums\PaymentStatus;
+use App\Events\TransactionCompleted;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DineBill;
 use App\Models\DineOrder;
@@ -49,7 +50,7 @@ class DineBillSettlementService
 
     public function settle(DineBill $bill, DineSettlementContext $context): DineSettlementResult
     {
-        return DB::transaction(function () use ($bill, $context) {
+        $result = DB::transaction(function () use ($bill, $context) {
             $shift = $this->cashierShiftService->requireActiveShiftForUser(
                 $context->userId,
                 lockForUpdate: true,
@@ -216,6 +217,10 @@ class DineBillSettlementService
                 needsDiscountApproval: $needsApproval,
             );
         });
+
+        TransactionCompleted::dispatch($result->transaction, $context->userId);
+
+        return $result;
     }
 
     private function discountPreview(
