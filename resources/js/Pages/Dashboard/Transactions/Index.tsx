@@ -104,6 +104,7 @@ export default function Index({
         handleUpdateQty,
         handleHoldCart,
         handleRemoveFromCart,
+        handleBarcodeScan,
         isHolding,
     } = usePosCart({ products, carts });
 
@@ -195,6 +196,7 @@ export default function Index({
                         onSelectModifiers={handleSelectModifiers}
                         addingProductId={addingProductId}
                         searchInputRef={searchInputRef}
+                        onScan={handleBarcodeScan}
                     />
                 </div>
 

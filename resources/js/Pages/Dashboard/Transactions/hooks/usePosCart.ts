@@ -224,6 +224,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
         handleUpdateQty,
         handleHoldCart,
         handleRemoveFromCart,
+        handleBarcodeScan,
         isHolding,
     };
 }

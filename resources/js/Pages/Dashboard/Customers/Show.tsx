@@ -108,18 +108,19 @@ export default function Show({
                         )}
                         {portalUrl && (
                             <div className="mt-3 flex flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => {
                                         navigator.clipboard?.writeText(portalUrl);
                                         setPortalCopied(true);
                                         setTimeout(() => setPortalCopied(false), 2000);
                                     }}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:text-primary-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-primary-800 dark:hover:text-primary-300"
+                                    className="rounded-xl border px-3 py-1.5 text-xs font-semibold hover:border-primary-200 hover:text-primary-600 dark:hover:border-primary-800 dark:hover:text-primary-300"
                                 >
                                     {portalCopied ? <IconCheck size={14} /> : <IconLink size={14} />}
                                     {portalCopied ? t("customers.portalLinkCopied") : t("customers.copyPortalLink")}
-                                </button>
+                                </Button>
                                 <a
                                     href={portalUrl}
                                     target="_blank"

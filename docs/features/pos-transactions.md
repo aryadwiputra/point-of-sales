@@ -74,9 +74,10 @@ Operasi transaksional tertentu juga mewajibkan middleware `active_shift`.
 - `bank_accounts`
 - `payment_settings`
 
+- **Scanner kamera** tersedia di search bar (`CameraBarcodeScanner`): tombol **Scan Kamera** membuka modal kamera belakang via `html5-qrcode`; hasil decode memanggil handler barcode yang sama dengan keyboard-wedge scanner (produk + modifier/kuantitas mengikuti perilaku tombol tambah). Kamera hanya aktif saat modal terbuka dan dimatikan saat ditutup. Permission ditolak / kamera tidak tersedia → pesan ramah, keyboard-wedge tetap berfungsi.
 ## Batasan Saat Ini
 
-- split payment tidak tersedia saat offline; refund split pada versi ini dicatat sebagai refund tunai
+- split payment tersedia saat offline (tenders masuk antrean offline, dikirim saat flush); refund split dicatat sebagai refund tunai
 
 - operasi cart dan checkout bergantung pada shift aktif
 - payment gateway bergantung pada konfigurasi valid

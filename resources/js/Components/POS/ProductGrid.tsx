@@ -5,6 +5,7 @@ import { IconPlus, IconShoppingBag } from "@tabler/icons-react";
 import type { ProductEntity, NamedEntity } from "@/Types";
 import Button from "@/Components/UI/Button";
 import Input from "@/Components/UI/Input";
+import CameraBarcodeScanner from "./CameraBarcodeScanner";
 import { getProductImageUrl } from "@/Utils/imageUrl";
 import { formatCurrency } from "@/Utils/format";
 
@@ -250,6 +251,7 @@ type ProductGridProps = {
     onSelectModifiers: (product: ProductEntity, unit?: unknown) => void;
     addingProductId: number | null;
     searchInputRef?: RefObject<HTMLInputElement | null>;
+    onScan?: (barcode: string) => void;
 };
 
 export default function ProductGrid({
@@ -265,6 +267,7 @@ export default function ProductGrid({
     onSelectModifiers,
     addingProductId,
     searchInputRef,
+    onScan,
 }: ProductGridProps) {
     const { t } = useTranslation();
     const normalizedSelectedCategory =
@@ -293,15 +296,20 @@ export default function ProductGrid({
                 data-tour="pos-search"
                 className="pos-searchbar p-4 border-b border-slate-200 dark:border-slate-800"
             >
-                <SearchInput
-                    value={searchQuery}
-                    onChange={onSearchChange}
-                    onSearch={onSearch}
-                    isSearching={isSearching}
-                    label={t("transactions.searchProductLabel")}
-                    placeholder={t("transactions.searchProductFocusHint")}
-                    inputRef={searchInputRef}
-                />
+                <div className="flex items-center gap-2">
+                    <div className="flex-1">
+                        <SearchInput
+                            value={searchQuery}
+                            onChange={onSearchChange}
+                            onSearch={onSearch}
+                            isSearching={isSearching}
+                            label={t("transactions.searchProductLabel")}
+                            placeholder={t("transactions.searchProductFocusHint")}
+                            inputRef={searchInputRef}
+                        />
+                    </div>
+                    {onScan && <CameraBarcodeScanner onScan={onScan} />}
+                </div>
             </div>
 
             {/* Category Tabs */}

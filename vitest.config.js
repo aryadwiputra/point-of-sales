@@ -15,7 +15,10 @@ export default defineConfig({
     test: {
         environment: 'node',
         include: ['resources/js/**/*.test.{ts,tsx}'],
-        environmentMatchGlobs: [['resources/js/Components/UI/**/*.test.tsx', 'jsdom']],
+        environmentMatchGlobs: [
+            ['resources/js/Components/UI/**/*.test.tsx', 'jsdom'],
+            ['resources/js/Components/POS/**/*.test.tsx', 'jsdom'],
+        ],
         setupFiles: ['resources/js/test/setup.ts'],
     },
 });
