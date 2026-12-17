@@ -21,6 +21,8 @@ class OutletAccessTest extends TestCase
 
     public function test_single_outlet_installation_keeps_unassigned_user_compatible(): void
     {
+        config()->set('security.outlet.legacy_single_outlet_bypass', true);
+
         $outlet = Outlet::create(['code' => 'PUSAT', 'name' => 'Pusat']);
         $warehouse = Warehouse::create([
             'code' => 'PUSAT', 'name' => 'Gudang Pusat', 'type' => 'main',
@@ -28,6 +30,19 @@ class OutletAccessTest extends TestCase
         ]);
 
         $this->assertTrue(app(OutletAccessService::class)->canUseWarehouse(User::factory()->create(), $warehouse));
+    }
+
+    public function test_unassigned_user_is_locked_out_when_bypass_is_off(): void
+    {
+        config()->set('security.outlet.legacy_single_outlet_bypass', false);
+
+        $outlet = Outlet::create(['code' => 'PUSAT', 'name' => 'Pusat']);
+        $warehouse = Warehouse::create([
+            'code' => 'PUSAT', 'name' => 'Gudang Pusat', 'type' => 'main',
+            'is_active' => true, 'sort_order' => 0, 'outlet_id' => $outlet->id,
+        ]);
+
+        $this->assertFalse(app(OutletAccessService::class)->canUseWarehouse(User::factory()->create(), $warehouse));
     }
 
     public function test_user_can_only_use_assigned_outlet_warehouses(): void

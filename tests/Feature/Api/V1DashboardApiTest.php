@@ -29,7 +29,6 @@ class V1DashboardApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->cashier = User::factory()->create();
         $this->cashier->markEmailAsVerified();
 

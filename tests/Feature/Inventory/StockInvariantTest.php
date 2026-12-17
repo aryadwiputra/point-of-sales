@@ -41,7 +41,6 @@ class StockInvariantTest extends TestCase
         parent::setUp();
 
         $this->seed([PermissionSeeder::class, RoleSeeder::class, UserSeeder::class]);
-
         $this->cashier = User::where('email', 'cashier@gmail.com')->first();
         $this->cashier->markEmailAsVerified();
 

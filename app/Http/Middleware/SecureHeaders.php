@@ -29,9 +29,11 @@ class SecureHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        // CSP is rolled out in report-only mode first so violations can be
-        // collected before enforcement (Inertia/Vite inline assets).
-        $response->headers->set('Content-Security-Policy-Report-Only', $this->contentSecurityPolicy());
+        // CSP is now enforced. Inline scripts are covered by 'unsafe-inline'
+        // (Ziggy routes, Inertia bootstrap, theme bootstrap, JSON-LD) because
+        // they are server-rendered with escaped data; Vite modules load from
+        // 'self' (or the dev server on :5173 locally).
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
 
         return $response;
     }

@@ -30,7 +30,6 @@ class PosApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->cashier = User::factory()->create();
         $this->warehouse = Warehouse::create([
             'code' => 'WH-1',

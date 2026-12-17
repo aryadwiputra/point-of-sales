@@ -28,7 +28,6 @@ abstract class PosApiTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->seed([PermissionSeeder::class, RoleSeeder::class, UserSeeder::class]);
 
         $this->cashier = User::where('email', 'cashier@gmail.com')->firstOrFail();

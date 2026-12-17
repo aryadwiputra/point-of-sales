@@ -19,7 +19,6 @@ class MasterDataApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
         $this->user = User::factory()->create();
         Sanctum::actingAs($this->user, ['*']);
     }
