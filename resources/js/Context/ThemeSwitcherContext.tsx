@@ -15,6 +15,7 @@ export function stampAppearance(props: { appearance?: Parameters<typeof normaliz
     element.dataset.appearanceMode = next.mode;
     element.dataset.appearanceColor = next.color;
     element.dataset.appearanceFont = next.font;
+    element.dataset.appearanceDensity = next.density;
     element.classList.toggle('modern-theme-tokens', !!props.auth?.user && next.theme === 'modern');
     element.dataset.mMode = next.mode;
     element.dataset.color = next.color;

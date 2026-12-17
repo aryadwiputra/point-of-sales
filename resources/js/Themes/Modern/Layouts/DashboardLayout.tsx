@@ -60,6 +60,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             data-m-mode={activeMode}
             data-color={appearance.color}
             data-font={appearance.font}
+            data-density={appearance.density}
         >
             <div className="flex min-h-screen w-full">
                 <aside className="relative z-40 hidden w-[4.75rem] shrink-0 py-2 pl-2 lg:block">

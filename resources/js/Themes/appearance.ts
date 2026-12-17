@@ -2,17 +2,20 @@ export const APPEARANCE_THEMES = ['classic', 'modern'] as const;
 export const APPEARANCE_MODES = ['light', 'dark', 'system'] as const;
 export const APPEARANCE_COLORS = ['indigo', 'emerald', 'rose', 'amber', 'cafe'] as const;
 export const APPEARANCE_FONTS = ['inter', 'jakarta', 'system'] as const;
+export const APPEARANCE_DENSITIES = ['comfortable', 'compact'] as const;
 
 export type AppearanceTheme = (typeof APPEARANCE_THEMES)[number];
 export type AppearanceMode = (typeof APPEARANCE_MODES)[number];
 export type AppearanceColor = (typeof APPEARANCE_COLORS)[number];
 export type AppearanceFont = (typeof APPEARANCE_FONTS)[number];
+export type AppearanceDensity = (typeof APPEARANCE_DENSITIES)[number];
 
 export type Appearance = {
     theme: AppearanceTheme;
     mode: AppearanceMode;
     color: AppearanceColor;
     font: AppearanceFont;
+    density: AppearanceDensity;
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -20,6 +23,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
     mode: 'system',
     color: 'indigo',
     font: 'inter',
+    density: 'comfortable',
 };
 
 export const COLOR_SWATCHES: Record<AppearanceColor, string> = {
@@ -39,5 +43,6 @@ export function normalizeAppearance(value: Partial<Appearance> | null | undefine
         mode: allowed(APPEARANCE_MODES, value?.mode, DEFAULT_APPEARANCE.mode),
         color: allowed(APPEARANCE_COLORS, value?.color, DEFAULT_APPEARANCE.color),
         font: allowed(APPEARANCE_FONTS, value?.font, DEFAULT_APPEARANCE.font),
+        density: allowed(APPEARANCE_DENSITIES, value?.density, DEFAULT_APPEARANCE.density),
     };
 }

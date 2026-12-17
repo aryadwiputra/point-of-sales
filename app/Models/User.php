@@ -64,6 +64,7 @@ class User extends Authenticatable
         'appearance_mode',
         'appearance_color',
         'appearance_font',
+        'appearance_density',
     ];
 
     /**

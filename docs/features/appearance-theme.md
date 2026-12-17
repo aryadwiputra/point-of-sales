@@ -24,6 +24,7 @@ Disimpan di tabel `users` (migration additive, default aman):
 - `appearance_mode`: `light`, `dark`, atau `system` (default)
 - `appearance_color`: `indigo` (default), `emerald`, `rose`, `amber`, `cafe` (Cafe Noir)
 - `appearance_font`: `inter` (default), `jakarta`, `system`
+- `appearance_density`: `comfortable` (default) atau `compact`
 
 Nilai tersimpan yang tidak dikenal jatuh ke default. Hanya user yang sedang login yang diubah; tidak ada pemilik dari payload. Payload divisualkan lewat shared props `appearance` dan kolom mentah disembunyikan dari serialisasi `auth.user`.
 
@@ -62,7 +63,7 @@ Mode akun (`light`/`dark`/`system`) berlaku di kedua tema, bukan hanya tema mode
 
 - Halaman dashboard yang memakai layout bersama dan POS mengikuti tema akun. Halaman publik dan sebelum login memakai preferensi guest; dokumen cetak mempertahankan format cetaknya.
 - Sebagian halaman dan komponen POS masih menggunakan komponen bersama dengan lapisan kompatibilitas visual; migrasi seluruh domain menjadi implementasi Modern khusus belum selesai. Perubahan khusus halaman harus diperiksa pada kedua tema.
-- Densitas bukan kontrol user.
+- Densitas tersedia sebagai preferensi akun (`comfortable`/`compact`) sejak 2026-12-19; mode compact menyetel `data-density="compact"` pada shell modern dan memperkecil jarak kartu/tabel via `modern.css` (scoped `.modern-theme[data-density='compact']`). Tema klasik tidak terpengaruh.
 - Tema klasik tetap default; modern adalah opt-in dan dapat dikembalikan lewat tombol **Kembali ke klasik** atau dengan memilih tema Klasik lalu menyimpan.
 - Dashboard tetap mengikuti konfigurasi `withoutSsr` yang sudah ada; pemilihan komponen tetap deterministik di server untuk initial response dan client navigation.
 
@@ -114,6 +115,10 @@ Domain 8 selesai: Reports Sales, Profit, Insights kini punya halaman Modern khus
 ## Migrasi POS (2026-12-12)
 
 POS selesai sebagai paket tersendiri. POSLayout sudah menukar ke modern `POSHeader` + shell `modern-theme modern-legacy`; `modern.css` punya seksi POS khusus (workspace, product grid, summary, checkout, mobile tabs). Index + History modern melalui layout tersebut. Halaman Print (invoice) kini theme-aware (`normalizeAppearance` + wrapper modern + data-m-mode/color/font) — sebelumnya bare tanpa layout.
+
+## Kontrol densitas (2026-12-19)
+
+Preferensi `appearance_density` (`comfortable` default, `compact` opt-in) ditambahkan mengikuti pola appearance: kolom additive di `users`, validasi `Rule::in(config('appearance.densities'))`, shared props `appearance.density`, dan stamp `data-appearance-density` di Blade bootstrap + `ThemeSwitcherContext`. Form tampilan (dialog modern) mendapat fieldset **Kepadatan** (Normal/Padat) dengan pratinjau yang ikut ter-stamp. Shell modern (dashboard + POS) menerima `data-density`; `modern.css` memperkecil padding main, header/body kartu (marker `m-card-header`/`m-card-body`), dan sel tabel saat compact. Klasik tidak terpengaruh. Verifikasi: `AppearancePreferenceTest` (persist + default), suite penuh, build, browser QA (pilih Padat → simpan → reload → `data-density=compact`).
 
 ## Rollout (Paket 8, 2026-12-12)
 

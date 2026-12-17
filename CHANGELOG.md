@@ -35,6 +35,15 @@ All notable application releases are listed here. Git tags using the same
   outlet assignment; existing single-outlet installs can set the env back to `true` as an
   escape hatch. Test suites default the bypass on via `Tests\TestCase` so feature tests keep
   exercising legacy behaviour; the two outlet-gate tests set it explicitly.
+- **User density control** (`laneNow` post-release item). Accounts now carry an
+  `appearance_density` preference (`comfortable` default, `compact` opt-in), following the
+  existing appearance pattern: additive `users` column, validated request, shared props, and
+  `data-appearance-density` stamped in the Blade bootstrap and `ThemeSwitcherContext`. The
+  modern Appearance dialog gains a **Kepadatan** (Density) fieldset (Normal/Padat) with the
+  preview honouring the choice. Modern shells (dashboard + POS) receive `data-density` and
+  `modern.css` tightens main padding, card header/body (via `m-card-header`/`m-card-body`
+  markers), and table cells when compact; the classic theme is untouched. Verified:
+  `AppearancePreferenceTest`, full suite, build, browser QA.
 - **Split payment offline** (`laneNow` post-release item). Offline checkout now accepts
   split payments: the offline payload carries `tenders` (max 2, same shape as the online
   checkout) and the sync endpoint forwards them to the existing `CheckoutService` tender

@@ -3420,6 +3420,12 @@
     "colorHint": "The accent color is used for buttons, links, and active states.",
     "font": "Font",
     "fontHint": "System fonts stay readable when external fonts fail to load.",
+    "density": "Density",
+    "densityHint": "Compact mode tightens spacing on cards, tables, and working pages.",
+    "densities": {
+      "comfortable": "Normal",
+      "compact": "Compact"
+    },
     "themes": {
       "classic": "Classic",
       "modern": "Modern"

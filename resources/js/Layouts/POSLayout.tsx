@@ -92,6 +92,7 @@ export default function POSLayout({ children }) {
             data-m-mode={appearance.theme === 'modern' ? mode : undefined}
             data-color={appearance.theme === 'modern' ? appearance.color : undefined}
             data-font={appearance.theme === 'modern' ? appearance.font : undefined}
+            data-density={appearance.theme === 'modern' ? appearance.density : undefined}
         >
             {/* Top Navigation Bar */}
             {appearance.theme === 'modern' ? (

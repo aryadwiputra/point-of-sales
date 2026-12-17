@@ -17,6 +17,7 @@ return [
         'mode' => 'system',
         'color' => 'indigo',
         'font' => 'inter',
+        'density' => 'comfortable',
     ],
 
     'themes' => ['classic', 'modern'],
@@ -26,6 +27,8 @@ return [
     'colors' => ['indigo', 'emerald', 'rose', 'amber', 'cafe'],
 
     'fonts' => ['inter', 'jakarta', 'system'],
+
+    'densities' => ['comfortable', 'compact'],
 
     /*
     |--------------------------------------------------------------------------

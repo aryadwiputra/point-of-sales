@@ -313,3 +313,34 @@ html.modern-theme-tokens::-webkit-scrollbar-button,
 @media (min-width: 1440px) {
     .modern-theme .pos-products > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Density: compact mode tightens the shell and common surfaces without
+   touching the classic theme. Scoped to the modern theme root only. */
+.modern-theme[data-density='compact'] main {
+    padding-top: 1rem;
+    padding-bottom: 3rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+@media (min-width: 1024px) {
+    .modern-theme[data-density='compact'] main {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+.modern-theme[data-density='compact'] .m-card-header {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+}
+.modern-theme[data-density='compact'] .m-card-body {
+    padding: 0.875rem;
+}
+.modern-theme[data-density='compact'] th,
+.modern-theme[data-density='compact'] td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+}

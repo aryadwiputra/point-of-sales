@@ -4,6 +4,7 @@ import { router, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import {
     APPEARANCE_COLORS,
+    APPEARANCE_DENSITIES,
     APPEARANCE_FONTS,
     APPEARANCE_MODES,
     APPEARANCE_THEMES,
@@ -28,7 +29,8 @@ export default function AppearanceForm() {
         data.theme !== initial.theme ||
         data.mode !== initial.mode ||
         data.color !== initial.color ||
-        data.font !== initial.font;
+        data.font !== initial.font ||
+        data.density !== initial.density;
 
     const update = <K extends keyof Appearance>(key: K, value: Appearance[K]) => {
         setData((current) => ({ ...current, [key]: value }));
@@ -138,7 +140,31 @@ export default function AppearanceForm() {
                 </div>
             </Fieldset>
 
-            <div className="modern-theme-tokens" data-m-mode={data.mode} data-color={data.color} data-font={data.font}>
+            <Fieldset
+                legend={t('appearance.density')}
+                hint={t('appearance.densityHint')}
+                error={errors.density}
+            >
+                <div className="grid grid-cols-2 gap-2">
+                    {APPEARANCE_DENSITIES.map((density) => (
+                        <Choice
+                            key={density}
+                            compact
+                            selected={data.density === density}
+                            onClick={() => update('density', density)}
+                            title={t(`appearance.densities.${density}`)}
+                        />
+                    ))}
+                </div>
+            </Fieldset>
+
+            <div
+                className="modern-theme-tokens"
+                data-m-mode={data.mode}
+                data-color={data.color}
+                data-font={data.font}
+                data-density={data.density}
+            >
               <Card
                   title={t('appearance.preview')}
                   description={t('appearance.previewHint')}

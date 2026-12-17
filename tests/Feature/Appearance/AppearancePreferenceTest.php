@@ -81,6 +81,30 @@ class AppearancePreferenceTest extends TestCase
         $this->assertSame('system', $other->appearance_mode);
     }
 
+    public function test_user_can_persist_compact_density(): void
+    {
+        $admin = $this->admin();
+
+        $this->assertSame('comfortable', $admin->appearance_density);
+
+        $this->actingAs($admin)
+            ->put(route('appearance.update'), $this->payload(['density' => 'compact']))
+            ->assertRedirect(route('appearance.edit'));
+
+        $admin->refresh();
+
+        $this->assertSame('compact', $admin->appearance_density);
+
+        // Default account lain tetap comfortable.
+        $other = User::where('email', 'manager@gmail.com')->firstOrFail();
+        $this->assertSame('comfortable', $other->appearance_density);
+
+        $this->actingAs($admin)
+            ->get(route('appearance.edit'))
+            ->assertInertia(fn ($page) => $page
+                ->where('appearance.density', 'compact'));
+    }
+
     public function test_invalid_presets_are_rejected_and_leave_the_old_value(): void
     {
         $admin = $this->admin();
@@ -91,8 +115,9 @@ class AppearancePreferenceTest extends TestCase
                 'mode' => 'sepia',
                 'color' => 'chartreuse',
                 'font' => 'comic',
+                'density' => 'tight',
             ]))
-            ->assertSessionHasErrors(['theme', 'mode', 'color', 'font']);
+            ->assertSessionHasErrors(['theme', 'mode', 'color', 'font', 'density']);
 
         $admin->refresh();
 
@@ -119,7 +144,7 @@ class AppearancePreferenceTest extends TestCase
         $other = User::factory()->create();
 
         $this->actingAs($admin)->putJson(route('appearance.update'), [
-            'theme' => 'modern', 'mode' => 'dark', 'color' => 'cafe', 'font' => 'inter',
+            'theme' => 'modern', 'mode' => 'dark', 'color' => 'cafe', 'font' => 'inter', 'density' => 'comfortable',
         ])->assertSuccessful();
 
         $this->assertSame('cafe', $admin->fresh()->appearance_color);
@@ -611,6 +636,7 @@ class AppearancePreferenceTest extends TestCase
             'mode' => 'light',
             'color' => 'indigo',
             'font' => 'inter',
+            'density' => 'comfortable',
         ], $overrides);
     }
 

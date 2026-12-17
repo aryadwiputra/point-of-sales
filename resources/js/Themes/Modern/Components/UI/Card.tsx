@@ -28,7 +28,7 @@ function Card({
             )}
         >
             {(title || description || action) && (
-                <div className="flex items-start justify-between gap-3 border-b border-[var(--m-border)] px-5 py-4">
+                <div className="m-card-header flex items-start justify-between gap-3 border-b border-[var(--m-border)] px-5 py-4">
                     <div className="min-w-0">
                         {title && (
                             <h2 className="text-sm font-semibold tracking-tight text-[var(--m-text)]">{title}</h2>
@@ -38,7 +38,7 @@ function Card({
                     {action}
                 </div>
             )}
-            <div className={cn('p-5', bodyClassName)}>{children}</div>
+            <div className={cn('m-card-body p-5', bodyClassName)}>{children}</div>
         </section>
     );
 }

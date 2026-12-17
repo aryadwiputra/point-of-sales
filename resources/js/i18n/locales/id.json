@@ -3420,6 +3420,12 @@
     "colorHint": "Warna aksen dipakai untuk tombol, tautan, dan status aktif.",
     "font": "Font",
     "fontHint": "Font sistem tetap terbaca saat font eksternal gagal dimuat.",
+    "density": "Kepadatan",
+    "densityHint": "Mode padat memperkecil jarak pada kartu, tabel, dan halaman kerja.",
+    "densities": {
+      "comfortable": "Normal",
+      "compact": "Padat"
+    },
     "themes": {
       "classic": "Klasik",
       "modern": "Modern"

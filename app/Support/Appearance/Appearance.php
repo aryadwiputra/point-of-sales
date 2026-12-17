@@ -14,7 +14,7 @@ final class Appearance
     /**
      * Validated appearance payload for the given account.
      *
-     * @return array{theme: string, mode: string, color: string, font: string}
+     * @return array{theme: string, mode: string, color: string, font: string, density: string}
      */
     public static function for(?User $user): array
     {
@@ -29,6 +29,7 @@ final class Appearance
             'mode' => self::allowed('modes', $user->appearance_mode, $defaults['mode']),
             'color' => self::allowed('colors', $user->appearance_color, $defaults['color']),
             'font' => self::allowed('fonts', $user->appearance_font, $defaults['font']),
+            'density' => self::allowed('densities', $user->appearance_density, $defaults['density']),
         ];
     }
 
@@ -51,7 +52,7 @@ final class Appearance
     /**
      * Map an appearance payload to persisted user columns.
      *
-     * @return array{appearance_theme: string, appearance_mode: string, appearance_color: string, appearance_font: string}
+     * @return array{appearance_theme: string, appearance_mode: string, appearance_color: string, appearance_font: string, appearance_density: string}
      */
     public static function toColumns(array $attributes): array
     {
@@ -62,6 +63,7 @@ final class Appearance
             'appearance_mode' => self::allowed('modes', $attributes['mode'] ?? null, $defaults['mode']),
             'appearance_color' => self::allowed('colors', $attributes['color'] ?? null, $defaults['color']),
             'appearance_font' => self::allowed('fonts', $attributes['font'] ?? null, $defaults['font']),
+            'appearance_density' => self::allowed('densities', $attributes['density'] ?? null, $defaults['density']),
         ];
     }
 

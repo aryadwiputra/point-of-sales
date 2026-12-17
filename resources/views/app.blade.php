@@ -34,6 +34,7 @@
             root.dataset.appearanceMode = @json($appearanceMode);
             root.dataset.appearanceColor = @json($appearanceColor);
             root.dataset.appearanceFont = @json($appearanceFont);
+            root.dataset.appearanceDensity = @json($appearance['density'] ?? 'comfortable');
             root.classList.toggle('modern-theme-tokens', @json($appearanceTheme === 'modern'));
             root.dataset.mMode = @json($appearanceMode);
             root.dataset.color = @json($appearanceColor);

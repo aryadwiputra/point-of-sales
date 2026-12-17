@@ -22,6 +22,7 @@ class UpdateAppearanceRequest extends FormRequest
             'mode' => ['required', 'string', Rule::in(config('appearance.modes'))],
             'color' => ['required', 'string', Rule::in(config('appearance.colors'))],
             'font' => ['required', 'string', Rule::in(config('appearance.fonts'))],
+            'density' => ['required', 'string', Rule::in(config('appearance.densities'))],
         ];
     }
 }
