@@ -528,7 +528,8 @@
       "outlets": "Outlet",
       "outletsWarehouses": "Cabang & Gudang",
       "units": "Satuan",
-      "whatsApp": "WhatsApp"
+      "whatsApp": "WhatsApp",
+      "webhooks": "Webhook"
     },
     "menu": {
       "overview": "Overview",
@@ -2210,6 +2211,71 @@
       "listTitleCount_other": "Daftar Satuan ({{count}})",
       "usedByProducts_one": "dipakai {{count}} produk",
       "usedByProducts_other": "dipakai {{count}} produk"
+    },
+    "webhooks": {
+      "pageTitle": "Pengaturan Webhook",
+      "title": "Webhook",
+      "description": "Kirim event transaksi dan stok ke sistem lain lewat HTTP webhook.",
+      "signingHint": "Setiap request membawa header X-Webhook-Event, X-Webhook-Delivery, X-Webhook-Timestamp, dan X-Webhook-Signature: sha256=HMAC_SHA256(timestamp + '.' + body, secret).",
+      "listTitleCount_one": "Daftar Webhook ({{count}})",
+      "listTitleCount_other": "Daftar Webhook ({{count}})",
+      "addWebhook": "Tambah Webhook",
+      "empty": "Belum ada webhook. Tambahkan endpoint untuk mulai mengirim event.",
+      "createTitle": "Tambah Webhook",
+      "editTitle": "Edit Webhook",
+      "name": "Nama",
+      "namePlaceholder": "contoh: ERP Internal",
+      "url": "URL Endpoint",
+      "urlPlaceholder": "https://example.com/webhooks/dikasir",
+      "descriptionLabel": "Deskripsi",
+      "descriptionPlaceholder": "Opsional",
+      "secret": "Secret",
+      "secretHint": "Kosongkan untuk membuat secret otomatis. Secret dipakai untuk verifikasi tanda tangan.",
+      "secretKeepHint": "Kosongkan untuk mempertahankan secret saat ini.",
+      "events": "Event",
+      "eventsHint": "Pilih minimal satu event yang dilanggan.",
+      "active": "Aktif",
+      "activeHint": "Endpoint nonaktif tidak menerima event.",
+      "inactive": "Nonaktif",
+      "copySecret": "Salin Secret",
+      "secretCopied": "Secret tersalin",
+      "test": "Kirim Test",
+      "testSent": "Test webhook dikirim.",
+      "created": "Webhook berhasil ditambahkan.",
+      "updated": "Webhook berhasil diperbarui.",
+      "deleted": "Webhook berhasil dihapus.",
+      "actionFailed": "Gagal memproses webhook.",
+      "lastSuccess": "Terakhir sukses",
+      "lastFailure": "Terakhir gagal",
+      "never": "Belum pernah",
+      "deliveries": "20 Pengiriman Terakhir",
+      "noDeliveries": "Belum ada pengiriman.",
+      "deleteTitle": "Hapus Webhook",
+      "deleteDescription": "Hapus webhook \"{{name}}\"? Pengiriman yang tersisa ikut terhapus.",
+      "columns": {
+        "event": "Event",
+        "endpoint": "Endpoint",
+        "status": "Status",
+        "attempts": "Percobaan",
+        "response": "Respons",
+        "time": "Waktu"
+      },
+      "deliveryStatus": {
+        "delivered": "Terkirim",
+        "failed": "Gagal",
+        "pending": "Menunggu"
+      },
+      "eventsList": {
+        "transaction": {
+          "completed": "Transaksi selesai"
+        },
+        "stock": {
+          "updated": "Stok diperbarui"
+        },
+        "webhook": {
+          "test": "Test webhook"
+        }
+      }
     },
     "genericSaveSettings": "Simpan Pengaturan",
     "genericSaveConfig": "Simpan Konfigurasi",

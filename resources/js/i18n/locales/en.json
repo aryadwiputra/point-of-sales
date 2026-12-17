@@ -528,7 +528,8 @@
       "units": "Units",
       "whatsApp": "WhatsApp",
       "outlets": "Outlets",
-      "outletsWarehouses": "Branches & Warehouses"
+      "outletsWarehouses": "Branches & Warehouses",
+      "webhooks": "Webhooks"
     },
     "menu": {
       "overview": "Overview",
@@ -2210,6 +2211,71 @@
       "listTitleCount_other": "Unit List ({{count}})",
       "usedByProducts_one": "used by {{count}} product",
       "usedByProducts_other": "used by {{count}} products"
+    },
+    "webhooks": {
+      "pageTitle": "Webhook Settings",
+      "title": "Webhooks",
+      "description": "Send transaction and stock events to other systems via HTTP webhooks.",
+      "signingHint": "Every request carries X-Webhook-Event, X-Webhook-Delivery, X-Webhook-Timestamp, and X-Webhook-Signature: sha256=HMAC_SHA256(timestamp + '.' + body, secret).",
+      "listTitleCount_one": "Webhook List ({{count}})",
+      "listTitleCount_other": "Webhook List ({{count}})",
+      "addWebhook": "Add Webhook",
+      "empty": "No webhooks yet. Add an endpoint to start sending events.",
+      "createTitle": "Add Webhook",
+      "editTitle": "Edit Webhook",
+      "name": "Name",
+      "namePlaceholder": "e.g. Internal ERP",
+      "url": "Endpoint URL",
+      "urlPlaceholder": "https://example.com/webhooks/dikasir",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Optional",
+      "secret": "Secret",
+      "secretHint": "Leave empty to generate a secret automatically. Used to verify signatures.",
+      "secretKeepHint": "Leave empty to keep the current secret.",
+      "events": "Events",
+      "eventsHint": "Pick at least one event to subscribe to.",
+      "active": "Active",
+      "activeHint": "Inactive endpoints receive no events.",
+      "inactive": "Inactive",
+      "copySecret": "Copy Secret",
+      "secretCopied": "Secret copied",
+      "test": "Send Test",
+      "testSent": "Test webhook sent.",
+      "created": "Webhook created.",
+      "updated": "Webhook updated.",
+      "deleted": "Webhook deleted.",
+      "actionFailed": "Failed to process webhook.",
+      "lastSuccess": "Last success",
+      "lastFailure": "Last failure",
+      "never": "Never",
+      "deliveries": "Last 20 Deliveries",
+      "noDeliveries": "No deliveries yet.",
+      "deleteTitle": "Delete Webhook",
+      "deleteDescription": "Delete webhook \"{{name}}\"? Its deliveries are removed too.",
+      "columns": {
+        "event": "Event",
+        "endpoint": "Endpoint",
+        "status": "Status",
+        "attempts": "Attempts",
+        "response": "Response",
+        "time": "Time"
+      },
+      "deliveryStatus": {
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "pending": "Pending"
+      },
+      "eventsList": {
+        "transaction": {
+          "completed": "Transaction completed"
+        },
+        "stock": {
+          "updated": "Stock updated"
+        },
+        "webhook": {
+          "test": "Webhook test"
+        }
+      }
     },
     "genericSaveSettings": "Save Settings",
     "genericSaveConfig": "Save Configuration",

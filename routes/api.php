@@ -46,6 +46,7 @@ use App\Http\Controllers\Api\V1\TransactionController as V1TransactionController
 use App\Http\Controllers\Api\V1\UnitController as V1UnitController;
 use App\Http\Controllers\Api\V1\UserController as V1UserController;
 use App\Http\Controllers\Api\V1\WarehouseController;
+use App\Http\Controllers\Api\V1\WebhookEndpointController as V1WebhookEndpointController;
 use App\Http\Controllers\Api\V1\Webhooks\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -379,6 +380,15 @@ Route::prefix('v1')->group(function () {
         });
         Route::post('/dine-orders/{dineOrder}/accept', [V1DineOrderController::class, 'acceptOrder'])->middleware('abilities:dine-orders-process')->name('api.dine-orders.accept');
         Route::post('/dine-orders/{dineOrder}/reject', [V1DineOrderController::class, 'rejectOrder'])->middleware('abilities:dine-orders-process')->name('api.dine-orders.reject');
+
+        // Admin: outbound webhooks (event API)
+        Route::get('/webhooks', [V1WebhookEndpointController::class, 'index'])->middleware('abilities:webhooks-access')->name('api.webhooks.index');
+        Route::post('/webhooks', [V1WebhookEndpointController::class, 'store'])->middleware('abilities:webhooks-create')->name('api.webhooks.store');
+        Route::get('/webhooks/{webhook}', [V1WebhookEndpointController::class, 'show'])->middleware('abilities:webhooks-access')->name('api.webhooks.show');
+        Route::match(['put', 'patch'], '/webhooks/{webhook}', [V1WebhookEndpointController::class, 'update'])->middleware('abilities:webhooks-update')->name('api.webhooks.update');
+        Route::delete('/webhooks/{webhook}', [V1WebhookEndpointController::class, 'destroy'])->middleware('abilities:webhooks-delete')->name('api.webhooks.destroy');
+        Route::post('/webhooks/{webhook}/test', [V1WebhookEndpointController::class, 'test'])->middleware('abilities:webhooks-update')->name('api.webhooks.test');
+        Route::get('/webhooks/{webhook}/deliveries', [V1WebhookEndpointController::class, 'deliveries'])->middleware('abilities:webhooks-access')->name('api.webhooks.deliveries');
 
         // Admin: permissions
         Route::get('/permissions', [V1PermissionController::class, 'listPermissions'])->middleware('abilities:permissions-access')->name('api.permissions.index');

@@ -52,6 +52,7 @@ use App\Http\Controllers\Apps\System\TourController;
 use App\Http\Controllers\Apps\TransactionController;
 use App\Http\Controllers\Apps\UnitController;
 use App\Http\Controllers\Apps\WarehouseController;
+use App\Http\Controllers\Apps\WebhookEndpointController;
 use App\Http\Controllers\Public\DineMenuController;
 use App\Http\Controllers\Public\DineOrderController;
 use App\Http\Controllers\Public\PublicPortalController;
@@ -441,6 +442,18 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
         ->middlewareFor('store', 'permission:units-create')
         ->middlewareFor('update', 'permission:units-update')
         ->middlewareFor('destroy', 'permission:units-delete');
+
+    // settings webhooks (outbound event API)
+    Route::resource('/settings/webhooks', WebhookEndpointController::class)
+        ->except(['create', 'edit', 'show'])
+        ->names('settings.webhooks')
+        ->middlewareFor('index', 'permission:webhooks-access')
+        ->middlewareFor('store', 'permission:webhooks-create')
+        ->middlewareFor('update', 'permission:webhooks-update')
+        ->middlewareFor('destroy', 'permission:webhooks-delete');
+    Route::post('/settings/webhooks/{webhook}/test', [WebhookEndpointController::class, 'test'])
+        ->middleware('permission:webhooks-update')
+        ->name('settings.webhooks.test');
 
     // confirm payment for bank transfer
     Route::patch('/transactions/{transaction}/confirm-payment', [TransactionController::class, 'confirmPayment'])->middleware(['permission:transactions-confirm-payment', 'step_up'])->name('transactions.confirm-payment');

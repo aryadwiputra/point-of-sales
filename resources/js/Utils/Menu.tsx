@@ -37,6 +37,7 @@ IconRulerMeasure,
     IconListDetails,
     IconBrandWhatsapp,
     IconToolsKitchen2,
+    IconWebhook,
 } from "@tabler/icons-react";
 import hasAnyPermission from "./Permission";
 import { usePage } from "@inertiajs/react";
@@ -405,6 +406,12 @@ export default function Menu() {
                     href: route("settings.whatsapp"),
                     icon: <IconBrandWhatsapp size={20} strokeWidth={1.5} />,
                     permissions: checkPermission(["whatsapp-settings-access"]),
+                },
+                {
+                    title: t("sidebar.items.webhooks"),
+                    href: route("settings.webhooks.index"),
+                    icon: <IconWebhook size={20} strokeWidth={1.5} />,
+                    permissions: checkPermission(["webhooks-access"]),
                 },
             ],
         },
