@@ -142,6 +142,18 @@ class SyncController extends Controller
             $isBankTransfer = ! $isPayLater
                 && ($payload['payment_method'] ?? 'cash') === 'bank_transfer';
 
+            // Split payment offline: tenders dari antrean offline diteruskan apa
+            // adanya ke checkout online; `CheckoutService` menormalisasi dan
+            // menandai transaksi `split` bila tenders > 1.
+            $tenders = ! $isPayLater && ! empty($payload['tenders'])
+                ? array_values(array_map(fn (array $tender) => array_filter([
+                    'method' => $tender['method'],
+                    'amount' => (int) ($tender['amount'] ?? 0),
+                    'cash_received' => isset($tender['cash_received']) ? (int) $tender['cash_received'] : null,
+                    'bank_account_id' => isset($tender['bank_account_id']) ? (int) $tender['bank_account_id'] : null,
+                ], fn ($value) => $value !== null), $payload['tenders']))
+                : [];
+
             $checkoutRequest = new Request(array_filter([
                 'customer_id' => $payload['customer_id'] ?? null,
                 'customer_voucher_id' => $payload['customer_voucher_id'] ?? null,
@@ -149,7 +161,12 @@ class SyncController extends Controller
                 'shipping_cost' => $payload['shipping_cost'] ?? 0,
                 'redeem_points' => $payload['redeem_points'] ?? 0,
                 'cash' => $payload['cash'] ?? null,
-                'payment_method' => $isPayLater ? 'pay_later' : ($isBankTransfer ? 'bank_transfer' : 'cash'),
+                'payment_method' => $isPayLater
+                    ? 'pay_later'
+                    : ($tenders !== []
+                        ? ($payload['payment_method'] ?? 'cash')
+                        : ($isBankTransfer ? 'bank_transfer' : 'cash')),
+                'tenders' => $tenders !== [] ? $tenders : null,
                 'bank_account_id' => $payload['bank_account_id'] ?? null,
                 'due_date' => $isPayLater ? ($payload['due_date'] ?? null) : null,
                 'order_type' => $payload['order_type'] ?? null,

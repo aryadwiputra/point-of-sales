@@ -14,6 +14,7 @@ Offline mode membantu kasir menyelesaikan checkout yang sudah disiapkan ketika k
 
 - Cart utama berbasis server, sehingga menambahkan produk baru saat offline terbatas.
 - Konflik stok atau perubahan harga diselesaikan oleh validasi server ketika queue flush.
+- Split payment kini tersedia saat offline: tenders masuk antrean dalam satu entri offline dan dikirim apa adanya saat flush; refund split dicatat sebagai refund tunai.
 
 ## File Terkait
 

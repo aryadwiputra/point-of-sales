@@ -26,9 +26,23 @@ class CheckoutFingerprint
             'order_type' => $payload['order_type'] ?? null,
             'note' => isset($payload['note']) ? trim($payload['note']) ?: null : null,
             'cash' => isset($payload['cash']) ? round((float) $payload['cash'], 2) : null,
+            'tenders' => self::normalizeTenders($payload['tenders'] ?? []),
         ];
 
         return hash('sha256', json_encode($normalized));
+    }
+
+    private static function normalizeTenders(array $tenders): array
+    {
+        return collect($tenders)
+            ->map(fn (array $tender) => [
+                'method' => strtolower(trim((string) ($tender['method'] ?? ''))),
+                'amount' => (int) ($tender['amount'] ?? 0),
+                'cash_received' => isset($tender['cash_received']) ? (int) $tender['cash_received'] : null,
+                'bank_account_id' => isset($tender['bank_account_id']) ? (int) $tender['bank_account_id'] : null,
+            ])
+            ->values()
+            ->all();
     }
 
     private static function normalizeItems(array $items): array

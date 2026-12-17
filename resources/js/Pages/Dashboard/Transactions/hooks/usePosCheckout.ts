@@ -193,12 +193,6 @@ export default function usePosCheckout({
 
         setIsSubmitting(true);
 
-        if (!navigator.onLine && splitMode) {
-            toast.error(t("transactions.splitOffline"));
-            setIsSubmitting(false);
-            return;
-        }
-
         if (!navigator.onLine) {
             const payload = {
                 client_uuid: crypto.randomUUID(),
@@ -211,11 +205,27 @@ export default function usePosCheckout({
                 cash: isCashPayment ? cash : payable,
                 payment_method: payLater
                     ? "pay_later"
-                    : isCashPayment
-                      ? "cash"
-                      : isBankTransfer
-                        ? "bank_transfer"
-                        : paymentMethod,
+                    : splitMode
+                      ? "split"
+                      : isCashPayment
+                        ? "cash"
+                        : isBankTransfer
+                          ? "bank_transfer"
+                          : paymentMethod,
+                tenders: splitMode
+                    ? activeSplitTenders.map((tender) => ({
+                          method: tender.method,
+                          amount: Number(tender.amount),
+                          cash_received:
+                              tender.method === "cash"
+                                  ? Number(tender.cash_received || tender.amount)
+                                  : null,
+                          bank_account_id:
+                              tender.method === "bank_transfer"
+                                  ? tender.bank_account_id
+                                  : null,
+                      }))
+                    : null,
                 payment_gateway: null,
                 pay_later: payLater,
                 due_date: payLater ? dueDate : null,

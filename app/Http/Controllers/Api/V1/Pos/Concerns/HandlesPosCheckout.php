@@ -37,7 +37,9 @@ trait HandlesPosCheckout
         $isPayLater = $paymentMethod === 'pay_later';
         $tenderInput = $validated['tenders'] ?? [];
         $useTenders = ! $isPayLater && $tenderInput !== [];
-        $paymentGateway = ! $isPayLater && $paymentMethod !== 'cash'
+        // Saat tenders aktif, metode pembayaran dihitung dari tenders oleh
+        // CheckoutService — jangan paksa gateway dari payment_method.
+        $paymentGateway = ! $isPayLater && ! $useTenders && $paymentMethod !== 'cash'
             ? $paymentMethod
             : null;
         $activeShift = $this->cashierShiftService->getActiveShiftForUser($request->user()->id);
