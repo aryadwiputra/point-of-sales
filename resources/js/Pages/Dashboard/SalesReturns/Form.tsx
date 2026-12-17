@@ -35,6 +35,9 @@ export default function SalesReturnForm({
                 return_reason: detail.draft_item?.return_reason ?? "",
                 restock_to_inventory:
                     detail.draft_item?.restock_to_inventory ?? true,
+                exchange_product_id:
+                    detail.draft_item?.exchange_product_id ?? null,
+                exchange_qty: detail.draft_item?.exchange_qty ?? 0,
             })),
         [transaction.details]
     );
@@ -61,7 +64,7 @@ export default function SalesReturnForm({
     }, [salesReturn, itemDefaults, setData, transaction.customer]);
 
     const itemStates = useMemo(() => {
-        const itemMap = new Map<number, { qty_return: number; return_reason: string; restock_to_inventory: boolean }>(
+        const itemMap = new Map<number, any>(
             form.data.items.map((item) => [item.transaction_detail_id, item])
         );
 
@@ -70,15 +73,20 @@ export default function SalesReturnForm({
                 qty_return: 0,
                 return_reason: "",
                 restock_to_inventory: true,
+                exchange_product_id: null,
+                exchange_qty: 0,
             };
             const qtyReturn = Number(current.qty_return || 0);
             const subtotal = qtyReturn * Number(detail.price || 0);
+            const exchangeQty = Number(current.exchange_qty || 0);
 
             return {
                 ...detail,
                 qty_return: qtyReturn,
                 return_reason: current.return_reason || "",
                 restock_to_inventory: Boolean(current.restock_to_inventory),
+                exchange_product_id: current.exchange_product_id ?? null,
+                exchange_qty: exchangeQty,
                 subtotal,
             };
         });
@@ -90,10 +98,19 @@ export default function SalesReturnForm({
             (carry, item) => carry + item.qty_return,
             0
         );
-        const totalAmount = selectedItems.reduce(
-            (carry, item) => carry + item.subtotal,
-            0
-        );
+        const exchangeTotal = selectedItems.reduce((carry, item) => {
+            const product = (transaction.exchange_products || []).find(
+                (candidate) => candidate.id === item.exchange_product_id
+            );
+            return (
+                carry +
+                item.exchange_qty *
+                    (Number(product?.sell_price || 0) - Number(item.price || 0))
+            );
+        }, 0);
+        const totalAmount =
+            selectedItems.reduce((carry, item) => carry + item.subtotal, 0) +
+            exchangeTotal;
         const restockQty = selectedItems.reduce(
             (carry, item) =>
                 carry + (item.restock_to_inventory ? item.qty_return : 0),
@@ -140,6 +157,7 @@ export default function SalesReturnForm({
         itemStates,
         form.data.return_type,
         transaction.customer,
+        transaction.exchange_products,
         transaction.payment_method,
         transaction.payment_status,
         transaction.receivable,
@@ -275,6 +293,8 @@ export default function SalesReturnForm({
                                     <Table.Th>{t("salesReturns.qtyReturned")}</Table.Th>
                                     <Table.Th>{t("salesReturns.reasonLabel")}</Table.Th>
                                     <Table.Th>{t("salesReturns.restock")}</Table.Th>
+                                    <Table.Th>{t("salesReturns.exchangeColumn")}</Table.Th>
+                                    <Table.Th>{t("salesReturns.exchangeQtyColumn")}</Table.Th>
                                     <Table.Th>{t("common.labels.subtotal")}</Table.Th>
                                 </Table.Tr>
                             </Table.Thead>
@@ -345,6 +365,74 @@ export default function SalesReturnForm({
                                                     )
                                                 }
                                             />
+                                        </Table.Td>
+                                        <Table.Td>
+                                            {canEdit ? (
+                                                <Select
+                                                    value={
+                                                        item.exchange_product_id ?? ""
+                                                    }
+                                                    disabled={!canEdit}
+                                                    onChange={(event) =>
+                                                        updateItem(
+                                                            item.id,
+                                                            "exchange_product_id",
+                                                            event.target.value === ""
+                                                                ? null
+                                                                : Number(event.target.value)
+                                                        )
+                                                    }
+                                                    className="h-10 min-w-40"
+                                                    aria-label={t("salesReturns.exchangeColumn")}
+                                                >
+                                                    <option value="">
+                                                        {t("salesReturns.noExchange")}
+                                                    </option>
+                                                    {(transaction.exchange_products || []).map(
+                                                        (product) => (
+                                                            <option
+                                                                key={product.id}
+                                                                value={product.id}
+                                                            >
+                                                                {product.title} — {formatCurrency(product.sell_price)}
+                                                            </option>
+                                                        )
+                                                    )}
+                                                </Select>
+                                            ) : item.exchange_product_id ? (
+                                                <span className="text-sm text-slate-700 dark:text-slate-200">
+                                                    {(transaction.exchange_products || []).find(
+                                                        (candidate) =>
+                                                            candidate.id === item.exchange_product_id
+                                                    )?.title || `#${item.exchange_product_id}`}
+                                                </span>
+                                            ) : (
+                                                <span className="text-sm text-slate-400">-</span>
+                                            )}
+                                        </Table.Td>
+                                        <Table.Td>
+                                            {canEdit ? (
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    max={item.qty_return}
+                                                    disabled={!canEdit || !item.exchange_product_id}
+                                                    aria-label={t("salesReturns.exchangeQtyColumn")}
+                                                    value={item.exchange_qty}
+                                                    onChange={(event) =>
+                                                        updateItem(
+                                                            item.id,
+                                                            "exchange_qty",
+                                                            event.target.value
+                                                        )
+                                                    }
+                                                    className="h-10 w-24"
+                                                />
+                                            ) : (
+                                                <span className="text-sm text-slate-400">
+                                                    {item.exchange_qty || "-"}
+                                                </span>
+                                            )}
                                         </Table.Td>
                                         <Table.Td>
                                             {formatCurrency(item.subtotal)}

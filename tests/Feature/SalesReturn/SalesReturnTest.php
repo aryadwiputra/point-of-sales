@@ -488,6 +488,208 @@ class SalesReturnTest extends TestCase
         return $user;
     }
 
+    public function test_exchange_records_restock_and_replacement_stock_out(): void
+    {
+        $user = $this->createUserWithPermissions([
+            'transactions-access',
+            'sales-returns-access',
+            'sales-returns-create',
+            'sales-returns-complete',
+        ]);
+
+        [$transaction, $detail, $product] = $this->createTransaction($user, qty: 1, stock: 4);
+
+        $replacement = Product::create([
+            'category_id' => $product->category_id,
+            'image' => 'product.png',
+            'barcode' => 'BRCD-EX-'.Str::upper(Str::random(10)),
+            'sku' => 'SKU-EX-'.Str::upper(Str::random(10)),
+            'title' => 'Produk Pengganti',
+            'description' => 'Produk pengganti',
+            'buy_price' => 45000,
+            'sell_price' => 70000,
+            'stock' => 6,
+            'tax_rate' => 0,
+        ]);
+
+        $shift = $this->openShiftFor($user);
+        $warehouse = Warehouse::create([
+            'code' => 'RET-EX',
+            'name' => 'Gudang Retur',
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+        $transaction->update(['warehouse_id' => $warehouse->id]);
+
+        $salesReturn = SalesReturn::create([
+            'code' => 'SR-EX-001',
+            'transaction_id' => $transaction->id,
+            'warehouse_id' => $warehouse->id,
+            'customer_id' => $transaction->customer_id,
+            'cashier_id' => $user->id,
+            'status' => 'draft',
+            'return_type' => 'refund_cash',
+            'refund_amount' => 70000,
+            'credited_amount' => 0,
+            'total_return_amount' => 70000,
+        ]);
+
+        $salesReturn->items()->create([
+            'transaction_detail_id' => $detail->id,
+            'product_id' => $product->id,
+            'qty_sold' => 1,
+            'qty_returned_before' => 0,
+            'qty_return' => 1,
+            'unit_price' => 60000,
+            'subtotal' => 60000,
+            'return_reason' => 'Salah varian',
+            'restock_to_inventory' => true,
+            'exchange_product_id' => $replacement->id,
+            'exchange_qty' => 1,
+            'exchange_unit_price' => 70000,
+        ]);
+
+        $this->actingAs($user)->post(route('sales-returns.complete', $salesReturn));
+
+        $this->assertSame(5, $product->fresh()->stock);
+        $this->assertSame(5, $replacement->fresh()->stock);
+
+        $this->assertDatabaseHas('stock_mutations', [
+            'product_id' => $replacement->id,
+            'reference_type' => 'sales_return',
+            'reference_id' => $salesReturn->id,
+            'mutation_type' => 'out',
+            'qty' => 1,
+            'stock_before' => 6,
+            'stock_after' => 5,
+            'warehouse_id' => $warehouse->id,
+        ]);
+
+        $this->assertDatabaseHas('stock_mutations', [
+            'product_id' => $product->id,
+            'reference_type' => 'sales_return',
+            'reference_id' => $salesReturn->id,
+            'mutation_type' => 'in',
+        ]);
+    }
+
+    public function test_exchange_requires_sufficient_replacement_stock(): void
+    {
+        $user = $this->createUserWithPermissions([
+            'transactions-access',
+            'sales-returns-access',
+            'sales-returns-create',
+            'sales-returns-complete',
+        ]);
+
+        [$transaction, $detail, $product] = $this->createTransaction($user, qty: 1, stock: 4);
+
+        $replacement = Product::create([
+            'category_id' => $product->category_id,
+            'image' => 'product.png',
+            'barcode' => 'BRCD-EX-'.Str::upper(Str::random(10)),
+            'sku' => 'SKU-EX-'.Str::upper(Str::random(10)),
+            'title' => 'Produk Pengganti Habis',
+            'description' => 'Produk pengganti',
+            'buy_price' => 45000,
+            'sell_price' => 70000,
+            'stock' => 0,
+            'tax_rate' => 0,
+        ]);
+
+        $this->openShiftFor($user);
+        $warehouse = Warehouse::create([
+            'code' => 'RET-EX2',
+            'name' => 'Gudang Retur',
+            'type' => 'main',
+            'is_active' => true,
+            'sort_order' => 0,
+        ]);
+        $transaction->update(['warehouse_id' => $warehouse->id]);
+
+        $salesReturn = SalesReturn::create([
+            'code' => 'SR-EX-002',
+            'transaction_id' => $transaction->id,
+            'warehouse_id' => $warehouse->id,
+            'customer_id' => $transaction->customer_id,
+            'cashier_id' => $user->id,
+            'status' => 'draft',
+            'return_type' => 'refund_cash',
+            'refund_amount' => 70000,
+            'credited_amount' => 0,
+            'total_return_amount' => 70000,
+        ]);
+
+        $salesReturn->items()->create([
+            'transaction_detail_id' => $detail->id,
+            'product_id' => $product->id,
+            'qty_sold' => 1,
+            'qty_returned_before' => 0,
+            'qty_return' => 1,
+            'unit_price' => 60000,
+            'subtotal' => 60000,
+            'return_reason' => 'Salah varian',
+            'restock_to_inventory' => true,
+            'exchange_product_id' => $replacement->id,
+            'exchange_qty' => 1,
+            'exchange_unit_price' => 70000,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->post(route('sales-returns.complete', $salesReturn));
+
+        $response->assertSessionHasErrors('sales_return');
+
+        // Seluruh atomik: restock item lama ikut ter-rollback saat stok
+        // pengganti tidak mencukupi.
+        $this->assertSame(4, $product->fresh()->stock);
+        $this->assertSame(0, $replacement->fresh()->stock);
+    }
+
+    public function test_exchange_qty_cannot_exceed_return_qty_in_draft_payload(): void
+    {
+        $user = $this->createUserWithPermissions([
+            'transactions-access',
+            'sales-returns-access',
+            'sales-returns-create',
+        ]);
+
+        [$transaction, $detail, $product] = $this->createTransaction($user, qty: 1, stock: 4);
+
+        $replacement = Product::create([
+            'category_id' => $product->category_id,
+            'image' => 'product.png',
+            'barcode' => 'BRCD-EX-'.Str::upper(Str::random(10)),
+            'sku' => 'SKU-EX-'.Str::upper(Str::random(10)),
+            'title' => 'Produk Pengganti',
+            'description' => 'Produk pengganti',
+            'buy_price' => 45000,
+            'sell_price' => 70000,
+            'stock' => 6,
+            'tax_rate' => 0,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->post(route('sales-returns.store', $transaction), [
+                'return_type' => 'refund_cash',
+                'items' => [
+                    [
+                        'transaction_detail_id' => $detail->id,
+                        'qty_return' => 1,
+                        'return_reason' => 'Salah varian',
+                        'restock_to_inventory' => true,
+                        'exchange_product_id' => $replacement->id,
+                        'exchange_qty' => 2,
+                    ],
+                ],
+            ]);
+
+        $response->assertInvalid(['items']);
+    }
+
     private function createTransaction(
         User $user,
         int $qty = 1,

@@ -20,6 +20,9 @@ class SalesReturnItem extends Model
         'subtotal',
         'return_reason',
         'restock_to_inventory',
+        'exchange_product_id',
+        'exchange_qty',
+        'exchange_unit_price',
     ];
 
     protected $casts = [
@@ -32,6 +35,9 @@ class SalesReturnItem extends Model
         'unit_price' => 'integer',
         'subtotal' => 'integer',
         'restock_to_inventory' => 'boolean',
+        'exchange_product_id' => 'integer',
+        'exchange_qty' => 'integer',
+        'exchange_unit_price' => 'integer',
     ];
 
     public function salesReturn()
@@ -47,5 +53,10 @@ class SalesReturnItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function exchangeProduct()
+    {
+        return $this->belongsTo(Product::class, 'exchange_product_id');
     }
 }

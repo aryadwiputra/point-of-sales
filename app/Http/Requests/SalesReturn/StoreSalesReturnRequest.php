@@ -21,6 +21,9 @@ class StoreSalesReturnRequest extends FormRequest
             'items.*.qty_return' => ['nullable', 'integer', 'min:0'],
             'items.*.return_reason' => ['nullable', 'string', 'max:255'],
             'items.*.restock_to_inventory' => ['nullable', 'boolean'],
+            'items.*.exchange_product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'items.*.exchange_qty' => ['nullable', 'integer', 'min:0'],
+            'items.*.exchange_unit_price' => ['nullable', 'integer', 'min:0'],
         ];
     }
 }

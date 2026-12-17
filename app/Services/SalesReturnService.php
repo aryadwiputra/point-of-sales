@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\SalesReturn\CreateSalesReturnData;
 use App\Data\SalesReturn\CreateSalesReturnItemData;
 use App\Enums\PaymentStatus;
+use App\Models\Product;
 use App\Models\SalesReturn;
 use App\Models\SalesReturnItem;
 use App\Models\Transaction;
@@ -58,7 +59,34 @@ class SalesReturnService
                     ]);
                 }
 
-                return [
+                $exchange = null;
+
+                if ($item->exchangeProductId && $item->exchangeQty > 0) {
+                    $exchangeProduct = Product::find($item->exchangeProductId);
+
+                    if (! $exchangeProduct || ! $exchangeProduct->is_active) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Produk pengganti untuk tukar tidak ditemukan atau nonaktif.',
+                        ]);
+                    }
+
+                    if ($item->exchangeQty > $qtyReturn) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Qty tukar tidak boleh melebihi qty retur pada item tersebut.',
+                        ]);
+                    }
+
+                    $exchangeUnitPrice = $item->exchangeUnitPrice
+                        ?? (int) $exchangeProduct->sell_price;
+
+                    $exchange = [
+                        'exchange_product_id' => $exchangeProduct->id,
+                        'exchange_qty' => $item->exchangeQty,
+                        'exchange_unit_price' => $exchangeUnitPrice,
+                    ];
+                }
+
+                return array_merge([
                     'transaction_detail_id' => $detail->id,
                     'product_id' => $detail->product_id,
                     'qty_sold' => (int) $detail->qty,
@@ -68,7 +96,7 @@ class SalesReturnService
                     'subtotal' => $qtyReturn * (int) $detail->price,
                     'return_reason' => trim($item->returnReason),
                     'restock_to_inventory' => $item->restockToInventory,
-                ];
+                ], $exchange ?? []);
             })
             ->filter()
             ->values();
@@ -79,7 +107,12 @@ class SalesReturnService
             ]);
         }
 
-        $totalReturnAmount = (int) $items->sum('subtotal');
+        $totalReturnAmount = (int) $items->sum('subtotal')
+            + (int) collect($items)->sum(
+                fn (array $item) => ($item['exchange_qty'] ?? 0)
+                    * (($item['exchange_unit_price'] ?? 0) - ($item['unit_price'] ?? 0))
+            );
+
         $settlement = $this->calculateSettlement($transaction, $totalReturnAmount, $returnType);
 
         return [

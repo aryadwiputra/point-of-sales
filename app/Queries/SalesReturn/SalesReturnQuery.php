@@ -3,6 +3,7 @@
 namespace App\Queries\SalesReturn;
 
 use App\Enums\SalesReturnStatus;
+use App\Models\Product;
 use App\Models\SalesReturn;
 use App\Models\SalesReturnItem;
 use App\Models\Transaction;
@@ -89,9 +90,22 @@ class SalesReturnQuery
         $draftItems = collect($salesReturn?->items ?? [])
             ->keyBy('transaction_detail_id');
 
+        $exchangeProducts = Product::query()
+            ->where('is_active', true)
+            ->orderBy('title')
+            ->get(['id', 'title', 'barcode', 'sell_price'])
+            ->map(fn (Product $product) => [
+                'id' => $product->id,
+                'title' => $product->title,
+                'barcode' => $product->barcode,
+                'sell_price' => (int) $product->sell_price,
+            ])
+            ->values();
+
         return [
             'id' => $transaction->id,
             'invoice' => $transaction->invoice,
+            'exchange_products' => $exchangeProducts,
             'created_at' => $transaction->getRawOriginal('created_at')
                 ? Carbon::parse($transaction->getRawOriginal('created_at'))->toISOString()
                 : null,
@@ -139,6 +153,9 @@ class SalesReturnQuery
                         'return_reason' => $draftItem->return_reason,
                         'restock_to_inventory' => (bool) $draftItem->restock_to_inventory,
                         'subtotal' => (int) $draftItem->subtotal,
+                        'exchange_product_id' => $draftItem->exchange_product_id ? (int) $draftItem->exchange_product_id : null,
+                        'exchange_qty' => (int) ($draftItem->exchange_qty ?? 0),
+                        'exchange_unit_price' => $draftItem->exchange_unit_price !== null ? (int) $draftItem->exchange_unit_price : null,
                     ] : null,
                 ];
             })->values(),
@@ -187,6 +204,13 @@ class SalesReturnQuery
                     'subtotal' => (int) $item->subtotal,
                     'return_reason' => $item->return_reason,
                     'restock_to_inventory' => (bool) $item->restock_to_inventory,
+                    'exchange_product' => $item->exchangeProduct ? [
+                        'id' => $item->exchangeProduct->id,
+                        'title' => $item->exchangeProduct->title,
+                        'sell_price' => (int) $item->exchangeProduct->sell_price,
+                    ] : null,
+                    'exchange_qty' => (int) ($item->exchange_qty ?? 0),
+                    'exchange_unit_price' => $item->exchange_unit_price !== null ? (int) $item->exchange_unit_price : null,
                 ];
             })->values(),
         ];

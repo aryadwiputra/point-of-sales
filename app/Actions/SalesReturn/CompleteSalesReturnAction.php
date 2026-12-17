@@ -4,6 +4,7 @@ namespace App\Actions\SalesReturn;
 
 use App\Enums\SalesReturnType;
 use App\Models\CustomerCredit;
+use App\Models\Product;
 use App\Models\ProductWarehouse;
 use App\Models\Profit;
 use App\Models\SalesReturn;
@@ -120,6 +121,7 @@ class CompleteSalesReturnAction
                 ]);
             }
 
+            $this->applyExchangeEffects($salesReturn, $actor);
             $salesReturn->loadMissing('transaction.receivable');
             $settlement = $this->salesReturnService->calculateSettlement(
                 $salesReturn->transaction,
@@ -179,5 +181,63 @@ class CompleteSalesReturnAction
         );
 
         return $salesReturn;
+    }
+
+    /**
+     * Apply exchange effects: the returned item is restocked above; the
+     * replacement product leaves the same warehouse (stock out + mutation).
+     */
+    private function applyExchangeEffects(SalesReturn $salesReturn, User $actor): void
+    {
+        foreach ($salesReturn->items as $item) {
+            if (! $item->exchange_product_id || $item->exchange_qty < 1) {
+                continue;
+            }
+
+            $exchangeProduct = Product::query()
+                ->whereKey($item->exchange_product_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $exchangeProduct) {
+                throw ValidationException::withMessages([
+                    'sales_return' => 'Produk pengganti tukar tidak ditemukan.',
+                ]);
+            }
+
+            $exchangeQty = (int) $item->exchange_qty;
+
+            if ($exchangeProduct->track_stock !== false && (int) $exchangeProduct->stock < $exchangeQty) {
+                throw ValidationException::withMessages([
+                    'sales_return' => 'Stok produk pengganti ('.$exchangeProduct->title.') tidak mencukupi.',
+                ]);
+            }
+
+            $stockBefore = (int) $exchangeProduct->stock;
+            $stockAfter = $stockBefore - $exchangeQty;
+
+            $exchangeProduct->update(['stock' => $stockAfter]);
+
+            $transactionWarehouseId = $salesReturn->transaction->warehouse_id;
+            if ($transactionWarehouseId) {
+                ProductWarehouse::where([
+                    'product_id' => $exchangeProduct->id,
+                    'warehouse_id' => $transactionWarehouseId,
+                ])->decrement('stock', $exchangeQty);
+            }
+
+            $this->stockMutationService->recordMutation(
+                product: $exchangeProduct,
+                warehouseId: $transactionWarehouseId,
+                referenceType: 'sales_return',
+                referenceId: $salesReturn->id,
+                mutationType: 'out',
+                qty: $exchangeQty,
+                stockBefore: $stockBefore,
+                stockAfter: $stockAfter,
+                notes: 'Tukar barang pada retur '.$salesReturn->code,
+                userId: $actor->id,
+            );
+        }
     }
 }

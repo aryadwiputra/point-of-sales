@@ -11,6 +11,7 @@ Mengoreksi transaksi penjualan yang sudah terjadi melalui retur parsial atau pen
 - create draft sales return dari histori transaksi
 - update draft retur
 - complete retur
+- **tukar barang (exchange)** — pilih produk pengganti per item retur + qty tukar; stok item lama masuk, stok item pengganti keluar dari gudang transaksi yang sama (satu `DB::transaction`, atomik); selisih harga `(harga pengganti − harga item) × qty tukar` menambah nominal retur yang dihitung settlement (refund tunai / store credit); qty tukar ≤ qty retur; stok pengganti 0 menolak dengan pesan.
 - refund tunai
 - store credit
 - restock ke inventory
@@ -63,7 +64,7 @@ Mengoreksi transaksi penjualan yang sudah terjadi melalui retur parsial atau pen
 ## Batasan Saat Ini
 
 - fitur ini bergantung pada migration tabel retur
-- flow tukar barang tidak termasuk
+- entri `Profit` negative hanya dari item lama; item pengganti keluar tidak menambah entri Profit baru (selisih sudah tercermin di nominal)
 - shipping cost tidak menjadi bagian nominal retur
 
 ## File Sentral
