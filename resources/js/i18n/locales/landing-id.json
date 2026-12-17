@@ -480,7 +480,7 @@
                         {
                             "file": "features/customer-portal.md",
                             "title": "Customer Portal",
-                            "desc": "Portal self-service: lihat invoice & bayar online."
+                            "desc": "Portal self-service: invoice, bayar online, voucher, poin & riwayat pesanan."
                         }
                     ]
                 },
@@ -830,7 +830,7 @@
             },
             "laneLater": {
                 "label": "Direncanakan",
-                "desc": "Satu item rilis, sisanya masih ditimbang.",
+                "desc": "Dua item rilis, sisanya masih ditimbang.",
                 "items": [
                     {
                         "title": "HPP per modifier",
@@ -839,7 +839,7 @@
                     },
                     {
                         "title": "Portal pelanggan lanjutan",
-                        "desc": "Voucher, poin, dan riwayat pesanan dalam satu portal.",
+                        "desc": "Rilis: voucher, poin, dan riwayat pesanan dalam satu portal.",
                         "tag": "CRM"
                     },
                     {

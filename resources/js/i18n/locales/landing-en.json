@@ -480,7 +480,7 @@
                         {
                             "file": "features/customer-portal.md",
                             "title": "Customer Portal",
-                            "desc": "Self-service portal: view invoices and pay online."
+                            "desc": "Self-service portal: invoices, online payment, vouchers, points & order history."
                         }
                     ]
                 },
@@ -830,7 +830,7 @@
             },
             "laneLater": {
                 "label": "Planned",
-                "desc": "One item shipped, the rest still being weighed.",
+                "desc": "Two items shipped, the rest still being weighed.",
                 "items": [
                     {
                         "title": "Cost per modifier",
@@ -839,7 +839,7 @@
                     },
                     {
                         "title": "Extended customer portal",
-                        "desc": "Vouchers, points, and order history in one portal.",
+                        "desc": "Shipped: vouchers, points, and order history in one portal.",
                         "tag": "CRM"
                     },
                     {

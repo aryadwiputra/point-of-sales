@@ -21,6 +21,11 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Extended customer portal** — `laneLater` item "Portal pelanggan lanjutan". Each customer
+  gets a permanent `portal_token` (UUID v4, generated on create and backfilled lazily) and a
+  public page at `/portal/customers/{token}` showing vouchers (active first), loyalty points
+  history, and order history linking to each invoice. Customer and member detail pages gain a
+  "Salin Link Portal" button. Closes the `laneLater` roadmap item "Portal pelanggan lanjutan".
 - **Modifier ingredient cost (HPP per modifier)** — `laneLater` item "HPP per modifier".
   Modifiers gain a `cost` column (ingredient cost per selected option), captured in all three
   snapshot tables (`cart_modifiers`, `transaction_detail_modifiers`,

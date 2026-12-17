@@ -21,7 +21,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `docs/features/kitchen.md` — KDS: routing tiket ke station, status tiket
 - `docs/features/sales-returns.md` — retur penjualan, refund, store credit
 - `docs/features/cashier-shifts.md` — buka/tutup shift kasir
-- `docs/features/customer-portal.md` — invoice publik, bayar piutang online 🆕
+- `docs/features/customer-portal.md` — invoice publik, bayar piutang online, portal pelanggan (voucher, poin, riwayat pesanan) 🆕
 - `docs/features/dine-in.md` — QR menu, self-order, floor plan 🆕
 
 ### Inventory & Warehouse
