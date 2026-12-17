@@ -8,12 +8,23 @@ use App\Http\Requests\Warehouse\UpdateWarehouseRequest;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\Warehouse;
+use App\Services\AuditLogService;
 use App\Services\OutletAccessService;
 use Illuminate\Http\RedirectResponse;
 
 class WarehouseController extends Controller
 {
-    public function __construct(private readonly OutletAccessService $outletAccessService) {}
+    public function __construct(
+        private readonly OutletAccessService $outletAccessService,
+        private readonly AuditLogService $auditLogService,
+    ) {}
+
+    private function auditPayload(Warehouse $warehouse): array
+    {
+        return $this->auditLogService->only($warehouse->toArray(), [
+            'code', 'name', 'type', 'address', 'phone', 'is_active', 'outlet_id', 'sort_order',
+        ]);
+    }
 
     public function index(): RedirectResponse
     {
@@ -44,6 +55,14 @@ class WarehouseController extends Controller
             ['stock' => 0]
         );
 
+        $this->auditLogService->log(
+            event: 'warehouse.created',
+            module: 'warehouses',
+            auditable: $warehouse,
+            description: 'Gudang baru dibuat.',
+            after: $this->auditPayload($warehouse->fresh()),
+        );
+
         return back()->with('success', 'Gudang berhasil ditambahkan.');
     }
 
@@ -62,7 +81,18 @@ class WarehouseController extends Controller
             return back()->with('error', 'Tutup shift aktif sebelum menonaktifkan gudang.');
         }
 
+        $before = $this->auditPayload($warehouse);
+
         $warehouse->update($validated);
+
+        $this->auditLogService->log(
+            event: 'warehouse.updated',
+            module: 'warehouses',
+            auditable: $warehouse,
+            description: 'Gudang diperbarui.',
+            before: $before,
+            after: $this->auditPayload($warehouse->fresh()),
+        );
 
         return back()->with('success', 'Gudang berhasil diperbarui.');
     }
@@ -83,7 +113,17 @@ class WarehouseController extends Controller
             return back()->with('error', 'Gudang yang memiliki histori operasional tidak bisa dihapus. Nonaktifkan gudang sebagai gantinya.');
         }
 
+        $before = $this->auditPayload($warehouse);
+
         $warehouse->delete();
+
+        $this->auditLogService->log(
+            event: 'warehouse.deleted',
+            module: 'warehouses',
+            auditable: $warehouse,
+            description: 'Gudang dihapus.',
+            before: $before,
+        );
 
         return back()->with('success', 'Gudang berhasil dihapus.');
     }

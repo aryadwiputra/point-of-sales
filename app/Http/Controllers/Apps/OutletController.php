@@ -9,6 +9,7 @@ use App\Http\Requests\Outlet\StoreOutletRequest;
 use App\Http\Requests\Outlet\UpdateOutletRequest;
 use App\Models\Outlet;
 use App\Queries\Outlets\OutletQuery;
+use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,6 +19,7 @@ class OutletController extends Controller
     public function __construct(
         protected readonly OutletQuery $outletQuery,
         protected readonly CreateOutletAction $createOutletAction,
+        protected readonly AuditLogService $auditLogService,
     ) {}
 
     public function index(): Response
@@ -29,9 +31,17 @@ class OutletController extends Controller
 
     public function store(StoreOutletRequest $request): RedirectResponse
     {
-        $this->createOutletAction->execute(
+        $outlet = $this->createOutletAction->execute(
             CreateOutletData::fromArray($request->validated()),
             $request->user(),
+        );
+
+        $this->auditLogService->log(
+            event: 'outlet.created',
+            module: 'outlets',
+            auditable: $outlet,
+            description: 'Outlet baru dibuat.',
+            after: $this->auditPayload($outlet->fresh()),
         );
 
         return to_route('settings.outlets.index')->with('success', 'Outlet berhasil dibuat.');
@@ -51,6 +61,8 @@ class OutletController extends Controller
             return back()->with('error', 'Tutup semua shift aktif sebelum menonaktifkan outlet atau penjualan.');
         }
 
+        $before = $this->auditPayload($outlet);
+
         $outlet->update([
             'code' => strtoupper($data['code']),
             'name' => $data['name'],
@@ -60,6 +72,15 @@ class OutletController extends Controller
             'is_active' => $isActive,
             'is_sales_enabled' => $isSalesEnabled,
         ]);
+
+        $this->auditLogService->log(
+            event: 'outlet.updated',
+            module: 'outlets',
+            auditable: $outlet,
+            description: 'Outlet diperbarui.',
+            before: $before,
+            after: $this->auditPayload($outlet->fresh()),
+        );
 
         return back()->with('success', 'Outlet berhasil diperbarui.');
     }
@@ -72,8 +93,25 @@ class OutletController extends Controller
             return back()->with('error', 'Outlet yang sudah digunakan tidak dapat dihapus. Nonaktifkan outlet sebagai gantinya.');
         }
 
+        $before = $this->auditPayload($outlet);
+
         $outlet->delete();
 
+        $this->auditLogService->log(
+            event: 'outlet.deleted',
+            module: 'outlets',
+            auditable: $outlet,
+            description: 'Outlet dihapus.',
+            before: $before,
+        );
+
         return back()->with('success', 'Outlet berhasil dihapus.');
+    }
+
+    private function auditPayload(Outlet $outlet): array
+    {
+        return $this->auditLogService->only($outlet->toArray(), [
+            'code', 'name', 'address', 'phone', 'email', 'is_active', 'is_sales_enabled',
+        ]);
     }
 }

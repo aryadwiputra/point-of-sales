@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\CustomerSegment;
 use App\Models\CustomerVoucher;
 use App\Models\Transaction;
+use App\Services\AuditLogService;
 use App\Services\CustomerSegmentationService;
 use App\Services\LoyaltyService;
 use App\Support\Appearance\Appearance;
@@ -30,8 +31,16 @@ class CustomerController extends Controller
 {
     public function __construct(
         private readonly LoyaltyService $loyaltyService,
-        private readonly CustomerSegmentationService $segmentationService
+        private readonly CustomerSegmentationService $segmentationService,
+        private readonly AuditLogService $auditLogService
     ) {}
+
+    private function auditPayload(Customer $customer): array
+    {
+        return $this->auditLogService->only($customer->toArray(), [
+            'name', 'no_telp', 'address', 'member_code', 'loyalty_tier', 'is_loyalty_member',
+        ]);
+    }
 
     /**
      * Display a listing of the resource.
@@ -84,7 +93,7 @@ class CustomerController extends Controller
         $village = $request->filled('village_id') ? Village::where('code', $request->village_id)->first() : null;
 
         // create customer
-        Customer::create([
+        $customer = Customer::create([
             ...$this->resolveLoyaltyPayload($request),
             'name' => $request->name,
             'no_telp' => $request->no_telp,
@@ -98,6 +107,14 @@ class CustomerController extends Controller
             'village_id' => $request->village_id,
             'village_name' => $village?->name,
         ]);
+
+        $this->auditLogService->log(
+            event: 'customer.created',
+            module: 'customers',
+            auditable: $customer,
+            description: 'Pelanggan baru dibuat.',
+            after: $this->auditPayload($customer->fresh()),
+        );
 
         // redirect
         return to_route('customers.index');
@@ -208,6 +225,8 @@ class CustomerController extends Controller
         $district = $request->filled('district_id') ? District::where('code', $request->district_id)->first() : null;
         $village = $request->filled('village_id') ? Village::where('code', $request->village_id)->first() : null;
 
+        $before = $this->auditPayload($customer);
+
         // update customer
         $customer->update([
             ...$this->resolveLoyaltyPayload($request, $customer),
@@ -223,6 +242,15 @@ class CustomerController extends Controller
             'village_id' => $request->village_id,
             'village_name' => $village?->name,
         ]);
+
+        $this->auditLogService->log(
+            event: 'customer.updated',
+            module: 'customers',
+            auditable: $customer,
+            description: 'Data pelanggan diperbarui.',
+            before: $before,
+            after: $this->auditPayload($customer->fresh()),
+        );
 
         // redirect
         return to_route('customers.index');
@@ -295,8 +323,18 @@ class CustomerController extends Controller
         // find customer by ID
         $customer = Customer::findOrFail($id);
 
+        $before = $this->auditPayload($customer);
+
         // delete customer
         $customer->delete();
+
+        $this->auditLogService->log(
+            event: 'customer.deleted',
+            module: 'customers',
+            auditable: $customer,
+            description: 'Pelanggan dihapus.',
+            before: $before,
+        );
 
         // redirect
         return back();

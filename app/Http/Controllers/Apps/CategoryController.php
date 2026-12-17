@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Services\AuditLogService;
 use App\Support\Appearance\Appearance;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +14,15 @@ use Inertia\Inertia;
 
 class CategoryController extends Controller
 {
+    public function __construct(
+        private readonly AuditLogService $auditLogService,
+    ) {}
+
+    private function auditPayload(Category $category): array
+    {
+        return $this->auditLogService->only($category->toArray(), ['name', 'description', 'is_active']);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -53,11 +63,19 @@ class CategoryController extends Controller
         $image?->storeAs('public/category', $image->hashName());
 
         // create category
-        Category::create([
+        $category = Category::create([
             'image' => $image?->hashName(),
             'name' => $request->name,
             'description' => $request->description,
         ]);
+
+        $this->auditLogService->log(
+            event: 'category.created',
+            module: 'categories',
+            auditable: $category,
+            description: 'Kategori baru dibuat.',
+            after: $this->auditPayload($category->fresh()),
+        );
 
         // redirect
         return to_route('categories.index');
@@ -84,6 +102,8 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category)
     {
+        $before = $this->auditPayload($category);
+
         // check image update
         if ($request->file('image')) {
 
@@ -108,6 +128,15 @@ class CategoryController extends Controller
             'description' => $request->description,
         ]);
 
+        $this->auditLogService->log(
+            event: 'category.updated',
+            module: 'categories',
+            auditable: $category,
+            description: 'Data kategori diperbarui.',
+            before: $before,
+            after: $this->auditPayload($category->fresh()),
+        );
+
         // redirect
         return to_route('categories.index');
     }
@@ -126,8 +155,18 @@ class CategoryController extends Controller
         // remove image
         Storage::disk('local')->delete('public/category/'.basename($category->image));
 
+        $before = $this->auditPayload($category);
+
         // delete
         $category->delete();
+
+        $this->auditLogService->log(
+            event: 'category.deleted',
+            module: 'categories',
+            auditable: $category,
+            description: 'Kategori dihapus.',
+            before: $before,
+        );
 
         // redirect
         return to_route('categories.index');

@@ -26,13 +26,26 @@ Menyediakan jejak aktivitas untuk perubahan penting di modul sensitif agar devel
 
 ## Modul yang Sudah Terintegrasi
 
-Saat ini audit log digunakan pada beberapa aksi penting seperti:
+Audit log dicatat pada aksi penting berikut (semua `created`/`updated`/`deleted` dengan payload sebelum/sesudah):
 
-- payment settings update
+**Master data & settings**
+
+- kategori, pelanggan, member, customer segment
+- supplier, unit, outlet, warehouse
+- modifier group & modifier option
+- user, role, permission, payment settings, printer/appearance settings
+- bank account, product, webhook endpoint, discount approval
+
+**Operasional & keuangan**
+
 - cashier shift open / close / force close
 - sales return create / update / complete
 - konfirmasi pembayaran transaksi
-- dan modul admin lain yang memanggil `AuditLogService`
+- stock mutation, stock transfer, stock opname, goods receiving
+- purchase order, supplier return, dine-in bill settlement
+- webhook delivery retry manual (`webhook_delivery.retried`)
+
+Semua memanggil `AuditLogService::log()` dengan actor, deskripsi, dan payload `before`/`after` bila ada.
 
 ## Integrasi Data
 
@@ -48,7 +61,7 @@ Saat ini audit log digunakan pada beberapa aksi penting seperti:
 ## Batasan Saat Ini
 
 - cakupan event bergantung pada controller/service yang secara eksplisit memanggil `AuditLogService`
-- tidak semua CRUD otomatis tercatat
+- mutasi via seeder/importer/queue internal (mis. sync otomatis segment) belum dicatat
 
 ## File Sentral
 

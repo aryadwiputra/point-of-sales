@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Member\SaveMemberRequest;
 use App\Models\Customer;
 use App\Queries\Members\MemberQuery;
+use App\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Laravolt\Indonesia\Models\City;
@@ -16,8 +17,16 @@ use Laravolt\Indonesia\Models\Village;
 class MemberController extends Controller
 {
     public function __construct(
-        protected readonly MemberQuery $memberQuery
+        protected readonly MemberQuery $memberQuery,
+        protected readonly AuditLogService $auditLogService
     ) {}
+
+    private function auditPayload(Customer $member): array
+    {
+        return $this->auditLogService->only($member->toArray(), [
+            'name', 'no_telp', 'address', 'member_code', 'loyalty_tier', 'is_loyalty_member',
+        ]);
+    }
 
     public function index(Request $request)
     {
@@ -41,7 +50,15 @@ class MemberController extends Controller
 
     public function store(SaveMemberRequest $request)
     {
-        Customer::create($this->memberQuery->createPayload($request));
+        $member = Customer::create($this->memberQuery->createPayload($request));
+
+        $this->auditLogService->log(
+            event: 'member.created',
+            module: 'members',
+            auditable: $member,
+            description: 'Member baru dibuat.',
+            after: $this->auditPayload($member->fresh()),
+        );
 
         return to_route('members.index');
     }
@@ -82,7 +99,18 @@ class MemberController extends Controller
 
     public function update(SaveMemberRequest $request, Customer $member)
     {
+        $before = $this->auditPayload($member);
+
         $member->update($this->memberQuery->updatePayload($request, $member));
+
+        $this->auditLogService->log(
+            event: 'member.updated',
+            module: 'members',
+            auditable: $member,
+            description: 'Data member diperbarui.',
+            before: $before,
+            after: $this->auditPayload($member->fresh()),
+        );
 
         return to_route('members.show', $member);
     }

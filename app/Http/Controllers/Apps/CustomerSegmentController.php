@@ -8,6 +8,7 @@ use App\Http\Requests\CustomerSegment\StoreCustomerSegmentMemberRequest;
 use App\Models\Customer;
 use App\Models\CustomerSegment;
 use App\Queries\CustomerSegments\CustomerSegmentQuery;
+use App\Services\AuditLogService;
 use App\Services\CustomerSegmentationService;
 use App\Support\Appearance\Appearance;
 use Illuminate\Http\Request;
@@ -17,8 +18,16 @@ class CustomerSegmentController extends Controller
 {
     public function __construct(
         protected readonly CustomerSegmentationService $segmentationService,
-        protected readonly CustomerSegmentQuery $customerSegmentQuery
+        protected readonly CustomerSegmentQuery $customerSegmentQuery,
+        protected readonly AuditLogService $auditLogService
     ) {}
+
+    private function auditPayload(CustomerSegment $segment): array
+    {
+        return $this->auditLogService->only($segment->toArray(), [
+            'name', 'slug', 'type', 'is_active', 'description', 'auto_rule_type', 'rule_config',
+        ]);
+    }
 
     public function index(Request $request)
     {
@@ -47,6 +56,14 @@ class CustomerSegmentController extends Controller
         $validated = $request->validated();
         $segment = CustomerSegment::query()->create($validated);
 
+        $this->auditLogService->log(
+            event: 'customer_segment.created',
+            module: 'customer_segments',
+            auditable: $segment,
+            description: 'Segment customer baru dibuat.',
+            after: $this->auditPayload($segment->fresh()),
+        );
+
         if ($segment->type === CustomerSegment::TYPE_AUTO) {
             $this->segmentationService->syncAutoSegments();
         }
@@ -70,8 +87,19 @@ class CustomerSegmentController extends Controller
 
     public function update(SaveCustomerSegmentRequest $request, CustomerSegment $customerSegment)
     {
+        $before = $this->auditPayload($customerSegment);
+
         $validated = $request->validated();
         $customerSegment->update($validated);
+
+        $this->auditLogService->log(
+            event: 'customer_segment.updated',
+            module: 'customer_segments',
+            auditable: $customerSegment,
+            description: 'Segment customer diperbarui.',
+            before: $before,
+            after: $this->auditPayload($customerSegment->fresh()),
+        );
 
         if ($customerSegment->type === CustomerSegment::TYPE_AUTO) {
             $this->segmentationService->syncAutoSegments();
@@ -84,7 +112,17 @@ class CustomerSegmentController extends Controller
 
     public function destroy(CustomerSegment $customerSegment)
     {
+        $before = $this->auditPayload($customerSegment);
+
         $customerSegment->delete();
+
+        $this->auditLogService->log(
+            event: 'customer_segment.deleted',
+            module: 'customer_segments',
+            auditable: $customerSegment,
+            description: 'Segment customer dihapus.',
+            before: $before,
+        );
 
         return redirect()
             ->route('customer-segments.index')
