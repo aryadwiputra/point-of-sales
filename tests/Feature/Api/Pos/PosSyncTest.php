@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Api\Pos;
 
+use App\Models\Transaction;
+
 class PosSyncTest extends PosApiTestCase
 {
     public function test_sync_returns_expected_result_shape(): void
@@ -66,7 +68,7 @@ class PosSyncTest extends PosApiTestCase
         $response->assertJsonPath('data.results.0.status', 'synced')
             ->assertJsonPath('data.results.0.grand_total', 20000);
 
-        $transaction = \App\Models\Transaction::where('client_uuid', $uuid)->firstOrFail();
+        $transaction = Transaction::where('client_uuid', $uuid)->firstOrFail();
 
         $this->assertSame('split', $transaction->payment_method);
         $this->assertSame(20000, $transaction->grand_total);
@@ -96,13 +98,13 @@ class PosSyncTest extends PosApiTestCase
         $this->postJson('/api/v1/pos/transactions/sync', ['transactions' => [$payload]])
             ->assertJsonPath('data.results.0.status', 'synced');
 
-        $first = \App\Models\Transaction::where('client_uuid', $uuid)->firstOrFail();
+        $first = Transaction::where('client_uuid', $uuid)->firstOrFail();
 
         // Flush kedua dengan payload identik → duplicate, tanpa transaksi baru.
         $this->postJson('/api/v1/pos/transactions/sync', ['transactions' => [$payload]])
             ->assertJsonPath('data.results.0.status', 'duplicate');
 
-        $this->assertSame(1, \App\Models\Transaction::where('client_uuid', $uuid)->count());
+        $this->assertSame(1, Transaction::where('client_uuid', $uuid)->count());
         $this->assertCount(2, $first->tenders);
     }
 
@@ -145,6 +147,6 @@ class PosSyncTest extends PosApiTestCase
             ],
         ])->assertJsonPath('data.results.0.status', 'conflict');
 
-        $this->assertSame(1, \App\Models\Transaction::where('client_uuid', $uuid)->count());
+        $this->assertSame(1, Transaction::where('client_uuid', $uuid)->count());
     }
 }
