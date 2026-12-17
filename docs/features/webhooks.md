@@ -104,6 +104,7 @@ Gunakan `hash_equals` (constant-time) dan tolak timestamp lebih dari 5 menit unt
 - Kegagalan tidak menghentikan checkout/transaksi — pengiriman berjalan lewat job queue (`DeliverWebhookJob`). Pastikan queue worker aktif (`composer run dev` atau `php artisan queue:work`).
 - Setiap pengiriman tercatat di `webhook_deliveries` (`attempts`, `response_status`, `response_body`, `last_error`, `delivered_at`, `failed_at`). Endpoint menyimpan `last_success_at` dan `last_failure_at`.
 - Hanya endpoint aktif (`is_active = true`) yang berlangganan event terkait yang menerima pengiriman.
+- **Retry manual** dari Dashboard: tombol **Kirim Ulang** di 20 pengiriman terakhir untuk delivery yang gagal/menunggu. Percobaan di-reset (kuota penuh lagi), hasil tersimpan sebagai percobaan baru. Delivery yang sudah sukses tidak bisa di-retry.
 
 ## Manajemen Endpoint
 
@@ -115,7 +116,7 @@ Gunakan `hash_equals` (constant-time) dan tolak timestamp lebih dari 5 menit unt
 |---|---|
 | Lihat daftar endpoint & pengiriman | `webhooks-access` |
 | Tambah endpoint | `webhooks-create` |
-| Edit endpoint / kirim test | `webhooks-update` |
+| Edit endpoint / kirim test / retry pengiriman | `webhooks-update` |
 | Hapus endpoint | `webhooks-delete` |
 
 Halaman ini juga menampilkan tombol **Salin Secret**, **Kirim Test**, dan 20 pengiriman terakhir. Secret dibuat otomatis (`whsec_...`) jika kolom secret dikosongkan saat membuat endpoint; saat edit, kosongkan untuk mempertahankan secret lama.

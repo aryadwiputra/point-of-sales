@@ -28,6 +28,46 @@ All notable application releases are listed here. Git tags using the same
   are queued (`DeliverWebhookJob`), signed with `X-Webhook-Signature: sha256=HMAC(timestamp.body)`,
   retried up to 3 attempts, and logged in `webhook_deliveries`. Closes the `laneLater` roadmap
   item "Webhook event API".
+- **CSP enforced + legacy single-outlet bypass default off** (`laneNow` post-release items).
+  `SecureHeaders` now sends `Content-Security-Policy` instead of report-only; inline scripts
+  (Ziggy, Inertia bootstrap, theme bootstrap, JSON-LD) stay covered by `'unsafe-inline'`.
+  `SECURITY_LEGACY_SINGLE_OUTLET_BYPASS` now defaults to `false` — unassigned users need an
+  outlet assignment; existing single-outlet installs can set the env back to `true` as an
+  escape hatch. Test suites default the bypass on via `Tests\TestCase` so feature tests keep
+  exercising legacy behaviour; the two outlet-gate tests set it explicitly.
+- **Split payment offline** (`laneNow` post-release item). Offline checkout now accepts
+  split payments: the offline payload carries `tenders` (max 2, same shape as the online
+  checkout) and the sync endpoint forwards them to the existing `CheckoutService` tender
+  normalization, producing a `split` transaction on flush. `CheckoutFingerprint` now includes
+  tenders so a same-`client_uuid` retry with different tenders reports `conflict`, and an
+  identical retry stays `duplicate`. The "split unavailable offline" guard is removed;
+  `docs/features/offline-mode.md` and `docs/features/pos-transactions.md` updated.
+- **Sales return exchange** (`laneNow` post-release item). Return drafts now carry per-item
+  exchange fields (`exchange_product_id`, `exchange_qty`, `exchange_unit_price`). Completing a
+  return restocks the returned item and decrements the replacement product in the same
+  transaction/warehouse (one `DB::transaction`, atomic); the price difference
+  `(replacement − returned unit price) × exchange qty` feeds the settlement amount (cash refund
+  or store credit). Exchange qty must not exceed return qty; zero replacement stock rejects the
+  completion. The return form gains "Tukar dengan" + "Qty Tukar" columns and
+  `docs/features/sales-returns.md` documents the flow.
+- **Camera barcode scanner for mobile POS** (`laneNow` post-release item). A **Scan Kamera**
+  button sits next to the POS search bar (`resources/js/Components/POS/CameraBarcodeScanner.tsx`,
+  powered by the already-installed `html5-qrcode`). It opens a rear-camera modal on demand,
+  decodes EAN/UPC/CODE/QR barcodes, and feeds the decoded code to the same handler as the
+  keyboard-wedge scanner (product add, modifier prompt, stock check). Camera starts only while
+  the modal is open; permission denied / no camera shows a friendly message and keyboard-wedge
+  scanning stays unaffected.
+- **Audit log coverage for master data** (`laneNow` post-release item). Category, customer,
+  supplier, member, customer segment, unit, outlet, warehouse, and modifier group/option CRUD
+  now record `*.created/updated/deleted` audit entries with before/after payloads; manual
+  webhook delivery retry is audited too. New test `tests/Feature/AuditLogs/MasterDataAuditTest.php`
+  covers every audited entity.
+- **Manual webhook retry** — `laneNext` roadmap item (post-release). Each delivery in the
+  "last 20 deliveries" list on Settings → Webhook can be resent manually via the **Retry**
+  button (`POST /dashboard/settings/webhooks/deliveries/{delivery}/retry`, permission
+  `webhooks-update`). Attempts reset to zero so the manual retry gets a full quota; delivered
+  rows are rejected. Every manual retry is recorded in the audit log
+  (`webhook_delivery.retried` / module `webhook_deliveries`).
 - **Extended customer portal** — `laneLater` item "Portal pelanggan lanjutan". Each customer
   gets a permanent `portal_token` (UUID v4, generated on create and backfilled lazily) and a
   public page at `/portal/customers/{token}` showing vouchers (active first), loyalty points

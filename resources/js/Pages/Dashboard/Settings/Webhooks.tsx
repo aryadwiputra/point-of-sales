@@ -10,6 +10,7 @@ import {
     IconSend,
     IconCopy,
     IconCheck,
+    IconRefresh,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
@@ -21,6 +22,7 @@ import Field from "@/Components/UI/Field";
 import Input from "@/Components/UI/Input";
 import PageHeader from "@/Components/UI/PageHeader";
 import Switch from "@/Components/UI/Switch";
+import Checkbox from "@/Components/UI/Checkbox";
 
 type WebhookForm = {
     name: string;
@@ -143,6 +145,13 @@ export default function Webhooks({ endpoints = [], deliveries = [], events = [] 
         router.post(route("settings.webhooks.test", endpoint.id), {}, {
             preserveScroll: true,
             onSuccess: () => toast.success(t("settings.webhooks.testSent")),
+            onError: () => toast.error(t("settings.webhooks.actionFailed")),
+        });
+    };
+    const handleRetryDelivery = (delivery) => {
+        router.post(route("settings.webhooks.delivery.retry", delivery.id), {}, {
+            preserveScroll: true,
+            onSuccess: () => toast.success(t("settings.webhooks.retried")),
             onError: () => toast.error(t("settings.webhooks.actionFailed")),
         });
     };
@@ -350,11 +359,10 @@ export default function Webhooks({ endpoints = [], deliveries = [], events = [] 
                                                         : "border-slate-200 dark:border-slate-800"
                                                 }`}
                                             >
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     checked={checked}
                                                     onChange={() => toggleEvent(event)}
-                                                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-primary-600"
+                                                    className="mt-0.5"
                                                 />
                                                 <span>
                                                     <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 font-mono">
@@ -422,6 +430,15 @@ export default function Webhooks({ endpoints = [], deliveries = [], events = [] 
                                                 )}
                                             </div>
                                         </div>
+                                        {status !== "delivered" && canUpdate && (
+                                            <IconButton
+                                                label={t("settings.webhooks.retry")}
+                                                variant="ghost"
+                                                onClick={() => handleRetryDelivery(delivery)}
+                                            >
+                                                <IconRefresh size={18} />
+                                            </IconButton>
+                                        )}
                                         <Badge tone={DELIVERY_TONE[status]}>{t(`settings.webhooks.deliveryStatus.${status}`)}</Badge>
                                     </div>
                                 );

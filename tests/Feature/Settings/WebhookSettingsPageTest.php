@@ -109,6 +109,88 @@ class WebhookSettingsPageTest extends TestCase
         $this->assertDatabaseMissing('webhook_endpoints', ['id' => $endpoint->id]);
     }
 
+    public function test_manual_retry_endpoint_reschedules_and_audits(): void
+    {
+        Http::fake([
+            'https://hooks.example.test/*' => Http::response('ok', 200),
+        ]);
+
+        $manager = $this->userWith(['webhooks-access', 'webhooks-update']);
+
+        $endpoint = WebhookEndpoint::create([
+            'name' => 'ERP',
+            'url' => 'https://hooks.example.test/erp',
+            'secret' => 's3cret',
+            'events' => [WebhookEndpoint::EVENT_STOCK_UPDATED],
+            'is_active' => true,
+        ]);
+
+        $delivery = WebhookDelivery::create([
+            'webhook_endpoint_id' => $endpoint->id,
+            'event' => WebhookEndpoint::EVENT_STOCK_UPDATED,
+            'delivery_uuid' => 'del-1',
+            'payload' => ['event' => WebhookEndpoint::EVENT_STOCK_UPDATED],
+            'attempts' => 3,
+            'response_status' => 503,
+            'last_error' => 'Service Unavailable',
+            'failed_at' => now(),
+        ]);
+
+        $this->actingAs($manager)
+            ->post(route('settings.webhooks.delivery.retry', $delivery))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $delivery->refresh();
+        $this->assertSame(1, $delivery->attempts);
+        $this->assertSame(200, $delivery->response_status);
+        $this->assertNotNull($delivery->delivered_at);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'event' => 'webhook_delivery.retried',
+            'module' => 'webhook_deliveries',
+            'auditable_id' => $delivery->id,
+        ]);
+
+        // Pengiriman yang sudah sukses tidak bisa di-retry.
+        $this->actingAs($manager)
+            ->post(route('settings.webhooks.delivery.retry', $delivery))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(1, $delivery->fresh()->attempts);
+    }
+
+    public function test_manual_retry_requires_webhooks_update_permission(): void
+    {
+        $user = User::factory()->create();
+        $user->markEmailAsVerified();
+        $user->givePermissionTo(Permission::findOrCreate('webhooks-access', 'web'));
+
+        $endpoint = WebhookEndpoint::create([
+            'name' => 'ERP',
+            'url' => 'https://hooks.example.test/erp',
+            'secret' => 's3cret',
+            'events' => [WebhookEndpoint::EVENT_STOCK_UPDATED],
+            'is_active' => true,
+        ]);
+
+        $delivery = WebhookDelivery::create([
+            'webhook_endpoint_id' => $endpoint->id,
+            'event' => WebhookEndpoint::EVENT_STOCK_UPDATED,
+            'delivery_uuid' => 'del-2',
+            'payload' => [],
+            'attempts' => 3,
+            'failed_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('settings.webhooks.delivery.retry', $delivery))
+            ->assertForbidden();
+
+        $this->assertSame(3, $delivery->fresh()->attempts);
+    }
+
     public function test_webhooks_validation_rejects_bad_payload(): void
     {
         $manager = $this->userWith(['webhooks-access', 'webhooks-create']);

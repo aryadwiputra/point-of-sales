@@ -980,7 +980,6 @@
     "selectBankAccount": "Select target bank account",
     "splitNotForNota": "Split payment does not apply to nota barang",
     "splitNeeds2": "Split payment requires 2 methods",
-    "splitOffline": "Split payment unavailable offline",
     "cashSplitLess": "Cash split is less than the tender amount",
     "savedOffline": "Transaction saved offline. Will be sent when online.",
     "transactionSuccess": "Transaction completed!",
@@ -1253,6 +1252,9 @@
     "alreadyReturned": "Already Returned",
     "qtyReturned": "Return Qty",
     "restock": "Restock",
+    "exchangeColumn": "Exchange with",
+    "exchangeQtyColumn": "Exchange Qty",
+    "noExchange": "— No exchange —",
     "reasonLabel": "Return reason",
     "settlement": "Return Settlement",
     "settlementMethod": "Settlement Method",
@@ -2241,6 +2243,8 @@
       "secretCopied": "Secret copied",
       "test": "Send Test",
       "testSent": "Test webhook sent.",
+      "retry": "Retry",
+      "retried": "Webhook delivery rescheduled.",
       "created": "Webhook created.",
       "updated": "Webhook updated.",
       "deleted": "Webhook deleted.",
@@ -3361,7 +3365,11 @@
   },
   "pos": {
     "removeItemFailed": "Failed to remove item",
-    "offlineQueued": "Transaction saved offline — will be sent when back online"
+    "offlineQueued": "Transaction saved offline — will be sent when back online",
+    "scanWithCamera": "Camera Scan",
+    "cameraHint": "Point the barcode at the camera — the scanned product is added straight to the cart.",
+    "cameraPermissionDenied": "Camera permission denied. Enable camera access in your browser and try again.",
+    "cameraError": "Camera could not be opened. Make sure the device has a camera and it is not used by another app."
   },
   "errors": {
     "401": {

@@ -980,7 +980,6 @@
     "selectBankAccount": "Pilih rekening bank tujuan",
     "splitNotForNota": "Pembayaran split tidak berlaku untuk nota barang",
     "splitNeeds2": "Split pembayaran memerlukan 2 metode",
-    "splitOffline": "Split pembayaran tidak tersedia saat offline",
     "cashSplitLess": "Uang tunai split kurang dari nominal tender",
     "savedOffline": "Transaksi disimpan offline. Akan dikirim saat online.",
     "transactionSuccess": "Transaksi berhasil!",
@@ -1253,6 +1252,9 @@
     "alreadyReturned": "Sudah Retur",
     "qtyReturned": "Qty Retur",
     "restock": "Restock",
+    "exchangeColumn": "Tukar dengan",
+    "exchangeQtyColumn": "Qty Tukar",
+    "noExchange": "— Tanpa tukar —",
     "reasonLabel": "Alasan retur",
     "settlement": "Penyelesaian Retur",
     "settlementMethod": "Metode Penyelesaian",
@@ -2241,6 +2243,8 @@
       "secretCopied": "Secret tersalin",
       "test": "Kirim Test",
       "testSent": "Test webhook dikirim.",
+      "retry": "Kirim Ulang",
+      "retried": "Pengiriman webhook dijadwalkan ulang.",
       "created": "Webhook berhasil ditambahkan.",
       "updated": "Webhook berhasil diperbarui.",
       "deleted": "Webhook berhasil dihapus.",
@@ -3361,7 +3365,11 @@
   },
   "pos": {
     "removeItemFailed": "Gagal menghapus item",
-    "offlineQueued": "Transaksi disimpan offline — akan dikirim saat online kembali"
+    "offlineQueued": "Transaksi disimpan offline — akan dikirim saat online kembali",
+    "scanWithCamera": "Scan Kamera",
+    "cameraHint": "Arahkan barcode ke kamera — hasil scan langsung masuk ke keranjang.",
+    "cameraPermissionDenied": "Izin kamera ditolak. Aktifkan izin kamera di browser lalu coba lagi.",
+    "cameraError": "Kamera tidak dapat dibuka. Pastikan perangkat memiliki kamera dan tidak dipakai aplikasi lain."
   },
   "errors": {
     "401": {

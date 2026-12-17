@@ -454,6 +454,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth']], function () {
     Route::post('/settings/webhooks/{webhook}/test', [WebhookEndpointController::class, 'test'])
         ->middleware('permission:webhooks-update')
         ->name('settings.webhooks.test');
+    Route::post('/settings/webhooks/deliveries/{delivery}/retry', [WebhookEndpointController::class, 'retryDelivery'])
+        ->middleware('permission:webhooks-update')
+        ->name('settings.webhooks.delivery.retry');
 
     // confirm payment for bank transfer
     Route::patch('/transactions/{transaction}/confirm-payment', [TransactionController::class, 'confirmPayment'])->middleware(['permission:transactions-confirm-payment', 'step_up'])->name('transactions.confirm-payment');

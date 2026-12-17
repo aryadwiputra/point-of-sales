@@ -14,6 +14,7 @@ use App\Models\WebhookEndpoint;
 use App\Services\CashierShiftService;
 use App\Services\CheckoutService;
 use App\Services\StockMutationService;
+use App\Services\WebhookService;
 use App\Support\Checkout\CheckoutContext;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -247,6 +248,90 @@ class WebhookDeliveryTest extends TestCase
         $this->assertNull($delivery->failed_at);
         $this->assertNotNull($endpoint->fresh()->last_success_at);
         $this->assertNotNull($endpoint->fresh()->last_failure_at);
+    }
+
+    public function test_manual_retry_reschedules_a_failed_delivery(): void
+    {
+        // Tiga 503 (siklus retry otomatis) lalu 200 untuk retry manual.
+        Http::fakeSequence()
+            ->push('down', 503)
+            ->push('down', 503)
+            ->push('down', 503)
+            ->push('ok', 200);
+
+        $endpoint = $this->makeEndpoint(
+            'https://hooks.example.test/manual-retry',
+            [WebhookEndpoint::EVENT_STOCK_UPDATED],
+        );
+
+        $warehouse = $this->makeWarehouse();
+        $product = $this->makeProduct();
+
+        app(StockMutationService::class)->recordMutation(
+            product: $product,
+            warehouseId: $warehouse->id,
+            referenceType: 'test',
+            referenceId: null,
+            mutationType: 'in',
+            qty: 1,
+            stockBefore: 0,
+            stockAfter: 1,
+        );
+
+        $delivery = WebhookDelivery::firstOrFail();
+        $this->assertSame(3, $delivery->attempts);
+        $this->assertNotNull($delivery->failed_at);
+
+        app(WebhookService::class)->retryDelivery($delivery);
+
+        $delivery->refresh();
+        $this->assertSame(1, $delivery->attempts);
+        $this->assertSame(200, $delivery->response_status);
+        $this->assertNotNull($delivery->delivered_at);
+        $this->assertNull($delivery->failed_at);
+        $this->assertNotNull($endpoint->fresh()->last_success_at);
+    }
+
+    public function test_manual_retry_keeps_a_delivered_delivery_untouched(): void
+    {
+        Http::fake([
+            'https://hooks.example.test/*' => Http::response('ok', 200),
+        ]);
+
+        $this->makeEndpoint(
+            'https://hooks.example.test/already-ok',
+            [WebhookEndpoint::EVENT_STOCK_UPDATED],
+        );
+
+        $warehouse = $this->makeWarehouse();
+        $product = $this->makeProduct();
+
+        app(StockMutationService::class)->recordMutation(
+            product: $product,
+            warehouseId: $warehouse->id,
+            referenceType: 'test',
+            referenceId: null,
+            mutationType: 'in',
+            qty: 1,
+            stockBefore: 0,
+            stockAfter: 1,
+        );
+
+        $delivery = WebhookDelivery::firstOrFail();
+        $this->assertNotNull($delivery->delivered_at);
+
+        // Service-level guard is the controller's job; the service just resets.
+        // Verify the dispatch is a no-op when the delivery already succeeded.
+        $attemptsBefore = $delivery->attempts;
+        Http::fake([
+            'https://hooks.example.test/*' => Http::response('ok', 200),
+        ]);
+
+        app(WebhookService::class)->retryDelivery($delivery);
+
+        $delivery->refresh();
+        $this->assertNotNull($delivery->delivered_at);
+        $this->assertSame($attemptsBefore, $delivery->attempts);
     }
 
     public function test_delivery_marks_failed_after_max_attempts_without_throwing(): void

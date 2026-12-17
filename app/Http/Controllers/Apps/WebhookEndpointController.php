@@ -7,6 +7,7 @@ use App\Http\Requests\Webhook\StoreWebhookEndpointRequest;
 use App\Http\Requests\Webhook\UpdateWebhookEndpointRequest;
 use App\Models\WebhookDelivery;
 use App\Models\WebhookEndpoint;
+use App\Services\AuditLogService;
 use App\Services\WebhookService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -16,6 +17,7 @@ class WebhookEndpointController extends Controller
 {
     public function __construct(
         private readonly WebhookService $webhookService,
+        private readonly AuditLogService $auditLogService,
     ) {}
 
     public function index(): Response
@@ -111,5 +113,31 @@ class WebhookEndpointController extends Controller
         $this->webhookService->sendTest($webhook);
 
         return back()->with('success', 'Test webhook dikirim.');
+    }
+
+    /**
+     * Jadwalkan ulang satu pengiriman manual dari UI (retry failed/pending).
+     */
+    public function retryDelivery(WebhookDelivery $delivery): RedirectResponse
+    {
+        if ($delivery->delivered_at) {
+            return back()->with('error', 'Pengiriman sudah berhasil sebelumnya.');
+        }
+
+        $this->webhookService->retryDelivery($delivery);
+
+        $this->auditLogService->log(
+            event: 'webhook_delivery.retried',
+            module: 'webhook_deliveries',
+            auditable: $delivery,
+            description: 'Pengiriman webhook dijadwalkan ulang secara manual.',
+            after: [
+                'delivery_uuid' => $delivery->delivery_uuid,
+                'event' => $delivery->event,
+                'endpoint' => $delivery->endpoint?->name,
+            ],
+        );
+
+        return back()->with('success', 'Pengiriman webhook dijadwalkan ulang.');
     }
 }
