@@ -796,19 +796,19 @@
                 "desc": "Aktif di branch, target rilis terdekat.",
                 "items": [
                     {
-                        "title": "Stabilisasi multi-outlet",
-                        "desc": "Audit outlet legacy, perbaikan scope laporan, dan pembersihan data pra-v3.",
-                        "tag": "v3.1"
+                        "title": "Webhook retry manual",
+                        "desc": "Pengiriman webhook yang gagal dapat dikirim ulang langsung dari UI, dengan audit log per percobaan.",
+                        "tag": "API"
                     },
                     {
-                        "title": "Modifier menu F&B",
-                        "desc": "Grup modifier, harga tambahan, dan validasi wajib pilih saat order.",
-                        "tag": "Dine-in"
-                    },
-                    {
-                        "title": "Pengerasan API",
-                        "desc": "CSP enforced, rotasi token, dan pembatasan endpoint publik.",
+                        "title": "CSP enforce + bypass legacy",
+                        "desc": "Content-Security-Policy penuh enforcement dan default bypass single-outlet dimatikan.",
                         "tag": "Keamanan"
+                    },
+                    {
+                        "title": "Cakupan audit log",
+                        "desc": "Semua mutasi master data tercatat di Audit Log — siapa, apa, nilai lama ke baru.",
+                        "tag": "Audit"
                     }
                 ]
             },

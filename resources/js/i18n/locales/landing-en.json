@@ -796,19 +796,19 @@
                 "desc": "Active in a branch, aimed at the nearest release.",
                 "items": [
                     {
-                        "title": "Multi-outlet stabilisation",
-                        "desc": "Legacy outlet audit, report scoping fixes, and pre-v3 data cleanup.",
-                        "tag": "v3.1"
+                        "title": "Manual webhook retry",
+                        "desc": "Failed webhook deliveries can be resent straight from the UI, with per-attempt audit logging.",
+                        "tag": "API"
                     },
                     {
-                        "title": "F&B menu modifiers",
-                        "desc": "Modifier groups, extra pricing, and required-choice validation at order time.",
-                        "tag": "Dine-in"
-                    },
-                    {
-                        "title": "API hardening",
-                        "desc": "Enforced CSP, token rotation, and tighter public endpoints.",
+                        "title": "CSP enforcement + legacy bypass",
+                        "desc": "Content-Security-Policy fully enforced and the single-outlet legacy bypass default turned off.",
                         "tag": "Security"
+                    },
+                    {
+                        "title": "Audit log coverage",
+                        "desc": "Every master-data mutation is recorded in the Audit Log — who, what, old to new values.",
+                        "tag": "Audit"
                     }
                 ]
             },
