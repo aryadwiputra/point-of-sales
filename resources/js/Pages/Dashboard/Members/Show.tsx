@@ -1,3 +1,4 @@
+import { useState } from "react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { Head, Link } from "@inertiajs/react";
 import PageHeader from "@/Components/UI/PageHeader";
@@ -5,8 +6,10 @@ import {
     IconArrowLeft,
     IconCoins,
     IconCrown,
+    IconCheck,
     IconDatabaseOff,
     IconGift,
+    IconLink,
     IconPencil,
     IconReceipt,
     IconTags,
@@ -16,6 +19,7 @@ import { useTranslation } from "react-i18next";
 
 export default function Show({
     member,
+    portalUrl,
     stats,
     recentTransactions = [],
     frequentProducts = [],
@@ -24,6 +28,7 @@ export default function Show({
     segments = [],
 }) {
     const { t } = useTranslation();
+    const [portalCopied, setPortalCopied] = useState(false);
     const hasRecentTransactions = recentTransactions.length > 0;
     const hasRewardHistory = rewardHistory.length > 0;
     const hasFrequentProducts = frequentProducts.length > 0;
@@ -84,6 +89,30 @@ export default function Show({
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Nomor Anggota: {member.member_code || "-"}
                         </p>
+                        {portalUrl && (
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        navigator.clipboard?.writeText(portalUrl);
+                                        setPortalCopied(true);
+                                        setTimeout(() => setPortalCopied(false), 2000);
+                                    }}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-primary-200 hover:text-primary-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-primary-800 dark:hover:text-primary-300"
+                                >
+                                    {portalCopied ? <IconCheck size={14} /> : <IconLink size={14} />}
+                                    {portalCopied ? t("customers.portalLinkCopied") : t("customers.copyPortalLink")}
+                                </button>
+                                <a
+                                    href={portalUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400"
+                                >
+                                    {t("customers.portalTitle")}
+                                </a>
+                            </div>
+                        )}
                     </PageHeader>
                 </div>
 

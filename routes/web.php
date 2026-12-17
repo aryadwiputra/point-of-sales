@@ -129,6 +129,9 @@ Route::get('/share/transactions/{invoice}', [DocumentController::class, 'publicI
 Route::get('/portal/transactions/{invoice}', [PublicPortalController::class, 'showTransaction'])
     ->middleware('throttle:10,1')
     ->name('portal.transaction');
+Route::get('/portal/customers/{token}', [PublicPortalController::class, 'showCustomer'])
+    ->middleware('throttle:10,1')
+    ->name('portal.customer');
 Route::post('/portal/receivables/{receivable}/pay', [PublicPortalController::class, 'payReceivable'])
     ->middleware('throttle:5,1')
     ->name('portal.receivable.pay');

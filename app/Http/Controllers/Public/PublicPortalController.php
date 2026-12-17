@@ -3,15 +3,23 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\CustomerVoucher;
+use App\Models\LoyaltyPointHistory;
 use App\Models\PaymentSetting;
 use App\Models\Receivable;
 use App\Models\Transaction;
+use App\Services\LoyaltyService;
 use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PublicPortalController extends Controller
 {
+    public function __construct(
+        private readonly LoyaltyService $loyaltyService,
+    ) {}
+
     public function showTransaction(Request $request, $invoice)
     {
         $transaction = Transaction::where('invoice', $invoice)
@@ -48,6 +56,67 @@ class PublicPortalController extends Controller
                 ] : null,
             ],
             'token' => $request->token,
+        ])->toResponse($request)->header('Cache-Control', 'no-store, max-age=0');
+    }
+
+    /**
+     * Portal pelanggan: riwayat pesanan, voucher, dan poin dalam satu halaman.
+     * Diakses lewat portal_token customer (UUID v4, tanpa login).
+     */
+    public function showCustomer(Request $request, string $token)
+    {
+        $customer = Customer::where('portal_token', $token)->firstOrFail();
+
+        $vouchers = $customer->vouchers()
+            ->orderByRaw('CASE WHEN is_used = 0 AND is_active = 1 THEN 0 ELSE 1 END')
+            ->latest('id')
+            ->limit(50)
+            ->get()
+            ->map(fn (CustomerVoucher $voucher) => $this->loyaltyService->serializeVoucher($voucher));
+
+        $pointHistories = $customer->loyaltyPointHistories()
+            ->latest('id')
+            ->limit(30)
+            ->get()
+            ->map(fn (LoyaltyPointHistory $history) => [
+                'id' => $history->id,
+                'type' => $history->type,
+                'points_delta' => (int) $history->points_delta,
+                'balance_after' => (int) $history->balance_after,
+                'amount_delta' => (int) $history->amount_delta,
+                'reference' => $history->reference,
+                'notes' => $history->notes,
+                'created_at' => $history->created_at?->toISOString(),
+            ]);
+
+        $orders = $customer->transactions()
+            ->latest('id')
+            ->limit(30)
+            ->get()
+            ->map(fn (Transaction $transaction) => [
+                'invoice' => $transaction->invoice,
+                'created_at' => $transaction->created_at?->toISOString(),
+                'grand_total' => (int) $transaction->grand_total,
+                'payment_method' => $transaction->payment_method,
+                'payment_status' => $transaction->payment_status?->value,
+                'order_type' => $transaction->order_type?->value,
+                'access_token' => $transaction->access_token,
+            ]);
+
+        return Inertia::render('Public/CustomerPortal', [
+            'customer' => [
+                'name' => $customer->name,
+                'member_code' => $customer->member_code,
+                'is_loyalty_member' => (bool) $customer->is_loyalty_member,
+                'loyalty_tier' => $customer->loyalty_tier,
+                'loyalty_points' => (int) $customer->loyalty_points,
+                'loyalty_total_spent' => (int) $customer->loyalty_total_spent,
+                'loyalty_transaction_count' => (int) $customer->loyalty_transaction_count,
+                'loyalty_member_since' => $customer->loyalty_member_since?->toISOString(),
+            ],
+            'vouchers' => $vouchers,
+            'pointHistories' => $pointHistories,
+            'orders' => $orders,
         ])->toResponse($request)->header('Cache-Control', 'no-store, max-age=0');
     }
 

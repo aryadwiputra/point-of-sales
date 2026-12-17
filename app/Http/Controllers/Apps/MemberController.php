@@ -52,6 +52,7 @@ class MemberController extends Controller
 
         return Inertia::render('Dashboard/Members/Show', [
             'member' => $data['member'],
+            'portalUrl' => route('portal.customer', ['token' => $member->ensurePortalToken()]),
             'segments' => $data['segments'],
             'stats' => $data['stats'],
             'recentTransactions' => $data['recent_transactions'],

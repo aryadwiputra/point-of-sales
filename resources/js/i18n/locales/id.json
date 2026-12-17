@@ -860,7 +860,11 @@
     "deleteDescription": "Hapus pelanggan \"{{name}}\"?",
     "wilayahHint": "Data wilayah belum tersedia di server. Kolom wilayah bersifat opsional, pelanggan tetap bisa disimpan.",
     "registeredCount_one": "{{count}} pelanggan terdaftar",
-    "registeredCount_other": "{{count}} pelanggan terdaftar"
+    "registeredCount_other": "{{count}} pelanggan terdaftar",
+    "portalTitle": "Portal Pelanggan",
+    "portalHint": "Bagikan link ini ke pelanggan agar bisa melihat voucher, poin, dan riwayat pesanan tanpa login.",
+    "copyPortalLink": "Salin Link Portal",
+    "portalLinkCopied": "Link portal tersalin"
   },
   "transactions": {
     "selectProductsTitle": "Pilih produk",
@@ -2672,6 +2676,36 @@
       "cancelled": "Pesanan dibatalkan."
     },
     "payOnline": "Bayar Online"
+  },
+  "customerPortal": {
+    "pageTitle": "Portal Pelanggan",
+    "brand": "Portal Pelanggan",
+    "memberCode": "Kode Member",
+    "tierFallback": "Member",
+    "pointsValue": "{{points}} poin",
+    "guest": "Pelanggan",
+    "statPoints": "Poin",
+    "statSpent": "Total Belanja",
+    "statTransactions": "Transaksi",
+    "statMemberSince": "Member Sejak",
+    "vouchers": "Voucher Saya",
+    "noVouchers": "Belum ada voucher.",
+    "discountValue": "Diskon {{value}}",
+    "minOrder": "Min. belanja {{amount}}",
+    "expiresAt": "Berlaku sampai {{date}}",
+    "voucherStatus": {
+      "active": "Aktif",
+      "used": "Terpakai",
+      "expired": "Kedaluwarsa",
+      "scheduled": "Terjadwal",
+      "inactive": "Nonaktif"
+    },
+    "pointsHistory": "Riwayat Poin",
+    "noPointsHistory": "Belum ada riwayat poin.",
+    "balanceAfter": "Saldo {{points}}",
+    "orders": "Riwayat Pesanan",
+    "noOrders": "Belum ada pesanan.",
+    "footer": "Terima kasih telah berbelanja"
   },
   "members": {
     "title": "Member",

@@ -860,7 +860,11 @@
     "deleteDescription": "Delete customer \"{{name}}\"?",
     "wilayahHint": "Region data is not available on the server. Region fields are optional; the customer can still be saved.",
     "registeredCount_one": "{{count}} customer registered",
-    "registeredCount_other": "{{count}} customers registered"
+    "registeredCount_other": "{{count}} customers registered",
+    "portalTitle": "Customer Portal",
+    "portalHint": "Share this link with the customer to view vouchers, points, and order history without logging in.",
+    "copyPortalLink": "Copy Portal Link",
+    "portalLinkCopied": "Portal link copied"
   },
   "transactions": {
     "selectProductsTitle": "Choose products",
@@ -2672,6 +2676,36 @@
       "cancelled": "The order was cancelled."
     },
     "payOnline": "Pay Online"
+  },
+  "customerPortal": {
+    "pageTitle": "Customer Portal",
+    "brand": "Customer Portal",
+    "memberCode": "Member Code",
+    "tierFallback": "Member",
+    "pointsValue": "{{points}} points",
+    "guest": "Customer",
+    "statPoints": "Points",
+    "statSpent": "Total Spent",
+    "statTransactions": "Transactions",
+    "statMemberSince": "Member Since",
+    "vouchers": "My Vouchers",
+    "noVouchers": "No vouchers yet.",
+    "discountValue": "{{value}} off",
+    "minOrder": "Min. order {{amount}}",
+    "expiresAt": "Valid until {{date}}",
+    "voucherStatus": {
+      "active": "Active",
+      "used": "Used",
+      "expired": "Expired",
+      "scheduled": "Scheduled",
+      "inactive": "Inactive"
+    },
+    "pointsHistory": "Points History",
+    "noPointsHistory": "No points history yet.",
+    "balanceAfter": "Balance {{points}}",
+    "orders": "Order History",
+    "noOrders": "No orders yet.",
+    "footer": "Thank you for your purchase"
   },
   "members": {
     "title": "Members",

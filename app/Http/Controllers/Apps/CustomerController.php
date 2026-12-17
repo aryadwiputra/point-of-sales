@@ -259,6 +259,7 @@ class CustomerController extends Controller
 
         return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Customers/Show'), [
             'customer' => $customer,
+            'portalUrl' => route('portal.customer', ['token' => $customer->ensurePortalToken()]),
             'segments' => $this->segmentationService->serializeCustomerSegments($customer),
             'manualSegmentIds' => $customer->segmentMemberships()
                 ->where('source', 'manual')
