@@ -28,6 +28,7 @@
 | Cashier Shifts (buka/tutup, cash movement, laporan X/Z) | `docs/features/cashier-shifts.md` | ✅ |
 | Multi-Outlet (model outlet/warehouse + rollout) | `docs/multi-outlet.md` | ✅ |
 | API Integrasi (V1 + webhook + ability) | `docs/features/api-integration.md` | ✅ |
+| Webhook Event API (event transaksi & stok) | `docs/features/webhooks.md` | ✅ |
 | Dine-in Sessions & Bills | [dine-in.md](features/dine-in.md) | ✅ |
 | Kitchen Operations (KDS) | [kitchen.md](features/kitchen.md) | ✅ |
 | Sales Return | `docs/features/sales-returns.md` | ✅ |

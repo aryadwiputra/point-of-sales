@@ -21,6 +21,13 @@ All notable application releases are listed here. Git tags using the same
   it. `setup.notinstalled` keeps blocking `/setup` afterwards.
 - Wizard draft persistence: form data and current step survive a refresh via
   `localStorage` (`setup:wizard-draft`), cleared on successful submit.
+- **Webhook event API (outbound webhooks)** — `laneLater` item "Webhook event API".
+  Admin-managed endpoints (`/dashboard/settings/webhooks`, API `/api/v1/webhooks`, abilities
+  `webhooks-access|create|update|delete`) subscribe to `transaction.completed` (POS checkout and
+  dine-in bill settlement) and `stock.updated` (every `StockMutationService` mutation). Deliveries
+  are queued (`DeliverWebhookJob`), signed with `X-Webhook-Signature: sha256=HMAC(timestamp.body)`,
+  retried up to 3 attempts, and logged in `webhook_deliveries`. Closes the `laneLater` roadmap
+  item "Webhook event API".
 - **Extended customer portal** — `laneLater` item "Portal pelanggan lanjutan". Each customer
   gets a permanent `portal_token` (UUID v4, generated on create and backfilled lazily) and a
   public page at `/portal/customers/{token}` showing vouchers (active first), loyalty points

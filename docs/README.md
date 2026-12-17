@@ -61,6 +61,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `docs/features/offline-mode.md` — antrean checkout offline + auto-sync 🆕
 - `docs/features/whatsapp-gateway.md` — gateway Node.js untuk campaign & reminder 🆕
 - `docs/features/thermal-printer.md` — ESC/POS, WebUSB 🆕
+- `docs/features/webhooks.md` — webhook event API (transaction.completed, stock.updated) 🆕
 
 ### Release & Roadmap
 - `CHANGELOG.md` — riwayat rilis aplikasi
