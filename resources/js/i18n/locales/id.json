@@ -992,6 +992,8 @@
         "addedProduct": "{{title}} ditambahkan",
         "notFoundProduct": "Produk tidak ditemukan: {{barcode}}",
         "offlineNote": "Tidak ada koneksi internet — produk belum masuk keranjang. Coba lagi setelah tersambung.",
+        "addedOffline": "{{title}} masuk keranjang offline",
+        "holdOfflineUnavailable": "Tahan transaksi tersedia saat online.",
         "reloadFailed": "Aplikasi gagal memuat ulang. Muat ulang halaman lalu coba lagi.",
         "holdFailed": "Gagal menahan transaksi",
         "addFailed": "Gagal menambahkan produk",

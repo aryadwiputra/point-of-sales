@@ -13,8 +13,13 @@ use App\Models\Outlet;
 use App\Models\PaymentSetting;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\User;
+use Laravolt\Indonesia\Models\City as RegionCity;
+use Laravolt\Indonesia\Models\District as RegionDistrict;
+use Laravolt\Indonesia\Models\Province as RegionProvince;
+use Laravolt\Indonesia\Models\Village as RegionVillage;
 use App\Services\CashierShiftService;
 use App\Services\LoyaltyService;
 use App\Services\ModifierService;
@@ -187,7 +192,91 @@ class TransactionIndexQuery
             'loyaltyTierOptions' => $this->loyaltyService->tierOptions(),
             'dineTables' => $dineTables,
             'dineSessions' => $dineSessions,
+            'offlineMasterData' => $this->offlineMasterData(),
         ];
+    }
+
+    /**
+     * Master data the POS caches for offline use (Phase B). Members are
+     * customers flagged as loyalty members; regions are flattened to
+     * `{ code, name, level, parent_code }` so a form can cascade without
+     * extra requests while offline.
+     */
+    private function offlineMasterData(): array
+    {
+        $members = Customer::query()
+            ->where('is_loyalty_member', true)
+            ->select('id', 'name', 'no_telp', 'member_code', 'loyalty_tier', 'loyalty_points')
+            ->orderBy('name')
+            ->get();
+
+        $suppliers = Supplier::query()
+            ->select('id', 'name', 'phone', 'email', 'address')
+            ->orderBy('name')
+            ->get();
+
+        return [
+            'members' => $members,
+            'suppliers' => $suppliers,
+        ];
+    }
+
+    /**
+     * Full region tree flattened to `{ code, name, level, parent_code }` for
+     * one-time offline caching (fetched once, ~84k rows, too heavy to ship in
+     * every Inertia payload). Kept on the query object so RegionController and
+     * the POS bootstrap share one shape.
+     */
+    public function allRegions(): array
+    {
+        return RegionProvince::query()
+            ->select('code', 'name')
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($province) => [
+                'code' => (string) $province->code,
+                'name' => $province->name,
+                'level' => 'province',
+                'parent_code' => null,
+            ])
+            ->concat(
+                RegionCity::query()
+                    ->select('code', 'name', 'province_code')
+                    ->orderBy('name')
+                    ->get()
+                    ->map(fn ($city) => [
+                        'code' => (string) $city->code,
+                        'name' => $city->name,
+                        'level' => 'city',
+                        'parent_code' => (string) $city->province_code,
+                    ])
+            )
+            ->concat(
+                RegionDistrict::query()
+                    ->select('code', 'name', 'city_code')
+                    ->orderBy('name')
+                    ->get()
+                    ->map(fn ($district) => [
+                        'code' => (string) $district->code,
+                        'name' => $district->name,
+                        'level' => 'district',
+                        'parent_code' => (string) $district->city_code,
+                    ])
+            )
+            ->concat(
+                RegionVillage::query()
+                    ->select('code', 'name', 'district_code')
+                    ->orderBy('name')
+                    ->get()
+                    ->map(fn ($village) => [
+                        'code' => (string) $village->code,
+                        'name' => $village->name,
+                        'level' => 'village',
+                        'parent_code' => (string) $village->district_code,
+                    ])
+            )
+            ->values()
+            ->all();
     }
 
     public function history(User $user, array $filters, int $perPage): array

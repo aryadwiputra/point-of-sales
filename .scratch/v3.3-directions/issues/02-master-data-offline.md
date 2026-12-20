@@ -1,6 +1,6 @@
 # Master data offline lebih luas
 
-Status: ready-for-human
+Status: resolved
 
 Dibuat: 2026-12-20
 
@@ -28,3 +28,27 @@ Tambah keranjang offline dengan produk dari cache; region tersedia di form custo
 Seluruh alur kasir harian berjalan penuh offline; suite penuh hijau.
 
 ## Comments
+
+## Resolution (2026-12-21)
+
+Selesai — Fase B implementasi penuh:
+
+- **Cache master data**: `offlineDb` v4 — store `_categories`/`_members`/`_suppliers`
+  (keyPath id), `_regions` (keyPath code, `{ code, name, level, parent_code }`), `_meta`
+  (freshness TTL 24h), `_offline_cart`. Helper: `cacheMasterData`/`getMasterData`/
+  `isMasterDataCached`/`refreshMasterData`, `cacheRegions`/`isRegionsCached`/
+  `getCachedRegions(level, parentCode)`.
+- **Sumber data**: `TransactionIndexQuery::offlineMasterData()` (members = customers
+  loyalty, suppliers) dilampirkan ke props POS; regions 84rb baris via endpoint
+  `regions.all` (fetch sekali, bukan payload per load); `regions.provinces` fallback.
+- **POS seeding**: `Index.tsx` seed cache saat online + TTL; `useOfflineCartFlow`
+  (cart lokal offline: add/merge/qty/remove + persistensi IndexedDB); `usePosCart`
+  di-gate saat offline; `usePosPricing` mode offline (harga lokal, tanpa promo engine);
+  checkout offline memakai cart lokal + `onOfflineCartQueued` mengosongkan cart.
+- **Region cascade**: `AddCustomerModal` provinsi→kab→kec→desa dari cache offline
+  (fallback server), opsional.
+- **Test**: `useOfflineCartFlow.test.tsx` (6) + backoff/panel tetap; suite vitest
+  124 passed; php artisan test 14 passed (6049 assertions); lint/typecheck/build bersih.
+- **QA browser**: cart offline (add → merge qty 2 → checkout Rp 16.000 → queue
+  pending + cart dikosongkan + panel antrean); cascade region offline (ACEH →
+  KABUPATEN BANDUNG dst) terverifikasi.

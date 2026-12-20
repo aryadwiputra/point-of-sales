@@ -19,8 +19,17 @@ import PosShortcutModal from "@/Components/POS/PosShortcutModal";
 import usePosCart from "./hooks/usePosCart";
 import usePosPricing from "./hooks/usePosPricing";
 import useOfflineSync from "./hooks/useOfflineSync";
+import useOfflineCartFlow from "./hooks/useOfflineCartFlow";
 import usePosCheckout from "./hooks/usePosCheckout";
 import usePosShortcuts from "./hooks/usePosShortcuts";
+import { useOnlineStatus } from "@/Context/OnlineStatusContext";
+import {
+    refreshMasterData,
+    isMasterDataCached,
+    cacheRegions,
+    isRegionsCached,
+} from "@/Utils/offlineDb";
+import { get } from "@/Services/http";
 import { useAuthorization } from "@/Utils/authorization";
 import { countCartItems } from "./posMath";
 
@@ -39,6 +48,7 @@ export default function Index({
     loyaltyTierOptions = [],
     dineTables = [],
     dineSessions = [],
+    offlineMasterData = { members: [], suppliers: [] },
 }) {
     const { t } = useTranslation();
     const {
@@ -50,6 +60,52 @@ export default function Index({
     const offlineScopeKey = `${auth?.user?.id ?? "guest"}:${activeCashierShift?.warehouse_id ?? "none"}`;
     const { can } = useAuthorization();
     const canOpenShift = can("cashier-shifts-open");
+
+    // Phase B: master data is cached locally so the POS keeps working offline.
+    // The cache is seeded when online and refreshed on a daily TTL; the region
+    // tree (too heavy for every Inertia payload) is fetched once.
+    const isOnline = useOnlineStatus();
+
+    useEffect(() => {
+        if (!isOnline) return;
+
+        let cancelled = false;
+
+        (async () => {
+            try {
+                const [masterFresh, regionsFresh] = await Promise.all([
+                    isMasterDataCached(),
+                    isRegionsCached(),
+                ]);
+
+                if (cancelled) return;
+
+                if (!masterFresh) {
+                    await refreshMasterData({
+                        products,
+                        customers,
+                        categories,
+                        members: offlineMasterData.members ?? [],
+                        suppliers: offlineMasterData.suppliers ?? [],
+                    });
+                }
+
+                if (!regionsFresh) {
+                    const response = await get(route("regions.all"));
+
+                    if (!cancelled) {
+                        await cacheRegions(response.data ?? []);
+                    }
+                }
+            } catch {
+                // Offline seeding is best-effort; the POS still works without it.
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOnline, products, customers, categories, offlineMasterData]);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -74,15 +130,50 @@ export default function Index({
         overrideRecordQty,
     } = useOfflineSync(offlineScopeKey);
 
+    // Phase B: while offline the local cart replaces the server cart. Both
+    // flows are always mounted (so a reconnect keeps state); each gates its
+    // handlers and barcode scanner on connectivity, and the effective cart is
+    // chosen by the same switch so the POS renders exactly one of them.
+    const offlineCart = useOfflineCartFlow({ products, enabled: !isOnline });
+
+    const serverCart = usePosCart({ products, carts, offline: !isOnline });
+
+    // The cart the POS acts on right now: server cart while online, local
+    // offline cart while offline. Both flows stay mounted so reconnecting
+    // keeps their state.
+    const activeCartItems = isOnline ? carts : offlineCart.cart;
+
+    // One handler set for the POS: server cart while online, local cart
+    // offline. Both hooks expose the same surface, so the JSX below never
+    // needs to know which one is live.
+    const activeCart = isOnline ? serverCart : offlineCart;
+
+    const {
+        addingProductId,
+        handleAddToCart,
+        modifierTarget,
+        setModifierTarget,
+        handleSelectModifiers,
+        handleConfirmModifiers,
+        handleEditModifiers,
+        handleUpdateQty,
+        handleHoldCart,
+        handleRemoveFromCart,
+        handleBarcodeScan,
+        isHolding,
+    } = activeCart;
+
     const pricing = usePosPricing({
-        carts,
+        carts: activeCartItems,
         cartsTotal: carts_total,
         selectedCustomer,
         initialPricingPreview,
+        offline: !isOnline,
+        offlineItems: activeCartItems,
     });
 
     const checkout = usePosCheckout({
-        carts,
+        carts: activeCartItems,
         selectedCustomer,
         setSelectedCustomer,
         payable: pricing.payable,
@@ -100,26 +191,12 @@ export default function Index({
         refreshPendingCount,
         initialPricingPreview,
         setActivePricingPreview: pricing.setActivePricingPreview,
+        onOfflineCartQueued: offlineCart.clearCart,
     });
-
-    const {
-        addingProductId,
-        handleAddToCart,
-        modifierTarget,
-        setModifierTarget,
-        handleSelectModifiers,
-        handleConfirmModifiers,
-        handleEditModifiers,
-        handleUpdateQty,
-        handleHoldCart,
-        handleRemoveFromCart,
-        handleBarcodeScan,
-        isHolding,
-    } = usePosCart({ products, carts });
 
     usePosShortcuts({
         searchInputRef,
-        carts,
+        carts: activeCartItems,
         selectedCustomer,
         mobileView,
         setMobileView,
@@ -141,7 +218,10 @@ export default function Index({
         if (flash?.success) toast.success(flash.success);
     }, [flash]);
 
-    const cartCount = useMemo(() => countCartItems(carts), [carts]);
+    const cartCount = useMemo(
+        () => countCartItems(activeCartItems),
+        [activeCartItems]
+    );
 
     const allProducts = useMemo(() => {
         return products.filter((product) => {
@@ -263,7 +343,7 @@ export default function Index({
                         <div className="p-3 border-b border-slate-200 dark:border-slate-800">
                             <HeldTransactions
                                 heldCarts={heldCarts}
-                                hasActiveCart={carts.length > 0}
+                                hasActiveCart={activeCartItems.length > 0}
                             />
                         </div>
                     )}
@@ -280,7 +360,7 @@ export default function Index({
                         />
 
                         <PosCartTable
-                            carts={carts}
+                            carts={activeCartItems}
                             cartCount={cartCount}
                             pricingItemsByCartId={pricing.pricingItemsByCartId}
                             onEditModifiers={handleEditModifiers}
@@ -302,7 +382,7 @@ export default function Index({
                     <PosSummary
                         checkout={checkout}
                         pricing={pricing}
-                        carts={carts}
+                        carts={activeCartItems}
                         selectedCustomer={selectedCustomer}
                         isLoadingPricing={pricing.isLoadingPricing}
                     />

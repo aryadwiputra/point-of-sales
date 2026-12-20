@@ -32,6 +32,7 @@ export default function usePosCheckout({
     refreshPendingCount,
     initialPricingPreview,
     setActivePricingPreview,
+    onOfflineCartQueued,
 }) {
     const { t } = useTranslation();
     const [cashInput, setCashInput] = useState("");
@@ -240,6 +241,9 @@ export default function usePosCheckout({
             };
             queueTransaction(payload, offlineScopeKey).then(() => {
                 refreshPendingCount();
+                // The offline cart was just queued — empty it so the POS
+                // returns to a clean slate instead of showing stale lines.
+                onOfflineCartQueued?.();
                 setActivePricingPreview(initialPricingPreview);
                 toast.success(t("transactions.savedOffline"));
             });
@@ -341,6 +345,7 @@ export default function usePosCheckout({
         setSelectedCustomer,
         setShippingInput,
         setSelectedVoucherId,
+        onOfflineCartQueued,
         t,
     ]);
 

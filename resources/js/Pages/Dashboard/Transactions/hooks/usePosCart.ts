@@ -16,7 +16,15 @@ type CartItem = {
     qty?: number;
 };
 
-export default function usePosCart({ products, carts }: { products: ProductEntity[]; carts: CartItem[] }) {
+export default function usePosCart({
+    products,
+    carts,
+    offline = false,
+}: {
+    products: ProductEntity[];
+    carts: CartItem[];
+    offline?: boolean;
+}) {
     const { t } = useTranslation();
     const [addingProductId, setAddingProductId] = useState(null);
     const [, setRemovingItemId] = useState(null);
@@ -24,8 +32,12 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
     const [, setUpdatingCartId] = useState(null);
     const [isHolding, setIsHolding] = useState(false);
 
+    // While offline the local cart (useOfflineCartFlow) owns the handlers; the
+    // server cart stays idle so neither the scanner nor a stale button double-fires.
+    const serverCartEnabled = !offline;
+
     const handleAddToCart = useCallback(async (product: ProductEntity, unit: CartUnit | null = null, extras: CartExtras = {}) => {
-        if (!product?.id) return;
+        if (!product?.id || !serverCartEnabled) return;
 
         if (!navigator.onLine) {
             toast.error(
@@ -72,7 +84,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
                 },
             }
         );
-    }, [t]);
+    }, [serverCartEnabled, t]);
 
     const handleSelectModifiers = useCallback((product, unit = null) => {
         setModifierTarget({ product, unit, modifierIds: [], note: null });
@@ -103,7 +115,7 @@ export default function usePosCart({ products, carts }: { products: ProductEntit
     );
 
     useBarcodeScanner(handleBarcodeScan, {
-        enabled: true,
+        enabled: serverCartEnabled,
         minLength: 3,
     });
 

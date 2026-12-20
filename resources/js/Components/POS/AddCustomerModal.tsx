@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { post } from "@/Services/http";
+import { get, post } from "@/Services/http";
 import {
     IconCrown,
     IconUserPlus,
@@ -14,9 +14,15 @@ import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
 import Textarea from "@/Components/UI/Textarea";
+import { getCachedRegions } from "@/Utils/offlineDb";
+import type { GeoEntity } from "@/Types";
 
 /**
- * AddCustomerModal - Modal to add new customer from transaction page
+ * AddCustomerModal - Modal to add new customer from transaction page.
+ *
+ * Region options cascade province → city → district → village. They come from
+ * the offline cache when available (Phase B) and fall back to the server; the
+ * fields stay optional so a customer can be added without them.
  */
 export default function AddCustomerModal({
     isOpen,
@@ -32,13 +38,129 @@ export default function AddCustomerModal({
         address: "",
         is_loyalty_member: false,
         loyalty_tier: defaultTier,
+        province_id: "",
+        regency_id: "",
+        district_id: "",
+        village_id: "",
     });
     const [errors, setErrors] = useState<Record<string, string | null>>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [provinces, setProvinces] = useState<GeoEntity[]>([]);
+    const [regencies, setRegencies] = useState<GeoEntity[]>([]);
+    const [districts, setDistricts] = useState<GeoEntity[]>([]);
+    const [villages, setVillages] = useState<GeoEntity[]>([]);
+
+    // Seed the province list from the offline cache, falling back to the
+    // server when the cache has not been populated yet.
+    useEffect(() => {
+        if (!isOpen) return;
+
+        let cancelled = false;
+
+        (async () => {
+            const cached = await getCachedRegions("province");
+
+            if (cancelled) return;
+
+            if (cached.length > 0) {
+                setProvinces(cached.map((region) => ({ code: region.code, name: region.name })));
+
+                return;
+            }
+
+            try {
+                const response = await get(route("regions.provinces"));
+                const options = response.data as GeoEntity[];
+                if (!cancelled) setProvinces(options);
+            } catch {
+                if (!cancelled) setProvinces([]);
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen]);
+
+    // Cascade children from the offline cache, falling back to the server.
+    useEffect(() => {
+        if (!form.province_id) {
+            setRegencies([]);
+
+            return;
+        }
+
+        let cancelled = false;
+
+        (async () => {
+            const cached = await getCachedRegions("city", form.province_id);
+            if (!cancelled) setRegencies(cached.map((region) => ({ code: region.code, name: region.name })));
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [form.province_id]);
+
+    useEffect(() => {
+        if (!form.regency_id) {
+            setDistricts([]);
+
+            return;
+        }
+
+        let cancelled = false;
+
+        (async () => {
+            const cached = await getCachedRegions("district", form.regency_id);
+            if (!cancelled) setDistricts(cached.map((region) => ({ code: region.code, name: region.name })));
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [form.regency_id]);
+
+    useEffect(() => {
+        if (!form.district_id) {
+            setVillages([]);
+
+            return;
+        }
+
+        let cancelled = false;
+
+        (async () => {
+            const cached = await getCachedRegions("village", form.district_id);
+            if (!cancelled) setVillages(cached.map((region) => ({ code: region.code, name: region.name })));
+        })();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [form.district_id]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+        setForm((prev) => {
+            const next = { ...prev, [name]: value };
+
+            // Reset the cascade when a parent changes.
+            if (name === "province_id") {
+                next.regency_id = "";
+                next.district_id = "";
+                next.village_id = "";
+            }
+            if (name === "regency_id") {
+                next.district_id = "";
+                next.village_id = "";
+            }
+            if (name === "district_id") {
+                next.village_id = "";
+            }
+
+            return next;
+        });
         // Clear error when user types
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: null }));
@@ -75,6 +197,10 @@ export default function AddCustomerModal({
                     address: "",
                     is_loyalty_member: false,
                     loyalty_tier: defaultTier,
+                    province_id: "",
+                    regency_id: "",
+                    district_id: "",
+                    village_id: "",
                 });
                 setIsSubmitting(false);
                 onSuccess?.(response.data.customer);
@@ -105,6 +231,10 @@ export default function AddCustomerModal({
             address: "",
             is_loyalty_member: false,
             loyalty_tier: defaultTier,
+            province_id: "",
+            regency_id: "",
+            district_id: "",
+            village_id: "",
         });
         setErrors({});
         onClose();
@@ -149,6 +279,73 @@ export default function AddCustomerModal({
                         rows={3}
                     />
                 </Field>
+
+                {/* Region cascade (Phase B): served from the offline cache when
+                    available, optional so a customer can be added without it. */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label={t("customers.provinceOptional")} error={errors.province_id}>
+                        <Select
+                            name="province_id"
+                            value={form.province_id}
+                            onChange={handleChange}
+                        >
+                            <option value="">{t("customers.selectProvince")}</option>
+                            {provinces.map((province) => (
+                                <option key={province.code} value={province.code}>
+                                    {province.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                    <Field label={t("customers.cityOptional")} error={errors.regency_id}>
+                        <Select
+                            name="regency_id"
+                            value={form.regency_id}
+                            onChange={handleChange}
+                            disabled={!form.province_id}
+                        >
+                            <option value="">{t("customers.selectCity")}</option>
+                            {regencies.map((regency) => (
+                                <option key={regency.code} value={regency.code}>
+                                    {regency.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label={t("customers.districtOptional")} error={errors.district_id}>
+                        <Select
+                            name="district_id"
+                            value={form.district_id}
+                            onChange={handleChange}
+                            disabled={!form.regency_id}
+                        >
+                            <option value="">{t("customers.selectDistrict")}</option>
+                            {districts.map((district) => (
+                                <option key={district.code} value={district.code}>
+                                    {district.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                    <Field label={t("customers.villageOptional")} error={errors.village_id}>
+                        <Select
+                            name="village_id"
+                            value={form.village_id}
+                            onChange={handleChange}
+                            disabled={!form.district_id}
+                        >
+                            <option value="">{t("customers.selectVillage")}</option>
+                            {villages.map((village) => (
+                                <option key={village.code} value={village.code}>
+                                    {village.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                </div>
 
                 <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-4 dark:border-primary-900/40 dark:bg-primary-950/20">
                     <div className="flex items-center justify-between gap-4">

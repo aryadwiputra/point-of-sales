@@ -1,7 +1,21 @@
 import { openDB } from "idb";
 
 const DB_NAME = "pos-offline";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
+
+/** Master-data object stores cached for offline use (Phase B). */
+export const MASTER_DATA_STORES = [
+    "products",
+    "customers",
+    "pricing",
+    "_categories",
+    "_regions",
+    "_members",
+    "_suppliers",
+];
+
+const META_STORE = "_meta";
+const OFFLINE_CART_STORE = "_offline_cart";
 
 /**
  * Queue record shape (v2):
@@ -85,6 +99,23 @@ const dbPromise = openDB(DB_NAME, DB_VERSION, {
                 keyPath: "id",
                 autoIncrement: true,
             });
+        }
+        // Phase B master data: keyed by id (categories/members/suppliers) or
+        // code (regions, matching GeoEntity { code, name }).
+        const idStores = ["_categories", "_members", "_suppliers"];
+        for (const store of idStores) {
+            if (!db.objectStoreNames.contains(store)) {
+                db.createObjectStore(store, { keyPath: "id" });
+            }
+        }
+        if (!db.objectStoreNames.contains("_regions")) {
+            db.createObjectStore("_regions", { keyPath: "code" });
+        }
+        if (!db.objectStoreNames.contains(META_STORE)) {
+            db.createObjectStore(META_STORE, { keyPath: "key" });
+        }
+        if (!db.objectStoreNames.contains(OFFLINE_CART_STORE)) {
+            db.createObjectStore(OFFLINE_CART_STORE, { keyPath: "id" });
         }
     },
 });
@@ -224,4 +255,139 @@ export async function removePendingTransaction(id) {
 export async function clearPendingTransactions() {
     const db = await dbPromise;
     await db.clear("pending_transactions");
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase B — master-data cache + offline cart                          */
+/* ------------------------------------------------------------------ */
+
+/** How long a cached master-data set is trusted before a refresh is due. */
+const MASTER_DATA_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Bulk-replace a master-data store. Each record must carry the store's key
+ * (id, or code for regions). Returns the number of records written.
+ */
+export async function cacheMasterData(store, records) {
+    const db = await dbPromise;
+    const tx = db.transaction(store, "readwrite");
+
+    for (const record of records) {
+        await tx.store.put(record);
+    }
+
+    await tx.done;
+
+    return records.length;
+}
+
+/** Read every record from a master-data store. */
+export async function getMasterData(store) {
+    const db = await dbPromise;
+
+    return db.getAll(store);
+}
+
+/** Record the moment master data for `store` was refreshed. */
+export async function markMasterDataCached(store) {
+    const db = await dbPromise;
+    await db.put(META_STORE, { key: store, cached_at: new Date().toISOString() });
+}
+
+/**
+ * Refresh the POS master-data set (called when online and the cache is stale).
+ * Writes the five stores that ship with the Inertia page props and stamps one
+ * freshness marker. Regions live in their own store (fetched once from
+ * `regions.all`), so they are cached separately via `cacheRegions`.
+ */
+export async function refreshMasterData({
+    products = [],
+    customers = [],
+    categories = [],
+    members = [],
+    suppliers = [],
+}) {
+    await cacheMasterData("products", products);
+    await cacheMasterData("customers", customers);
+    await cacheMasterData("_categories", categories);
+    await cacheMasterData("_members", members);
+    await cacheMasterData("_suppliers", suppliers);
+
+    await markMasterDataCached("master_data");
+}
+
+/** Whether the page-prop master-data set is still fresh. */
+export async function isMasterDataCached(ttlMs = MASTER_DATA_TTL_MS) {
+    const db = await dbPromise;
+    const meta = await db.get(META_STORE, "master_data");
+
+    if (!meta?.cached_at) return false;
+
+    return Date.now() - Date.parse(meta.cached_at) < ttlMs;
+}
+
+/**
+ * Cache the full region tree (`{ code, name, level, parent_code }` records) and
+ * mark it fresh. Fetched once from `regions.all`; forms cascade on `level` +
+ * `parent_code` without extra requests while offline.
+ */
+export async function cacheRegions(regions) {
+    await cacheMasterData("_regions", regions);
+    await markMasterDataCached("regions_data");
+}
+
+/** Whether the region tree is cached and fresh. */
+export async function isRegionsCached(ttlMs = MASTER_DATA_TTL_MS) {
+    const db = await dbPromise;
+    const meta = await db.get(META_STORE, "regions_data");
+
+    if (!meta?.cached_at) return false;
+
+    return Date.now() - Date.parse(meta.cached_at) < ttlMs;
+}
+
+/**
+ * Region options for one cascade level, read from the offline cache.
+ * `parentCode` filters the next level (city→province, district→city, …).
+ */
+export async function getCachedRegions(level, parentCode = null) {
+    const db = await dbPromise;
+    const rows = await db.getAll("_regions");
+
+    return rows
+        .filter((row) => row.level === level)
+        .filter((row) => (parentCode == null ? true : row.parent_code === parentCode))
+        .sort((a, b) => a.name.localeCompare(b.name, "id"));
+}
+
+/* --- offline cart -------------------------------------------------- */
+
+/**
+ * The offline cart mirrors the server cart shape closely enough for the
+ * existing POS components: `{ id, qty, price, product, modifiers, note }`.
+ * `id` is a client-generated negative-safe string so it never collides with
+ * server cart ids after the queue flushes.
+ */
+export async function getOfflineCart() {
+    const db = await dbPromise;
+    const rows = await db.getAll(OFFLINE_CART_STORE);
+
+    return rows.sort((a, b) => (a.added_at ?? "").localeCompare(b.added_at ?? ""));
+}
+
+export async function putOfflineCartItems(items) {
+    const db = await dbPromise;
+    const tx = db.transaction(OFFLINE_CART_STORE, "readwrite");
+
+    await tx.store.clear();
+    for (const item of items) {
+        await tx.store.put(item);
+    }
+
+    await tx.done;
+}
+
+export async function clearOfflineCart() {
+    const db = await dbPromise;
+    await db.clear(OFFLINE_CART_STORE);
 }

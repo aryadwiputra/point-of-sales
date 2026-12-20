@@ -3,6 +3,18 @@
 All notable application releases are listed here. Git tags using the same
 `vMAJOR.MINOR.PATCH` version are the authoritative release identifiers.
 
+## [Unreleased]
+
+### Added
+
+- **Master data offline lebih luas (Fase B v3.3)** — POS kini punya cart lokal penuh:
+  menambah produk, mengubah qty, dan checkout berjalan offline (`_offline_cart`,
+  persistensi IndexedDB, cart dikosongkan setelah masuk antrean). Master data
+  (kategori, member, supplier, region) di-cache dengan TTL 24 jam; region ±84rb baris
+  di-fetch sekali via `regions.all`. Form tambah pelanggan POS mendapat cascade
+  wilayah provinsi→kab→kec→desa dari cache (fallback server). Pricing offline tanpa
+  promo engine (total dari harga unit). Cart lokal tidak punya hold (online-only).
+
 ## [v3.2.0] - 2026-12-20
 
 ### Added

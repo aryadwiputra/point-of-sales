@@ -5,6 +5,7 @@ import { pricingPreview } from "@/Services/transactions";
 import {
     summarizePricing,
     pricingSignature,
+    buildOfflinePricingPreview,
 } from "../posMath";
 
 export default function usePosPricing({
@@ -12,6 +13,8 @@ export default function usePosPricing({
     cartsTotal,
     selectedCustomer,
     initialPricingPreview,
+    offline = false,
+    offlineItems = [],
 }) {
     const { t } = useTranslation();
     const [activePricingPreview, setActivePricingPreview] = useState(initialPricingPreview);
@@ -60,6 +63,15 @@ export default function usePosPricing({
     );
 
     useEffect(() => {
+        // Offline: no promo/voucher engine — price the local cart from its
+        // own unit prices so the POS summary keeps working.
+        if (offline) {
+            setActivePricingPreview(buildOfflinePricingPreview(offlineItems));
+            setIsLoadingPricing(false);
+
+            return;
+        }
+
         if (carts.length === 0) {
             setActivePricingPreview({
                 items: [],
@@ -117,6 +129,8 @@ export default function usePosPricing({
         shipping,
         redeemPointsInput,
         selectedVoucherId,
+        offline,
+        offlineItems,
         t,
     ]);
 

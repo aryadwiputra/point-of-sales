@@ -34,7 +34,7 @@
 | Sales Return | `docs/features/sales-returns.md` | ✅ |
 | Customer Portal (self-service) | `docs/features/customer-portal.md` | ✅ |
 | Customers & Region Master Data | [customers-regions.md](features/customers-regions.md) | ✅ (data wilayah ter-seed oleh `DatabaseSeeder`) |
-| Offline Mode | `docs/features/offline-mode.md` | ✅ (queue + auto-sync dengan batasan cart) |
+| Offline Mode | `docs/features/offline-mode.md` | ✅ (cart lokal penuh + cache master data + region cascade) |
 
 ## Inventory & Warehouse
 
@@ -110,7 +110,7 @@
 | Import/Export CSV+Excel | `docs/features/import-export.md` | ✅ |
 | Mobile POS / PWA | `docs/features/mobile-pos.md` | ✅ |
 | Thermal Printer | `docs/features/thermal-printer.md` | ✅ (ESC/POS WebUSB + jaringan TCP + auto-print) |
-| Offline Mode | `docs/features/offline-mode.md` | ✅ (queue + auto-sync dengan batasan cart) |
+| Offline Mode | `docs/features/offline-mode.md` | ✅ (cart lokal penuh + cache master data + region cascade) |
 | **WhatsApp Gateway** | `docs/features/whatsapp-gateway.md` | ✅ |
 
 ## Tampilan

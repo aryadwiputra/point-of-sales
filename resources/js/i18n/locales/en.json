@@ -992,6 +992,8 @@
         "addedProduct": "{{title}} added",
         "notFoundProduct": "Product not found: {{barcode}}",
         "offlineNote": "No internet connection — product not added to cart. Try again when connected.",
+        "addedOffline": "{{title}} added to the offline cart",
+        "holdOfflineUnavailable": "Holding transactions is available while online.",
         "reloadFailed": "App failed to reload. Reload the page and try again.",
         "holdFailed": "Failed to hold transaction",
         "addFailed": "Failed to add product",
