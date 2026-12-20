@@ -12,6 +12,7 @@ import HeldTransactions from "@/Components/POS/HeldTransactions";
 import PosShiftGate from "@/Components/POS/PosShiftGate";
 import PosMobileTabs from "@/Components/POS/PosMobileTabs";
 import PosCartTable from "@/Components/POS/PosCartTable";
+import OfflineQueuePanel from "@/Components/POS/OfflineQueuePanel";
 import PosPaymentSection from "@/Components/POS/PosPaymentSection";
 import PosSummary from "@/Components/POS/PosSummary";
 import PosShortcutModal from "@/Components/POS/PosShortcutModal";
@@ -63,7 +64,15 @@ export default function Index({
 
     const searchInputRef = useRef(null);
 
-    const { refreshPendingCount } = useOfflineSync(offlineScopeKey);
+    const {
+        queueSummary,
+        queueRecords,
+        refreshPendingCount,
+        flushPendingTransactions,
+        retryRecord,
+        discardRecord,
+        overrideRecordQty,
+    } = useOfflineSync(offlineScopeKey);
 
     const pricing = usePosPricing({
         carts,
@@ -260,6 +269,16 @@ export default function Index({
                     )}
 
                     <div data-tour="pos-cart" className="flex-1 overflow-y-auto min-h-0">
+                        <OfflineQueuePanel
+                            queueSummary={queueSummary}
+                            queueRecords={queueRecords}
+                            products={products}
+                            onRetry={retryRecord}
+                            onDiscard={discardRecord}
+                            onOverrideQty={overrideRecordQty}
+                            onFlush={flushPendingTransactions}
+                        />
+
                         <PosCartTable
                             carts={carts}
                             cartCount={cartCount}

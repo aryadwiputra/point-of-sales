@@ -14,6 +14,7 @@ const DB_VERSION = 3;
  *   attempts,                 // flush attempts so far
  *   last_error,               // server reason on last failure
  *   last_attempt_at,          // ISO timestamp of last sync attempt
+ *   next_attempt_at,          // ISO timestamp: earliest auto-retry (backoff)
  *   synced_at,                // ISO timestamp of confirmed sync
  *   created_at,               // ISO timestamp queued
  * }
@@ -31,9 +32,41 @@ function normalizeQueueRecord(record) {
         attempts: record.attempts ?? 0,
         last_error: record.last_error ?? null,
         last_attempt_at: record.last_attempt_at ?? null,
+        next_attempt_at: record.next_attempt_at ?? null,
         synced_at: record.synced_at ?? null,
         created_at: record.created_at ?? new Date().toISOString(),
     };
+}
+
+/** A record stops auto-retrying once it reaches this many attempts. */
+export const OFFLINE_MAX_ATTEMPTS = 8;
+
+const BACKOFF_BASE_MS = 30_000;
+const BACKOFF_CAP_MS = 600_000;
+
+/**
+ * Exponential backoff for a record that already failed `attempts` times
+ * (1-based). 30s, 60s, 120s, … capped at 10 minutes. Returns 0 when the
+ * record has not failed yet so the first flush is immediate.
+ */
+export function backoffDelayMs(attempts: number): number {
+    if (attempts <= 0) return 0;
+
+    return Math.min(BACKOFF_BASE_MS * 2 ** (attempts - 1), BACKOFF_CAP_MS);
+}
+
+/**
+ * Whether a queued record is eligible for an automatic flush attempt right
+ * now: not exhausted (`attempts` below the cap) and past its backoff window.
+ */
+export function canAutoRetry(row, now = Date.now()) {
+    if ((row.attempts ?? 0) >= OFFLINE_MAX_ATTEMPTS) return false;
+
+    const next = Date.parse(row.next_attempt_at || "");
+
+    if (Number.isFinite(next) && next > now) return false;
+
+    return true;
 }
 
 const dbPromise = openDB(DB_NAME, DB_VERSION, {
@@ -123,6 +156,33 @@ export async function getPendingCount(scopeKey = null) {
     return rows.filter(
         (row) => !["synced", "duplicate"].includes(row.status)
     ).length;
+}
+
+/** Active queue records (not yet synced/duplicated), scoped like getPendingTransactions. */
+export async function getQueueRecords(scopeKey = null) {
+    const rows = await getPendingTransactions(scopeKey);
+
+    return rows.filter((row) => !["synced", "duplicate"].includes(row.status));
+}
+
+/** Reset a record for a fresh automatic attempt (manual "Coba lagi"). */
+export async function retryQueueRecord(id) {
+    await updatePendingTransaction(id, {
+        status: "pending",
+        attempts: 0,
+        next_attempt_at: null,
+        last_error: null,
+    });
+}
+
+/** Discard a queued record (conflict resolution "Buang"). */
+export async function discardQueueRecord(id) {
+    return removePendingTransaction(id);
+}
+
+/** Replace a queued record's payload (conflict resolution "override qty"). */
+export async function overrideQueueData(id, data) {
+    await updatePendingTransaction(id, { data });
 }
 
 export async function pruneExpiredPendingTransactions(maxAgeDays = 30) {
