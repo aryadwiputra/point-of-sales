@@ -1,6 +1,6 @@
 # Audit log coverage — lengkapi cakupan mutasi CRUD
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -32,3 +32,5 @@ Audit log sudah ada, tetapi cakupannya bergantung pada pemanggilan eksplisit di 
 - QA browser: ubah beberapa entitas → Audit Log menampilkan entri baru.
 
 ## Comments
+
+Resolution: selesai — commit 0c5abde (cakupan audit log master data) + MasterDataAuditTest.

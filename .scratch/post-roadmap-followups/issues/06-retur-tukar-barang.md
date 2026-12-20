@@ -1,6 +1,6 @@
 # Alur tukar barang pada retur penjualan
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -48,3 +48,5 @@ Retur penjualan saat ini mengembalikan stok item yang diretur dan menghitung nil
 3. **Shipping cost** — di luar nominal (perilaku existing: `total_return_amount` hanya dari item).
 4. **Penolakan** — stok item pengganti 0 (track stock) → `ValidationException`; `exchange_qty` wajib ≤ `qty_return`; item pengganti harus produk aktif.
 5. **Profit** — entri Profit negative dari item lama tetap; item pengganti keluar tidak menambah entri Profit baru (difference sudah mencerminkan nilai). Dicatat di docs sebagai batasan.
+
+Resolution: selesai — commit 9b1cfee (alur tukar barang/exchange pada retur) + 3 test.

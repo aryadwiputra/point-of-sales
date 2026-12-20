@@ -1,6 +1,6 @@
 # Split payment offline
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -41,3 +41,5 @@ Checkout offline sudah mendukung satu metode bayar per transaksi (idempoten via 
 3. **Konflik harga** — tetap aturan existing: server preview pricing menang; total tenders ≠ grand total ditolak `normalize` (validasi `cash` kurang untuk tender cash).
 4. **Idempotensi** — `client_uuid` per baris queue; double flush ditolak lookup `client_uuid` existing (existing behavior).
 5. **UI offline** — split diizinkan offline: `splitOffline` guard dihapus, validasi sisa = 0 sama dengan online; form split yang sudah ada dipakai apa adanya.
+
+Resolution: selesai — commit 99b3211 (split payment offline) + 3 test sync.

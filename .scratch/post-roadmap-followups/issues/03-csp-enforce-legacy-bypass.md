@@ -1,6 +1,6 @@
 # Hardening keamanan — CSP enforce + legacy single-outlet bypass default false
 
-Status: ready-for-human
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -40,3 +40,5 @@ Sumber: `.scratch/post-roadmap-followups/spec.md` — Fase 2.
 - Catatan di `docs/configuration.md` + `CHANGELOG.md` untuk env baru.
 
 ## Comments
+
+Resolution: selesai — commit e82ce48 (CSP di-enforce + bypass default false) + test.

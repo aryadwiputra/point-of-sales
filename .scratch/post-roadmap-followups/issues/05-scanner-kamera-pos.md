@@ -1,6 +1,6 @@
 # Scanner barcode kamera untuk mobile POS
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -33,3 +33,5 @@ Mobile POS sekarang hanya mendukung keyboard-wedge scanner (scanner fisik menemb
 - QA browser mobile (390×844): tombol pemicu, preview, izin ditolak → pesan fallback.
 
 ## Comments
+
+Resolution: selesai — commit a69dd8f (scanner barcode kamera html5-qrcode) + verifikasi browser.

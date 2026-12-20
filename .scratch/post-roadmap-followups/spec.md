@@ -1,6 +1,6 @@
 # Spec: Penanganan gap pasca-roadmap
 
-Status: ready-for-human
+Status: resolved
 Dibuat: 2026-12-17
 Sumber: analisis gap setelah seluruh item `laneNext` dan `laneLater` rilis (v3.1.x), termasuk dokumentasi fitur di `docs/features/`.
 
@@ -114,3 +114,7 @@ Setiap fase wajib:
 8. Fase 7 — Sisa polish tema
 
 Mulai dari Fase 0 dan Fase 1 (risiko rendah, cepat, terisolasi).
+
+## Resolution (2026-12-20)
+
+Seluruh fase 0–7 selesai (tiket 01–08 resolved) + Paket 9 migrasi tema. Roadmap publik disinkronkan: v3.1.2 masuk timeline, `laneNow` menjadi "Rilis kandidat" (menunggu tag berikutnya).

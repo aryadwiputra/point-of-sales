@@ -1,6 +1,6 @@
 # Webhook manual retry per delivery
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 
@@ -47,3 +47,5 @@ Webhook event API (v3.1.x) sudah punya endpoint, delivery log, dan retry otomati
 - QA browser ID + EN.
 
 ## Comments
+
+Resolution: selesai — commit 5b41e98 (retry manual per delivery) + test.
