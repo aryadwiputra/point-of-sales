@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\PriceList\StorePriceListRequest;
 use App\Http\Requests\PriceList\UpdatePriceListItemRequest;
 use App\Http\Requests\PriceList\UpdatePriceListRequest;
@@ -11,6 +10,7 @@ use App\Models\PriceList;
 use App\Models\Product;
 use App\Queries\PriceLists\PriceListQuery;
 use App\Services\OutletAccessService;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class PriceListController extends Controller

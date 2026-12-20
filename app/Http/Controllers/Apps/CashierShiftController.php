@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\CashierShift\CloseCashierShiftRequest;
 use App\Http\Requests\CashierShift\ConfirmPasswordForForceCloseRequest;
 use App\Http\Requests\CashierShift\StoreCashierShiftRequest;
@@ -15,6 +14,7 @@ use App\Services\AuditLogService;
 use App\Services\CashierShiftService;
 use App\Services\OutletAccessService;
 use App\Services\ThermalPrintService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

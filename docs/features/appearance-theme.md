@@ -32,7 +32,7 @@ Nilai tersimpan yang tidak dikenal jatuh ke default. Hanya user yang sedang logi
 
 - Registry modern ada di `config/appearance.php` → `modern_pages`.
 - `App\Support\Appearance\Appearance::page()` hanya mengganti halaman yang terdaftar saat tema akun `modern`.
-- **65 halaman** terdaftar di `config/appearance.php` → `modern_pages`, mencakup dashboard, master data (kategori, pelanggan, supplier, pricing rules, modifier, akses), dine-in, kitchen, users/roles/permissions, reports, stock, purchasing, finance, dan CRM. Lihat registry itu sebagai sumber tunggal yang benar — daftar di dokumen ini sengaja tidak diulang agar tidak basi.
+- **91 entri** terdaftar di `config/appearance.php` → `modern_pages`, mencakup dashboard, master data (kategori, pelanggan, supplier, pricing rules, modifier, akses), dine-in, kitchen, users/roles/permissions, reports, stock, purchasing, finance, CRM, settings, members, sales returns, cashier shifts, audit logs, dan profil. Lihat registry itu sebagai sumber tunggal yang benar — daftar di dokumen ini sengaja tidak diulang agar tidak basi.
 - Halaman lain menggunakan komponen bersama. `Layouts/DashboardLayout` memilih shell klasik atau modern berdasarkan preferensi akun; POS mempertahankan shell kasirnya dan menggunakan token tema yang dipilih.
 - Komponen khusus modern berada di `resources/js/Themes/Modern/Pages/`. Token bersama serta lapisan kompatibilitas untuk komponen yang masih menggunakan kelas klasik ada di `Themes/Modern/styles/`.
 
@@ -62,7 +62,8 @@ Mode akun (`light`/`dark`/`system`) berlaku di kedua tema, bukan hanya tema mode
 ## Cakupan dan batasan
 
 - Halaman dashboard yang memakai layout bersama dan POS mengikuti tema akun. Halaman publik dan sebelum login memakai preferensi guest; dokumen cetak mempertahankan format cetaknya.
-- Sebagian halaman dan komponen POS masih menggunakan komponen bersama dengan lapisan kompatibilitas visual; migrasi seluruh domain menjadi implementasi Modern khusus belum selesai. Perubahan khusus halaman harus diperiksa pada kedua tema.
+- Migrasi domain selesai (Paket 1–9): dashboard, master data, stok, purchasing, keuangan, CRM & harga, F&B, POS, administrasi & laporan, settings, members, sales returns, cashier shifts, audit logs, dan profil semuanya punya halaman Modern khusus. Sisa yang tetap klasik by design: halaman publik/auth/setup/portal, dokumen cetak (ESC-POS/invoice), dan halaman Error.
+- Halaman yang belum terdaftar di `modern_pages` memakai komponen bersama dengan lapisan kompatibilitas visual (`legacy.css`). Perubahan khusus halaman harus diperiksa pada kedua tema.
 - Densitas tersedia sebagai preferensi akun (`comfortable`/`compact`) sejak 2026-12-19; mode compact menyetel `data-density="compact"` pada shell modern dan memperkecil jarak kartu/tabel via `modern.css` (scoped `.modern-theme[data-density='compact']`). Tema klasik tidak terpengaruh.
 - Tema klasik tetap default; modern adalah opt-in dan dapat dikembalikan lewat tombol **Kembali ke klasik** atau dengan memilih tema Klasik lalu menyimpan.
 - Dashboard tetap mengikuti konfigurasi `withoutSsr` yang sudah ada; pemilihan komponen tetap deterministik di server untuk initial response dan client navigation.
@@ -74,11 +75,12 @@ Mode akun (`light`/`dark`/`system`) berlaku di kedua tema, bukan hanya tema mode
 - `npm run build` (client + SSR)
 - Browser: pilih modern, refresh, buka halaman dashboard lain dan POS, ganti mode/warna/font, lalu kembali ke klasik.
 
-## Status rollout (Paket 6, 2026-12-12)
+## Status rollout
 
-- Pilot lulus seluruh matriks penerimaan; catatan verifikasi dan risiko: `.scratch/modern-theme/issues/02-verifikasi-risiko.md`.
+- Pilot (Paket 6, 2026-12-12) lulus seluruh matriks penerimaan; catatan verifikasi dan risiko: `.scratch/modern-theme/issues/02-verifikasi-risiko.md`.
 - Inventaris halaman dan urutan migrasi per domain (POS = paket tersendiri): `.scratch/modern-theme/issues/01-inventaris-migrasi.md`.
-- Tema klasik tetap default sampai keputusan eksplisit setelah migrasi selesai.
+- Paket 1–8 + POS selesai (2026-12-12). Paket 9 (Settings 13, Members 5, SalesReturns 4, Profile 4, CashierShifts 2, AuditLogs 2 = 30 halaman) selesai 2026-12-20; tiket & resolusi: `.scratch/modern-theme/issues/09-paket-9.md`.
+- Tema klasik tetap default per akun; keputusan membuka tema modern untuk seluruh domain sudah dieksekusi lewat Paket 9, sehingga halaman yang belum masuk registry pun sudah tampil dalam shell modern via lapisan kompatibilitas.
 
 ## Migrasi domain 1 — master data (2026-12-12)
 

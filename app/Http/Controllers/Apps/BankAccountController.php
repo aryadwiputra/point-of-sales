@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\BankAccount\StoreBankAccountRequest;
 use App\Http\Requests\BankAccount\UpdateBankAccountOrderRequest;
 use App\Http\Requests\BankAccount\UpdateBankAccountRequest;
@@ -11,6 +10,7 @@ use App\Models\BankAccount;
 use App\Queries\BankAccounts\BankAccountQuery;
 use App\Services\AuditLogService;
 use App\Services\OutletAccessService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 

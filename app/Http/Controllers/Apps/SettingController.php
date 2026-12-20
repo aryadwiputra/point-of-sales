@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\Settings\SendWhatsappTestRequest;
 use App\Http\Requests\Settings\UpdateLoyaltySettingsRequest;
 use App\Http\Requests\Settings\UpdatePrinterSettingsRequest;
@@ -15,6 +14,7 @@ use App\Services\AuditLogService;
 use App\Services\LoyaltyService;
 use App\Services\OutletAccessService;
 use App\Services\WhatsAppService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;

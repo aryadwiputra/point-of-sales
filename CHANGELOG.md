@@ -7,6 +7,14 @@ All notable application releases are listed here. Git tags using the same
 
 ### Added
 
+- **Paket 9: migrasi tema Modern untuk 30 halaman klasik-only** — Settings (Store, Target,
+  Payment, Printer, Whatsapp, Loyalty, BankAccounts, BankAccountForm, Units, PriceLists,
+  PriceListItems, Webhooks, Outlets), Members (Index/Create/Edit/Show + form bersama),
+  SalesReturns (Index/Show/Create + form bersama), Profile, CashierShifts (Index/Show), dan
+  AuditLogs (Index/Show). Primitif baru: `Switch`, `StatCard`, `Radio`, dan `Repeater` modern;
+  helper `modernTone`. Registry `config/appearance.php` kini 91 entri; `Appearance::page()`
+  dipakai seluruh controller domain ini. QA browser (desktop/mobile, light/dark, ID/EN) lulus.
+
 - **Setup wizard: single vs multi-branch mode.** Step 3 now asks whether the business is one
   branch (default — the outlet is created automatically from the store name as `UTM`, with no
   branch inputs at all) or several, each with its own warehouse. Aimed at home-run UMKM that

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Apps\System;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\Profile\DeleteAccountRequest;
 use App\Http\Requests\Profile\ProfileUpdateRequest;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

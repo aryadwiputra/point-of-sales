@@ -5,7 +5,7 @@ import PageHeader from '@/Themes/Modern/Components/UI/PageHeader';
 import Card from '@/Themes/Modern/Components/UI/Card';
 import Switch from '@/Themes/Modern/Components/UI/Switch';
 import ConfirmDialog from '@/Themes/Modern/Components/UI/ConfirmDialog';
-import { buttonStyles } from '@/Themes/Modern/Components/UI/Button';
+import { buttonStyles, IconButton } from '@/Themes/Modern/Components/UI/Button';
 import { IconBuildingBank, IconPlus, IconPencil, IconTrash } from '@tabler/icons-react';
 import toast from 'react-hot-toast';
 import { useAuthorization } from '@/Utils/authorization';
@@ -92,14 +92,15 @@ export default function BankAccounts({ bankAccounts = [] }) {
                                             >
                                                 <IconPencil size={18} aria-hidden="true" />
                                             </Link>
-                                            <button
-                                                type="button"
+                                            <IconButton
+                                                label={t('common.a11y.deleteName', { name: bank.bank_name })}
+                                                variant="ghost"
+                                                size="sm"
                                                 onClick={() => setConfirming(bank)}
-                                                aria-label={t('common.a11y.deleteName', { name: bank.bank_name })}
-                                                className={buttonStyles({ variant: 'ghost', size: 'sm', iconOnly: true, className: 'text-[var(--m-danger)]' })}
+                                                className="text-[var(--m-danger)]"
                                             >
                                                 <IconTrash size={18} aria-hidden="true" />
-                                            </button>
+                                            </IconButton>
                                         </div>
                                     )}
                                 </div>

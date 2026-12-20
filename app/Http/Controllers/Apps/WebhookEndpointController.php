@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\Webhook\StoreWebhookEndpointRequest;
 use App\Http\Requests\Webhook\UpdateWebhookEndpointRequest;
 use App\Models\WebhookDelivery;
 use App\Models\WebhookEndpoint;
 use App\Services\AuditLogService;
 use App\Services\WebhookService;
+use App\Support\Appearance\Appearance;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;

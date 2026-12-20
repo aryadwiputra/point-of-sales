@@ -3,7 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import DashboardLayout from '@/Themes/Modern/Layouts/DashboardLayout';
 import PageHeader from '@/Themes/Modern/Components/UI/PageHeader';
 import Card from '@/Themes/Modern/Components/UI/Card';
-import Button, { buttonStyles } from '@/Themes/Modern/Components/UI/Button';
+import Button, { buttonStyles, IconButton } from '@/Themes/Modern/Components/UI/Button';
 import ConfirmDialog from '@/Themes/Modern/Components/UI/ConfirmDialog';
 import PromptDialog from '@/Themes/Modern/Components/UI/PromptDialog';
 import SearchInput from '@/Themes/Modern/Components/UI/SearchInput';
@@ -100,14 +100,15 @@ export default function PriceListItems({ priceList, products }) {
                                         </p>
                                     </div>
                                     <span className="font-bold text-[var(--m-accent)]">{formatNumber(item.price)}</span>
-                                    <button
-                                        type="button"
-                                        aria-label={t('common.a11y.deleteName', { name: item.product?.title || 'item' })}
+                                    <IconButton
+                                        label={t('common.a11y.deleteName', { name: item.product?.title || 'item' })}
+                                        variant="ghost"
+                                        size="sm"
                                         onClick={() => setConfirming(item)}
-                                        className={buttonStyles({ variant: 'ghost', size: 'sm', iconOnly: true, className: 'text-[var(--m-danger)]' })}
+                                        className="text-[var(--m-danger)]"
                                     >
                                         <IconTrash size={18} aria-hidden="true" />
-                                    </button>
+                                    </IconButton>
                                 </div>
                             ))}
                         </div>

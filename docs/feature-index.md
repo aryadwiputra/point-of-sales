@@ -117,7 +117,7 @@
 
 | Modul | File | Status |
 |-------|------|--------|
-| Appearance / Modern Theme | `docs/features/appearance-theme.md` | ✅ (65 halaman terdaftar; domain 1–8 + POS; publik/auth klasik) |
+| Appearance / Modern Theme | `docs/features/appearance-theme.md` | ✅ (91 entri terdaftar; domain 1–9 selesai; publik/auth klasik) |
 
 ## App Versioning
 

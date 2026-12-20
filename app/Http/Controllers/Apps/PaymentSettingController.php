@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Http\Requests\PaymentSetting\UpdatePaymentSettingRequest;
 use App\Models\PaymentSetting;
 use App\Queries\Settings\PaymentSettingQuery;
 use App\Services\AuditLogService;
+use App\Support\Appearance\Appearance;
 use Inertia\Inertia;
 
 class PaymentSettingController extends Controller

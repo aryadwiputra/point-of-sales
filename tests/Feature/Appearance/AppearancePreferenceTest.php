@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Appearance;
 
+use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Transaction;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -820,9 +822,9 @@ class AppearancePreferenceTest extends TestCase
         ])->save();
     }
 
-    private function transactionForTheme(User $admin): \App\Models\Transaction
+    private function transactionForTheme(User $admin): Transaction
     {
-        $shift = \App\Models\CashierShift::create([
+        $shift = CashierShift::create([
             'user_id' => $admin->id,
             'opened_by' => $admin->id,
             'opened_at' => now(),
@@ -830,7 +832,7 @@ class AppearancePreferenceTest extends TestCase
             'opening_cash' => 0,
         ]);
 
-        $transaction = \App\Models\Transaction::create([
+        $transaction = Transaction::create([
             'cashier_id' => $admin->id,
             'cashier_shift_id' => $shift->id,
             'invoice' => 'INV-THEME-'.uniqid(),
@@ -843,13 +845,13 @@ class AppearancePreferenceTest extends TestCase
             'payment_status' => 'paid',
         ]);
 
-        $category = \App\Models\Category::create([
+        $category = Category::create([
             'name' => 'Kategori Tema '.uniqid(),
             'description' => 'Kategori pengujian tema.',
             'image' => 'category.png',
         ]);
 
-        $product = \App\Models\Product::create([
+        $product = Product::create([
             'category_id' => $category->id,
             'image' => 'product.png',
             'barcode' => 'BRCD-'.strtoupper(uniqid()),

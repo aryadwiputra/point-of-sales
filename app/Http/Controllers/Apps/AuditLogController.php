@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
-use App\Support\Appearance\Appearance;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Queries\AuditLogs\AuditLogQuery;
+use App\Support\Appearance\Appearance;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

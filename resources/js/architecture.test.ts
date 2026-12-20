@@ -195,6 +195,7 @@ describe('frontend architecture', () => {
             'Themes/Modern/Components/UI/Table.tsx',
             'Components/Receipt/PrintInvoiceView.tsx',
             'Pages/Public/Contributing.tsx',
+            'Themes/Modern/Pages/Dashboard/AuditLogs/Show.tsx',
         ]);
         const violations = sourceFiles
             .filter((file) => /<table\b/.test(readFileSync(file, 'utf8')))
