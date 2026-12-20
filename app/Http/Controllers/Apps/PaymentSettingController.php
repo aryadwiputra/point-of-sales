@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\PaymentSetting\UpdatePaymentSettingRequest;
 use App\Models\PaymentSetting;
 use App\Queries\Settings\PaymentSettingQuery;
@@ -52,7 +53,7 @@ class PaymentSettingController extends Controller
             );
         }
 
-        return Inertia::render('Dashboard/Settings/Payment', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Payment'), [
             'setting' => [
                 'default_gateway' => $setting->default_gateway,
                 'bank_transfer_enabled' => (bool) $setting->bank_transfer_enabled,

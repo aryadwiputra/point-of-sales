@@ -381,6 +381,56 @@ class AppearancePreferenceTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/SalesReturns/Create'));
 
         $this->actingAs($admin)
+            ->get(route('settings.store'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Store'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.target'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Target'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.payments.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Payment'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.printer'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Printer'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.loyalty'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Loyalty'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.bank-accounts.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/BankAccounts'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.units.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Units'));
+
+        $this->actingAs($admin)
+            ->get(route('price-lists.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/PriceLists'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.webhooks.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Webhooks'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.outlets.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Settings/Outlets/Index'));
+
+        $this->actingAs($admin)
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Profile/Edit'));
@@ -585,6 +635,56 @@ class AppearancePreferenceTest extends TestCase
             ->get(route('sales-returns.create', $this->transactionForTheme($admin)))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Dashboard/SalesReturns/Create'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.store'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Store'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.target'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Target'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.payments.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Payment'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.printer'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Printer'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.loyalty'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Loyalty'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.bank-accounts.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/BankAccounts'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.units.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Units'));
+
+        $this->actingAs($admin)
+            ->get(route('price-lists.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/PriceLists'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.webhooks.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Webhooks'));
+
+        $this->actingAs($admin)
+            ->get(route('settings.outlets.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Settings/Outlets/Index'));
 
         $this->actingAs($admin)
             ->get(route('profile.edit'))

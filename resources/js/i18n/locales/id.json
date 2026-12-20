@@ -1739,7 +1739,9 @@
     "deleteItemDescription": "Hapus {{name}} dari price list?",
     "priceFor": "Harga untuk {{name}}",
     "productCount_one": "{{count}} produk",
-    "productCount_other": "{{count}} produk"
+    "productCount_other": "{{count}} produk",
+    "productCountShort": "produk",
+    "normalPrice": "Harga normal"
   },
   "vouchers": {
     "title": "Voucher",
@@ -2013,7 +2015,10 @@
       "defaultGatewayHint": "Gateway pembayaran default yang digunakan kasir saat membuka halaman transaksi.",
       "viewOnlyHint": "Anda hanya memiliki akses lihat. Perubahan payment settings memerlukan permission update dan konfirmasi password ulang.",
       "manualTransferHint": "Pembayaran manual via transfer bank. Kasir akan memasukkan transaksi dengan status pending, kemudian admin mengkonfirmasi setelah dana diterima.",
-      "webhookHint": "Salin URL berikut dan paste ke dashboard Midtrans/Xendit sebagai Notification/Callback URL."
+      "webhookHint": "Salin URL berikut dan paste ke dashboard Midtrans/Xendit sebagai Notification/Callback URL.",
+      "inactiveSuffix": "nonaktif",
+      "bankTransferTitle": "Transfer Bank",
+      "webhookUrlsTitle": "Webhook URLs"
     },
     "bankAccounts": {
       "title": "Rekening Bank",
@@ -2171,7 +2176,8 @@
       "testSend": "Test Kirim Pesan",
       "targetNumber": "Nomor Tujuan",
       "targetPlaceholder": "0812xxxxxxx",
-      "connectWhatsApp": "Hubungkan WhatsApp"
+      "connectWhatsApp": "Hubungkan WhatsApp",
+      "connectedLabel": "Terhubung"
     },
     "outlets": {
       "title": "Cabang & Gudang",

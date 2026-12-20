@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Apps;
 use App\Actions\Outlets\CreateOutletAction;
 use App\Data\Outlets\CreateOutletData;
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Outlet\StoreOutletRequest;
 use App\Http\Requests\Outlet\UpdateOutletRequest;
 use App\Models\Outlet;
@@ -26,7 +27,7 @@ class OutletController extends Controller
     {
         $outlets = $this->outletQuery->accessibleOutlets(request()->user());
 
-        return Inertia::render('Dashboard/Settings/Outlets/Index', ['outlets' => $outlets]);
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Outlets/Index'), ['outlets' => $outlets]);
     }
 
     public function store(StoreOutletRequest $request): RedirectResponse

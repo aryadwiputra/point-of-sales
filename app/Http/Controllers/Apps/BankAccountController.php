@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\BankAccount\StoreBankAccountRequest;
 use App\Http\Requests\BankAccount\UpdateBankAccountOrderRequest;
 use App\Http\Requests\BankAccount\UpdateBankAccountRequest;
@@ -29,7 +30,7 @@ class BankAccountController extends Controller
         $outlet = $this->outletAccessService->activeOutlet(request());
         $bankAccounts = BankAccount::forOutlet($outlet)->ordered()->get();
 
-        return Inertia::render('Dashboard/Settings/BankAccounts', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/BankAccounts'), [
             'bankAccounts' => $bankAccounts,
         ]);
     }
@@ -39,7 +40,7 @@ class BankAccountController extends Controller
      */
     public function create()
     {
-        return Inertia::render('Dashboard/Settings/BankAccountForm', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/BankAccountForm'), [
             'bankAccount' => null,
             'outlet' => $this->outletAccessService->activeOutlet(request()),
         ]);
@@ -52,7 +53,7 @@ class BankAccountController extends Controller
     {
         $this->bankAccountQuery->ensureVisible(request()->user(), $bankAccount);
 
-        return Inertia::render('Dashboard/Settings/BankAccountForm', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/BankAccountForm'), [
             'bankAccount' => $bankAccount,
         ]);
     }

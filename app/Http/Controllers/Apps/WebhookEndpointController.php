@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Webhook\StoreWebhookEndpointRequest;
 use App\Http\Requests\Webhook\UpdateWebhookEndpointRequest;
 use App\Models\WebhookDelivery;
@@ -59,7 +60,7 @@ class WebhookEndpointController extends Controller
                 'created_at' => $delivery->created_at?->toISOString(),
             ]);
 
-        return Inertia::render('Dashboard/Settings/Webhooks', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Webhooks'), [
             'endpoints' => $endpoints,
             'deliveries' => $deliveries,
             'events' => WebhookEndpoint::EVENTS,

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Settings\SendWhatsappTestRequest;
 use App\Http\Requests\Settings\UpdateLoyaltySettingsRequest;
 use App\Http\Requests\Settings\UpdatePrinterSettingsRequest;
@@ -37,7 +38,7 @@ class SettingController extends Controller
             'monthly_sales_target' => Setting::getForOutlet('monthly_sales_target', $outlet, 0),
         ];
 
-        return Inertia::render('Dashboard/Settings/Target', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Target'), [
             'settings' => $settings,
         ]);
     }
@@ -78,7 +79,7 @@ class SettingController extends Controller
             'tax_default_rate' => Setting::get('tax_default_rate', '11.00'),
         ];
 
-        return Inertia::render('Dashboard/Settings/Store', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Store'), [
             'settings' => $settings,
         ]);
     }
@@ -149,7 +150,7 @@ class SettingController extends Controller
     {
         $outlet = $this->outletAccessService->activeOutlet(request());
 
-        return Inertia::render('Dashboard/Settings/Printer', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Printer'), [
             'settings' => [
                 'printer_auto_print' => Setting::getBoolForOutlet('printer_auto_print', $outlet, false),
                 'printer_paper_size' => Setting::getForOutlet('printer_paper_size', $outlet, '80mm'),
@@ -179,7 +180,7 @@ class SettingController extends Controller
 
     public function loyalty()
     {
-        return Inertia::render('Dashboard/Settings/Loyalty', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Loyalty'), [
             'settings' => $this->loyaltyService->settingsPayload(),
         ]);
     }
@@ -226,7 +227,7 @@ class SettingController extends Controller
             }
         }
 
-        return Inertia::render('Dashboard/Settings/Whatsapp', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Whatsapp'), [
             'settings' => [
                 'wa_service_url' => Setting::getForOutlet('wa_service_url', $outlet, ''),
                 'wa_enabled' => Setting::getBoolForOutlet('wa_enabled', $outlet, false),

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Unit\StoreUnitRequest;
 use App\Http\Requests\Unit\UpdateUnitRequest;
 use App\Models\Unit;
@@ -24,7 +25,7 @@ class UnitController extends Controller
     {
         $units = Unit::withCount('products')->orderBy('code')->get();
 
-        return Inertia::render('Dashboard/Settings/Units', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Units'), [
             'units' => $units,
         ]);
     }

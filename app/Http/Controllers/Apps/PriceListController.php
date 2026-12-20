@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\PriceList\StorePriceListRequest;
 use App\Http\Requests\PriceList\UpdatePriceListItemRequest;
 use App\Http\Requests\PriceList\UpdatePriceListRequest;
@@ -23,7 +24,7 @@ class PriceListController extends Controller
     {
         $priceLists = $this->priceListQuery->forOutlet($this->outletAccess->activeOutlet(request()));
 
-        return Inertia::render('Dashboard/Settings/PriceLists', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/PriceLists'), [
             'priceLists' => $priceLists,
         ]);
     }
@@ -35,7 +36,7 @@ class PriceListController extends Controller
 
         $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'sell_price']);
 
-        return Inertia::render('Dashboard/Settings/PriceListItems', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/PriceListItems'), [
             'priceList' => $priceList,
             'products' => $products,
         ]);

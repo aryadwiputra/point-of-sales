@@ -1739,7 +1739,9 @@
     "deleteItemDescription": "Remove {{name}} from the price list?",
     "priceFor": "Price for {{name}}",
     "productCount_one": "{{count}} product",
-    "productCount_other": "{{count}} products"
+    "productCount_other": "{{count}} products",
+    "productCountShort": "products",
+    "normalPrice": "Normal price"
   },
   "vouchers": {
     "title": "Vouchers",
@@ -2013,7 +2015,10 @@
       "defaultGatewayHint": "The default payment gateway used by the cashier when opening the transaction page.",
       "viewOnlyHint": "You only have view access. Changing payment settings requires update permission and password confirmation.",
       "manualTransferHint": "Manual bank transfer payment. The cashier records the transaction as pending, then an admin confirms after funds arrive.",
-      "webhookHint": "Copy these URLs and paste them into the Midtrans/Xendit dashboard as Notification/Callback URLs."
+      "webhookHint": "Copy these URLs and paste them into the Midtrans/Xendit dashboard as Notification/Callback URLs.",
+      "inactiveSuffix": "inactive",
+      "bankTransferTitle": "Bank Transfer",
+      "webhookUrlsTitle": "Webhook URLs"
     },
     "bankAccounts": {
       "title": "Bank Accounts",
@@ -2171,7 +2176,8 @@
       "testSend": "Send Test Message",
       "targetNumber": "Target Number",
       "targetPlaceholder": "0812xxxxxxx",
-      "connectWhatsApp": "Connect WhatsApp"
+      "connectWhatsApp": "Connect WhatsApp",
+      "connectedLabel": "Connected"
     },
     "outlets": {
       "title": "Branches & Warehouses",
