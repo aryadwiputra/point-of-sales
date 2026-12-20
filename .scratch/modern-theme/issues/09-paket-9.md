@@ -11,12 +11,12 @@ ke tema Modern mengikuti pola Paket 1–8.
 
 | Domain | Halaman | Commit |
 |---|---|---|
-| AuditLogs | Index, Show | batch 1 |
-| CashierShifts | Index, Show | batch 1 |
-| Profile | Edit (+ 3 partial form modern) | batch 1 |
-| Members | Index, Create, Edit, Form (bersama), Show | batch 2 |
-| SalesReturns | Index, Form (bersama), Show, Create | batch 3 |
-| Settings | Store, Target, Loyalty, Printer, Whatsapp, Payment, BankAccounts, BankAccountForm, Units, PriceLists, PriceListItems, Webhooks, Outlets/Index (13) | batch 4 |
+| AuditLogs | Index, Show | `d95ca97` (batch 1+2 digabung) |
+| CashierShifts | Index, Show | `d95ca97` (batch 1+2 digabung) |
+| Profile | Edit (+ 3 partial form modern) | `d95ca97` (batch 1+2 digabung) |
+| Members | Index, Create, Edit, Form (bersama), Show | `d95ca97` (batch 1+2 digabung) |
+| SalesReturns | Index, Form (bersama), Show, Create | `169868c` (batch 3) |
+| Settings | Store, Target, Loyalty, Printer, Whatsapp, Payment, BankAccounts, BankAccountForm, Units, PriceLists, PriceListItems, Webhooks, Outlets/Index (13) | `3012f6f` (batch 4) |
 
 ## Keputusan desain
 

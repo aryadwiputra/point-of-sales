@@ -14,6 +14,7 @@ All notable application releases are listed here. Git tags using the same
   AuditLogs (Index/Show). Primitif baru: `Switch`, `StatCard`, `Radio`, dan `Repeater` modern;
   helper `modernTone`. Registry `config/appearance.php` kini 91 entri; `Appearance::page()`
   dipakai seluruh controller domain ini. QA browser (desktop/mobile, light/dark, ID/EN) lulus.
+  Commit: `d95ca97`, `169868c`, `3012f6f`, `89a6cd5`.
 
 - **Setup wizard: single vs multi-branch mode.** Step 3 now asks whether the business is one
   branch (default — the outlet is created automatically from the store name as `UTM`, with no

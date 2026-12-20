@@ -108,3 +108,7 @@ Domain 8 (reports) terimplementasi: Sales, Profit, Insights kini punya halaman M
 ### 2026-12-12 — POS selesai
 
 POS (paket tersendiri) terverifikasi. POSLayout sudah menukar ke modern `POSHeader` + shell `modern-theme modern-legacy` untuk user modern; `modern.css` punya seksi POS khusus (workspace, product grid, summary, checkout, mobile tabs). Index + History sudah modern melalui layout tersebut. Gap yang diperbaiki: halaman Print (invoice) sebelumnya bare `min-h-screen` tanpa layout/theme — kini theme-aware via `normalizeAppearance` + wrapper `modern-theme modern-legacy` + data-m-mode/color/font. QA browser: Index/History/Print semua `.modern-theme`, tanpa error.
+
+### 2026-12-20 — Paket 9 selesai
+
+30 halaman klasik-only terakhir dimigrasi (Settings 13, Members 5, SalesReturns 4, Profile 4, CashierShifts 2, AuditLogs 2); detail keputusan & verifikasi di `09-paket-9.md`. Registry `modern_pages` kini 91 entri; tidak ada lagi halaman domain yang klasik-only.
