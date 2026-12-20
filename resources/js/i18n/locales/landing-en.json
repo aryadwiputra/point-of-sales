@@ -582,6 +582,14 @@
             "ctaContribute": "Start contributing",
             "releases": [
                 {
+                    "tag": "Demo and Login",
+                    "items": [
+                        "Demo accounts panel on the login screen with one-click autofill",
+                        "Nightly demo reset at midnight WIB",
+                        "Demo instance hardened for production"
+                    ]
+                },
+                {
                     "tag": "Fix release",
                     "items": [
                         "Cafeatrya coffee shop and eatery demo data",
@@ -767,7 +775,7 @@
                     ]
                 }
             ],
-            "now": "In progress",
+            "now": "Nearest release",
             "next": "Next",
             "updatedLabel": "Last updated",
             "all": "All",
@@ -792,23 +800,23 @@
                 }
             ],
             "laneNow": {
-                "label": "In progress",
-                "desc": "Active in a branch, aimed at the nearest release.",
+                "label": "Release candidate",
+                "desc": "Merged to main, awaiting the next release tag.",
                 "items": [
                     {
-                        "title": "Manual webhook retry",
-                        "desc": "Failed webhook deliveries can be resent straight from the UI, with per-attempt audit logging.",
+                        "title": "Modern theme on every page",
+                        "desc": "Migrating the last 30 classic-only pages (Package 9) — 91 registry entries in total.",
+                        "tag": "UI"
+                    },
+                    {
+                        "title": "Stronger offline POS",
+                        "desc": "Offline split payment, item exchange on returns, and camera barcode scanning.",
+                        "tag": "POS"
+                    },
+                    {
+                        "title": "Webhooks, audit, and security",
+                        "desc": "Webhook event API with manual retry, master-data audit coverage, and enforced CSP.",
                         "tag": "API"
-                    },
-                    {
-                        "title": "CSP enforcement + legacy bypass",
-                        "desc": "Content-Security-Policy fully enforced and the single-outlet legacy bypass default turned off.",
-                        "tag": "Security"
-                    },
-                    {
-                        "title": "Audit log coverage",
-                        "desc": "Every master-data mutation is recorded in the Audit Log — who, what, old to new values.",
-                        "tag": "Audit"
                     }
                 ]
             },

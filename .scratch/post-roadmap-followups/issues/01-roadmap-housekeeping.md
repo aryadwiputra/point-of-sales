@@ -1,6 +1,6 @@
 # Roadmap housekeeping — verifikasi dan pindahkan laneNow ke rilis
 
-Status: ready-for-agent
+Status: resolved
 
 Dibuat: 2026-12-17
 

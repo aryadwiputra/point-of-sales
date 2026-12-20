@@ -582,6 +582,14 @@
             "ctaContribute": "Mulai berkontribusi",
             "releases": [
                 {
+                    "tag": "Demo & Login",
+                    "items": [
+                        "Panel akun demo di halaman login dengan autofill satu klik",
+                        "Reset demo otomatis tiap tengah malam WIB",
+                        "Demo instance dikencangkan untuk produksi"
+                    ]
+                },
+                {
                     "tag": "Perbaikan",
                     "items": [
                         "Demo data Cafeatrya untuk coffee shop dan eatery",
@@ -767,7 +775,7 @@
                     ]
                 }
             ],
-            "now": "Sedang dikerjakan",
+            "now": "Rilis terdekat",
             "next": "Berikutnya",
             "updatedLabel": "Terakhir diperbarui",
             "all": "Semua",
@@ -792,23 +800,23 @@
                 }
             ],
             "laneNow": {
-                "label": "Sedang dikerjakan",
-                "desc": "Aktif di branch, target rilis terdekat.",
+                "label": "Rilis kandidat",
+                "desc": "Sudah masuk ke main, menunggu tag rilis berikutnya.",
                 "items": [
                     {
-                        "title": "Webhook retry manual",
-                        "desc": "Pengiriman webhook yang gagal dapat dikirim ulang langsung dari UI, dengan audit log per percobaan.",
+                        "title": "Tema Modern untuk semua halaman",
+                        "desc": "Migrasi 30 halaman klasik-only terakhir (Paket 9) — total 91 entri registry.",
+                        "tag": "UI"
+                    },
+                    {
+                        "title": "POS offline lebih kuat",
+                        "desc": "Split payment saat offline, tukar barang pada retur, dan scanner barcode via kamera.",
+                        "tag": "POS"
+                    },
+                    {
+                        "title": "Webhook, audit, dan keamanan",
+                        "desc": "Webhook event API dengan retry manual, cakupan audit log master data, dan CSP di-enforce.",
                         "tag": "API"
-                    },
-                    {
-                        "title": "CSP enforce + bypass legacy",
-                        "desc": "Content-Security-Policy penuh enforcement dan default bypass single-outlet dimatikan.",
-                        "tag": "Keamanan"
-                    },
-                    {
-                        "title": "Cakupan audit log",
-                        "desc": "Semua mutasi master data tercatat di Audit Log — siapa, apa, nilai lama ke baru.",
-                        "tag": "Audit"
                     }
                 ]
             },
