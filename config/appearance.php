@@ -117,6 +117,9 @@ return [
         'Dashboard/Members/Create' => 'Themes/Modern/Pages/Dashboard/Members/Create',
         'Dashboard/Members/Show' => 'Themes/Modern/Pages/Dashboard/Members/Show',
         'Dashboard/Members/Edit' => 'Themes/Modern/Pages/Dashboard/Members/Edit',
+        'Dashboard/SalesReturns/Index' => 'Themes/Modern/Pages/Dashboard/SalesReturns/Index',
+        'Dashboard/SalesReturns/Create' => 'Themes/Modern/Pages/Dashboard/SalesReturns/Create',
+        'Dashboard/SalesReturns/Show' => 'Themes/Modern/Pages/Dashboard/SalesReturns/Show',
     ],
 
 ];

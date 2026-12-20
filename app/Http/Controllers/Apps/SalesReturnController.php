@@ -7,6 +7,7 @@ use App\Actions\SalesReturn\CreateSalesReturnAction;
 use App\Actions\SalesReturn\UpdateSalesReturnAction;
 use App\Data\SalesReturn\CreateSalesReturnData;
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\SalesReturn\StoreSalesReturnRequest;
 use App\Http\Requests\SalesReturn\UpdateSalesReturnRequest;
 use App\Models\SalesReturn;
@@ -48,7 +49,7 @@ class SalesReturnController extends Controller
             $this->perPage(),
         )->withQueryString();
 
-        return Inertia::render('Dashboard/SalesReturns/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SalesReturns/Index'), [
             'salesReturns' => $salesReturns,
             'filters' => $filters,
         ]);
@@ -64,7 +65,7 @@ class SalesReturnController extends Controller
             return to_route('transactions.history')->with('error', 'Seluruh item transaksi ini sudah habis diretur.');
         }
 
-        return Inertia::render('Dashboard/SalesReturns/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SalesReturns/Create'), [
             'transaction' => $this->salesReturnQuery->transformTransactionForEditor($transaction),
         ]);
     }
@@ -89,7 +90,7 @@ class SalesReturnController extends Controller
 
         $salesReturn = $this->salesReturnQuery->resolveAccessibleSalesReturn($request->user(), $salesReturn->id);
 
-        return Inertia::render('Dashboard/SalesReturns/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/SalesReturns/Show'), [
             'salesReturn' => $this->salesReturnQuery->transformSalesReturn($salesReturn),
             'transaction' => $this->salesReturnQuery->transformTransactionForEditor($salesReturn->transaction, $salesReturn),
         ]);

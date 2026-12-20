@@ -371,6 +371,16 @@ class AppearancePreferenceTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Members/Create'));
 
         $this->actingAs($admin)
+            ->get(route('sales-returns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/SalesReturns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('sales-returns.create', $this->transactionForTheme($admin)))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/SalesReturns/Create'));
+
+        $this->actingAs($admin)
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Profile/Edit'));
@@ -567,6 +577,16 @@ class AppearancePreferenceTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('Dashboard/Members/Create'));
 
         $this->actingAs($admin)
+            ->get(route('sales-returns.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/SalesReturns/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('sales-returns.create', $this->transactionForTheme($admin)))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/SalesReturns/Create'));
+
+        $this->actingAs($admin)
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Profile/Edit'));
@@ -698,5 +718,57 @@ class AppearancePreferenceTest extends TestCase
             'appearance_color' => 'indigo',
             'appearance_font' => 'inter',
         ])->save();
+    }
+
+    private function transactionForTheme(User $admin): \App\Models\Transaction
+    {
+        $shift = \App\Models\CashierShift::create([
+            'user_id' => $admin->id,
+            'opened_by' => $admin->id,
+            'opened_at' => now(),
+            'status' => 'open',
+            'opening_cash' => 0,
+        ]);
+
+        $transaction = \App\Models\Transaction::create([
+            'cashier_id' => $admin->id,
+            'cashier_shift_id' => $shift->id,
+            'invoice' => 'INV-THEME-'.uniqid(),
+            'cash' => 10000,
+            'change' => 0,
+            'discount' => 0,
+            'shipping_cost' => 0,
+            'grand_total' => 10000,
+            'payment_method' => 'cash',
+            'payment_status' => 'paid',
+        ]);
+
+        $category = \App\Models\Category::create([
+            'name' => 'Kategori Tema '.uniqid(),
+            'description' => 'Kategori pengujian tema.',
+            'image' => 'category.png',
+        ]);
+
+        $product = \App\Models\Product::create([
+            'category_id' => $category->id,
+            'image' => 'product.png',
+            'barcode' => 'BRCD-'.strtoupper(uniqid()),
+            'sku' => 'SKU-'.strtoupper(uniqid()),
+            'title' => 'Produk Tema',
+            'description' => 'Deskripsi produk tema.',
+            'buy_price' => 5000,
+            'sell_price' => 10000,
+            'stock' => 10,
+            'tax_rate' => 0,
+        ]);
+
+        $transaction->details()->create([
+            'product_id' => $product->id,
+            'qty' => 1,
+            'conversion_factor' => 1,
+            'price' => 10000,
+        ]);
+
+        return $transaction;
     }
 }
