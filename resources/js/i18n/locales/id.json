@@ -1349,7 +1349,8 @@
     "shiftNumber": "Shift #{{id}}",
     "shiftCashierTitle": "Shift Kasir {{name}}",
     "activeShiftLower": "Shift aktif",
-    "openedAt": "Dibuka {{date}}"
+    "openedAt": "Dibuka {{date}}",
+    "closingDifference": "Selisih closing"
   },
   "stock": {
     "opname": {
@@ -2834,7 +2835,8 @@
     "detailTitle": "Member - {{name}}",
     "benefitHint": "Member otomatis memakai pricing khusus member, earn/redeem poin dari loyalty settings, dan bisa menerima voucher personal di CRM.",
     "inactiveHint": "Nonaktifkan member jika benefit member perlu dihentikan tanpa menghapus histori.",
-    "registrationHelp": "Daftarkan member baru dari halaman ini atau langsung dari POS. Untuk upgrade pelanggan biasa menjadi member, gunakan tombol upgrade di detail pelanggan atau picker pelanggan di POS."
+    "registrationHelp": "Daftarkan member baru dari halaman ini atau langsung dari POS. Untuk upgrade pelanggan biasa menjadi member, gunakan tombol upgrade di detail pelanggan atau picker pelanggan di POS.",
+    "memberCodeLabel": "Nomor Anggota"
   },
   "modifiers": {
     "pageTitle": "Modifier Menu",

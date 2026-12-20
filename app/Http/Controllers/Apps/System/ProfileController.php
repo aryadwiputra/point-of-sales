@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps\System;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Profile\DeleteAccountRequest;
 use App\Http\Requests\Profile\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
-        return Inertia::render('Profile/Edit');
+        return Inertia::render(Appearance::page(request()->user(), 'Profile/Edit'));
     }
 
     /**

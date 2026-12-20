@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\Member\SaveMemberRequest;
 use App\Models\Customer;
 use App\Queries\Members\MemberQuery;
@@ -32,7 +33,7 @@ class MemberController extends Controller
     {
         $data = $this->memberQuery->indexData($request, $this->perPage());
 
-        return Inertia::render('Dashboard/Members/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Members/Index'), [
             'members' => $data['members'],
             'filters' => $data['filters'],
             'tierOptions' => $data['tier_options'],
@@ -42,7 +43,7 @@ class MemberController extends Controller
 
     public function create()
     {
-        return Inertia::render('Dashboard/Members/Create', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Members/Create'), [
             'provinces' => Province::select('code', 'name')->orderBy('name')->get(),
             'tierOptions' => $this->memberQuery->tierOptions(),
         ]);
@@ -67,7 +68,7 @@ class MemberController extends Controller
     {
         $data = $this->memberQuery->showData($member);
 
-        return Inertia::render('Dashboard/Members/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Members/Show'), [
             'member' => $data['member'],
             'portalUrl' => route('portal.customer', ['token' => $member->ensurePortalToken()]),
             'segments' => $data['segments'],
@@ -81,7 +82,7 @@ class MemberController extends Controller
 
     public function edit(Customer $member)
     {
-        return Inertia::render('Dashboard/Members/Edit', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Members/Edit'), [
             'member' => $member,
             'tierOptions' => $this->memberQuery->tierOptions(),
             'provinces' => Province::select('code', 'name')->orderBy('name')->get(),

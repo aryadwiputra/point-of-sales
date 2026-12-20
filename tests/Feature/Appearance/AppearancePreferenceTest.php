@@ -349,6 +349,31 @@ class AppearancePreferenceTest extends TestCase
             ->get(route('appearance.edit'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Settings/Appearance'));
+
+        $this->actingAs($admin)
+            ->get(route('audit-logs.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/AuditLogs/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('cashier-shifts.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/CashierShifts/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('members.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Members/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('members.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Dashboard/Members/Create'));
+
+        $this->actingAs($admin)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Themes/Modern/Pages/Profile/Edit'));
     }
 
     public function test_domain_one_pages_fall_back_to_classic_for_classic_accounts(): void
@@ -520,6 +545,31 @@ class AppearancePreferenceTest extends TestCase
             ->get(route('reports.insights.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page->component('Dashboard/Reports/Insights'));
+
+        $this->actingAs($admin)
+            ->get(route('audit-logs.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/AuditLogs/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('cashier-shifts.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/CashierShifts/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('members.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Members/Index'));
+
+        $this->actingAs($admin)
+            ->get(route('members.create'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Dashboard/Members/Create'));
+
+        $this->actingAs($admin)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Profile/Edit'));
     }
 
     public function test_product_creation_uses_the_account_theme(): void

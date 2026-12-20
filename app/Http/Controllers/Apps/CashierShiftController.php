@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Http\Requests\CashierShift\CloseCashierShiftRequest;
 use App\Http\Requests\CashierShift\ConfirmPasswordForForceCloseRequest;
 use App\Http\Requests\CashierShift\StoreCashierShiftRequest;
@@ -45,7 +46,7 @@ class CashierShiftController extends Controller
 
         $warehouses = $this->outletAccessService->salesWarehousesFor($request->user());
 
-        return Inertia::render('Dashboard/CashierShifts/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CashierShifts/Index'), [
             'shifts' => $shifts,
             'filters' => $filters,
             'cashiers' => $cashiers,
@@ -59,7 +60,7 @@ class CashierShiftController extends Controller
     {
         $cashierShift = $this->cashierShiftQuery->resolveVisible($request->user(), $cashierShift);
 
-        return Inertia::render('Dashboard/CashierShifts/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/CashierShifts/Show'), [
             'cashierShift' => $this->cashierShiftQuery->transform($cashierShift),
             'canForceClose' => $request->user()->isSuperAdmin() || $request->user()->can('cashier-shifts-force-close'),
         ]);

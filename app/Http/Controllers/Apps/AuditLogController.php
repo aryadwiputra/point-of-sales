@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Support\Appearance\Appearance;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Queries\AuditLogs\AuditLogQuery;
@@ -30,7 +31,7 @@ class AuditLogController extends Controller
 
         $auditLogs = $this->auditLogQuery->paginate($request->user(), $filters, $this->perPage());
 
-        return Inertia::render('Dashboard/AuditLogs/Index', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/AuditLogs/Index'), [
             'auditLogs' => $auditLogs,
             'filters' => $filters,
             'users' => User::query()
@@ -52,7 +53,7 @@ class AuditLogController extends Controller
 
         $auditLog->load('user:id,name,email');
 
-        return Inertia::render('Dashboard/AuditLogs/Show', [
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/AuditLogs/Show'), [
             'auditLog' => [
                 ...$this->auditLogQuery->transformSummary($auditLog),
                 'auditable_type' => $auditLog->auditable_type,

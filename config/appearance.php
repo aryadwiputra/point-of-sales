@@ -108,6 +108,15 @@ return [
         'Dashboard/CustomerVouchers/Create' => 'Themes/Modern/Pages/Dashboard/CustomerVouchers/Create',
         'Dashboard/CustomerVouchers/Edit' => 'Themes/Modern/Pages/Dashboard/CustomerVouchers/Edit',
         'Settings/Appearance' => 'Themes/Modern/Pages/Settings/Appearance',
+        'Dashboard/AuditLogs/Index' => 'Themes/Modern/Pages/Dashboard/AuditLogs/Index',
+        'Dashboard/AuditLogs/Show' => 'Themes/Modern/Pages/Dashboard/AuditLogs/Show',
+        'Dashboard/CashierShifts/Index' => 'Themes/Modern/Pages/Dashboard/CashierShifts/Index',
+        'Dashboard/CashierShifts/Show' => 'Themes/Modern/Pages/Dashboard/CashierShifts/Show',
+        'Profile/Edit' => 'Themes/Modern/Pages/Profile/Edit',
+        'Dashboard/Members/Index' => 'Themes/Modern/Pages/Dashboard/Members/Index',
+        'Dashboard/Members/Create' => 'Themes/Modern/Pages/Dashboard/Members/Create',
+        'Dashboard/Members/Show' => 'Themes/Modern/Pages/Dashboard/Members/Show',
+        'Dashboard/Members/Edit' => 'Themes/Modern/Pages/Dashboard/Members/Edit',
     ],
 
 ];

@@ -1349,7 +1349,8 @@
     "shiftNumber": "Shift #{{id}}",
     "shiftCashierTitle": "Cashier Shift {{name}}",
     "activeShiftLower": "Active shift",
-    "openedAt": "Opened {{date}}"
+    "openedAt": "Opened {{date}}",
+    "closingDifference": "Closing difference"
   },
   "stock": {
     "opname": {
@@ -2834,7 +2835,8 @@
     "detailTitle": "Member - {{name}}",
     "benefitHint": "Members automatically get member pricing, earn/redeem points from loyalty settings, and can receive personal vouchers in CRM.",
     "inactiveHint": "Deactivate the member to stop member benefits without deleting history.",
-    "registrationHelp": "Register a new member from this page or directly from POS. To upgrade a regular customer to a member, use the upgrade button on the customer detail page or the customer picker in POS."
+    "registrationHelp": "Register a new member from this page or directly from POS. To upgrade a regular customer to a member, use the upgrade button on the customer detail page or the customer picker in POS.",
+    "memberCodeLabel": "Member Number"
   },
   "modifiers": {
     "pageTitle": "Menu Modifiers",
