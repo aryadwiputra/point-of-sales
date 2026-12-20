@@ -582,7 +582,15 @@
             "ctaContribute": "Mulai berkontribusi",
             "releases": [
                 {
-                    "tag": "Demo & Login",
+                    "tag": "Rilis besar",
+                    "items": [
+                        "Tema Modern untuk semua halaman (91 entri registry)",
+                        "Split payment offline, tukar barang pada retur, scanner kamera",
+                        "Webhook event API, portal pelanggan, audit log, dan CSP enforce",
+                        "Setup wizard single/multi cabang dan data wilayah Indonesia"
+                    ]
+                },
+                {
                     "items": [
                         "Panel akun demo di halaman login dengan autofill satu klik",
                         "Reset demo otomatis tiap tengah malam WIB",
@@ -801,22 +809,22 @@
             ],
             "laneNow": {
                 "label": "Rilis kandidat",
-                "desc": "Sudah masuk ke main, menunggu tag rilis berikutnya.",
+                "desc": "Arah v3.3 — diperkuat dari tiga arah strategis roadmap.",
                 "items": [
                     {
-                        "title": "Tema Modern untuk semua halaman",
-                        "desc": "Migrasi 30 halaman klasik-only terakhir (Paket 9) — total 91 entri registry.",
-                        "tag": "UI"
+                        "title": "Pengalaman mobile yang lebih dalam",
+                        "desc": "Penyempurnaan offline: conflict handling, retry queue, observability, dan dukungan master data yang lebih luas.",
+                        "tag": "Mobile"
                     },
                     {
-                        "title": "POS offline lebih kuat",
-                        "desc": "Split payment saat offline, tukar barang pada retur, dan scanner barcode via kamera.",
-                        "tag": "POS"
+                        "title": "Integrasi ekosistem",
+                        "desc": "Ekspansi payment gateway & kurir pengiriman, konektor akuntansi, dan integrasi e-commerce.",
+                        "tag": "Integrasi"
                     },
                     {
-                        "title": "Webhook, audit, dan keamanan",
-                        "desc": "Webhook event API dengan retry manual, cakupan audit log master data, dan CSP di-enforce.",
-                        "tag": "API"
+                        "title": "Ekosistem pengembang",
+                        "desc": "Memperluas dokumentasi API, tema/plugin, dan tooling yang memudahkan kontribusi.",
+                        "tag": "Developer"
                     }
                 ]
             },

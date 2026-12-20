@@ -582,7 +582,15 @@
             "ctaContribute": "Start contributing",
             "releases": [
                 {
-                    "tag": "Demo and Login",
+                    "tag": "Major release",
+                    "items": [
+                        "Modern theme on every page (91 registry entries)",
+                        "Offline split payment, item exchange on returns, camera scanner",
+                        "Webhook event API, customer portal, audit log, and enforced CSP",
+                        "Single/multi-branch setup wizard and Indonesian region data"
+                    ]
+                },
+                {
                     "items": [
                         "Demo accounts panel on the login screen with one-click autofill",
                         "Nightly demo reset at midnight WIB",
@@ -801,22 +809,22 @@
             ],
             "laneNow": {
                 "label": "Release candidate",
-                "desc": "Merged to main, awaiting the next release tag.",
+                "desc": "v3.3 direction — strengthened from the three strategic directions.",
                 "items": [
                     {
-                        "title": "Modern theme on every page",
-                        "desc": "Migrating the last 30 classic-only pages (Package 9) — 91 registry entries in total.",
-                        "tag": "UI"
+                        "title": "Deeper mobile experience",
+                        "desc": "Offline refinements: conflict handling, retry queue, observability, and broader master-data support.",
+                        "tag": "Mobile"
                     },
                     {
-                        "title": "Stronger offline POS",
-                        "desc": "Offline split payment, item exchange on returns, and camera barcode scanning.",
-                        "tag": "POS"
+                        "title": "Ecosystem integrations",
+                        "desc": "Expanding payment gateways & couriers, accounting connectors, and e-commerce integrations.",
+                        "tag": "Integration"
                     },
                     {
-                        "title": "Webhooks, audit, and security",
-                        "desc": "Webhook event API with manual retry, master-data audit coverage, and enforced CSP.",
-                        "tag": "API"
+                        "title": "Developer ecosystem",
+                        "desc": "Expanding API documentation, themes/plugins, and tooling that ease contributions.",
+                        "tag": "Developer"
                     }
                 ]
             },

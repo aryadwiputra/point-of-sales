@@ -3,7 +3,7 @@
 All notable application releases are listed here. Git tags using the same
 `vMAJOR.MINOR.PATCH` version are the authoritative release identifiers.
 
-## [Unreleased]
+## [v3.2.0] - 2026-12-20
 
 ### Added
 
