@@ -3,10 +3,33 @@
 All notable application releases are listed here. Git tags using the same
 `vMAJOR.MINOR.PATCH` version are the authoritative release identifiers.
 
-## [Unreleased]
+## [v3.3.0] - 2026-12-21
 
 ### Added
 
+- **Offline observability & retry queue (Fase A v3.3)** — Antrean sinkronisasi offline
+  kini terlihat dan dapat diintervensi dari POS:
+  - `OfflineQueuePanel` di kolom cart: ringkasan pending/syncing/failed/conflict +
+    waktu sinkron terakhir; daftar record failed/conflict dengan tombol per record.
+    Panel tersembunyi saat antrean kosong.
+  - Backoff eksponensial (30s x2^n, cap 10m) via `backoffDelayMs` + `canAutoRetry`;
+    percobaan manual direset dan record failed dapat "Coba lagi".
+- **Master data offline lebih luas (Fase B v3.3)** — POS kini punya cart lokal penuh:
+  menambah produk, mengubah qty, dan checkout berjalan offline (`_offline_cart`,
+  persistensi IndexedDB, cart dikosongkan setelah masuk antrean). Master data
+  (kategori, member, supplier, region) di-cache dengan TTL 24 jam; region ±84rb baris
+  di-fetch sekali via `regions.all`. Form tambah pelanggan POS mendapat cascade
+  wilayah provinsi→kab→kec→desa dari cache (fallback server). Pricing offline tanpa
+  promo engine (total dari harga unit). Cart lokal tidak punya hold (online-only).
+- **Kurir pengiriman + konektor akuntansi (Fase C v3.3)** — Integrasi ekosistem:
+  - **Kurir**: kolom `transactions.courier`; settings per outlet (`courier_name` +
+    `courier_default_fee`, halaman `dashboard/settings/courier`). POS mengisi ongkir
+    otomatis saat order Diantar + input nama kurir. Label pengiriman mencetak nama
+    kurir; webhook `transaction.completed` membawa field `courier`.
+  - **Konektor akuntansi**: ekspor jurnal Excel double-entry (`export.journal`) —
+    penjualan (debit Kas/Bank/Piutang vs kredit Penjualan + PPN Keluaran) dan
+    pembelian (debit Persediaan vs kredit Utang Dagang + Kas). Tombol "Ekspor Jurnal"
+    di Riwayat Transaksi mengikuti filter tanggal/warehouse.
 - **Ekosistem pengembang (Fase D v3.3)** — Sandbox API + plugin + tooling:
   - **Mekanisme plugin**: `plugins/` (PSR-4 `Plugins\`) + registry `config/plugins.php`
     + `PluginServiceProvider`. Plugin menambah endpoint, event, dan tema.
@@ -17,22 +40,6 @@ All notable application releases are listed here. Git tags using the same
   - **Tooling**: `composer run qa` (test → pint → lint → typecheck → vitest → build)
     + `docs/contributing.md` (setup, gerbang kualitas, konvensi, QA matrix, plugin).
   - Scramble try-it sudah aktif; endpoint plugin ikut terdokumentasi otomatis.
-- **Kurir pengiriman + konektor akuntansi (Fase C v3.3)** — Integrasi ekosistem:
-  - **Kurir**: kolom `transactions.courier`; settings per outlet (`courier_name` +
-    `courier_default_fee`, halaman `dashboard/settings/courier`). POS mengisi ongkir
-    otomatis saat order Diantar + input nama kurir. Label pengiriman mencetak nama
-    kurir; webhook `transaction.completed` membawa field `courier`.
-  - **Konektor akuntansi**: ekspor jurnal Excel double-entry (`export.journal`) —
-    penjualan (debit Kas/Bank/Piutang vs kredit Penjualan + PPN Keluaran) dan
-    pembelian (debit Persediaan vs kredit Utang Dagang + Kas). Tombol "Ekspor Jurnal"
-    di Riwayat Transaksi mengikuti filter tanggal/warehouse.
-- **Master data offline lebih luas (Fase B v3.3)** — POS kini punya cart lokal penuh:
-  menambah produk, mengubah qty, dan checkout berjalan offline (`_offline_cart`,
-  persistensi IndexedDB, cart dikosongkan setelah masuk antrean). Master data
-  (kategori, member, supplier, region) di-cache dengan TTL 24 jam; region ±84rb baris
-  di-fetch sekali via `regions.all`. Form tambah pelanggan POS mendapat cascade
-  wilayah provinsi→kab→kec→desa dari cache (fallback server). Pricing offline tanpa
-  promo engine (total dari harga unit). Cart lokal tidak punya hold (online-only).
 
 ## [v3.2.0] - 2026-12-20
 

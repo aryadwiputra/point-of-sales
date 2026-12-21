@@ -584,6 +584,15 @@
                 {
                     "tag": "Major release",
                     "items": [
+                        "Offline observability & retry queue (Fase A v3.3)",
+                        "Offline master data + full local cart (Fase B)",
+                        "Courier shipping & accounting journal export (Fase C)",
+                        "Plugin mechanism + theme + API sandbox (Fase D)"
+                    ]
+                },
+                {
+                    "tag": "Major release",
+                    "items": [
                         "Modern theme on every page (91 registry entries)",
                         "Offline split payment, item exchange on returns, camera scanner",
                         "Webhook event API, customer portal, audit log, and enforced CSP",
@@ -809,43 +818,43 @@
             ],
             "laneNow": {
                 "label": "Release candidate",
-                "desc": "v3.3 direction — strengthened from the three strategic directions.",
+                "desc": "Next release candidate — directions not yet closed in v3.3.",
                 "items": [
                     {
-                        "title": "Deeper mobile experience",
-                        "desc": "Offline refinements: conflict handling, retry queue, observability, and broader master-data support.",
-                        "tag": "Mobile"
-                    },
-                    {
-                        "title": "Ecosystem integrations",
-                        "desc": "Expanding payment gateways & couriers, accounting connectors, and e-commerce integrations.",
+                        "title": "E-commerce integration",
+                        "desc": "Sync marketplace orders into POS — one stock across all channels.",
                         "tag": "Integration"
                     },
                     {
-                        "title": "Developer ecosystem",
-                        "desc": "Expanding API documentation, themes/plugins, and tooling that ease contributions.",
+                        "title": "Offline conflict resolution",
+                        "desc": "Actionable sync-conflict resolution from the queue.",
+                        "tag": "Mobile"
+                    },
+                    {
+                        "title": "Third-party plugin expansion",
+                        "desc": "Public plugin registry + deeper API documentation.",
                         "tag": "Developer"
                     }
                 ]
             },
             "laneNext": {
                 "label": "Next",
-                "desc": "Agreed on. All three items shipped.",
+                "desc": "Shipped: all three v3.3 directions complete (Fase A–D).",
                 "items": [
                     {
-                        "title": "Dine-in online payment",
-                        "desc": "Shipped: pay from the table QR without the counter; the backend now accepts pay_online.",
-                        "tag": "Payment"
+                        "title": "Offline observability & retry queue",
+                        "desc": "Shipped: queue cards, per-record retry, and sync visibility.",
+                        "tag": "Mobile"
                     },
                     {
-                        "title": "Receivable payment approval",
-                        "desc": "Shipped: payments above the threshold wait for manager approval.",
-                        "tag": "Finance"
+                        "title": "Offline master data + local cart",
+                        "desc": "Shipped: full offline cart + 24h master-data cache.",
+                        "tag": "POS"
                     },
                     {
-                        "title": "Network thermal printing",
-                        "desc": "Shipped: TCP/IP network mode printed server-side — any browser & Windows.",
-                        "tag": "Hardware"
+                        "title": "Courier, accounting journal, plugin",
+                        "desc": "Shipped: shipping fee + courier, Excel journal export, plugin + theme.",
+                        "tag": "Integration"
                     }
                 ]
             },

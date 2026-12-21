@@ -1,6 +1,6 @@
 # Spec: Arah v3.3
 
-Status: ready-for-human
+Status: resolved
 Dibuat: 2026-12-20
 Sumber: tiga arah strategis `laneNow` di roadmap publik (`/roadmap`) — hasil audit pasca v3.2.0.
 
@@ -122,3 +122,15 @@ terpasang; suite penuh hijau.
 
 Fase A dan B menutup arah "Pengalaman mobile"; Fase C arah "Integrasi ekosistem";
 Fase D arah "Ekosistem pengembang". Mulai dari Fase A.
+
+## Resolution (2026-12-21)
+
+Keempat fase selesai dan rilis di v3.3.0:
+
+- **Fase A** — offline observability & retry queue (tiket 01, commit 1f42eef).
+- **Fase B** — master data offline + cart lokal penuh (tiket 02, commit 6b45a12).
+- **Fase C** — kurir pengiriman + konektor akuntansi (tiket 03, commit f74bf2b).
+- **Fase D** — mekanisme plugin + tema + sandbox API + `composer run qa` +
+  `docs/contributing.md` (tiket 04, commit 39e918b..ad77ac2).
+
+Semua tiket 01–04 resolved; suite penuh hijau (6119 assertions) di tiap fase.

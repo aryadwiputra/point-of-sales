@@ -129,5 +129,5 @@
 
 ## Release & Roadmap
 
-- `CHANGELOG.md` — riwayat rilis sampai `v3.1.2`
+- `CHANGELOG.md` — riwayat rilis sampai `v3.3.0`
 - `/roadmap` — timeline rilis dan arah pengembangan publik

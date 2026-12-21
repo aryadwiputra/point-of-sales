@@ -584,6 +584,15 @@
                 {
                     "tag": "Rilis besar",
                     "items": [
+                        "Offline observability & retry queue (Fase A v3.3)",
+                        "Master data offline + cart lokal penuh (Fase B)",
+                        "Kurir pengiriman & ekspor jurnal akuntansi (Fase C)",
+                        "Mekanisme plugin + tema + sandbox API (Fase D)"
+                    ]
+                },
+                {
+                    "tag": "Rilis besar",
+                    "items": [
                         "Tema Modern untuk semua halaman (91 entri registry)",
                         "Split payment offline, tukar barang pada retur, scanner kamera",
                         "Webhook event API, portal pelanggan, audit log, dan CSP enforce",
@@ -809,43 +818,43 @@
             ],
             "laneNow": {
                 "label": "Rilis kandidat",
-                "desc": "Arah v3.3 — diperkuat dari tiga arah strategis roadmap.",
+                "desc": "Rilis kandidat berikutnya — arah yang belum tertutup di v3.3.",
                 "items": [
                     {
-                        "title": "Pengalaman mobile yang lebih dalam",
-                        "desc": "Penyempurnaan offline: conflict handling, retry queue, observability, dan dukungan master data yang lebih luas.",
-                        "tag": "Mobile"
-                    },
-                    {
-                        "title": "Integrasi ekosistem",
-                        "desc": "Ekspansi payment gateway & kurir pengiriman, konektor akuntansi, dan integrasi e-commerce.",
+                        "title": "Integrasi e-commerce",
+                        "desc": "Sinkronisasi order dari marketplace ke POS — satu stok untuk semua kanal.",
                         "tag": "Integrasi"
                     },
                     {
-                        "title": "Ekosistem pengembang",
-                        "desc": "Memperluas dokumentasi API, tema/plugin, dan tooling yang memudahkan kontribusi.",
+                        "title": "Offline conflict resolution",
+                        "desc": "Resolusi konflik sinkronisasi yang bisa di-action dari antrean.",
+                        "tag": "Mobile"
+                    },
+                    {
+                        "title": "Ekspansi plugin pihak ketiga",
+                        "desc": "Registry plugin publik + dokumentasi API yang lebih dalam.",
                         "tag": "Developer"
                     }
                 ]
             },
             "laneNext": {
                 "label": "Berikutnya",
-                "desc": "Sudah disepakati. Ketiganya sudah rilis.",
+                "desc": "Rilis: ketiga arah v3.3 sudah selesai (Fase A–D).",
                 "items": [
                     {
-                        "title": "Pembayaran online dine-in",
-                        "desc": "Rilis: bayar dari QR meja tanpa ke kasir; backend sudah menerima pay_online.",
-                        "tag": "Payment"
+                        "title": "Offline observability & retry queue",
+                        "desc": "Rilis: kartu antrean, retry per record, dan visibilitas sync.",
+                        "tag": "Mobile"
                     },
                     {
-                        "title": "Approval pembayaran piutang",
-                        "desc": "Rilis: pembayaran di atas threshold menunggu persetujuan manager.",
-                        "tag": "Keuangan"
+                        "title": "Master data offline + cart lokal",
+                        "desc": "Rilis: cart penuh offline + cache master data 24 jam.",
+                        "tag": "POS"
                     },
                     {
-                        "title": "Cetak thermal via jaringan",
-                        "desc": "Rilis: mode jaringan TCP/IP dicetak dari server — semua browser & Windows.",
-                        "tag": "Perangkat"
+                        "title": "Kurir, jurnal akuntansi, plugin",
+                        "desc": "Rilis: ongkir + kurir, ekspor jurnal Excel, plugin + tema.",
+                        "tag": "Integrasi"
                     }
                 ]
             },
