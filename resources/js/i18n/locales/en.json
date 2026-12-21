@@ -3474,11 +3474,13 @@
         },
         "themes": {
             "classic": "Classic",
-            "modern": "Modern"
+            "modern": "Modern",
+            "hello": "Hello"
         },
         "themeDescriptions": {
             "classic": "The existing look, available on every page.",
-            "modern": "A modern appearance throughout the application."
+            "modern": "A modern appearance throughout the application.",
+            "hello": "Example theme from the HelloWorld plugin — a colour variation demonstrating the plugin theme mechanism."
         },
         "modes": {
             "light": "Light",

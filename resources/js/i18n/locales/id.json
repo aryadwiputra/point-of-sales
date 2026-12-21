@@ -3474,11 +3474,13 @@
         },
         "themes": {
             "classic": "Klasik",
-            "modern": "Modern"
+            "modern": "Modern",
+            "hello": "Halo"
         },
         "themeDescriptions": {
             "classic": "Tampilan yang sudah ada, berlaku untuk semua halaman.",
-            "modern": "Tampilan modern untuk seluruh aplikasi."
+            "modern": "Tampilan modern untuk seluruh aplikasi.",
+            "hello": "Tema contoh dari plugin HelloWorld — variasi warna untuk demo mekanisme tema plugin."
         },
         "modes": {
             "light": "Terang",

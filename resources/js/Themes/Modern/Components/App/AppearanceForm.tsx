@@ -20,9 +20,18 @@ type Errors = Record<string, string | undefined>;
 
 export default function AppearanceForm() {
     const { t } = useTranslation();
-    const page = usePage().props as unknown as { appearance?: Appearance; errors?: Errors };
+    const page = usePage().props as unknown as {
+        appearance?: Appearance;
+        appearanceThemes?: string[];
+        errors?: Errors;
+    };
     const errors = page.errors ?? {};
-    const initial = normalizeAppearance(page.appearance);
+    // Plugins may register extra themes server-side; fall back to built-ins.
+    const themes =
+        page.appearanceThemes && page.appearanceThemes.length > 0
+            ? page.appearanceThemes
+            : APPEARANCE_THEMES;
+    const initial = normalizeAppearance(page.appearance, themes);
     const [data, setData] = useState<Appearance>(() => initial);
     const [submitting, setSubmitting] = useState(false);
     const isDirty =
@@ -61,7 +70,7 @@ export default function AppearanceForm() {
                 error={errors.theme}
             >
                 <div className="grid gap-2 sm:grid-cols-2">
-                    {APPEARANCE_THEMES.map((theme) => (
+                    {themes.map((theme) => (
                         <Choice
                             key={theme}
                             selected={data.theme === theme}

@@ -37,9 +37,17 @@ export const COLOR_SWATCHES: Record<AppearanceColor, string> = {
 const allowed = <T extends string>(values: readonly T[], value: unknown, fallback: T): T =>
     typeof value === 'string' && (values as readonly string[]).includes(value) ? (value as T) : fallback;
 
-export function normalizeAppearance(value: Partial<Appearance> | null | undefined): Appearance {
+/**
+ * Normalize an appearance payload. `themes` lets the caller pass the dynamic
+ * theme list from the server (plugins may register extra themes via
+ * Appearance::registerTheme); it defaults to the built-in list.
+ */
+export function normalizeAppearance(
+    value: Partial<Appearance> | null | undefined,
+    themes: readonly string[] = APPEARANCE_THEMES,
+): Appearance {
     return {
-        theme: allowed(APPEARANCE_THEMES, value?.theme, DEFAULT_APPEARANCE.theme),
+        theme: allowed(themes as readonly AppearanceTheme[], value?.theme, DEFAULT_APPEARANCE.theme),
         mode: allowed(APPEARANCE_MODES, value?.mode, DEFAULT_APPEARANCE.mode),
         color: allowed(APPEARANCE_COLORS, value?.color, DEFAULT_APPEARANCE.color),
         font: allowed(APPEARANCE_FONTS, value?.font, DEFAULT_APPEARANCE.font),

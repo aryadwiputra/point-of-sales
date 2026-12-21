@@ -14,9 +14,14 @@ import {
     normalizeAppearance,
 } from '@/Themes/appearance';
 
-export default function Appearance({ appearance }) {
+export default function Appearance({ appearance, appearanceThemes }) {
     const { t } = useTranslation();
-    const initial = normalizeAppearance(appearance);
+    // Plugins may register extra themes server-side; fall back to built-ins.
+    const themes =
+        appearanceThemes && appearanceThemes.length > 0
+            ? appearanceThemes
+            : APPEARANCE_THEMES;
+    const initial = normalizeAppearance(appearance, themes);
     const { data, setData, put, processing, errors } = useForm({
         theme: initial.theme,
         mode: initial.mode,
@@ -47,7 +52,7 @@ export default function Appearance({ appearance }) {
                     <form onSubmit={submit} className="max-w-2xl space-y-4">
                         <Field label={t('appearance.theme')} hint={t('appearance.themeHint')} error={errors.theme}>
                             <Select value={data.theme} onChange={(event) => setData('theme', event.target.value as typeof data.theme)}>
-                                {APPEARANCE_THEMES.map((theme) => (
+                                {themes.map((theme) => (
                                     <option key={theme} value={theme}>
                                         {t(`appearance.themes.${theme}`)}
                                     </option>
