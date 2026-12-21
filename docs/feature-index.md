@@ -113,6 +113,7 @@
 | Thermal Printer | `docs/features/thermal-printer.md` | ✅ (ESC/POS WebUSB + jaringan TCP + auto-print) |
 | Offline Mode | `docs/features/offline-mode.md` | ✅ (cart lokal penuh + cache master data + region cascade) |
 | **WhatsApp Gateway** | `docs/features/whatsapp-gateway.md` | ✅ |
+| Plugin/tema pihak ketiga | `docs/contributing.md` + `plugins/` | ✅ (mekanisme plugin + contoh HelloWorld: endpoint, event, tema) |
 
 ## Tampilan
 

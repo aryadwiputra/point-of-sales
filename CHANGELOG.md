@@ -7,6 +7,16 @@ All notable application releases are listed here. Git tags using the same
 
 ### Added
 
+- **Ekosistem pengembang (Fase D v3.3)** — Sandbox API + plugin + tooling:
+  - **Mekanisme plugin**: `plugins/` (PSR-4 `Plugins\`) + registry `config/plugins.php`
+    + `PluginServiceProvider`. Plugin menambah endpoint, event, dan tema.
+  - **Plugin contoh resmi** `HelloWorld`: endpoint `GET /api/v1/hello-world`
+    (counter hits), event `HelloWorldEvent`, dan tema appearance `hello` yang
+    teregistrasi dinamis (shared prop `appearanceThemes`; form appearance
+    klasik & modern merendernya).
+  - **Tooling**: `composer run qa` (test → pint → lint → typecheck → vitest → build)
+    + `docs/contributing.md` (setup, gerbang kualitas, konvensi, QA matrix, plugin).
+  - Scramble try-it sudah aktif; endpoint plugin ikut terdokumentasi otomatis.
 - **Kurir pengiriman + konektor akuntansi (Fase C v3.3)** — Integrasi ekosistem:
   - **Kurir**: kolom `transactions.courier`; settings per outlet (`courier_name` +
     `courier_default_fee`, halaman `dashboard/settings/courier`). POS mengisi ongkir

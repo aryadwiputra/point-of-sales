@@ -59,6 +59,15 @@ Mode akun (`light`/`dark`/`system`) berlaku di kedua tema, bukan hanya tema mode
 - Mode `system` mengikuti `prefers-color-scheme`; pilihan eksplisit tidak berubah saat sistem berubah.
 - Font memakai daftar terbatas dan fallback sistem; aplikasi tetap terbaca jika font eksternal gagal dimuat.
 
+## Plugin & tema (Fase D v3.3)
+
+Plugin pihak ketiga dapat mendaftarkan tema appearance sendiri. Mekanismenya:
+
+- Plugin hidup di `plugins/` (namespace PSR-4 `Plugins\`), satu ServiceProvider per plugin, diaktifkan lewat `config/plugins.php` (`enabled`).
+- Saat boot, plugin memanggil `Appearance::registerTheme('<slug>')` untuk menambah slug ke preset `appearance.themes` — otomatis tervalidasi (`UpdateAppearanceRequest`) dan tersimpan di kolom `users.appearance_theme`.
+- Daftar theme dinamis dikirim ke frontend via shared prop `appearanceThemes`; form appearance (klasik & modern) merendernya dari daftar itu (fallback ke built-in `classic`/`modern` saat kosong).
+- Contoh resmi: plugin `HelloWorld` mendaftarkan tema `hello` (lihat `plugins/HelloWorld/` + `docs/contributing.md`).
+
 ## Cakupan dan batasan
 
 - Halaman dashboard yang memakai layout bersama dan POS mengikuti tema akun. Halaman publik dan sebelum login memakai preferensi guest; dokumen cetak mempertahankan format cetaknya.
