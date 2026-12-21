@@ -24,7 +24,14 @@ class HelloWorldController extends Controller
      */
     public function index(): JsonResponse
     {
-        $hits = (int) cache()->increment('plugins.hello_world.hits');
+        // DatabaseStore::increment returns false when the key is missing, so
+        // seed it first; the hit counter survives cache flushes as a row.
+        $key = 'plugins.hello_world.hits';
+        if (! cache()->has($key)) {
+            cache()->forever($key, 0);
+        }
+
+        $hits = (int) cache()->increment($key);
 
         event(new HelloWorldEvent(greeting: 'Halo, Dikasir!', hits: $hits));
 
