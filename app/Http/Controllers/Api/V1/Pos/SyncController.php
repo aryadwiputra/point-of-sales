@@ -159,6 +159,7 @@ class SyncController extends Controller
                 'customer_voucher_id' => $payload['customer_voucher_id'] ?? null,
                 'discount' => $payload['discount'] ?? 0,
                 'shipping_cost' => $payload['shipping_cost'] ?? 0,
+                'courier' => $payload['courier'] ?? null,
                 'redeem_points' => $payload['redeem_points'] ?? 0,
                 'cash' => $payload['cash'] ?? null,
                 'payment_method' => $isPayLater

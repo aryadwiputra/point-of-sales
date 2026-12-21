@@ -12,6 +12,7 @@ Mengelola konfigurasi bisnis dan pembayaran yang dipakai aplikasi secara operasi
 - bank account management
 - store profile settings
 - target penjualan
+- **kurir pengiriman** (Fase C v3.3) — nama kurir + ongkir default per outlet
 
 ## Halaman dan Route
 
@@ -19,11 +20,12 @@ Mengelola konfigurasi bisnis dan pembayaran yang dipakai aplikasi secara operasi
 - `dashboard/settings/bank-accounts`
 - `dashboard/settings/store`
 - `dashboard/settings/target`
+- `dashboard/settings/courier`
 
 ## Permission
 
 - `payment-settings-access`
-- `dashboard-access` untuk profil toko dan target
+- `dashboard-access` untuk profil toko, target, dan kurir
 
 ## Alur User
 
@@ -31,19 +33,21 @@ Mengelola konfigurasi bisnis dan pembayaran yang dipakai aplikasi secara operasi
 2. admin menambah rekening bank aktif
 3. admin mengatur profil toko
 4. admin mengisi target penjualan
+5. admin mengatur kurir + ongkir default (opsional; POS mengisi ongkir otomatis saat order Diantar)
 
 ## Integrasi Data
 
 - `payment_settings`
 - `bank_accounts`
-- `settings`
-- transaksi dan receivable/payable payment yang memakai bank account
+- `settings` (termasuk `courier_name` / `courier_default_fee`)
+- transaksi (kolom `courier` pada order Diantar) dan receivable/payable payment yang memakai bank account
 
 ## Efek Bisnis Penting
 
 - payment gateway settings memengaruhi checkout
 - bank account aktif memengaruhi transfer manual dan pembayaran finansial lain
 - `APP_URL` yang salah dapat membuat webhook tidak usable
+- nama kurir tercetak di label pengiriman dan ikut terkirim pada webhook `transaction.completed`
 
 ## Batasan Saat Ini
 

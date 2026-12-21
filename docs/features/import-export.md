@@ -12,6 +12,7 @@ Import master data (produk, customer) dari spreadsheet. Export data ke Excel unt
 - **Produk** — barcode, SKU, nama, kategori, harga beli, harga jual, stok, min stok, max stok, tipe pajak, tarif pajak
 - **Customer** — nama, telepon, alamat, provinsi, kota, kecamatan, desa, status member, tier, poin
 - **Transaksi** — invoice, tanggal, kasir, pelanggan, metode, status, subtotal, diskon, ongkir, PPN, grand total (dapat difilter berdasarkan tanggal & warehouse)
+- **Jurnal** (Fase C v3.3) — ekspor jurnal akuntansi double-entry: debit/kredit per transaksi penjualan (Kas/Bank/Piutang vs Penjualan + PPN Keluaran) dan pembelian (Persediaan vs Utang Dagang + Kas). Kolom: Tanggal, Ref, Jenis, Deskripsi, Debit, Kredit. Format siap impor software akuntansi. Tombol "Ekspor Jurnal" di halaman Riwayat Transaksi (mengikuti filter tanggal/warehouse).
 
 ### Import
 - **Produk** — upload file Excel/CSV, auto-create kategori jika belum ada, update if barcode exists (updateOrCreate)
@@ -27,6 +28,7 @@ Import master data (produk, customer) dari spreadsheet. Export data ke Excel unt
 | `export.products` | GET | Download Excel produk |
 | `export.customers` | GET | Download Excel customer |
 | `export.transactions` | GET | Download Excel transaksi (dengan filter) |
+| `export.journal` | GET | Download Excel jurnal akuntansi (dengan filter) |
 | `import.products` | POST | Upload file import produk |
 | `import.customers` | POST | Upload file import customer |
 | `import.template/{type}` | GET | Download template (products/customers) |

@@ -522,6 +522,7 @@
             "storeProfile": "Profil Toko",
             "bankAccounts": "Rekening Bank",
             "loyalty": "Loyalty",
+            "courier": "Kurir",
             "salesTarget": "Target Penjualan",
             "priceLists": "Price List",
             "warehouses": "Gudang / Cabang",
@@ -581,6 +582,7 @@
             "storeProfile": "Profil Toko",
             "bankAccounts": "Rekening Bank",
             "loyalty": "Loyalty",
+            "courier": "Kurir",
             "salesTarget": "Target Penjualan",
             "warehouses": "Gudang / Cabang",
             "whatsapp": "WhatsApp",
@@ -842,6 +844,7 @@
         "deleteTitle": "Hapus Pelanggan",
         "importTitle": "Import pelanggan",
         "loyalty": "Loyalty",
+        "courier": "Kurir",
         "phoneTable": "No. Telepon",
         "makeMember": "Jadikan Member",
         "summary": "Ringkasan Pelanggan",
@@ -1157,7 +1160,10 @@
             "cancel": "Batal",
             "apply": "Terapkan",
             "exhausted": "{{count}} antrean kehabisan percobaan otomatis. Tekan Coba ulang semua untuk memaksa."
-        }
+        },
+        "courierLabel": "Kurir",
+        "courierPlaceholder": "Nama kurir (opsional)",
+        "exportJournal": "Ekspor Jurnal"
     },
     "receivables": {
         "title": "Piutang",
@@ -2311,7 +2317,18 @@
         },
         "genericSaveSettings": "Simpan Pengaturan",
         "genericSaveConfig": "Simpan Konfigurasi",
-        "genericSaveTarget": "Simpan Target"
+        "genericSaveTarget": "Simpan Target",
+        "courier": {
+            "title": "Pengaturan Kurir",
+            "subtitle": "Nama kurir dan ongkir default untuk order Diantar.",
+            "name": "Nama Kurir",
+            "nameHint": "Dicetak di label pengiriman dan dikirim ke webhook.",
+            "namePlaceholder": "contoh: GoSend, GrabExpress, Kurir Toko",
+            "defaultFee": "Ongkir Default (Rp)",
+            "defaultFeeHint": "Diisi otomatis ke kolom ongkir saat order Diantar.",
+            "note": "Kurir dicatat per transaksi; label pengiriman ikut mencetak nama kurir.",
+            "saved": "Pengaturan kurir disimpan"
+        }
     },
     "reports": {
         "title": "Laporan",

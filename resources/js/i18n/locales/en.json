@@ -522,6 +522,7 @@
             "storeProfile": "Store Profile",
             "bankAccounts": "Bank Accounts",
             "loyalty": "Loyalty",
+            "courier": "Courier",
             "salesTarget": "Sales Target",
             "priceLists": "Price Lists",
             "warehouses": "Warehouses / Branches",
@@ -581,6 +582,7 @@
             "storeProfile": "Store Profile",
             "bankAccounts": "Bank Accounts",
             "loyalty": "Loyalty",
+            "courier": "Courier",
             "salesTarget": "Sales Target",
             "warehouses": "Warehouses",
             "whatsapp": "WhatsApp",
@@ -842,6 +844,7 @@
         "deleteTitle": "Delete Customer",
         "importTitle": "Import customers",
         "loyalty": "Loyalty",
+        "courier": "Courier",
         "phoneTable": "Phone",
         "makeMember": "Make Member",
         "summary": "Customer Summary",
@@ -1157,7 +1160,10 @@
             "cancel": "Cancel",
             "apply": "Apply",
             "exhausted": "{{count}} queued items exhausted automatic retries. Press Retry all to force."
-        }
+        },
+        "courierLabel": "Courier",
+        "courierPlaceholder": "Courier name (optional)",
+        "exportJournal": "Export Journal"
     },
     "receivables": {
         "title": "Receivables",
@@ -2311,7 +2317,18 @@
         },
         "genericSaveSettings": "Save Settings",
         "genericSaveConfig": "Save Configuration",
-        "genericSaveTarget": "Save Target"
+        "genericSaveTarget": "Save Target",
+        "courier": {
+            "title": "Courier Settings",
+            "subtitle": "Courier name and default fee for delivery orders.",
+            "name": "Courier Name",
+            "nameHint": "Printed on the shipping label and sent to webhooks.",
+            "namePlaceholder": "e.g. GoSend, GrabExpress, Store Courier",
+            "defaultFee": "Default Fee (Rp)",
+            "defaultFeeHint": "Prefilled into the shipping field on delivery orders.",
+            "note": "Courier is recorded per transaction; the shipping label prints the courier name.",
+            "saved": "Courier settings saved"
+        }
     },
     "reports": {
         "title": "Reports",

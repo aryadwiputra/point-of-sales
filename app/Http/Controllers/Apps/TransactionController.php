@@ -575,6 +575,7 @@ class TransactionController extends Controller
             voucher: $request->filled('customer_voucher_id') ? CustomerVoucher::find($request->integer('customer_voucher_id')) : null,
             manualDiscount: max(0, (int) $request->input('discount', 0)),
             shippingCost: max(0, (int) $request->input('shipping_cost', 0)),
+            courier: $request->input('courier'),
             requestedRedeemPoints: max(0, (int) $request->input('redeem_points', 0)),
             isPayLater: $isPayLater,
             dueDate: $request->input('due_date'),

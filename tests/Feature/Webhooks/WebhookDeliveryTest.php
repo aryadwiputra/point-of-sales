@@ -85,6 +85,7 @@ class WebhookDeliveryTest extends TestCase
             'payment_method' => 'cash',
             'payment_status' => 'paid',
             'order_type' => 'in_store',
+            'courier' => 'GoSend',
         ]);
     }
 
@@ -127,6 +128,7 @@ class WebhookDeliveryTest extends TestCase
                 && data_get($request->data(), 'event') === WebhookEndpoint::EVENT_TRANSACTION_COMPLETED
                 && data_get($request->data(), 'data.invoice') === $transaction->invoice
                 && data_get($request->data(), 'data.grand_total') === 10000
+                && data_get($request->data(), 'data.courier') === 'GoSend'
                 && data_get($request->data(), 'data.payment_status') === 'paid'
                 && data_get($request->data(), 'data.items.0.product_id') === $product->id
                 && data_get($request->data(), 'data.items.0.qty') === 2;

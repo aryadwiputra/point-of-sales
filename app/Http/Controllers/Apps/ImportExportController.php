@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Exports\CustomersExport;
+use App\Exports\JournalExport;
 use App\Exports\ProductsExport;
 use App\Exports\TransactionsExport;
 use App\Http\Controllers\Controller;
@@ -38,6 +39,16 @@ class ImportExportController extends Controller
         $includeLegacy = Outlet::active()->count() <= 1;
 
         return Excel::download(new TransactionsExport($request, $warehouseIds, $includeLegacy), 'transaksi.xlsx');
+    }
+
+    public function exportJournal(Request $request)
+    {
+        $warehouseIds = $request->user()->isSuperAdmin()
+            ? null
+            : $this->outletAccessService->warehousesFor($request->user())->pluck('id')->all();
+        $includeLegacy = Outlet::active()->count() <= 1;
+
+        return Excel::download(new JournalExport($request, $warehouseIds, $includeLegacy), 'jurnal.xlsx');
     }
 
     public function importProducts(ImportFileRequest $request)

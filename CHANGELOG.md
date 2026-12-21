@@ -7,6 +7,15 @@ All notable application releases are listed here. Git tags using the same
 
 ### Added
 
+- **Kurir pengiriman + konektor akuntansi (Fase C v3.3)** — Integrasi ekosistem:
+  - **Kurir**: kolom `transactions.courier`; settings per outlet (`courier_name` +
+    `courier_default_fee`, halaman `dashboard/settings/courier`). POS mengisi ongkir
+    otomatis saat order Diantar + input nama kurir. Label pengiriman mencetak nama
+    kurir; webhook `transaction.completed` membawa field `courier`.
+  - **Konektor akuntansi**: ekspor jurnal Excel double-entry (`export.journal`) —
+    penjualan (debit Kas/Bank/Piutang vs kredit Penjualan + PPN Keluaran) dan
+    pembelian (debit Persediaan vs kredit Utang Dagang + Kas). Tombol "Ekspor Jurnal"
+    di Riwayat Transaksi mengikuti filter tanggal/warehouse.
 - **Master data offline lebih luas (Fase B v3.3)** — POS kini punya cart lokal penuh:
   menambah produk, mengubah qty, dan checkout berjalan offline (`_offline_cart`,
   persistensi IndexedDB, cart dikosongkan setelah masuk antrean). Master data

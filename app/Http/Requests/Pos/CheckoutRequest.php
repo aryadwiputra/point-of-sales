@@ -23,6 +23,7 @@ class CheckoutRequest extends FormRequest
             'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
             'discount' => ['nullable', 'integer', 'min:0'],
             'shipping_cost' => ['nullable', 'integer', 'min:0'],
+            'courier' => ['nullable', 'string', 'max:100'],
             'redeem_points' => ['nullable', 'integer', 'min:0'],
             'cash' => ['nullable', 'numeric', 'min:0'],
             'payment_method' => ['nullable', 'in:cash,bank_transfer,midtrans,xendit,qris,pay_later,split'],

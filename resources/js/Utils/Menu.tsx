@@ -378,6 +378,12 @@ export default function Menu() {
                     permissions: checkPermission(["dashboard-access"]),
                 },
                 {
+                    title: t("sidebar.items.courier"),
+                    href: route("settings.courier"),
+                    icon: <IconTruckDelivery size={20} strokeWidth={1.5} />,
+                    permissions: checkPermission(["dashboard-access"]),
+                },
+                {
                     title: t("sidebar.items.salesTarget"),
                     href: route("settings.target"),
                     icon: <IconChartInfographic size={20} strokeWidth={1.5} />,

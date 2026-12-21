@@ -105,6 +105,7 @@ class CheckoutService
                 'customer_voucher_code' => data_get($checkoutPreview, 'voucher.code'),
                 'customer_voucher_name' => data_get($checkoutPreview, 'voucher.name'),
                 'shipping_cost' => $ctx->shippingCost,
+                'courier' => $ctx->courier,
                 'grand_total' => $grandTotal,
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentStatus,

@@ -58,6 +58,7 @@ class SharedProps
             'activeCashierShift' => $this->activeCashierShift($activeShift),
             'storeProfile' => $this->storeProfile($storeOutlet),
             'printerSettings' => $this->printerSettings($storeOutlet),
+            'courierSettings' => $this->courierSettings($storeOutlet),
             'pendingApprovalCount' => $user ? $this->pendingApprovalCount($user, $warehouseIds, $includeLegacy) : 0,
             'pendingDineOrdersCount' => $user ? $this->pendingDineOrdersCount($user, $outletIds) : 0,
             'appVersion' => config('app.version'),
@@ -320,6 +321,21 @@ class SharedProps
             'mode' => Setting::getForOutlet('printer_mode', $outlet, 'usb'),
             'host' => Setting::getForOutlet('printer_host', $outlet),
             'port' => (int) Setting::getForOutlet('printer_port', $outlet, 9100),
+        ];
+    }
+
+    private function courierSettings(?Outlet $outlet): array
+    {
+        if (! Schema::hasTable('settings')) {
+            return [
+                'name' => null,
+                'defaultFee' => 0,
+            ];
+        }
+
+        return [
+            'name' => Setting::getForOutlet('courier_name', $outlet),
+            'defaultFee' => (int) Setting::getForOutlet('courier_default_fee', $outlet, 0),
         ];
     }
 

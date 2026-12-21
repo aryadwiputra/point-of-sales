@@ -56,7 +56,8 @@ export default function Index({
         errors,
         flash,
         activeCashierShift,
-    } = usePage().props;
+        courierSettings,
+    } = usePage<{ courierSettings: { name: string | null; defaultFee: number } }>().props;
     const offlineScopeKey = `${auth?.user?.id ?? "guest"}:${activeCashierShift?.warehouse_id ?? "none"}`;
     const { can } = useAuthorization();
     const canOpenShift = can("cashier-shifts-open");
@@ -192,6 +193,8 @@ export default function Index({
         initialPricingPreview,
         setActivePricingPreview: pricing.setActivePricingPreview,
         onOfflineCartQueued: offlineCart.clearCart,
+        defaultCourier: courierSettings?.name ?? "",
+        defaultShippingFee: courierSettings?.defaultFee ?? 0,
     });
 
     usePosShortcuts({

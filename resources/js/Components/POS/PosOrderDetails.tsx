@@ -18,6 +18,8 @@ export default function PosOrderDetails({
     orderType,
     onOrderTypeChange,
     isDelivery,
+    courier,
+    setCourier,
     shippingInput,
     setShippingInput,
     discountInput,
@@ -91,7 +93,14 @@ export default function PosOrderDetails({
 
                 {isDelivery && (
                     <div>
-                        <div className="relative">
+                        <Field label={t("transactions.courierLabel")}>
+                            <Input
+                                value={courier}
+                                onChange={(e) => setCourier(e.target.value)}
+                                placeholder={t("transactions.courierPlaceholder")}
+                            />
+                        </Field>
+                        <div className="relative mt-2">
                             <span className="absolute left-3 top-[2.875rem] -translate-y-1/2 text-sm text-slate-400">{t("common.labels.currencySymbol")}</span>
                             <Field label={t("transactions.shippingCost")}>
                                 <Input

@@ -14,6 +14,7 @@ import {
     IconDatabaseOff,
     IconReceipt,
     IconFilter,
+    IconDownload,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -136,6 +137,17 @@ const History = ({ transactions, filters, warehouses = [] }) => {
                                     <span className="w-2 h-2 rounded-full bg-primary-500"></span>
                                 )}
                             </Button>
+                            <Link
+                                href={route("export.journal", {
+                                    start_date: filterData.start_date || undefined,
+                                    end_date: filterData.end_date || undefined,
+                                    warehouse_id: filterData.warehouse_id || undefined,
+                                })}
+                                className={buttonStyles({ variant: "secondary" })}
+                            >
+                                <IconDownload size={18} />
+                                <span>{t("transactions.exportJournal")}</span>
+                            </Link>
                             <Link
                                 href={route("transactions.index")}
                                 className={buttonStyles({ className: "shadow-lg shadow-primary-500/30" })}

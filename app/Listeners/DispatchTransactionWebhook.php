@@ -35,6 +35,7 @@ class DispatchTransactionWebhook
             'customer_voucher_discount' => (int) $transaction->customer_voucher_discount,
             'tax_total' => (int) $transaction->tax_total,
             'shipping_cost' => (int) $transaction->shipping_cost,
+            'courier' => $transaction->courier,
             'grand_total' => (int) $transaction->grand_total,
             'discount_approval_status' => $transaction->discount_approval_status,
             'items' => $transaction->details->map(fn ($detail) => [

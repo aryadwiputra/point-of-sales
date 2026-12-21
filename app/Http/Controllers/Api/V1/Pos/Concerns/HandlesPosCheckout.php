@@ -74,6 +74,7 @@ trait HandlesPosCheckout
             voucher: $voucher,
             manualDiscount: $manualDiscount,
             shippingCost: max(0, (int) ($validated['shipping_cost'] ?? 0)),
+            courier: $validated['courier'] ?? null,
             requestedRedeemPoints: max(0, (int) ($validated['redeem_points'] ?? 0)),
             isPayLater: $isPayLater,
             dueDate: $validated['due_date'] ?? null,

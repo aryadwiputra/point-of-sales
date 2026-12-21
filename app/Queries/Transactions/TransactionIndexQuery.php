@@ -16,10 +16,6 @@ use App\Models\Setting;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\User;
-use Laravolt\Indonesia\Models\City as RegionCity;
-use Laravolt\Indonesia\Models\District as RegionDistrict;
-use Laravolt\Indonesia\Models\Province as RegionProvince;
-use Laravolt\Indonesia\Models\Village as RegionVillage;
 use App\Services\CashierShiftService;
 use App\Services\LoyaltyService;
 use App\Services\ModifierService;
@@ -28,6 +24,10 @@ use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
+use Laravolt\Indonesia\Models\City as RegionCity;
+use Laravolt\Indonesia\Models\District as RegionDistrict;
+use Laravolt\Indonesia\Models\Province as RegionProvince;
+use Laravolt\Indonesia\Models\Village as RegionVillage;
 
 class TransactionIndexQuery
 {

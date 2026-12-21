@@ -33,11 +33,14 @@ export default function usePosCheckout({
     initialPricingPreview,
     setActivePricingPreview,
     onOfflineCartQueued,
+    defaultCourier = "",
+    defaultShippingFee = 0,
 }) {
     const { t } = useTranslation();
     const [cashInput, setCashInput] = useState("");
     const [orderType, setOrderType] = useState("in_store");
     const [orderNote, setOrderNote] = useState("");
+    const [courier, setCourier] = useState(defaultCourier);
     const [paymentMethod, setPaymentMethod] = useState(
         defaultPaymentGateway ?? "cash"
     );
@@ -126,6 +129,10 @@ export default function usePosCheckout({
 
         if (value !== "delivery") {
             setShippingInput("");
+            setCourier(defaultCourier);
+        } else if (defaultShippingFee > 0) {
+            // Prefill the configured default fee when switching to delivery.
+            setShippingInput(String(defaultShippingFee));
         }
     };
 
@@ -202,6 +209,7 @@ export default function usePosCheckout({
                 redeem_points: Number(redeemPointsInput || 0),
                 customer_voucher_id: selectedVoucherId || null,
                 shipping_cost: shipping,
+                courier: isDelivery ? courier || null : null,
                 grand_total: payable,
                 cash: isCashPayment ? cash : payable,
                 payment_method: payLater
@@ -259,6 +267,7 @@ export default function usePosCheckout({
                 redeem_points: Number(redeemPointsInput || 0),
                 customer_voucher_id: selectedVoucherId || null,
                 shipping_cost: shipping,
+                courier: isDelivery ? courier || null : null,
                 grand_total: payable,
                 cash: isCashPayment ? cash : payable,
                 change: isCashPayment ? Math.max(cash - payable, 0) : 0,
@@ -306,6 +315,7 @@ export default function usePosCheckout({
                     setDueDate("");
                     setOrderType("in_store");
                     setOrderNote("");
+                    setCourier(defaultCourier);
                     setIsSubmitting(false);
                     toast.success(t("transactions.transactionSuccess"));
                 },
@@ -346,6 +356,9 @@ export default function usePosCheckout({
         setShippingInput,
         setSelectedVoucherId,
         onOfflineCartQueued,
+        courier,
+        defaultCourier,
+        isDelivery,
         t,
     ]);
 
@@ -379,6 +392,7 @@ export default function usePosCheckout({
                     setDueDate("");
                     setOrderType("in_store");
                     setOrderNote("");
+                    setCourier(defaultCourier);
                     setSelectedDineTable(null);
                     setSelectedDineBillId(null);
                     setIsSubmitting(false);
@@ -399,6 +413,8 @@ export default function usePosCheckout({
         setOrderType,
         orderNote,
         setOrderNote,
+        courier,
+        setCourier,
         paymentMethod,
         setPaymentMethod,
         selectedDineTable,

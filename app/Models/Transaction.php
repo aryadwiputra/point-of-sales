@@ -41,6 +41,7 @@ class Transaction extends Model
         'customer_voucher_code',
         'customer_voucher_name',
         'shipping_cost',
+        'courier',
         'grand_total',
         'payment_method',
         'payment_status',

@@ -107,7 +107,8 @@
 
 | Modul | File | Status |
 |-------|------|--------|
-| Import/Export CSV+Excel | `docs/features/import-export.md` | ✅ |
+| Import/Export CSV+Excel | `docs/features/import-export.md` | ✅ (termasuk ekspor jurnal akuntansi) |
+| Kurir Pengiriman | `docs/features/settings-payments.md` | ✅ (nama kurir + ongkir default; label & webhook ikut membawa kurir) |
 | Mobile POS / PWA | `docs/features/mobile-pos.md` | ✅ |
 | Thermal Printer | `docs/features/thermal-printer.md` | ✅ (ESC/POS WebUSB + jaringan TCP + auto-print) |
 | Offline Mode | `docs/features/offline-mode.md` | ✅ (cart lokal penuh + cache master data + region cascade) |

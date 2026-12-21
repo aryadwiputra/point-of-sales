@@ -20,6 +20,7 @@ class SyncTransactionsRequest extends FormRequest
             'transactions.*.customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
             'transactions.*.discount' => ['nullable', 'integer', 'min:0'],
             'transactions.*.shipping_cost' => ['nullable', 'integer', 'min:0'],
+            'transactions.*.courier' => ['nullable', 'string', 'max:100'],
             'transactions.*.redeem_points' => ['nullable', 'integer', 'min:0'],
             'transactions.*.cash' => ['nullable', 'numeric', 'min:0'],
             'transactions.*.payment_method' => ['nullable', 'in:cash,pay_later,bank_transfer,split'],

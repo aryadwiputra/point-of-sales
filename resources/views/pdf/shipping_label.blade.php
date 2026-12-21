@@ -165,6 +165,9 @@
                 </td>
                 <td style="text-align: left;">
                     <div class="text-bold" style="font-size: 13pt; line-height: 1.1;">{{ $store['name'] }} </div>
+                    @if ($transaction->courier)
+                        <div class="text-bold" style="margin-top: 2pt; font-size: 8pt;">Kurir: {{ $transaction->courier }}</div>
+                    @endif
                     <div class="text-small text-muted" style="margin-top: 3pt;font-size: 7pt;">{{ Str::limit($store['address'], 60) }}
                     </div>
                     <div class="text-small text-muted" style="margin-top: 2pt;letter-spacing: 0.7pt;">

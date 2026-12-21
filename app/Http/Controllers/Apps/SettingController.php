@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\SendWhatsappTestRequest;
+use App\Http\Requests\Settings\UpdateCourierSettingsRequest;
 use App\Http\Requests\Settings\UpdateLoyaltySettingsRequest;
 use App\Http\Requests\Settings\UpdatePrinterSettingsRequest;
 use App\Http\Requests\Settings\UpdateSalesTargetRequest;
@@ -176,6 +177,29 @@ class SettingController extends Controller
         }
 
         return back()->with('success', 'Pengaturan printer disimpan.');
+    }
+
+    public function courier()
+    {
+        $outlet = $this->outletAccessService->activeOutlet(request());
+
+        return Inertia::render(Appearance::page(request()->user(), 'Dashboard/Settings/Courier'), [
+            'settings' => [
+                'courier_name' => Setting::getForOutlet('courier_name', $outlet),
+                'courier_default_fee' => (int) Setting::getForOutlet('courier_default_fee', $outlet, 0),
+            ],
+        ]);
+    }
+
+    public function updateCourier(UpdateCourierSettingsRequest $request)
+    {
+        $outlet = $this->outletAccessService->activeOutlet($request);
+        $validated = $request->validated();
+
+        Setting::setForOutlet('courier_name', $validated['courier_name'] ?? null, $outlet, 'Nama kurir pengiriman');
+        Setting::setForOutlet('courier_default_fee', $validated['courier_default_fee'] ?? 0, $outlet, 'Ongkir default saat order Diantar');
+
+        return back()->with('success', 'Pengaturan kurir disimpan.');
     }
 
     public function loyalty()
