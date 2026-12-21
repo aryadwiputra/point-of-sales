@@ -75,6 +75,23 @@ final class Appearance
         return config("appearance.{$key}", []);
     }
 
+    /**
+     * Register an additional appearance theme from a plugin.
+     *
+     * Plugins call this during boot to add a theme to the validated preset
+     * list (config `appearance.themes`), so accounts may select it and the
+     * appearance form renders it.
+     */
+    public static function registerTheme(string $slug): void
+    {
+        $themes = config('appearance.themes', []);
+
+        if (! in_array($slug, $themes, true)) {
+            $themes[] = $slug;
+            config(['appearance.themes' => $themes]);
+        }
+    }
+
     private static function allowed(string $key, mixed $value, string $default): string
     {
         return is_string($value) && in_array($value, self::presets($key), true)

@@ -50,7 +50,8 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Plugins\\": "plugins/"
         }
     },
     "autoload-dev": {
@@ -62,6 +63,15 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
+        ],
+        "qa": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan test",
+            "@vendor/bin/pint --test",
+            "@npm run lint",
+            "@npm run typecheck",
+            "@npm test",
+            "@npm run build"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

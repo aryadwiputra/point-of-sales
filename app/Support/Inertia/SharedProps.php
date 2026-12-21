@@ -48,6 +48,7 @@ class SharedProps
         return [
             'auth' => $this->auth($user, $activeShift, $activeOutlet, $availableOutlets),
             'appearance' => Appearance::for($user),
+            'appearanceThemes' => Appearance::presets('themes'),
             'locale' => $this->locale(),
             'lowStockNotifications' => $user ? $this->lowStockNotifications($user, $warehouseIds, $includeLegacy) : [],
             'expiringBatchNotifications' => $user ? $this->expiringBatchNotifications($warehouseIds) : [],
