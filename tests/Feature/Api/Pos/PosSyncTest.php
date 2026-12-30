@@ -149,4 +149,93 @@ class PosSyncTest extends PosApiTestCase
 
         $this->assertSame(1, Transaction::where('client_uuid', $uuid)->count());
     }
+
+    public function test_resolve_keep_server_retires_the_conflict(): void
+    {
+        $this->openShift();
+
+        $uuid = '550e8400-e29b-41d4-a716-446655440031';
+
+        $this->postJson('/api/v1/pos/transactions/sync', [
+            'transactions' => [
+                [
+                    'client_uuid' => $uuid,
+                    'items' => [['product_id' => $this->product->id, 'qty' => 1]],
+                    'cash' => 50000,
+                ],
+            ],
+        ])->assertJsonPath('data.results.0.status', 'synced');
+
+        $transaction = Transaction::where('client_uuid', $uuid)->firstOrFail();
+
+        $this->postJson("/api/v1/pos/transactions/{$uuid}/resolve", [
+            'action' => 'keep_server',
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'duplicate')
+            ->assertJsonPath('data.transaction_id', $transaction->id);
+
+        // Transaksi server tidak berubah.
+        $this->assertSame(1, $transaction->details()->count());
+        $this->assertSame(1, (int) $transaction->details()->first()->qty);
+    }
+
+    public function test_resolve_override_updates_totals_stock_and_fingerprint(): void
+    {
+        $this->openShift();
+
+        $uuid = '550e8400-e29b-41d4-a716-446655440032';
+        $items = [['product_id' => $this->product->id, 'qty' => 1]];
+
+        $this->postJson('/api/v1/pos/transactions/sync', [
+            'transactions' => [
+                ['client_uuid' => $uuid, 'items' => $items, 'cash' => 50000],
+            ],
+        ])->assertJsonPath('data.results.0.status', 'synced');
+
+        $transaction = Transaction::where('client_uuid', $uuid)->firstOrFail();
+        $this->assertSame(10000, (int) $transaction->grand_total);
+        // 50 awal, checkout qty 1 → 49.
+        $this->assertSame(49, (int) $this->warehouse->products()
+            ->where('product_id', $this->product->id)->first()->pivot->stock);
+
+        $this->postJson("/api/v1/pos/transactions/{$uuid}/resolve", [
+            'action' => 'override',
+            'items' => [['product_id' => $this->product->id, 'qty' => 3]],
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'synced')
+            ->assertJsonPath('data.grand_total', 30000);
+
+        $transaction->refresh();
+        $this->assertSame(3, (int) $transaction->details()->first()->qty);
+        $this->assertSame(30000, (int) $transaction->grand_total);
+        // Konsumsi naik 1 → 3: delta = 1 - 3 = -2 → stok 49 - 2 = 47.
+        $this->assertSame(47, (int) $this->warehouse->products()
+            ->where('product_id', $this->product->id)->first()->pivot->stock);
+
+        // Flush ulang payload yang sama → fingerprint cocok → duplicate (bukan conflict).
+        $this->postJson('/api/v1/pos/transactions/sync', [
+            'transactions' => [
+                ['client_uuid' => $uuid, 'items' => [['product_id' => $this->product->id, 'qty' => 3]]],
+            ],
+        ])->assertJsonPath('data.results.0.status', 'duplicate');
+
+        $this->assertSame(1, Transaction::where('client_uuid', $uuid)->count());
+    }
+
+    public function test_resolve_requires_items_for_override(): void
+    {
+        $this->openShift();
+
+        $uuid = '550e8400-e29b-41d4-a716-446655440033';
+
+        $this->postJson('/api/v1/pos/transactions/sync', [
+            'transactions' => [
+                ['client_uuid' => $uuid, 'items' => [['product_id' => $this->product->id, 'qty' => 1]], 'cash' => 50000],
+            ],
+        ])->assertJsonPath('data.results.0.status', 'synced');
+
+        $this->postJson("/api/v1/pos/transactions/{$uuid}/resolve", [
+            'action' => 'override',
+        ])->assertStatus(422)->assertJsonValidationErrors('items');
+    }
 }

@@ -26,6 +26,12 @@ Offline mode membantu kasir menjalankan alur kasir penuh ketika koneksi terputus
 - Tahan transaksi (hold/resume) hanya tersedia saat online — cart lokal tidak
   memiliki hold.
 - Konflik stok atau perubahan harga diselesaikan oleh validasi server ketika queue flush.
+- **Resolusi konflik dapat di-action dari antrean** (Fase F v3.4): record ber-status
+  `conflict` menampilkan tiga tombol — **Pakai Server** (salinan server menang, antrean
+  dilepas), **Ubah qty** (payload diganti lalu `POST
+  /api/v1/pos/transactions/{uuid}/resolve` meng-update transaksi server: qty, harga,
+  stok + mutasi, profit, pajak, total, dan fingerprint), dan **Buang**. Fingerprint
+  hasil override sama dengan flush berikutnya, sehingga tidak conflict ulang.
 - Split payment tersedia saat offline: tenders masuk antrean dalam satu entri offline
   dan dikirim apa adanya saat flush; refund split dicatat sebagai refund tunai.
 

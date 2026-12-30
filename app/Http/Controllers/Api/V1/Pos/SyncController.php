@@ -9,15 +9,21 @@ use App\Http\Traits\ApiResponder;
 use App\Models\Cart;
 use App\Models\CustomerVoucher;
 use App\Models\Product;
+use App\Models\ProductWarehouse;
 use App\Models\Transaction;
 use App\Services\CashierShiftService;
 use App\Services\CheckoutService;
 use App\Services\Payments\PaymentGatewayManager;
+use App\Services\StockMutationService;
+use App\Services\TaxService;
 use App\Services\UnitConversionService;
 use App\Support\Checkout\CheckoutFingerprint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class SyncController extends Controller
 {
@@ -28,6 +34,8 @@ class SyncController extends Controller
         private readonly CashierShiftService $cashierShiftService,
         private readonly UnitConversionService $unitConversionService,
         private readonly CheckoutService $checkoutService,
+        private readonly TaxService $taxService,
+        private readonly StockMutationService $stockMutationService,
     ) {}
 
     public function syncTransactions(SyncTransactionsRequest $request): JsonResponse
@@ -229,5 +237,190 @@ class SyncController extends Controller
         if ($ids !== []) {
             Cart::whereIn('id', $ids)->delete();
         }
+    }
+
+    /**
+     * Resolve an offline sync conflict for one queued transaction.
+     *
+     * `keep_server` — the server copy wins; the queued record is retired.
+     * `override`   — the queued payload replaces the server transaction:
+     *                quantities, prices, stock, profit, totals, tax and
+     *                fingerprint are recomputed from the new items.
+     */
+    public function resolveTransaction(Request $request, string $uuid): JsonResponse
+    {
+        $validated = Validator::make($request->all(), [
+            'action' => ['required', 'in:keep_server,override'],
+            // Override carries the full replacement payload — the same shape
+            // the sync flush sends — so the recomputed fingerprint matches
+            // what the next flush of the updated queued record produces.
+            'items' => ['required_if:action,override', 'array', 'min:1'],
+            'items.*.product_id' => ['required_if:action,override', 'integer', 'exists:products,id'],
+            'items.*.qty' => ['required_if:action,override', 'numeric', 'min:0.01'],
+            'items.*.unit_id' => ['nullable', 'integer', 'exists:units,id'],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
+            'discount' => ['nullable', 'integer', 'min:0'],
+            'shipping_cost' => ['nullable', 'integer', 'min:0'],
+            'redeem_points' => ['nullable', 'integer', 'min:0'],
+            'pay_later' => ['nullable', 'boolean'],
+            'payment_method' => ['nullable', 'in:cash,pay_later,bank_transfer,split'],
+            'bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
+            'due_date' => ['nullable', 'date'],
+            'order_type' => ['nullable', 'in:in_store,takeaway,delivery'],
+            'note' => ['nullable', 'string', 'max:1000'],
+            'cash' => ['nullable', 'numeric', 'min:0'],
+            'tenders' => ['nullable', 'array', 'max:2'],
+            'tenders.*.method' => ['required', 'string'],
+            'tenders.*.amount' => ['required', 'integer', 'min:1'],
+            'tenders.*.cash_received' => ['nullable', 'integer', 'min:0'],
+            'tenders.*.bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
+        ])->validate();
+
+        $transaction = Transaction::where('client_uuid', $uuid)->first();
+
+        if (! $transaction) {
+            return $this->notFound('Transaksi tidak ditemukan.');
+        }
+
+        if ($validated['action'] === 'keep_server') {
+            return $this->ok([
+                'client_uuid' => $uuid,
+                'status' => 'duplicate',
+                'transaction_id' => $transaction->id,
+                'invoice' => $transaction->invoice,
+            ]);
+        }
+
+        try {
+            $updated = $this->applyOverride($transaction, $validated, $request->user()->id);
+        } catch (ValidationException $e) {
+            return $this->validationError($e->errors(), $e->getMessage());
+        }
+
+        return $this->ok([
+            'client_uuid' => $uuid,
+            'status' => 'synced',
+            'transaction_id' => $transaction->id,
+            'invoice' => $transaction->invoice,
+            'grand_total' => $updated,
+        ]);
+    }
+
+    /**
+     * Replace the line quantities of a transaction and recompute everything
+     * derived from them (line prices, warehouse + aggregate stock with stock
+     * mutations, profit, tax, grand total, fingerprint). Returns the new
+     * grand total.
+     */
+    private function applyOverride(Transaction $transaction, array $payload, int $userId): int
+    {
+        return DB::transaction(function () use ($transaction, $payload, $userId) {
+            $warehouseId = $transaction->warehouse_id;
+
+            $newQtyByProduct = [];
+            foreach ($payload['items'] as $item) {
+                $newQtyByProduct[(int) $item['product_id']] = round((float) $item['qty'], 3);
+            }
+
+            $transaction->load('details.product', 'details.modifiers');
+
+            $subtotal = 0;
+            $profitLines = [];
+
+            foreach ($transaction->details as $detail) {
+                $productId = (int) $detail->product_id;
+                $qty = $newQtyByProduct[$productId] ?? null;
+
+                if ($qty === null) {
+                    continue; // product no longer in the payload — leave untouched
+                }
+
+                $oldBaseQty = $detail->baseQuantity();
+                $baseQty = (int) round($qty * (float) $detail->conversion_factor);
+                $detailQtyChanged = $baseQty !== $oldBaseQty;
+
+                $detail->update(['qty' => $qty]);
+
+                if ($detail->product->is_composite) {
+                    $detail->product->load('components');
+                    $lineTotal = (int) $detail->product->components->sum(
+                        fn ($c) => $c->sell_price * (float) $c->pivot->qty
+                    ) * (int) $qty;
+                } else {
+                    $lineTotal = (int) ($detail->unit_price * $qty);
+                }
+
+                $detail->update(['price' => $lineTotal]);
+                $subtotal += $lineTotal;
+
+                // Warehouse + aggregate stock, with a stock mutation when it moved.
+                if ($detail->product->tracksStock() && $detailQtyChanged) {
+                    $delta = $oldBaseQty - $baseQty; // >0: less stock consumed
+
+                    $pw = $warehouseId
+                        ? ProductWarehouse::where([
+                            'product_id' => $detail->product_id,
+                            'warehouse_id' => $warehouseId,
+                        ])->lockForUpdate()->first()
+                        : null;
+
+                    if ($pw) {
+                        $pw->increment('stock', $delta);
+                    }
+                    $detail->product->increment('stock', $delta);
+
+                    $this->stockMutationService->recordMutation(
+                        product: $detail->product,
+                        warehouseId: $warehouseId,
+                        referenceType: 'transaction',
+                        referenceId: $transaction->id,
+                        mutationType: $delta >= 0 ? 'in' : 'out',
+                        qty: abs($delta),
+                        stockBefore: $pw ? (int) $pw->stock - $delta : (int) $detail->product->stock - $delta,
+                        stockAfter: $pw ? (int) $pw->stock : (int) $detail->product->stock,
+                        notes: "Resolusi konflik {$transaction->invoice}",
+                        userId: $userId,
+                    );
+                }
+
+                // Profit follows the same per-line formula as checkout.
+                $totalBuyPrice = $detail->product->is_composite
+                    ? $detail->product->components->sum(
+                        fn ($c) => $c->buy_price * (float) $c->pivot->qty
+                    ) * (int) $qty
+                    : $detail->product->buy_price * (int) $qty * (float) ($detail->conversion_factor ?? 1);
+                $totalBuyPrice += (int) $detail->modifiers->sum('cost') * (int) $qty;
+
+                $profitLines[] = max(0, $lineTotal - $totalBuyPrice);
+            }
+
+            // Profits have no per-detail key; rebuild them one per updated line.
+            $transaction->profits()->delete();
+            foreach ($profitLines as $profit) {
+                $transaction->profits()->create(['total' => $profit]);
+            }
+
+            $tax = $this->taxService->calculateTransactionTax(
+                $transaction->details->map(fn ($d) => [
+                    'line_total' => (int) $d->price,
+                    'tax_type' => $d->product?->tax_type ?? 'exclusive',
+                    'tax_rate' => (float) ($d->product?->tax_rate ?? 0),
+                ])->all(),
+                $this->taxService->getDefaultRate($transaction->warehouse?->outlet)
+            );
+
+            // Mirror CheckoutFingerprint::fromSyncPayload exactly: same keys,
+            // same normalization — otherwise the next flush of the updated
+            // queued record would conflict again.
+            $transaction->update([
+                'tax_total' => $tax['tax_total'],
+                'tax_rate' => $tax['tax_rate'],
+                'grand_total' => $subtotal + $tax['tax_total'],
+                'sync_fingerprint' => CheckoutFingerprint::fromSyncPayload($payload),
+            ]);
+
+            return (int) $transaction->grand_total;
+        });
     }
 }

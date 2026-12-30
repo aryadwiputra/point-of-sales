@@ -14,6 +14,16 @@ All notable application releases are listed here. Git tags using the same
   API `/api/v1/transactions?source=`) dan badge kanal di tabel/daftar.
   Webhook `transaction.completed` + audit log membawa field `source`.
   Fondasi arah v3.4 "Integrasi e-commerce" (kanal order).
+- **Resolusi konflik offline dapat di-action (Fase F v3.4)** — endpoint
+  `POST /api/v1/pos/transactions/{uuid}/resolve`:
+  - `keep_server`: salinan server menang, record antrean dilepas.
+  - `override`: payload pengganti meng-update transaksi server — qty, harga baris,
+    stok gudang + agregat dengan mutasi stok, profit, pajak, total, dan fingerprint
+    (dicocokkan dengan `CheckoutFingerprint::fromSyncPayload` sehingga flush
+    berikutnya tidak conflict ulang).
+  - Kartu antrean POS: tombol **Pakai Server** baru; Ubah qty/Buang yang kini
+    benar-benar menyelesaikan konflik (sebelumnya override hanya mengubah payload
+    lokal lalu conflict berulang).
 
 ## [v3.3.0] - 2026-12-21
 

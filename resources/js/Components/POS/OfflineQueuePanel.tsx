@@ -27,7 +27,7 @@ export default function OfflineQueuePanel({
     products = [],
     onRetry,
     onDiscard,
-    onOverrideQty,
+    onResolve,
     onFlush,
 }) {
     const { t } = useTranslation();
@@ -64,7 +64,7 @@ export default function OfflineQueuePanel({
         const qty = Number(overrideValue);
 
         if (overrideTarget && Number.isFinite(qty) && qty > 0) {
-            onOverrideQty(overrideTarget.id, qty);
+            onResolve(overrideTarget, "override", qty);
         }
 
         setOverrideTarget(null);
@@ -150,6 +150,14 @@ export default function OfflineQueuePanel({
                                         </Button>
                                     ) : (
                                         <div className="flex shrink-0 gap-1.5">
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                size="sm"
+                                                onClick={() => onResolve(row, "keep_server")}
+                                            >
+                                                {t("transactions.queue.keepServer")}
+                                            </Button>
                                             <Button
                                                 type="button"
                                                 variant="secondary"

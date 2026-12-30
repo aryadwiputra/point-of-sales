@@ -174,6 +174,7 @@ Route::prefix('v1')->group(function () {
             // Checkout & transactions
             Route::post('/checkout', [PosCheckoutController::class, 'checkout'])->name('api.pos.checkout');
             Route::post('/transactions/sync', [PosSyncController::class, 'syncTransactions'])->name('api.pos.transactions.sync');
+            Route::post('/transactions/{uuid}/resolve', [PosSyncController::class, 'resolveTransaction'])->name('api.pos.transactions.resolve');
             Route::get('/transactions', [PosTransactionController::class, 'transactions'])->name('api.pos.transactions');
             Route::get('/transactions/{transaction}', [PosTransactionController::class, 'transactionDetail'])->name('api.pos.transactions.show');
         });

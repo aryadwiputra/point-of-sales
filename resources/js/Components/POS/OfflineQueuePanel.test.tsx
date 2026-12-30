@@ -44,7 +44,7 @@ describe("OfflineQueuePanel", () => {
                 products={products}
                 onRetry={vi.fn()}
                 onDiscard={vi.fn()}
-                onOverrideQty={vi.fn()}
+                onResolve={vi.fn()}
                 onFlush={vi.fn()}
             />
         );
@@ -60,7 +60,7 @@ describe("OfflineQueuePanel", () => {
                 products={products}
                 onRetry={vi.fn()}
                 onDiscard={vi.fn()}
-                onOverrideQty={vi.fn()}
+                onResolve={vi.fn()}
                 onFlush={vi.fn()}
             />
         );
@@ -80,7 +80,7 @@ describe("OfflineQueuePanel", () => {
                 products={products}
                 onRetry={onRetry}
                 onDiscard={vi.fn()}
-                onOverrideQty={vi.fn()}
+                onResolve={vi.fn()}
                 onFlush={vi.fn()}
             />
         );
@@ -89,18 +89,17 @@ describe("OfflineQueuePanel", () => {
         expect(onRetry).toHaveBeenCalledWith(10);
     });
 
-    it("opens the override dialog and applies a new qty on a conflict", () => {
-        const onOverrideQty = vi.fn();
+    it("opens the override dialog and resolves with a new qty on a conflict", () => {
+        const onResolve = vi.fn();
+        const conflictRecord = record({ status: "conflict", last_error: "Stok tidak cukup." });
         render(
             <OfflineQueuePanel
                 queueSummary={summary({ failed: 0, conflict: 1, total: 1 })}
-                queueRecords={[
-                    record({ status: "conflict", last_error: "Stok tidak cukup." }),
-                ]}
+                queueRecords={[conflictRecord]}
                 products={products}
                 onRetry={vi.fn()}
                 onDiscard={vi.fn()}
-                onOverrideQty={onOverrideQty}
+                onResolve={onResolve}
                 onFlush={vi.fn()}
             />
         );
@@ -111,7 +110,27 @@ describe("OfflineQueuePanel", () => {
         fireEvent.change(input, { target: { value: "5" } });
         fireEvent.click(screen.getByRole("button", { name: /Terapkan/ }));
 
-        expect(onOverrideQty).toHaveBeenCalledWith(10, 5);
+        expect(onResolve).toHaveBeenCalledWith(conflictRecord, "override", 5);
+    });
+
+    it("keeps the server result for a conflicting record", () => {
+        const onResolve = vi.fn();
+        const conflictRecord = record({ status: "conflict" });
+        render(
+            <OfflineQueuePanel
+                queueSummary={summary({ failed: 0, conflict: 1, total: 1 })}
+                queueRecords={[conflictRecord]}
+                products={products}
+                onRetry={vi.fn()}
+                onDiscard={vi.fn()}
+                onResolve={onResolve}
+                onFlush={vi.fn()}
+            />
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /Pakai Server/ }));
+
+        expect(onResolve).toHaveBeenCalledWith(conflictRecord, "keep_server");
     });
 
     it("discards a conflicting record", () => {
@@ -123,7 +142,7 @@ describe("OfflineQueuePanel", () => {
                 products={products}
                 onRetry={vi.fn()}
                 onDiscard={onDiscard}
-                onOverrideQty={vi.fn()}
+                onResolve={vi.fn()}
                 onFlush={vi.fn()}
             />
         );

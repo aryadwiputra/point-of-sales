@@ -47,6 +47,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Beacon error klien tidak bisa mengirim CSRF token (sendBeacon/fetch keepalive).
         $middleware->validateCsrfTokens(except: ['client-errors']);
 
+        // Stateful API: request dari SPA (POS web, sync queue) memakai sesi
+        // cookie + CSRF, bukan Bearer token. Tanpa ini guard `web` tidak
+        // ter-boot di route api dan semua /api/v1/pos/* mengembalikan 401.
+        $middleware->statefulApi();
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

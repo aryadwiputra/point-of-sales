@@ -178,7 +178,22 @@ export async function getPendingTransactions(scopeKey = null) {
         })
         // Null scope is a legacy v1 row. Keep it visible so an upgrade cannot
         // strand a sale; all newly queued rows are strictly scoped.
-        .filter((row) => row.scope_key === null || row.scope_key === scopeKey);
+        // "<user>:none" rows predate the scope-key fix (the warehouse id was
+        // read off the wrong object shape) — re-attach them to the same
+        // user's queue instead of stranding them.
+        .filter((row) => {
+            if (row.scope_key === null || row.scope_key === scopeKey) {
+                return true;
+            }
+
+            const legacyUser = String(row.scope_key).split(":")[0];
+            const currentUser = String(scopeKey).split(":")[0];
+
+            return (
+                legacyUser === currentUser &&
+                String(row.scope_key).endsWith(":none")
+            );
+        });
 }
 
 export async function getPendingCount(scopeKey = null) {
@@ -211,10 +226,6 @@ export async function discardQueueRecord(id) {
     return removePendingTransaction(id);
 }
 
-/** Replace a queued record's payload (conflict resolution "override qty"). */
-export async function overrideQueueData(id, data) {
-    await updatePendingTransaction(id, { data });
-}
 
 export async function pruneExpiredPendingTransactions(maxAgeDays = 30) {
     const db = await dbPromise;

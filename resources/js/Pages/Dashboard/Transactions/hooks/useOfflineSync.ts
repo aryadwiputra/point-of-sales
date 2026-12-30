@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { router } from "@inertiajs/react";
 import toast from "react-hot-toast";
-import { syncOfflineTransactions } from "@/Services/transactions";
+import { syncOfflineTransactions, resolveOfflineTransaction } from "@/Services/transactions";
 import { useTranslation } from "react-i18next";
 import {
     getPendingTransactions,
@@ -11,7 +11,6 @@ import {
     removePendingTransaction,
     retryQueueRecord,
     discardQueueRecord,
-    overrideQueueData,
     backoffDelayMs,
     canAutoRetry,
     OFFLINE_MAX_ATTEMPTS,
@@ -210,27 +209,51 @@ export default function useOfflineSync(offlineScopeKey) {
         [refresh, t]
     );
 
-    const overrideRecordQty = useCallback(
-        async (id, qty) => {
-            const current = (await getQueueRecords(offlineScopeKey)).find(
-                (row) => row.id === id
-            );
-            if (!current) return;
+    /**
+     * Resolve one conflict through the server: `keep_server` retires the
+     * queued record (the server copy wins); `override` replaces the server
+     * transaction with the queued payload (optional new qty) and retires
+     * the record. Either way the record leaves the queue.
+     */
+    const resolveRecord = useCallback(
+        async (row, action, qty = null) => {
+            const data = row.data ?? {};
+            const payload =
+                action === "override"
+                    ? {
+                          ...data,
+                          items: (data.items ?? []).map((item) =>
+                              qty != null ? { ...item, qty } : item
+                          ),
+                      }
+                    : {};
 
-            const data = {
-                ...current.data,
-                items: (current.data?.items || []).map((item) => ({
-                    ...item,
-                    qty,
-                })),
-            };
-            await overrideQueueData(id, data);
-            await retryQueueRecord(id);
+            try {
+                await resolveOfflineTransaction(row.client_uuid, {
+                    action,
+                    ...payload,
+                });
+            } catch (error) {
+                const requestError = error as {
+                    response?: { data?: { message?: string } };
+                };
+                toast.error(
+                    requestError.response?.data?.message ||
+                        t("transactions.queue.resolveFailed")
+                );
+
+                return;
+            }
+
+            await removePendingTransaction(row.id);
             await refresh();
-            await flushPendingTransactions();
-            toast.success(t("transactions.queue.qtyOverridden"));
+            toast.success(
+                action === "keep_server"
+                    ? t("transactions.queue.serverKept")
+                    : t("transactions.queue.qtyOverridden")
+            );
         },
-        [offlineScopeKey, refresh, flushPendingTransactions, t]
+        [refresh, t]
     );
 
     useEffect(() => {
@@ -315,6 +338,6 @@ export default function useOfflineSync(offlineScopeKey) {
         flushPendingTransactions,
         retryRecord,
         discardRecord,
-        overrideRecordQty,
+        resolveRecord,
     };
 }

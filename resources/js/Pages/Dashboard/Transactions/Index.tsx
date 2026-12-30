@@ -58,7 +58,9 @@ export default function Index({
         activeCashierShift,
         courierSettings,
     } = usePage<{ courierSettings: { name: string | null; defaultFee: number } }>().props;
-    const offlineScopeKey = `${auth?.user?.id ?? "guest"}:${activeCashierShift?.warehouse_id ?? "none"}`;
+    // activeCashierShift carries a nested warehouse object (SharedProps
+    // summarizeForDisplay), not a flat warehouse_id column.
+    const offlineScopeKey = `${auth?.user?.id ?? "guest"}:${activeCashierShift?.warehouse?.id ?? "none"}`;
     const { can } = useAuthorization();
     const canOpenShift = can("cashier-shifts-open");
 
@@ -128,7 +130,7 @@ export default function Index({
         flushPendingTransactions,
         retryRecord,
         discardRecord,
-        overrideRecordQty,
+        resolveRecord,
     } = useOfflineSync(offlineScopeKey);
 
     // Phase B: while offline the local cart replaces the server cart. Both
@@ -358,7 +360,7 @@ export default function Index({
                             products={products}
                             onRetry={retryRecord}
                             onDiscard={discardRecord}
-                            onOverrideQty={overrideRecordQty}
+                            onResolve={resolveRecord}
                             onFlush={flushPendingTransactions}
                         />
 
