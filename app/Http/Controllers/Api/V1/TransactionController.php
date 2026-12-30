@@ -43,6 +43,7 @@ class TransactionController extends Controller
             'start_date' => $request->input('start_date'),
             'end_date' => $request->input('end_date'),
             'warehouse_id' => $request->input('warehouse_id'),
+            'source' => $request->input('source'),
         ];
 
         $transactions = $this->transactionIndexQuery->paginate(

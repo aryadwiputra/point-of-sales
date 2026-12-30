@@ -43,4 +43,29 @@ class PosCheckoutTest extends PosApiTestCase
             'stock' => 48,
         ]);
     }
+
+    public function test_checkout_without_source_defaults_to_pos(): void
+    {
+        $this->openShift();
+        $this->addProductToCart(1);
+
+        $response = $this->postJson('/api/v1/pos/checkout', [
+            'payment_method' => 'cash',
+            'cash' => 10000,
+        ]);
+
+        $response->assertCreated()->assertJsonPath('data.source', 'pos');
+    }
+
+    public function test_checkout_accepts_explicit_source(): void
+    {
+        $this->openShift();
+        $this->addProductToCart(1);
+
+        $this->postJson('/api/v1/pos/checkout', [
+            'payment_method' => 'cash',
+            'cash' => 10000,
+            'source' => 'api',
+        ])->assertCreated()->assertJsonPath('data.source', 'api');
+    }
 }

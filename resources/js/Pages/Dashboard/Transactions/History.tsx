@@ -23,6 +23,7 @@ const defaultFilters = {
     start_date: "",
     end_date: "",
     warehouse_id: "",
+    source: "",
 };
 
 const History = ({ transactions, filters, warehouses = [] }) => {
@@ -82,7 +83,11 @@ const History = ({ transactions, filters, warehouses = [] }) => {
         : rows.length || 1;
 
     const hasActiveFilters =
-        filterData.invoice || filterData.start_date || filterData.end_date || filterData.warehouse_id;
+        filterData.invoice ||
+        filterData.start_date ||
+        filterData.end_date ||
+        filterData.warehouse_id ||
+        filterData.source;
 
     const openConfirmModal = (transaction) => {
         setConfirmModal({ open: true, transaction });

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderType;
 use App\Enums\PaymentStatus;
+use App\Enums\TransactionSource;
 use App\Models\Concerns\HasDateRangeScope;
 use App\Models\Concerns\HasWarehouseScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,6 +50,7 @@ class Transaction extends Model
         'payment_url',
         'qr_string',
         'order_type',
+        'source',
         'note',
         'bank_account_id',
         'tax_rate',
@@ -82,6 +84,7 @@ class Transaction extends Model
         'discount_approved_at' => 'datetime',
         'payment_status' => PaymentStatus::class,
         'order_type' => OrderType::class,
+        'source' => TransactionSource::class,
     ];
 
     public function details()

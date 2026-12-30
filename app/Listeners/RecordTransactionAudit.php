@@ -28,6 +28,7 @@ class RecordTransactionAudit
                 'payment_method' => $transaction->payment_method,
                 'payment_status' => $transaction->payment_status?->value,
                 'order_type' => $transaction->order_type?->value,
+                'source' => $transaction->source?->value,
                 'warehouse_id' => $transaction->warehouse_id,
                 'cashier_id' => $transaction->cashier_id,
             ],

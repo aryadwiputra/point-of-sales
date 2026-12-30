@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Apps;
 
 use App\Enums\OrderType;
 use App\Enums\PaymentStatus;
+use App\Enums\TransactionSource;
 use App\Exceptions\PaymentGatewayException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transaction\AddToCartRequest;
@@ -533,6 +534,7 @@ class TransactionController extends Controller
             ? $request->input('order_type')
             : null;
         $note = trim((string) $request->input('note', '')) ?: null;
+        $source = TransactionSource::tryFrom((string) $request->input('source', '')) ?? TransactionSource::Pos;
 
         if ($isPayLater && ! $request->filled('due_date')) {
             return redirect()
@@ -589,6 +591,7 @@ class TransactionController extends Controller
             tenderInput: $tenderInput,
             outlet: $outlet,
             bankAccountId: $request->input('bank_account_id'),
+            source: $source,
         );
 
         $result = $this->checkoutService->execute($context);
@@ -746,6 +749,7 @@ class TransactionController extends Controller
                 'start_date' => $request->input('start_date'),
                 'end_date' => $request->input('end_date'),
                 'warehouse_id' => $request->input('warehouse_id'),
+                'source' => $request->input('source'),
             ],
             $this->perPage(),
         ));

@@ -2,6 +2,7 @@
 
 namespace App\Support\Checkout;
 
+use App\Enums\TransactionSource;
 use App\Models\Customer;
 use App\Models\CustomerVoucher;
 use App\Models\Outlet;
@@ -31,6 +32,7 @@ class CheckoutContext
         public readonly ?string $syncFingerprint = null,
         public readonly ?array $onlyCartIds = null,
         public readonly ?string $courier = null,
+        public readonly ?TransactionSource $source = null,
     ) {}
 
     public function isSplit(): bool

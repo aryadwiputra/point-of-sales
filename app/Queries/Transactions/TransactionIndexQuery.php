@@ -355,6 +355,10 @@ class TransactionIndexQuery
             ->createdBetween($filters['start_date'] ?? null, $filters['end_date'] ?? null)
             ->forWarehouse($filters['warehouse_id'] ?? null);
 
+        $query->when($filters['source'] ?? null, function (Builder $builder, $source) {
+            $builder->where('source', $source);
+        });
+
         return $query->paginate($perPage)->withQueryString();
     }
 

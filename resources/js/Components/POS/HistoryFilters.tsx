@@ -18,6 +18,12 @@ export default function HistoryFilters({
     const { t } = useTranslation();
     if (!showFilters) return null;
 
+    const SOURCE_OPTIONS = [
+        { value: "pos", label: t("transactions.sourcePos") },
+        { value: "dine_in", label: t("transactions.sourceDineIn") },
+        { value: "api", label: t("transactions.sourceApi") },
+    ];
+
     return (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 animate-slide-up">
             <form onSubmit={onApply}>
@@ -69,6 +75,18 @@ export default function HistoryFilters({
                             <option value="">{t("transactions.noWarehouse")}</option>
                             {warehouses.map((w) => (
                                 <option key={w.id} value={w.id}>{w.code} — {w.name}</option>
+                            ))}
+                        </Select>
+                    </Field>
+                    <Field label={t("transactions.sourceLabel")}>
+                        <Select
+                            value={filterData.source}
+                            onChange={(e) => onChange("source", e.target.value)}
+                            className="h-11"
+                        >
+                            <option value="">{t("transactions.allSources")}</option>
+                            {SOURCE_OPTIONS.map((o) => (
+                                <option key={o.value} value={o.value}>{o.label}</option>
                             ))}
                         </Select>
                     </Field>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\TransactionSource;
 use App\Events\TransactionCompleted;
 use App\Models\Cart;
 use App\Models\Product;
@@ -111,6 +112,7 @@ class CheckoutService
                 'payment_status' => $paymentStatus,
                 'bank_account_id' => $tenderBankAccountId,
                 'order_type' => $ctx->orderType,
+                'source' => ($ctx->source ?? TransactionSource::Pos)->value,
                 'note' => $ctx->note,
                 'tax_rate' => data_get($checkoutPreview, 'summary.tax_rate'),
                 'tax_total' => data_get($checkoutPreview, 'summary.tax_total', 0),

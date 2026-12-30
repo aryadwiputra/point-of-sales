@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Pos\Concerns;
 
+use App\Enums\TransactionSource;
 use App\Http\Requests\Pos\CheckoutRequest;
 use App\Http\Resources\TransactionResource;
 use App\Models\Customer;
@@ -91,6 +92,9 @@ trait HandlesPosCheckout
             clientUuid: $validated['client_uuid'] ?? null,
             syncFingerprint: $validated['sync_fingerprint'] ?? null,
             onlyCartIds: array_map('intval', (array) $request->input('only_cart_ids', [])) ?: null,
+            // Default `pos`: endpoint ini dipakai perangkat POS (mobile/online).
+            // `api` dipakai integrasi eksternal eksplisit (mis. marketplace).
+            source: TransactionSource::tryFrom($validated['source'] ?? '') ?? TransactionSource::Pos,
         );
 
         try {

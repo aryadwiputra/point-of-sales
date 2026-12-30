@@ -30,6 +30,7 @@ class DispatchTransactionWebhook
             'payment_method' => $transaction->payment_method,
             'payment_status' => $transaction->payment_status?->value ?? $transaction->payment_status,
             'order_type' => $transaction->order_type?->value ?? $transaction->order_type,
+            'source' => $transaction->source?->value ?? $transaction->source,
             'discount' => (int) $transaction->discount,
             'loyalty_discount_total' => (int) $transaction->loyalty_discount_total,
             'customer_voucher_discount' => (int) $transaction->customer_voucher_discount,

@@ -145,6 +145,20 @@ class DineBillSettlementTest extends TestCase
             ->where('warehouse_id', $this->warehouse->id)->first()->stock);
     }
 
+    public function test_cash_settlement_tags_transaction_source_dine_in(): void
+    {
+        [$bill] = $this->makeBill(qty: 1, price: 10000, buyPrice: 5000);
+
+        $result = app(DineBillSettlementService::class)
+            ->settleCash($bill, $this->cashier->id, 10000);
+
+        $this->assertSame('dine_in', $result->transaction->source->value);
+        $this->assertDatabaseHas('transactions', [
+            'id' => $result->transaction->id,
+            'source' => 'dine_in',
+        ]);
+    }
+
     public function test_exclusive_tax_is_added_to_grand_total(): void
     {
         [$bill] = $this->makeBill(qty: 1, price: 20000, taxType: 'exclusive', taxRate: 11);

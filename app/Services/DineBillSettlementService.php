@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DineBillStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\TransactionSource;
 use App\Events\TransactionCompleted;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DineBill;
@@ -141,6 +142,7 @@ class DineBillSettlementService
                 'payment_status' => $paymentStatus,
                 'bank_account_id' => $tenderBankAccountId,
                 'order_type' => 'in_store',
+                'source' => TransactionSource::DineIn->value,
                 'note' => $context->note,
                 'tax_rate' => $tax['rate'],
                 'tax_total' => $tax['total'],

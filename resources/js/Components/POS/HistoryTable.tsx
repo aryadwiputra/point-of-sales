@@ -47,6 +47,13 @@ export default function HistoryTable({
                                     <span className="font-semibold text-slate-900 dark:text-white">
                                         {transaction.invoice}
                                     </span>
+                                    {transaction.source && transaction.source !== "pos" && (
+                                        <Badge tone="primary" className="ml-1.5">
+                                            {transaction.source === "dine_in"
+                                                ? t("transactions.sourceDineIn")
+                                                : t("transactions.sourceApi")}
+                                        </Badge>
+                                    )}
                                 </Table.Td>
                                 <Table.Td>
                                     {formatDateTime(transaction.created_at, {

@@ -39,6 +39,7 @@ class CheckoutRequest extends FormRequest
             'tenders.*.bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
             'client_uuid' => ['nullable', 'uuid'],
             'sync_fingerprint' => ['nullable', 'string', 'max:64'],
+            'source' => ['nullable', 'in:pos,dine_in,api'],
         ];
     }
 }

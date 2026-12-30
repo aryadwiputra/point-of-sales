@@ -28,6 +28,13 @@ export default function HistoryMobileList({
                             </p>
                             <p className="text-base font-semibold text-slate-900 dark:text-white">
                                 {transaction.invoice}
+                                {transaction.source && transaction.source !== "pos" && (
+                                    <span className="ml-1.5 rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-medium text-primary-700 dark:bg-primary-950/30 dark:text-primary-300">
+                                        {transaction.source === "dine_in"
+                                            ? t("transactions.sourceDineIn")
+                                            : t("transactions.sourceApi")}
+                                    </span>
+                                )}
                             </p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {formatDateTime(transaction.created_at, {
