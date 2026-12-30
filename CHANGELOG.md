@@ -3,6 +3,18 @@
 All notable application releases are listed here. Git tags using the same
 `vMAJOR.MINOR.PATCH` version are the authoritative release identifiers.
 
+## [Unreleased]
+
+### Added
+
+- **Kanal order (Fase E v3.4)** — `transactions.source` (`pos` | `dine_in` | `api`)
+  menandai asal order: checkout POS = `pos` (default), settlement dine-in =
+  `dine_in`, order API eksternal (marketplace) = `api`. Backfill transaksi lama
+  dari dine bills menjadi `dine_in`. Filter kanal di Riwayat Transaksi (web +
+  API `/api/v1/transactions?source=`) dan badge kanal di tabel/daftar.
+  Webhook `transaction.completed` + audit log membawa field `source`.
+  Fondasi arah v3.4 "Integrasi e-commerce" (kanal order).
+
 ## [v3.3.0] - 2026-12-21
 
 ### Added

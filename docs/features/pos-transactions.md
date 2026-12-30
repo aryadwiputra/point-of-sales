@@ -28,6 +28,7 @@ Menyediakan alur kasir cepat untuk pencarian produk, pengelolaan cart, checkout,
 - checkout tunai, split payment (maksimal dua tender), bank transfer, Midtrans, Xendit, pay later
 - print invoice / receipt / shipping label
 - share invoice publik
+- kanal order: `source` pos / dine_in / api + filter kanal di riwayat
 - add customer langsung dari POS
 
 ## Halaman dan Route
